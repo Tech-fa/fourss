@@ -1,0 +1,1797 @@
+{
+ "project": "Fourss OH&S (ISO 45001 and Ontario COR)",
+ "document": "Backlog of work items for the fourss OH&S extension",
+ "version": "0.1",
+ "generated": "2026-12-11",
+ "changelog": [
+  "0.1 (2026-12-11): requirement catalogue from docs/ohs-spec.md v0.1 and the first work item WI-2001 (port of the 4es risk assessment module). Later items will be written from the spec epics."
+ ],
+ "overview": {
+  "summary": "Fourss is a document and audit application (Nest API and Vue dashboard on MySQL, Redis and RabbitMQ). This backlog extends it into an OH&S management system for an Ontario customer: ISO 45001 compliance monitoring and gap analysis, internal and certification audits, document control and annual review, corrective action effectiveness, legal register, management review, training, hazards and risk, inspections, incidents, reminders, evidence linked to clauses and IHSA COR 2020 certification and maintenance. The specification is docs/ohs-spec.md.",
+  "commitments": [
+   "Build on what fourss has (documents, audits, non-conformities, reminders, standards, share links, history, agent helper); extend, do not rebuild.",
+   "Standards and schemes are data: ISO 45001 versions and COR 2020 load as clause trees with crosswalks.",
+   "One action engine and one reminder engine serve every register.",
+   "Every record can be filed against the clauses and COR questions it proves.",
+   "AI suggests and drafts with citations; a person approves."
+  ]
+ },
+ "conventions": {
+  "id_format": "WI-2NNN (WI-2001 upwards, so keys never clash with other projects on the ticket runner), numbered in delivery order",
+  "priority": {
+   "must": "Required for the customer to use the area for ISO 45001 certification or COR",
+   "should": "Expected; may follow with approval",
+   "could": "Can be deferred"
+  },
+  "estimate_unit": "ideal engineer-days for one engineer",
+  "verification_methods": {
+   "unit": "Jest spec beside the backend code (web_backend, npm test) or Vitest spec beside the dashboard code (web_dashboard, npm run test:unit)",
+   "integration": "A build or command run against the repository or a local MySQL 8.4, with the command and output in the pull request",
+   "manual": "Human check recorded in docs/verification/<WI-id>.md"
+  },
+  "paths": {
+   "backend": "web_backend/src/<module>/ (<module>.module.ts, controller, service, dtos.ts, <module>.errors.ts, entities/)",
+   "migrations": "web_backend/src/migrations/<timestamp>-<name>.ts",
+   "dashboard": "web_dashboard/src/components/<module>/ (routes.ts, endpoints.ts, views)",
+   "locales": "web_dashboard/src/locales/{en,fr,ar}.json and web_backend/src/i18n/{en,fr,ar}/",
+   "spec": "docs/ohs-spec.md"
+  },
+  "item_references": "Items name each other as WI-NNNN (title). Requirement ids are those of docs/ohs-spec.md."
+ },
+ "global_definition_of_done": [
+  "Every acceptance criterion is verified by its stated method and meets its threshold.",
+  "npm test in web_backend and npm run test:unit and npm run build in web_dashboard pass.",
+  "Every new endpoint declares a permission; every new UI string exists in en, fr and ar.",
+  "Schema changes are TypeORM migrations with a working down method; no synchronize.",
+  "The project skill .cursor/skills/fourss/SKILL.md is updated with what changed.",
+  "No secrets, customer data or 4es data are committed."
+ ],
+ "epics": [
+  {
+   "id": "E01",
+   "name": "Risk and hazards",
+   "description": "Hazard register, risk matrices, risk assessments and their actions (spec 3.12). Starts with the port of the 4es module."
+  },
+  {
+   "id": "E02",
+   "name": "Foundations",
+   "description": "Sites, job roles, one action engine, the versioned clause model and evidence links (spec 3.1, 3.2, 3.3, 3.16)."
+  },
+  {
+   "id": "E03",
+   "name": "Gap analysis and certification",
+   "description": "ISO 45001 gap assessments, live compliance and the certification audit cycle (spec 3.4, 3.6)."
+  },
+  {
+   "id": "E04",
+   "name": "Documents and internal audit",
+   "description": "Periodic document review, clause-linked audit checklists and programme coverage (spec 3.5, 3.7)."
+  },
+  {
+   "id": "E05",
+   "name": "Corrective action",
+   "description": "Sources, effectiveness checks, reopen on failure and CAPA KPIs (spec 3.8)."
+  },
+  {
+   "id": "E06",
+   "name": "Legal register",
+   "description": "Legal requirements, Ontario starter pack, compliance evaluation, legislative change workflow, postings (spec 3.9)."
+  },
+  {
+   "id": "E07",
+   "name": "People and participation",
+   "description": "Training matrix and competence, the JHSC and worker consultation (spec 3.11, 3.19)."
+  },
+  {
+   "id": "E08",
+   "name": "Field operations",
+   "description": "Inspections, incidents with Ontario reporting rules, emergency preparedness, PPE, contractors, maintenance (spec 3.13, 3.14, 3.18)."
+  },
+  {
+   "id": "E09",
+   "name": "Management review and KPIs",
+   "description": "Management review, objectives, KPIs and dashboards (spec 3.10, 3.20)."
+  },
+  {
+   "id": "E10",
+   "name": "COR 2020",
+   "description": "IHSA COR 2020 programme, audits, readiness board and AuditSoft-ready export (spec 3.17)."
+  },
+  {
+   "id": "E11",
+   "name": "Reminders",
+   "description": "Reminder anchors for every due date, default rules, escalation and the compliance calendar (spec 3.15)."
+  },
+  {
+   "id": "E12",
+   "name": "AI assistants",
+   "description": "Clause suggestions, readiness scan, management review draft and other assistants (spec 3.21)."
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Matrix",
+   "definition": "A risk setting: two or more factors (for example likelihood and severity) each with a numbered scale, factor weights, risk levels with score bands and colours, an action threshold and a review period."
+  },
+  {
+   "term": "Risk score",
+   "definition": "The product of the chosen scale value times weight for each factor of the matrix, computed by the API (4es called it RPN)."
+  },
+  {
+   "term": "Initial risk",
+   "definition": "The score of a risk before the planned actions (4es pre-RPN)."
+  },
+  {
+   "term": "Residual risk",
+   "definition": "The score of a risk after the planned actions (4es post-RPN)."
+  },
+  {
+   "term": "Hazard",
+   "definition": "A source of potential harm, kept in the hazard register with a hazard type and linked to the risk assessments that assess it."
+  },
+  {
+   "term": "4es",
+   "definition": "The legacy application the risk module is ported from: /Users/alifawaz/Documents/ali/umb_apps/4es_backend and 4es_dashboard. Read only."
+  },
+  {
+   "term": "COR",
+   "definition": "Certificate of Recognition, granted in Ontario by IHSA against COR 2020."
+  },
+  {
+   "term": "Team",
+   "definition": "Fourss's unit of access scoping (teams and team_members with roles); flat, no hierarchy."
+  }
+ ],
+ "tech_stack": {
+  "note": "Fixed by the existing fourss repository.",
+  "choices": [
+   {
+    "area": "Backend",
+    "choice": "Node 22, NestJS 11, TypeORM 0.3 (MySQL 8.4), class-validator, @nestjs/schedule, RabbitMQ (@golevelup/nestjs-rabbitmq), Redis, nestjs-i18n, Jest"
+   },
+   {
+    "area": "Dashboard",
+    "choice": "Vue 3 (script setup, TypeScript), vue-router 4, Pinia, vue-i18n (en, fr, ar), Tailwind 4, Headless UI, vee-validate and yup, Vite, Vitest"
+   },
+   {
+    "area": "Deployment",
+    "choice": "Docker images built by GitHub Actions, deployed by Buho Deploy"
+   }
+  ]
+ },
+ "requirements": {
+  "FR-ORG-01": {
+   "text": "Administrators shall maintain sites (name, address, type such as office, plant, construction project or telework, active dates) and areas within a site; registers in this document link to a site and optionally an area.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.1"
+  },
+  "FR-ORG-02": {
+   "text": "Administrators shall maintain job roles (for example welder, supervisor, office worker) and assign each person one or more job roles and a primary site; training requirements (3.11) and hazard exposure (3.12) attach to job roles.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.1"
+  },
+  "FR-ORG-03": {
+   "text": "Administrators shall import people, job roles and sites from CSV with a preview, row-level errors and no partial import.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.1"
+  },
+  "FR-ORG-04": {
+   "text": "The platform shall store the OH&S management system scope (sites, activities, exclusions with justification) as a controlled document linked to clause 4.3.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.1"
+  },
+  "FR-ORG-05": {
+   "text": "The platform shall record hours worked per site and month, separately for employees and contractors, by entry or CSV import, for incident rates (3.19).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.1"
+  },
+  "FR-ORG-06": {
+   "text": "The platform shall store the organization profile used by certification bodies: legal name, WSIB firm and rate group numbers, effective headcount, shifts, sites, sector and OH&S risk complexity (high, medium, low).",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.1"
+  },
+  "FR-ORG-07": {
+   "text": "The platform shall maintain contractors (companies) with contacts, WSIB clearance certificate with expiry, insurance certificate with expiry, COR or equivalent status, pre-qualification result and the sites they work at.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.1"
+  },
+  "FR-ORG-08": {
+   "text": "The platform shall maintain a context register (internal and external issues, including the climate change relevance determination required by ISO 45001 Amd 1:2024) and an interested parties register with needs and expectations, each with an owner and review date, linked to clauses 4.1 and 4.2.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.1"
+  },
+  "FR-ACT-01": {
+   "text": "Every register in this document (risk, incident, inspection, legal requirement, gap item, audit finding, management review, MOC, JHSC recommendation, COR question) shall raise actions through one action engine; each action records its source record, owner, due date, priority and status.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.2"
+  },
+  "FR-ACT-02": {
+   "text": "The immediate action model shall accept any parent type (non-conformity, risk, incident, inspection item, management review, legal requirement, gap item), not only non-conformities, keeping one table and one service.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.2 / WI-2001"
+  },
+  "FR-ACT-03": {
+   "text": "Each action shall carry an optional hierarchy-of-controls level (elimination, substitution, engineering, administrative, PPE); when an action that controls a high risk is administrative or PPE only, a justification is required.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.2"
+  },
+  "FR-ACT-04": {
+   "text": "The platform shall show each user one inbox of their actions, approvals, acknowledgements, reviews and training due, with overdue items first.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.2"
+  },
+  "FR-ACT-05": {
+   "text": "Owners shall request a due date or owner change; the request is approved or rejected by the action's verifier, and every change is kept in history.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.2"
+  },
+  "FR-ACT-06": {
+   "text": "An action shall be verified by a person other than its owner before it is closed; the verifier records the evidence seen.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.2"
+  },
+  "FR-STD-01": {
+   "text": "The platform shall model standards as data: standard → version (for example ISO 45001:2018 + Amd 1:2024) → clause tree with number, title, parent, order and paraphrased guidance; loading a new standard or version needs no code change.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.3"
+  },
+  "FR-STD-02": {
+   "text": "The platform shall ship ISO 45001:2018 + Amd 1:2024 (clauses 4 to 10 with all sub-clauses) and IHSA COR 2020 (14 elements and their questions, see 3.17) as built-in standards.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.3"
+  },
+  "FR-STD-03": {
+   "text": "Each clause shall list the mandatory documented information it requires, typed *document* (maintained) or *record* (retained); the existing ISO 45001 required documents list is migrated into this model without losing existing links.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.3"
+  },
+  "FR-STD-04": {
+   "text": "Administrators shall define crosswalks between clauses of different standards or versions (ISO 45001 ↔ COR 2020, ISO 45001:2018 ↔ ISO 45001:2027, ISO 45001 ↔ ISO 9001 and ISO 14001 shared clauses); evidence linked to one clause is shown as candidate evidence for its mapped clauses.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.3"
+  },
+  "FR-STD-05": {
+   "text": "When a new version of a standard is loaded, the platform shall produce a transition report: clauses added, removed and renumbered, and the evidence, audit questions and gap items that need re-mapping.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.3"
+  },
+  "FR-STD-06": {
+   "text": "Administrators shall mark each clause applicable or not applicable to the organization's scope with a justification; not-applicable clauses are excluded from coverage, readiness and audit programme counts.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.3"
+  },
+  "FR-STD-07": {
+   "text": "Customers shall be able to paste their licensed text of a clause into a private field that is never exported in shared packs.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.3"
+  },
+  "FR-GAP-01": {
+   "text": "Users shall run a gap assessment against a standard version from a template of questions per clause; the built-in ISO 45001 template has at least one question per sub-clause and covers every mandatory documented information item.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-GAP-02": {
+   "text": "Each gap item shall record: result on the template's scale, evidence seen (links to documents and records, uploads), people interviewed by role, gap description, recommended action, owner, priority and target date.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-GAP-03": {
+   "text": "Scoring scales shall be configurable per template; the platform ships two: conformity (conforming, partially conforming, nonconforming, not applicable with justification) and maturity 0 to 4 (not addressed, informal, defined, implemented, effective and improving).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-GAP-04": {
+   "text": "Each item shall be assessed on two separate questions: *documented* (a process or document exists) and *implemented* (records prove it is used in the last 12 months, configurable).",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-GAP-05": {
+   "text": "The platform shall show results as a percentage per clause and overall, a heat map of clauses by score, and a list of gaps by priority.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-GAP-06": {
+   "text": "Gap items with a gap shall raise actions (FR-ACT-01) in one step, individually or in bulk.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-GAP-07": {
+   "text": "A new assessment may be started from a previous one; the platform shows the change per clause between the two.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-GAP-08": {
+   "text": "The platform shall export the gap report (summary, scores per clause, heat map, gaps, action plan) as PDF and the item list as XLSX.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-GAP-09": {
+   "text": "A live compliance view shall compute, without running an assessment, each clause's status from system data: required documents approved and not overdue for review, records in the last 12 months, open nonconformities against the clause, and the latest audit result.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-GAP-10": {
+   "text": "Before a stage 2 or recertification audit the platform shall show a readiness checklist: a full internal audit covering every applicable clause completed, a management review held, at least 3 months of operating records (configurable), and no open major nonconformity.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.4"
+  },
+  "FR-AUD-01": {
+   "text": "Checklist questions shall link to clauses (FR-STD-01) instead of free text; existing references that match a clause number are converted, others are kept as text.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-02": {
+   "text": "The audit programme shall show coverage: each applicable clause and each process or site against the years of the programme, marking audited, planned and not covered; the cycle length is configurable (default 3 years).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-03": {
+   "text": "Planning shall be risk-based: the platform suggests audit frequency per process or site from its highest risk rating, recent incidents, legal changes and previous findings, and the planner accepts or overrides with a reason.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-04": {
+   "text": "The platform shall warn when an auditor is assigned to audit their own team, process or work, and require a reason to proceed (impartiality).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-05": {
+   "text": "The platform shall keep an auditor competence record: training, lead auditor certificates with expiry, audits performed and evaluations; only competent auditors can be assigned as lead (configurable).",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-06": {
+   "text": "Finding grades shall be configurable and ship with: major nonconformity, minor nonconformity, observation, opportunity for improvement and positive practice; every nonconformity cites a clause or legal requirement, a statement and objective evidence.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-07": {
+   "text": "Each checklist response shall record the sample taken: population, sample size, selection method and the record identifiers sampled.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-08": {
+   "text": "The audit plan shall record objectives, scope, criteria, method (on site, remote), auditees, worker representative involvement and the consultation of workers on the programme (ISO 45001 5.4).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-09": {
+   "text": "The generated audit report shall include objectives, scope, criteria, team, summary conclusion on conformity and effectiveness, findings by grade with evidence, sampling limitations, distribution list (including the JHSC) and follow-up; it is issued as PDF and stored as a record linked to clause 9.2.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-10": {
+   "text": "Audit statuses shall include fieldwork complete, report issued, follow-up and closed, and postponed or cancelled with a reason and a new date.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-AUD-11": {
+   "text": "The same audit engine shall run COR 2020 internal and maintenance audits (3.17) using the COR question set, scoring and verification techniques.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.5"
+  },
+  "FR-CRT-01": {
+   "text": "Users shall record each certification held: standard version, certification body, accreditation body, certificate number, scope, sites, issue and expiry dates, and status (active, suspended, withdrawn, expired).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.6"
+  },
+  "FR-CRT-02": {
+   "text": "The platform shall build the certification cycle calendar from the certificate: stage 1, stage 2, surveillance 1 and 2 (within 12 months of the previous audit and at least once every calendar year), and recertification before expiry; dates can be adjusted, and audits are planned from it.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.6"
+  },
+  "FR-CRT-03": {
+   "text": "Each certification audit shall have a preparation checklist generated from its type: for surveillance, internal audits and management review since the last audit, status of previous certification body findings, changes, objectives progress, complaints and the use of marks; for recertification, the full evidence pack and performance over the cycle.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.6"
+  },
+  "FR-CRT-04": {
+   "text": "Users shall record certification body findings with the body's reference number, grade, clause, statement, response deadline and evidence deadline (configurable per certification body; defaults: root cause and plan in 30 days, evidence in 90 days for a major nonconformity) **(proposed)**; findings raise non-conformities and actions.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.6"
+  },
+  "FR-CRT-05": {
+   "text": "Each certification body finding shall track the body's acceptance: response submitted, accepted, rejected, verified closed.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.6"
+  },
+  "FR-CRT-06": {
+   "text": "The platform shall assemble the evidence pack for an audit (3.16, FR-EVD-05) and share it with the certification body auditor through an expiring, read-only link.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.6"
+  },
+  "FR-CRT-07": {
+   "text": "The platform shall store the certification body's audit reports and certificates as records linked to the certification and show findings trends across the cycle.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.6"
+  },
+  "FR-CRT-08": {
+   "text": "The platform shall show, from the organization profile (FR-ORG-06), the indicative audit duration per IAF MD 5 so the customer can sanity-check quotations.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.6"
+  },
+  "FR-DOC-01": {
+   "text": "Each document shall have a review frequency (months, default 12) and a next review date computed from the last approval or review; the existing `dueDate` behaviour becomes this next review date.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-02": {
+   "text": "A periodic review shall be completed in one of two ways: *reviewed, no change* (records reviewer, date and comment, keeps the version and resets the next review date) or *revise* (starts a new version through change control).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-03": {
+   "text": "A review report shall list documents due for review in the next 30, 60, 90 and 180 days and overdue, by owner and site.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-04": {
+   "text": "Documents shall link to the clauses they satisfy (FR-EVD-01) and carry type (policy, procedure, work instruction, form, plan, record, external), owner, confidentiality, distribution (roles, sites), retention period and disposition method.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-05": {
+   "text": "External documents (legislation, standards, manufacturer manuals, safety data sheets) shall record the issuer, source URL, edition date and last-checked date, and be included in reviews.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-06": {
+   "text": "Each new version shall record the reason for change and a change summary; the platform shows a redline between any two versions of editor-based documents.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-07": {
+   "text": "Approval of a version that requires acknowledgement shall assign read-and-acknowledge to the distribution audience with a due date; re-acknowledgement is triggered by a major revision only; the version can carry an optional quiz with a pass mark.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-08": {
+   "text": "Acknowledgement completion shall be reported per document, role and site, and acknowledgements count as awareness records (clause 7.3).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-09": {
+   "text": "Approving a version marked \"training required\" shall create training assignments (3.11) for the affected job roles.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-10": {
+   "text": "A document master list (ID, title, type, version, status, owner, effective date, next review) shall be exportable as XLSX and PDF.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-11": {
+   "text": "Records (retained documented information) shall be protected from change after approval; corrections create a new record version with a reason.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-12": {
+   "text": "The platform shall enforce retention: records past their retention date are listed for disposition, and disposal is recorded; a legal hold prevents disposal.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-DOC-13": {
+   "text": "OHSA-required policies (OH&S policy, workplace violence policy, workplace harassment policy) shall be flagged as requiring annual review and posting (OHSA s.25(2)(j)–(k), s.32.0.1, s.32.0.7); their review status feeds the legal register and COR element 1.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.7"
+  },
+  "FR-CAPA-01": {
+   "text": "Non-conformities shall record their source (internal audit, certification body audit, COR audit, inspection, incident, worker report, legal evaluation, management review, complaint, regulator order) and the clause and legal requirement they breach.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-CAPA-02": {
+   "text": "Each corrective action shall define, when planned, its effectiveness criteria and an effectiveness check date (default by severity: 30, 60 or 90 days) **(proposed)**.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-CAPA-03": {
+   "text": "Verification shall be two steps: implementation verified (done as planned, with evidence) and effectiveness verified at the check date (criteria met, no recurrence), each by someone other than the action owner.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-CAPA-04": {
+   "text": "An effectiveness check that fails shall reopen the non-conformity, keep the failed check in history, and require a revised root cause analysis or new actions.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-CAPA-05": {
+   "text": "The non-conformity shall record whether similar nonconformities exist or could occur elsewhere, and which risk assessments were reviewed as a result (link to 3.12).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-CAPA-06": {
+   "text": "Investigations and root cause analyses shall record the workers and worker representatives who took part.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-CAPA-07": {
+   "text": "Causes shall be coded with a configurable category list (people, method, equipment, materials, environment, management) so causes can be trended.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-CAPA-08": {
+   "text": "Regulator orders (MLITSD) shall be recorded with order number, inspector, issue date and compliance date, and their compliance date drives reminders.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-CAPA-09": {
+   "text": "The platform shall report CAPA KPIs: overdue actions and ageing, average days to close by severity, percentage effective at first check, reopen rate, recurrence of the same cause, and percentage of actions at higher-order controls.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-CAPA-10": {
+   "text": "The platform shall flag a possible recurrence when a new non-conformity matches an earlier one by clause, cause category and site within 12 months.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.8"
+  },
+  "FR-LEG-01": {
+   "text": "The platform shall keep a legal register of instruments (jurisdiction federal, Ontario or municipal; type act, regulation, code, standard, permit, order, contract, collective agreement, corporate standard; title; citation; source URL; version or effective date) and, under each, the individual requirements (section, plain-language summary, topic).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-LEG-02": {
+   "text": "Each requirement shall record applicability (applicable, partly, not applicable with rationale), the sites, areas and job roles it applies to, owner, how it is complied with, evidence expected, linked hazards, documents, training and controls.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-LEG-03": {
+   "text": "The platform shall ship a starter Ontario pack (OHSA and the regulations listed in section 6.2) as instruments with requirement summaries that the customer reviews and accepts row by row; nothing in the pack is applicable until accepted.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-LEG-04": {
+   "text": "Each requirement shall have an evaluation method (inspection, record review, monitoring, interview) and frequency; evaluations record date, evaluator, result (compliant, partly compliant, non-compliant, not evaluated), evidence and comment, and a non-compliant result raises a non-conformity.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-LEG-05": {
+   "text": "The register shall show compliance status per requirement, site and instrument, with evaluations due and overdue, and export as XLSX and PDF.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-LEG-06": {
+   "text": "Users shall log legislative changes (source, instrument, summary, publication and effective dates) and process them: assess applicability, list the affected register rows, documents, training, risk assessments and checklists, raise actions, communicate to the JHSC and workers, close; statuses new, under review, actions open, implemented, not applicable.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-LEG-07": {
+   "text": "The platform shall find what a change affects: every document, training requirement, risk assessment, inspection template and checklist question linked to the changed requirement.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-LEG-08": {
+   "text": "The platform shall check configured sources (e-Laws pages of registered instruments, the Ontario Regulatory Registry, MLITSD news) on a schedule and create a legislative change for review when a monitored page changes **(proposed)**.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-LEG-09": {
+   "text": "Legislative changes and the latest compliance evaluation results shall be available as management review inputs (3.10).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-LEG-10": {
+   "text": "The platform shall keep a posting checklist per workplace (OHSA and the ministry poster, OH&S policy, violence and harassment policies, JHSC member names, WSIB Form 82, ESA poster, ministry orders, first aider list, washroom cleaning records) with physical or electronic posting evidence; it feeds COR legislated questions 13.5 and 13.6.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.9"
+  },
+  "FR-MR-01": {
+   "text": "Users shall schedule management reviews (at least annually; frequency configurable), with period covered, attendees and the top management members who must attend.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.10"
+  },
+  "FR-MR-02": {
+   "text": "The agenda shall be generated from every required ISO 45001 9.3 input (previous actions; changes in issues, interested parties, legal requirements and risks and opportunities; policy and objectives; OH&S performance including incidents, nonconformities, corrective actions, monitoring results, compliance evaluation, audit results, worker consultation and participation, risks and opportunities; resources; communications with interested parties; improvement opportunities), and each input is pre-filled with data from fourss for the period.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.10"
+  },
+  "FR-MR-03": {
+   "text": "The record shall hold a discussion note and conclusion per input, and the required outputs: suitability, adequacy and effectiveness of the system; improvement opportunities; needed changes; resources; actions; integration with business processes; implications for strategic direction.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.10"
+  },
+  "FR-MR-04": {
+   "text": "A management review cannot be approved while any required input has no conclusion.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.10"
+  },
+  "FR-MR-05": {
+   "text": "Decisions shall raise actions (FR-ACT-01) with owner and due date; open actions from previous reviews appear as the first input of the next one.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.10"
+  },
+  "FR-MR-06": {
+   "text": "Minutes shall be approved by top management and issued as a PDF record linked to clause 9.3 and COR element 14; the platform records how the outputs were communicated to workers (for example JHSC, posting).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.10"
+  },
+  "FR-MR-07": {
+   "text": "Attendance shall be recorded; the platform warns when no top management member attended.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.10"
+  },
+  "FR-TRN-01": {
+   "text": "Administrators shall maintain a course and qualification catalogue: name, type (course, certificate, licence, on-the-job sign-off, toolbox talk), provider, legal requirement link, validity period, refresher course, grace period and whether an assessment is required.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-02": {
+   "text": "Required training shall be defined per job role, site or hazard; a person's requirements are the union of their job roles, sites and hazard exposures, with exemptions recorded with a reason.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-03": {
+   "text": "Training records shall store person, course, date, provider or instructor, delivery mode, result, certificate number, certificate file, expiry date and the course version.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-04": {
+   "text": "The training matrix shall show people against required items with status: not required, required, scheduled, completed and valid, expiring within N days, expired, exempt; filter by site, team, job role and course; export XLSX.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-05": {
+   "text": "The platform shall remind the person and their supervisor before expiry (default 60, 30 and 7 days) and on expiry, and escalate overdue mandatory training to the site owner.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-06": {
+   "text": "Training sessions shall record attendance in bulk, with sign-in by the attendee (on a shared device or own phone) and the trainer's sign-off.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-07": {
+   "text": "Training effectiveness shall be evaluated per course with a configurable method (test score, observed competence sign-off by a supervisor, follow-up after N days), and the result stored on the record.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-08": {
+   "text": "The platform shall ship the Ontario mandatory items in section 6.5 with their rules: worker awareness (as soon as practicable) and supervisor awareness (within one week of becoming a supervisor) under O. Reg. 297/13; working at heights (CPO-approved provider, valid 3 years, refresher); JHSC certification parts one and two with a refresher every 3 years; WHMIS with an annual review; first aid (basic or intermediate by workers per shift, valid 3 years); workplace violence and harassment; naloxone kit custodian; confined space roles.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-09": {
+   "text": "Users shall print or send proof of a person's awareness and working at heights training on request, including up to 6 months after they leave (O. Reg. 297/13).",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-10": {
+   "text": "Toolbox talks and safety alerts shall be recorded with topic, presenter, attendees, linked hazards or incidents, and count as awareness and communication records (clauses 7.3, 7.4).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-TRN-11": {
+   "text": "Contractor workers' training certificates shall be uploadable by the contractor company and checked against the requirements of the sites they work at.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.11"
+  },
+  "FR-RSK-01": {
+   "text": "Administrators shall configure risk matrices: two or more factors (for example likelihood and severity) each with a numbered scale of named levels, a weight per factor, two or more risk levels (name, colour) with score bands, an action threshold and a review period (monthly, quarterly, yearly); a matrix in use by an assessment cannot be changed or deleted.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-02": {
+   "text": "The platform shall ship a default 5 × 5 likelihood × severity matrix with four levels (low, medium, high, critical) and their bands **(proposed)**, editable until first use.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-03": {
+   "text": "Users shall create risk assessments with name, activity, assessment date, matrix, risk type, owning team and linked hazards, and list them with search and filters by activity, team and risk type.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-04": {
+   "text": "Each assessment shall contain risks with name, causes, effects, an initial score and a residual score, each scored by choosing one level per matrix factor; the API computes the score from the chosen levels and weights, and refuses incomplete or invalid choices.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-05": {
+   "text": "Each score shall show its risk level and colour from the matrix bands, the level chosen for each factor and the calculation, and warn when the score is at or above the action threshold.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-06": {
+   "text": "Users shall add actions to a risk with owner, due date, evidence and comments; actions go open, ready for verification, verified or rejected, and appear in My tasks.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-07": {
+   "text": "Risk status shall be open or monitored; a monitored risk's scores are read-only until it is reopened.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-08": {
+   "text": "Users shall maintain a hazard register (name, hazard type, description, owning team) and link hazards to risk assessments from either side.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-09": {
+   "text": "Each assessment shall have a next review date from its matrix's review period, shown in the list and offered as a reminder anchor.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-10": {
+   "text": "Risk assessments, risks, matrices and actions shall record history and send in-app and email notifications to the owning team, assignees and verifiers.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12 / WI-2001"
+  },
+  "FR-RSK-11": {
+   "text": "Hazard types shall ship with the ISO 45001 6.1.2.1 categories: physical, chemical, biological, ergonomic, psychosocial (workload, hours, harassment, violence, isolation), safety and mechanical, electrical, environmental including climate-related (heat, extreme weather, smoke).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-12": {
+   "text": "Each risk shall record existing controls, each tagged with a hierarchy-of-controls level, and be scored three times: inherent (no controls), current (existing controls) and residual (after planned actions).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-13": {
+   "text": "Each risk shall record who is exposed (workers, contractors, visitors, public; count), the activity type (routine, non-routine, emergency), the site and area, the legal requirements that apply, and the workers who took part in the assessment.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-14": {
+   "text": "A risk assessment shall follow draft, under review, approved, review due, under revision and superseded, with an approver; an approved assessment changes only through a new revision that keeps the previous one.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-15": {
+   "text": "The platform shall prompt a review of the linked risk assessments after an incident, a non-conformity, a legislative change, a management of change, a new safety data sheet or a work refusal that involves the same hazard, site or activity, and log the trigger.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-16": {
+   "text": "Users shall build job hazard analyses (task, steps, hazards per step, controls per step, PPE, permits, required competence), prepared with workers and signed by the crew, versioned like documents.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-17": {
+   "text": "Supervisors shall complete a field-level hazard assessment on a phone before a task, from a template, with crew signatures; identified hazards that are not controlled raise actions.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-18": {
+   "text": "Users shall run management of change: request, screening, risk assessment, worker consultation, approval by risk level, pre-start checks (documents, training, legal register, emergency plan updated; in Ontario, a pre-start health and safety review under Reg. 851 s.7 where triggered), implementation and post-implementation review.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-19": {
+   "text": "The platform shall keep an OH&S opportunities register (opportunity, benefit, owner, action, status), linked to clause 6.1.2.3.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-20": {
+   "text": "The platform shall show the risk register as a heat map of current and residual risk by site and hazard type, and export the register as XLSX and PDF.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-RSK-21": {
+   "text": "Ontario workplace violence risk assessments shall be supported as an assessment type that must be reassessed as often as necessary, with results reported to the JHSC (OHSA s.32.0.3).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.12"
+  },
+  "FR-INS-01": {
+   "text": "Administrators shall build inspection templates (sections, items, answer types OK, deficient, not applicable, number, text, photo, signature; guidance; required items), versioned, linked to sites, areas, equipment types and clauses.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.13"
+  },
+  "FR-INS-02": {
+   "text": "The platform shall ship starter templates: general workplace, JHSC monthly, ladders, fall protection, first aid kit, eyewash, fire extinguisher, forklift pre-use, electrical, office and telework.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.13"
+  },
+  "FR-INS-03": {
+   "text": "Inspections shall be scheduled by template, site and area with a recurrence; due and overdue inspections appear on the inspector's inbox and the schedule.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.13"
+  },
+  "FR-INS-04": {
+   "text": "Inspectors shall complete an inspection on a phone: item results, findings, photos with annotations, time stamp, risk rating of each deficiency and the immediate correction taken; deficient items raise actions.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.13"
+  },
+  "FR-INS-05": {
+   "text": "An inspection shall follow scheduled, in progress, submitted, reviewed, actions open and closed, and be signed by the inspector and the reviewer.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.13"
+  },
+  "FR-INS-06": {
+   "text": "JHSC monthly inspections shall record the inspecting member, the part of the workplace inspected, and track that every part of the workplace is inspected at least once a year (OHSA s.9(23)–(28); the same rule applies to a health and safety representative under s.8(6)–(7)).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.13"
+  },
+  "FR-INS-07": {
+   "text": "Inspection completion rate, deficiencies by category and time to close shall be reported per site.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.13"
+  },
+  "FR-INS-08": {
+   "text": "Users shall keep an equipment register (item, type, site, serial, inspection and calibration intervals) whose due inspections and calibrations are scheduled and reminded (clause 9.1.1, COR element 7).",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.13"
+  },
+  "FR-INS-09": {
+   "text": "Inspections shall be fillable offline on a phone and synchronized later, showing what has not been synchronized.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.13"
+  },
+  "FR-INC-01": {
+   "text": "Any user shall report an incident, near miss or hazard from a phone in under two minutes (type, date and time, site and area, description, people involved, photos), optionally without their name for hazard reports.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-02": {
+   "text": "Incident types shall include first aid, medical aid, lost time, critical injury, fatality, occupational illness, near miss, dangerous occurrence, property damage, environmental, workplace violence and harassment; each incident records actual and potential severity.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-03": {
+   "text": "On classification the platform shall apply the Ontario reporting rules in section 6.3 and show what must be reported, to whom and by when, with a countdown: death or critical injury (immediate notice to an inspector, the JHSC or representative and the union; written report to a Director within 48 hours; scene preserved until an inspector permits), disabling injury or medical attention (written notice to the JHSC or representative and the union within 4 days), occupational illness (to a Director, the JHSC or representative and the union within 4 days), prescribed incidents under s.53 such as a fall of 3 m or more or an arrested fall (within 2 days, even without injury), an engineer's opinion where required (within 14 days), and WSIB Form 7 (received by WSIB within 3 business days of learning of the injury).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-04": {
+   "text": "The reporting rules shall be data (trigger conditions, recipients, deadline, content), editable by administrators, so a change in the law changes the rule, not the code.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-05": {
+   "text": "Investigations shall record the team (including a worker member of the JHSC or the representative where required), witness statements, a timeline, evidence, root cause analysis (the existing methods), causes and corrective actions through the CAPA flow (3.8).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-06": {
+   "text": "Injury details (body part, nature, mechanism, treatment, days lost, restricted days, return to work) shall be visible only to roles with the injury-data permission.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-07": {
+   "text": "The platform shall capture the WSIB Form 7 data set and its triggers (health care beyond first aid, time lost beyond the day of injury, reduced pay, modified work at regular pay for more than 7 calendar days), produce it as a printable summary for entry into WSIB's form, and record when it was submitted and when the worker received a copy [verify the worker copy rule].",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-08": {
+   "text": "Closing an incident shall require: investigation complete, causes recorded, actions raised or a reason none are needed, linked risk assessments reviewed (FR-RSK-15), and lessons learned communicated (toolbox talk, alert or acknowledgement).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-09": {
+   "text": "Work refusals (OHSA s.43) shall be recorded with the stages of the refusal, the people involved, the investigation and the outcome.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-11": {
+   "text": "Copies of the regulatory notices and reports, and the JHSC, representative and union copies, shall be stored on the incident and kept at least 3 years (O. Reg. 420/21 s.6); a scene-hold flag on a critical injury warns users not to disturb the scene until it is released.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-12": {
+   "text": "First aid treatments shall be logged (date, person, injury, treatment, first aider) and analysed as COR element 12 requires.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-INC-10": {
+   "text": "The reporter shall see the status of their report and the actions taken.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.14"
+  },
+  "FR-RMD-01": {
+   "text": "Every due date introduced by this document shall be a reminder anchor: action due, effectiveness check, document review, risk assessment review, legal evaluation, legislative change effective date, management review, inspection due, training expiry, certification audit, certification body finding deadlines, COR maintenance audit and submission deadlines, regulatory reporting deadlines, contractor certificate expiry, equipment inspection and calibration.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.15"
+  },
+  "FR-RMD-02": {
+   "text": "The platform shall ship a default rule set covering every anchor in FR-RMD-01 **(proposed defaults in section 9)**, editable by administrators.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.15"
+  },
+  "FR-RMD-03": {
+   "text": "Reminders shall be delivered both in-app and by email, and users can choose a daily digest instead of single emails.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.15"
+  },
+  "FR-RMD-04": {
+   "text": "Escalation rules shall notify the owner's manager or the site owner when an item is overdue by N days, and top management when overdue by M days.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.15"
+  },
+  "FR-RMD-05": {
+   "text": "Regulatory reporting deadlines (FR-INC-03) shall be reminded in hours, not days, and immediately on classification.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.15"
+  },
+  "FR-RMD-06": {
+   "text": "A compliance calendar shall show every upcoming dated obligation by month and site, and be subscribable as an iCalendar feed.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.15"
+  },
+  "FR-RMD-07": {
+   "text": "Administrators shall see which reminders were sent, to whom and when.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.15"
+  },
+  "FR-EVD-01": {
+   "text": "Any record (document, document version, audit, finding, gap item, risk assessment, legal evaluation, training record, inspection, incident, management review, consultation record, file) shall be linkable to one or more clauses of one or more standard versions, with an optional note.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.16"
+  },
+  "FR-EVD-02": {
+   "text": "Default mapping rules shall link records by type (for example management reviews → 9.3, incidents → 10.2, training records → 7.2, legal evaluations → 9.1.2, internal audits → 9.2, inspections → 9.1.1, risk assessments → 6.1.2); administrators can edit the rules.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.16"
+  },
+  "FR-EVD-03": {
+   "text": "The evidence binder shall show, per clause: the controlling documents, the records that prove it with their dates, the owner, the latest internal audit result and open nonconformities, and flag clauses with no evidence in the last 12 months (configurable).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.16"
+  },
+  "FR-EVD-04": {
+   "text": "Evidence linked to a clause shall show as candidate evidence for crosswalked clauses (FR-STD-04), so one record can serve ISO 45001 and COR 2020.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.16"
+  },
+  "FR-EVD-05": {
+   "text": "Users shall export an evidence pack by standard, clauses or COR elements, sites and date range, as a ZIP with an indexed PDF cover listing every item per clause.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.16"
+  },
+  "FR-EVD-06": {
+   "text": "The existing external share link shall share an evidence pack read-only, with expiry, watermarking and an access log.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.16"
+  },
+  "FR-EVD-07": {
+   "text": "Links shall be versioned: a link to a document version stays on that version; a link to the document follows the current approved version.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.16"
+  },
+  "FR-COR-01": {
+   "text": "The platform shall load COR 2020 as a standard (FR-STD-02): 14 elements, their sub-elements and questions, each question with points possible, scoring type (all or nothing, or partial), verification techniques (documentation, interview, observation, or two of them as split cells) and the legislated-question flag; 554 points in total.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-02": {
+   "text": "The COR programme record shall hold: WSIB account, registration date, senior management representative, trained internal auditors and their IHSA courses (COR Essentials, Basic Auditing Principles, COR Internal Auditor, Introduction to Hazard and Risk Management) with dates, certificate date (anniversary date), status (registered, initial internal audit submitted, under IHSA review, external audit, certified, pending, lost) and current cycle year.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-03": {
+   "text": "The platform shall build the COR calendar from the anniversary date: maintenance internal audit in years 2 and 3 submitted at least 60 days before the anniversary; letter of good standing expected; \"pending\" status if no letter 30 days after the anniversary; certification lost if no letter 90 days after; recertification external audit recommended 60 to 90 days before the anniversary in year 4; each with reminders and escalation (FR-RMD-01).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-04": {
+   "text": "Before the initial internal audit the platform shall check eligibility: the OH&S management system in place for at least 12 months, at least one trained full-time internal auditor, and the senior management representative trained.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-05": {
+   "text": "The audit engine (FR-AUD-11) shall run COR audits per question: documentation, interview and observation scores separately where the question splits them, auditor notes, and N/A entered as full score with a justification.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-06": {
+   "text": "The platform shall plan the COR interview sample from headcount using the IHSA interview ratio table (for example 1 to 10 employees: 2 managers or supervisors and 5 workers; over 200: 6 and 24) and the site observation sample from the number of active sites (for example 3 to 4 sites: at least 2; 9 to 30: at least one third), always adding the main office or shop.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-07": {
+   "text": "Interviews shall be recorded one by one (role, manager or worker, date, answers per question) without storing the interviewee's name in exported packs; interview questions score from the share of positive answers (at least 51% for all-or-nothing questions; at least 51% earns 1 point and at least 75% full marks for partial questions).",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-08": {
+   "text": "The platform shall score each element and the whole audit, and show pass or fail against the IHSA benchmarks: at least 80% overall, at least 65% on every element, and 100% on every legislated question; any failed legislated question is shown in red on the element and the summary.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-09": {
+   "text": "Every records-based question shall require evidence created in the 12 months before submission and at least three consecutive samples; the platform shows which questions lack enough samples.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-10": {
+   "text": "Evidence shall be tagged to COR question numbers (FR-EVD-01) and the auditor notes of each question list the cross-referenced documents by title and page, as the IHSA reviewer only considers cross-referenced evidence.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-11": {
+   "text": "A COR readiness board shall show, from live data and before any audit, the projected score per element and overall, failed or at-risk legislated questions, records missing or older than 12 months, overdue inspections, expired legislated training and corrective actions open over 30 days, by site.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-12": {
+   "text": "The readiness board shall list the actions that would add the most points (\"what moves the needle\"), ranked by points gained per item.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-13": {
+   "text": "The platform shall export a COR audit as an AuditSoft-ready package: scores and auditor notes per question in the tool's order, and the evidence files named and indexed by question number, for the internal auditor to enter in AuditSoft.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-14": {
+   "text": "Corrective action plans from IHSA reviews and failed maintenance audits shall be recorded with the IHSA deadline (for example deficiencies corrected within 90 days after the anniversary; external re-audit within 6 months) and tracked to closure through the action engine.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-15": {
+   "text": "The platform shall record IHSA spot checks and their corrective actions (due within 90 days).",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-16": {
+   "text": "The audit summary report shall be generated per IHSA's structure: organization description (employees, workplaces, interviews), significant positives, strengths and improvement areas per element, and a recommended corrective action plan.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-17": {
+   "text": "The platform shall crosswalk COR 2020 questions to ISO 45001 clauses (FR-STD-04), so a customer holding or pursuing both uses one evidence set, and shall support the IHSA ISO 45001 equivalency path by assembling the equivalency documents (certificate, latest certification body report covering Ontario operations).",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-COR-18": {
+   "text": "The platform shall record personnel changes of the senior management representative or the internal auditor and remind the user to train a replacement and notify IHSA.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.17"
+  },
+  "FR-OPS-01": {
+   "text": "Contractor management (COR element 4, ISO 8.1.4): prequalification questionnaire and criteria, approved contractor list, contractor hazard assessments, site orientation records, monitoring inspections and post-job evaluations, built on FR-ORG-07.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.18"
+  },
+  "FR-OPS-02": {
+   "text": "Company rules (COR element 5): a rulebook (general and site-specific) issued with acknowledgement, and a progressive discipline log showing consistent enforcement, including for managers, with restricted access.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.18"
+  },
+  "FR-OPS-03": {
+   "text": "PPE (COR element 6): a PPE requirement matrix by task and hazard, issue log per person, fit test records, and PPE inspections (legislated question 6.8) through the inspection module.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.18"
+  },
+  "FR-OPS-04": {
+   "text": "Preventive maintenance (COR element 7): equipment inventory (owned, leased, rented), maintenance schedules from manufacturer and legal requirements, work orders with corrective actions, maintainer qualifications, and out-of-service tagging of overdue or defective items, built on FR-INS-08.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.18"
+  },
+  "FR-OPS-05": {
+   "text": "Emergency preparedness (COR element 11, ISO 8.2): emergency response plans linked to the hazards they answer, roles and contacts, emergency equipment register with inspections (fire extinguishers monthly, first aid boxes quarterly, AED quarterly where required), first aider roster per shift with certificate validity, drills with debriefs and actions, and an annual plan review.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.18"
+  },
+  "FR-OPS-06": {
+   "text": "The annual all-employee OH&S meeting led by senior management (COR 8.2) shall be recorded with agenda, attendance, minutes and worker input.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.18"
+  },
+  "FR-OPS-07": {
+   "text": "The platform shall keep an OH&S objectives register (objective, measure, target, owner, plan, due date, progress) linked to clause 6.2 and COR element 14, with progress feeding management review.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.18"
+  },
+  "FR-WRK-01": {
+   "text": "The platform shall keep the JHSC (or health and safety representative) per workplace: members, worker or management side, certified members with certification and refresher dates, co-chairs, and the posted member list.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.19"
+  },
+  "FR-WRK-02": {
+   "text": "JHSC meetings shall be scheduled at least every 3 months (configurable), in person or virtual, with agenda, attendance, minutes approval and posting.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.19"
+  },
+  "FR-WRK-03": {
+   "text": "JHSC written recommendations shall be recorded and the employer's written response tracked against the 21-day deadline (OHSA s.9(20)–(21)), with the response and timetable stored.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.19"
+  },
+  "FR-WRK-04": {
+   "text": "Any record (policy, document, risk assessment, audit programme, MOC, objective, investigation, training needs) shall accept a consultation record: topic, ISO 45001 5.4 item, method (meeting, survey, toolbox talk, committee), participants with a non-managerial flag, input received and response.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.19"
+  },
+  "FR-WRK-05": {
+   "text": "The platform shall report the share of risk assessments, job hazard analyses, investigations and MOCs that record worker participation.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.19"
+  },
+  "FR-WRK-06": {
+   "text": "Workers shall make suggestions and raise concerns (named or anonymous) and see the response.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.19"
+  },
+  "FR-KPI-01": {
+   "text": "The platform shall compute lagging indicators per site and period: total recordable and lost time injury frequency with a stated hours base (default 200,000) **(proposed)**, severity rate, first aid cases, WSIB claims, fatalities.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.20"
+  },
+  "FR-KPI-02": {
+   "text": "The platform shall compute leading indicators: near misses reported, hazards reported and closed, inspections completed on time, training compliance, toolbox talks held, CAPA on time and effective, JHSC recommendations answered on time, audits completed against plan, drills completed, share of controls at higher levels of the hierarchy.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.20"
+  },
+  "FR-KPI-03": {
+   "text": "KPIs shall have targets linked to objectives (FR-OPS-07) and show 12-month trends and year-over-year comparison, as COR element 12 requires.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.20"
+  },
+  "FR-KPI-04": {
+   "text": "An OH&S dashboard shall show, per role: readiness (ISO 45001 and COR), overdue items, incidents, KPIs and upcoming obligations.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.20"
+  },
+  "FR-KPI-05": {
+   "text": "Every register shall export to XLSX and every report to PDF.",
+   "kind": "functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 3.20"
+  },
+  "FR-AI-01": {
+   "text": "The AI shall suggest the clauses and COR questions a record or uploaded document provides evidence for, with the passage it relied on; a person accepts or rejects each suggestion.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.21"
+  },
+  "FR-AI-02": {
+   "text": "A readiness scan shall read the customer's uploaded OH&S manual, procedures and records and draft a gap assessment (FR-GAP-01): per clause, documented and implemented findings with page citations, for a person to review.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.21"
+  },
+  "FR-AI-03": {
+   "text": "The AI shall draft the management review inputs (FR-MR-02) from the period's data, citing the records behind every statement.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.21"
+  },
+  "FR-AI-04": {
+   "text": "The AI shall suggest hazards and controls for a job hazard analysis step, ordered by the hierarchy of controls.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.21"
+  },
+  "FR-AI-05": {
+   "text": "The AI shall read an uploaded legal or contractual document and extract obligations with section citations as draft legal register rows.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.21"
+  },
+  "FR-AI-06": {
+   "text": "The AI shall summarize what changed between two document versions and draft acknowledgement quiz questions.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.21"
+  },
+  "FR-AI-07": {
+   "text": "The AI shall turn a spoken or typed incident account into a draft incident report and list missing required fields.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.21"
+  },
+  "FR-AI-08": {
+   "text": "The agent helper shall have procedure guides for every new module in this document.",
+   "kind": "functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 3.21"
+  },
+  "FR-FUT-01": {
+   "text": "When ISO 45001:2027 is published, it shall be loaded as a new version with a crosswalk from 2018 (FR-STD-05), and the transition report shall drive the customer's transition plan.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.22"
+  },
+  "FR-FUT-02": {
+   "text": "Return-to-work case management (case, restrictions, modified work, dates) linked to incidents.",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.22"
+  },
+  "FR-FUT-03": {
+   "text": "Psychosocial and well-being survey indices as hazard assessment inputs (ISO 45003).",
+   "kind": "functional",
+   "priority": "could",
+   "source": "docs/ohs-spec.md 3.22"
+  },
+  "NFR-SEC-01": {
+   "text": "Every new endpoint shall declare a permission with `@hasPermission`; new modules add their permission subjects and module labels in English, French and Arabic.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.1"
+  },
+  "NFR-SEC-02": {
+   "text": "Lists, details, exports and reminders shall return only records of teams the user holds the permission through.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.1"
+  },
+  "NFR-SEC-03": {
+   "text": "Injury and medical details, harassment investigation files and discipline records shall need a separate permission, be excluded from shared packs, and have their access logged.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.1"
+  },
+  "NFR-SEC-04": {
+   "text": "External share links shall expire (default 30 days, maximum 180), be revocable, be watermarked with the recipient, and log every access.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.1"
+  },
+  "NFR-SEC-05": {
+   "text": "Uploaded files shall be checked for type and size; executable content is refused.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.1"
+  },
+  "NFR-OBS-01": {
+   "text": "Every create, update, status change and delete on records in this document shall be recorded with actor, time and changed fields through the existing history module (`@TrackChanges`).",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.2"
+  },
+  "NFR-OBS-02": {
+   "text": "Approvals, acknowledgements, sign-offs and signatures shall store signer, time and the version signed, and cannot be edited.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.2"
+  },
+  "NFR-OBS-03": {
+   "text": "Deletes are soft; only an administrator purge removes data, and records under retention or legal hold cannot be purged.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.2"
+  },
+  "NFR-USE-01": {
+   "text": "Every new screen shall be translated into English, French and Arabic (right to left), and the locale check in the dashboard build passes.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.3"
+  },
+  "NFR-USE-02": {
+   "text": "Incident and hazard reports, inspections, field-level hazard assessments, toolbox talk sign-in and acknowledgements shall be usable on a 375 px wide phone screen.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.3"
+  },
+  "NFR-USE-03": {
+   "text": "Screens shall meet WCAG 2.1 AA for contrast, keyboard use and labels (AODA).",
+   "kind": "non-functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 4.3"
+  },
+  "NFR-USE-04": {
+   "text": "Dates shall be shown in the site's time zone (default America/Toronto) and deadlines counted in that time zone; business-day deadlines skip weekends and Ontario statutory holidays.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.3"
+  },
+  "NFR-PERF-01": {
+   "text": "Lists of up to 10,000 records shall load the first page in under 1.5 s at the 95th percentile.",
+   "kind": "non-functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 4.4"
+  },
+  "NFR-PERF-02": {
+   "text": "The readiness board and evidence binder shall compute in under 5 s for 50 sites, 2,000 people and 100,000 records.",
+   "kind": "non-functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 4.4"
+  },
+  "NFR-PERF-03": {
+   "text": "An evidence pack of up to 2 GB shall be generated in the background and the user notified when ready.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.4"
+  },
+  "NFR-PRV-01": {
+   "text": "Data and files shall be stored in Canada when the customer requires it **(proposed: required)**.",
+   "kind": "non-functional",
+   "priority": "should",
+   "source": "docs/ohs-spec.md 4.5"
+  },
+  "NFR-PRV-02": {
+   "text": "AI features shall be switchable off per installation; every AI call shall be logged (feature, user, time, model) and no customer data shall be used to train models.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.5"
+  },
+  "NFR-PRV-03": {
+   "text": "Personal health information shall be minimized: only the fields needed for reporting and investigation, with retention set per record type.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.5"
+  },
+  "NFR-MNT-01": {
+   "text": "New backend code shall have Jest unit tests beside it (`*.spec.ts`) and new dashboard components Vitest tests; `npm test` and `npm run test:unit` pass.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.6"
+  },
+  "NFR-MNT-02": {
+   "text": "Schema changes shall be TypeORM migrations with working `down` methods, created with the repository's migration scripts.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.6"
+  },
+  "NFR-MNT-03": {
+   "text": "Standards, COR questions, reporting rules, legal packs, templates and default reminder rules shall be data loaded by seed migrations or imports, not code branches.",
+   "kind": "non-functional",
+   "priority": "must",
+   "source": "docs/ohs-spec.md 4.6"
+  }
+ },
+ "work_items": [
+  {
+   "id": "WI-2001",
+   "title": "Port the 4es risk assessment and hazard module to fourss models and database",
+   "epic": "E01",
+   "phase": 0,
+   "priority": "must",
+   "estimate_days": 8,
+   "depends_on": [],
+   "context": {
+    "short_name": "risk assessment port",
+    "why": "Hazard identification and risk assessment (ISO 45001 6.1.2, COR element 2) is the heart of an OH&S system and fourss has none. 4es already has a working module; porting it is faster and safer than rewriting, and later items (hierarchy of controls, JHA, MOC, review triggers) extend it.",
+    "provides": "Backend modules web_backend/src/risk and web_backend/src/hazard (entities, migrations, services, controllers, errors, permissions, reminder source, notifications), immediate actions that accept a risk parent, and dashboard screens under /plan/risk-management and /plan/hazards in en, fr and ar.",
+    "builds_on": [],
+    "needed_by": [],
+    "terms": [
+     "Matrix",
+     "Risk score",
+     "Initial risk",
+     "Residual risk",
+     "Hazard"
+    ]
+   },
+   "description": "Port the risk assessment feature of the legacy 4es application (backend /Users/alifawaz/Documents/ali/umb_apps/4es_backend/src/risk and src/hazard, dashboard /Users/alifawaz/Documents/ali/umb_apps/4es_dashboard/src/components/risks and components/hazards) into fourss so it runs on fourss's own models, conventions and MySQL schema. 4es is multi-tenant (client_id), scopes by an organization-unit tree and requires a QMS process on every assessment; fourss has one organization per deployment, flat teams, and no processes or sites. The port keeps the feature set (matrices of factors and scales with weights, risk levels with colour bands, action threshold and review period; activities; risk types; risk assessments; risks with causes, effects, initial and residual scores; actions with evidence, comments and verification; hazards and hazard types linked to assessments) and fixes the known 4es defects listed in the decisions. The 4es repositories are read only. Spec: docs/ohs-spec.md section 3.12.",
+   "goal": "A user with the right permissions creates a matrix (or uses the seeded 5 x 5), creates a risk assessment for their team, adds risks, scores initial and residual risk with the score computed by the API, raises and verifies actions, links hazards, and sees the next review date; everything is translated and recorded in history.",
+   "scope": {
+    "in": [
+     "Backend module web_backend/src/risk: entities RiskFactor and RiskFactorScale, RiskRange, RiskSetting (matrix) with RiskSettingFactorScale (weight) and RiskSettingTeam, RiskRangeScale (band min and max), RiskActivity with RiskActivityTeam, RiskType, RiskAssessment, Risk, Rpn (score record), all per the decisions",
+     "Backend module web_backend/src/hazard: Hazard, HazardType, HazardRiskAssessmentLink, with link sync from both the hazard and the assessment side",
+     "Endpoints equivalent to 4es under /risks (settings, factors, ranges, types, activities, assessments, assessments/:id/risks, risks/:riskId/rpn, risks/:riskId/status, risks/:riskId/immediate-actions with status, evidence and comments) and /hazards (types and hazards), with class-validator DTOs on every body including the score endpoint",
+     "Server-side score calculation and band lookup; list and detail responses include the risk level (title, colour) and whether the score is at or above the matrix threshold",
+     "Immediate actions: nullable risk_id on immediate_actions and a 'risk' parent in ImmediateActionCommonService and the immediate action DTO types, so risk actions reuse fourss evidence, comments, verification, history and My tasks; non-conformity actions unchanged",
+     "next_review_date on risk assessments and a ReminderSource 'risk_assessment' (anchor next_review_date; recipients team and creator; statuses open) registered with the reminder service",
+     "Permissions in web_backend/src/permissions/permissions.ts and module labels in web_backend/src/i18n/{en,fr,ar}/module-labels.json; notification info for service_tag 'risk' registered in SERVICE_MAP; @TrackChanges on matrix, assessment, risk and hazard entities",
+     "Catalogued error codes in risk.errors.ts and hazard.errors.ts with matching dashboard keys errors.risk.* and errors.hazard.*",
+     "Migrations: create the tables, alter immediate_actions, and seed the default 5 x 5 matrix (factors, scales, ranges, bands, threshold)",
+     "Dashboard: web_dashboard/src/components/risks and components/hazards ported to fourss conventions (routes.ts, endpoints.ts, Can.vue, vee-validate forms): assessment list (standalone page with search and filters by activity, team and risk type), assessment form, assessment detail with risks table and initial and residual level chips, risk form, risk detail with score dialog showing the per-factor breakdown and formula, status toggle and actions tab, settings page with tabs factors and ranges, matrices, activities, risk types; hazard list, form and detail with linked assessments; navigation entries in HomeView.vue",
+     "Replace the leftover risk and hazard types in web_dashboard/src/util/interfaces.ts with the ported ones",
+     "All new UI strings in web_dashboard/src/locales/en.json, fr.json and ar.json (port the 4es risks.* keys and translate the hard-coded English ones)",
+     "Jest specs beside the backend code and Vitest specs for the score dialog and matrix builder"
+    ],
+    "out": [
+     "Migrating 4es data (spec section 9, Q10)",
+     "Links to processes, sites, issues, interested parties, universal (long-term) controls and performance indicators, which fourss does not have; sites come with FR-ORG-01",
+     "4es dashboard widgets, SQL reports, management review data feed and AI agent draft tools for risks",
+     "Hierarchy-of-controls tagging, inherent/current/residual triple scoring, worker participation fields, approval workflow and revisions (FR-RSK-11 to FR-RSK-14, later items)",
+     "Job hazard analysis, field-level hazard assessment, management of change, opportunities register, heat map and exports (FR-RSK-16 to FR-RSK-20)",
+     "A default enabled reminder rule for risk reviews (FR-RMD-02)"
+    ]
+   },
+   "deliverables": [
+    "web_backend/src/risk/ (module, controller, service, dtos.ts, risk.errors.ts, entities/, score.ts pure score and band functions, risk-assessment.source.ts reminder source)",
+    "web_backend/src/hazard/ (module, controller, service, dtos.ts, hazard.errors.ts, entities/)",
+    "web_backend/src/migrations/<timestamp>-risk-management.ts and <timestamp>-risk-default-matrix.ts",
+    "Changes to web_backend/src/common/immediate-action.entity.ts, immediate-action-common.service.ts, immediate-action.dto.ts, permissions/permissions.ts, notification SERVICE_MAP, reminders module registration, app.module.ts, i18n module labels",
+    "web_dashboard/src/components/risks/ and components/hazards/ (routes.ts, endpoints.ts, views and dialogs), router and HomeView navigation entries, interfaces.ts types, locales en/fr/ar",
+    "*.spec.ts tests (backend Jest, dashboard Vitest)",
+    "docs/verification/WI-2001.md (manual checks with screenshots)",
+    ".cursor/skills/fourss/SKILL.md created or updated"
+   ],
+   "persists_entities": [
+    "risk_factors",
+    "risk_factor_scales",
+    "risk_ranges",
+    "risk_settings",
+    "risk_setting_factor_scales",
+    "risk_setting_teams",
+    "risk_range_scales",
+    "risk_activities",
+    "risk_activity_teams",
+    "risk_types",
+    "risk_assessments",
+    "risks",
+    "rpns",
+    "hazards",
+    "hazard_types",
+    "hazard_risk_assessment_links",
+    "immediate_actions.risk_id"
+   ],
+   "acceptance_criteria": [
+    {
+     "id": "AC-1",
+     "criterion": "Given a database at the current fourss schema, when the new migrations run and are then reverted, then every table in persists_entities is created with the columns in the decisions (uuid ids, bigint timestamps, deleted flag, snake_case), immediate_actions gains risk_id, and the revert restores the previous schema.",
+     "verification": "manual: migration:run then migration:revert against a local MySQL 8.4, commands and output recorded in docs/verification/WI-2001.md",
+     "threshold": "both commands exit 0; SHOW CREATE TABLE output listed for each table",
+     "covers": [
+      "NFR-MNT-02"
+     ]
+    },
+    {
+     "id": "AC-2",
+     "criterion": "Given a matrix with factors Likelihood (weight 1) and Severity (weight 1.5) and one chosen scale per factor (values 4 and 3), when PUT /risks/assessments/:id/risks/:riskId/rpn is called with type initial and the two scale ids, then the stored score is 4 x 1 x 3 x 1.5 = 18.00 and any score sent by the client is ignored.",
+     "verification": "unit: web_backend/src/risk/score.spec.ts and risk.service.spec.ts",
+     "threshold": "100% of score cases in the spec table pass (at least 2-, 3- and 4-factor matrices, weights 1 and fractional)",
+     "covers": [
+      "FR-RSK-04"
+     ]
+    },
+    {
+     "id": "AC-3",
+     "criterion": "Given a score request that omits a factor, names a scale of a factor outside the matrix, or names two scales of the same factor, when it is sent, then it is refused with a catalogued RISK error code and nothing is stored.",
+     "verification": "unit: risk.service.spec.ts",
+     "threshold": "3 of 3 invalid cases refused with distinct error codes",
+     "covers": [
+      "FR-RSK-04"
+     ]
+    },
+    {
+     "id": "AC-4",
+     "criterion": "Given a matrix used by a non-deleted assessment, when a user updates or deletes it, or deletes a factor, scale or range it uses, then the request is refused with a catalogued error; an unused matrix can be updated and deleted.",
+     "verification": "unit: risk.service.spec.ts",
+     "threshold": "all lock cases refused; unused-matrix update and delete succeed",
+     "covers": [
+      "FR-RSK-01"
+     ]
+    },
+    {
+     "id": "AC-5",
+     "criterion": "Given a matrix with bands and a threshold of 10, when a risk has an initial score of 10, then the assessment detail and risk detail responses return the band title and colour for the score and aboveThreshold true, and the dashboard score dialog shows the per-factor breakdown, the formula and the threshold warning.",
+     "verification": "unit: risk.service.spec.ts (band lookup at band edges) and web_dashboard Vitest spec for the score dialog",
+     "threshold": "band lookup correct at every band minimum and maximum; dialog spec passes",
+     "covers": [
+      "FR-RSK-05"
+     ]
+    },
+    {
+     "id": "AC-6",
+     "criterion": "Given a fresh database, when migrations run, then a matrix '5 x 5 Likelihood x Severity' exists with Likelihood and Severity scales 1 to 5 (named levels), weights 1, bands Low 1-4, Medium 5-9, High 10-16, Critical 17-25 with the colours in the decisions, threshold 10 and review period yearly, available to every team.",
+     "verification": "unit: migration seed spec reading the seed data module",
+     "threshold": "seed matches the decision exactly",
+     "covers": [
+      "FR-RSK-02"
+     ]
+    },
+    {
+     "id": "AC-7",
+     "criterion": "Given user A holding risk_assessments read through team T1 only, when A lists assessments or opens one owned by team T2, then the list excludes T2's assessments and the detail answers not found; a user with the permission through both teams sees both.",
+     "verification": "unit: risk.service.spec.ts with repository or query builder mocks",
+     "threshold": "0 records outside the user's teams returned",
+     "covers": [
+      "NFR-SEC-02",
+      "FR-RSK-03"
+     ]
+    },
+    {
+     "id": "AC-8",
+     "criterion": "Given the risk and hazard controllers, when a test reads their route metadata, then every route declares a permission subject from the new permission set, and the permission tree served by GET /permissions includes risk_management with its submodules and hazards.",
+     "verification": "unit: risk.controller.spec.ts and hazard.controller.spec.ts metadata scan",
+     "threshold": "100% of routes declare a permission",
+     "covers": [
+      "NFR-SEC-01"
+     ]
+    },
+    {
+     "id": "AC-9",
+     "criterion": "Given a risk, when an action is created for it, moved to ready for verification and verified by its creator, then it appears in GET /users/myTasks for the assignee and then the verifier, its history is recorded, and the existing non-conformity immediate action specs still pass unchanged.",
+     "verification": "unit: immediate-action-common.service.spec.ts (new risk cases) plus the existing non-conformity specs",
+     "threshold": "new risk cases pass; 0 existing specs changed or failing",
+     "covers": [
+      "FR-ACT-02",
+      "FR-RSK-06"
+     ]
+    },
+    {
+     "id": "AC-10",
+     "criterion": "Given a risk marked monitored, when a score update is sent, then it is refused with a catalogued error until the risk is reopened; reopening and marking monitored are recorded in history.",
+     "verification": "unit: risk.service.spec.ts",
+     "threshold": "refused while monitored; accepted after reopen",
+     "covers": [
+      "FR-RSK-07"
+     ]
+    },
+    {
+     "id": "AC-11",
+     "criterion": "Given a hazard linked to assessments A and B, when the hazard is saved with only A, or assessment B is saved without the hazard, or assessment A is deleted, then the links are exactly the expected set in each case.",
+     "verification": "unit: hazard.service.spec.ts and risk.service.spec.ts",
+     "threshold": "3 of 3 link-sync cases correct",
+     "covers": [
+      "FR-RSK-08"
+     ]
+    },
+    {
+     "id": "AC-12",
+     "criterion": "Given an assessment dated 2027-01-15 on a matrix with a quarterly review period, when it is saved, then next_review_date is 2027-04-15; changing the date or matrix recomputes it; the reminder catalog lists the risk_assessment source with anchor next_review_date; a rule of 14 days before finds the assessment on 2027-04-01 only.",
+     "verification": "unit: risk.service.spec.ts and reminders/sources/risk-assessment.source.spec.ts",
+     "threshold": "all date cases pass (monthly, quarterly, yearly, month-end dates)",
+     "covers": [
+      "FR-RSK-09"
+     ]
+    },
+    {
+     "id": "AC-13",
+     "criterion": "Given matrix, assessment, risk and hazard changes made through the API, when history is read with GET /histories/:entityType/:entityId, then each change is listed with user and changed fields; and creating an assessment, a risk and an action produces notifications to the owning team members and to the action assignee through service_tag risk.",
+     "verification": "unit: risk.service.spec.ts getNotificationInfo cases and entity metadata checks for @TrackChanges",
+     "threshold": "history decorators present on the 4 entities; notification recipients correct in every case",
+     "covers": [
+      "FR-RSK-10",
+      "NFR-OBS-01"
+     ]
+    },
+    {
+     "id": "AC-14",
+     "criterion": "Given the dashboard, when npm run build runs in web_dashboard, then the locale check passes with every new key present in en, fr and ar, and vue-tsc reports no errors.",
+     "verification": "integration: npm run build in web_dashboard",
+     "threshold": "exit code 0",
+     "covers": [
+      "NFR-USE-01"
+     ]
+    },
+    {
+     "id": "AC-15",
+     "criterion": "Given a running stack, when a tester follows the walk-through (create factor and range, build a matrix, create an activity and risk type, create an assessment for a team, add a risk with causes and effects, score initial and residual risk, add and verify an action with evidence, link a hazard, switch to Arabic and check right-to-left layout), then each step works and is captured with a screenshot.",
+     "verification": "manual: docs/verification/WI-2001.md checklist with screenshots",
+     "threshold": "every step ticked by a person",
+     "covers": [
+      "FR-RSK-01",
+      "FR-RSK-03",
+      "FR-RSK-05",
+      "FR-RSK-06",
+      "FR-RSK-08",
+      "NFR-USE-01"
+     ]
+    },
+    {
+     "id": "AC-16",
+     "criterion": "Given the repository, when npm test (web_backend) and npm run test:unit (web_dashboard) run, then all tests pass and line coverage of the new files under web_backend/src/risk and web_backend/src/hazard is at least 80%.",
+     "verification": "unit: npm test, npm run test:cov, npm run test:unit",
+     "threshold": "0 failures; >= 80% line coverage on the new backend files",
+     "covers": [
+      "NFR-MNT-01"
+     ]
+    }
+   ],
+   "done_looks_like": [
+    "Risk management and Hazards appear in the fourss navigation for users with permission, and the seeded 5 x 5 matrix is ready to use",
+    "Scores come from the API, never from the browser",
+    "Non-conformity actions behave exactly as before"
+   ],
+   "human_checks": [
+    "A person runs the docs/verification/WI-2001.md walk-through and signs it",
+    "The customer confirms or changes the default matrix bands and threshold (spec section 9, Q5)"
+   ],
+   "definition_of_done": [],
+   "decisions": [
+    "D1 Tenancy: fourss has one organization per deployment. Drop 4es client_id and ClientBaseEntity; name uniqueness (case-insensitive) is across the database among non-deleted rows.",
+    "D2 Scoping: 4es organization units become fourss teams. Matrices and activities link to teams through risk_setting_teams and risk_activity_teams; a matrix or activity with no team is available to every team. Teams are flat, so drop include_children. Each risk assessment has a required owning team_id (replacing the 4es process); access uses request.user.teamIds for the permission.",
+    "D3 Dropped relations: process, site, issue, interested party, universal controls, performance indicators, dashboards and reports, management review data and AI draft tools are not ported. Do not port the dead operational_controls table.",
+    "D4 Schema conventions: uuid primary keys (varchar 36), bigint epoch-millisecond created_at and updated_at, boolean deleted for soft delete, snake_case column names (for example initial_rpn_id, residual_rpn_id, scale_name). Table names: risk_factors, risk_factor_scales, risk_ranges, risk_range_scales, risk_settings, risk_setting_factor_scales, risk_setting_teams, risk_activities, risk_activity_teams, risk_types, risk_assessments, risks, rpns, hazards, hazard_types, hazard_risk_assessment_links.",
+    "D5 Score: the API computes score = product over the matrix factors of (chosen scale value x factor weight), rounded to 2 decimals and stored as decimal(12,2) on rpns with the chosen scale ids. The request is {type: 'initial' | 'residual', scaleIds: uuid[]} with exactly one scale per matrix factor. The matrix maximum uses the same formula with each factor's highest scale, so bands and scores are on one scale. The UI labels are Initial risk and Residual risk (4es pre and post).",
+    "D6 Bands: risk_range_scales min and max are decimal(12,2); the API refuses overlapping bands or min greater than max; the level of a score is the band with min <= score <= max.",
+    "D7 Locks: a matrix used by a non-deleted assessment cannot be updated or deleted; a factor, scale or range used by a matrix cannot be deleted or removed. To change a used matrix, users create a new one.",
+    "D8 Actions: add nullable risk_id (FK, ON DELETE CASCADE) to immediate_actions and widen ParentEntityConfig.relationField and parentType to 'nc' | 'risk' in web_backend/src/common/immediate-action-common.service.ts; keep one table and one service; non-conformity behaviour must not change.",
+    "D9 Review: risk_assessments.next_review_date = assessment_date plus the matrix review period (monthly 1, quarterly 3, yearly 12 calendar months, clamped to the month end), recomputed on every save. Register a ReminderSource with key risk_assessment (web_backend/src/reminders/sources/); no default rule is seeded.",
+    "D10 Permissions: keep the 4es subject names, which the fourss dashboard already references: parent risk_management with submodules risk_assessments, risks (actions create, read, update, delete, assign_rpn), risk_settings, risk_operational_controls (labelled Action items), risk_activities, risk_factors, risk_ranges, risk_types; and hazards with submodule hazard_types. The add-assessment button checks risk_assessments:create (4es wrongly checked risks:create).",
+    "D11 Routes: backend base paths /risks and /hazards as in 4es. Dashboard routes /plan/risk-management (assessment list), /plan/risk-management/assessments/:id, /plan/risk-management/assessments/:id/risks/:riskId, /plan/risk-management/settings, /plan/hazards and /plan/hazards/:id, each with meta subject, actions and purpose for the agent helper.",
+    "D12 Defects fixed in the port: class-validator DTOs on every body including the score endpoint; the duplicate risk name check ignores deleted risks; RiskDto has no preRpn or postRpn; the dashboard has no sourceType column; hard-coded English strings move to locale keys.",
+    "D13 Errors: catalogued codes RISK_001 upwards and HAZARD_001 upwards through catalogHttpError, with dashboard keys errors.risk.* and errors.hazard.* in en, fr and ar.",
+    "D14 Default matrix seeded by migration: '5 x 5 Likelihood x Severity'; Likelihood 1 Rare, 2 Unlikely, 3 Possible, 4 Likely, 5 Almost certain; Severity 1 Negligible (first aid), 2 Minor (medical aid), 3 Moderate (lost time), 4 Major (critical injury), 5 Catastrophic (fatality); weights 1; bands Low 1-4 #22c55e, Medium 5-9 #eab308, High 10-16 #f97316, Critical 17-25 #dc2626; threshold 10; review yearly; no teams (available to all).",
+    "D15 Files: action evidence uses the existing fourss local file service through ImmediateActionCommonService; 4es S3 code is not ported.",
+    "D16 The 4es repositories are read only; nothing is written there."
+   ],
+   "metrics": [],
+   "requirements": [
+    "FR-RSK-01",
+    "FR-RSK-02",
+    "FR-RSK-03",
+    "FR-RSK-04",
+    "FR-RSK-05",
+    "FR-RSK-06",
+    "FR-RSK-07",
+    "FR-RSK-08",
+    "FR-RSK-09",
+    "FR-RSK-10",
+    "FR-ACT-02",
+    "NFR-SEC-01",
+    "NFR-SEC-02",
+    "NFR-OBS-01",
+    "NFR-USE-01",
+    "NFR-MNT-01",
+    "NFR-MNT-02"
+   ]
+  }
+ ]
+}
