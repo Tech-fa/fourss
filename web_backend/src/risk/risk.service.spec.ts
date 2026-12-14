@@ -244,6 +244,33 @@ describe('RiskService team scoping (AC-7)', () => {
       { teamIds: [1, 3] },
     );
   });
+
+  it('scopes list by organizationUnit query alias (team)', async () => {
+    const getMany = jest.fn(async () => []);
+    const getCount = jest.fn(async () => 0);
+    const andWhere = jest.fn(() => qb);
+    const qb: any = {
+      leftJoinAndSelect: () => qb,
+      where: () => qb,
+      andWhere,
+      orderBy: () => qb,
+      skip: () => qb,
+      take: () => qb,
+      getMany,
+      getCount,
+    };
+    const { service, riskAssessmentRepository } = buildService({
+      riskAssessmentRepository: { createQueryBuilder: jest.fn(() => qb) },
+    });
+    await service.findAllRiskAssessments(
+      { id: 'u1', teamIds: [1, 3] } as any,
+      { page: 1, perPage: 10 },
+      { organizationUnit: 2 },
+    );
+    expect(andWhere).toHaveBeenCalledWith('a.team_id = :teamId', {
+      teamId: 2,
+    });
+  });
 });
 
 describe('RiskService matrix locks (AC-4)', () => {
