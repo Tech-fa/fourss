@@ -18,7 +18,7 @@ import {
     helperInstructions
 } from './confirmation'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 
 describe('agent helper confirmation', () => {
     it('keeps the Fourss confirmation rules', () => {
@@ -35,7 +35,7 @@ describe('agent helper confirmation', () => {
         expect(instructions).toContain('localStorage')
         expect(instructions).not.toContain('then submit_form')
 
-        const server = readFileSync(resolve(root, 'fourss/web_backend/src/agent-helper/instructions.ts'), 'utf8')
+        const server = readFileSync(resolve(root, 'web_backend/src/agent-helper/instructions.ts'), 'utf8')
         expect(server).toContain(PLATFORM_CONTEXT)
         expect(server).toContain(TASK_GUIDE_RULE)
         expect(server).toContain(LEAVE_CONFIRMATION_TO_THE_USER)
@@ -64,17 +64,17 @@ describe('agent helper confirmation', () => {
         expect(handoff).not.toContain(INTEGRATIONS_GUIDE)
 
         const serverGuide = readFileSync(
-            resolve(root, 'fourss/web_backend/src/agent-helper/audit-program.ts'),
+            resolve(root, 'web_backend/src/agent-helper/audit-program.ts'),
             'utf8'
         )
         expect(serverGuide).toContain(AUDIT_PROGRAM_GUIDE)
         const serverNonConformity = readFileSync(
-            resolve(root, 'fourss/web_backend/src/agent-helper/non-conformity.ts'),
+            resolve(root, 'web_backend/src/agent-helper/non-conformity.ts'),
             'utf8'
         )
         expect(serverNonConformity).toContain(NON_CONFORMITY_GUIDE)
         const serverIntegrations = readFileSync(
-            resolve(root, 'fourss/web_backend/src/agent-helper/integrations.ts'),
+            resolve(root, 'web_backend/src/agent-helper/integrations.ts'),
             'utf8'
         )
         expect(serverIntegrations).toContain(INTEGRATIONS_GUIDE)

@@ -12,7 +12,7 @@ export const SUBMIT_FORM_REFUSAL =
     'Do not call this. The user approves the change by clicking the confirmation button.'
 
 export const HELPER_OFF_MESSAGE =
-    'Turn on the agent helper in the dashboard and leave that tab open.'
+    'Open the Fourss dashboard in a browser tab and sign in. The agent helper stays on while that tab is open.'
 
 export const HELPER_TOOL_ORDER =
     'Call list_pages, then navigate, then describe_page, then set_fields.'
@@ -33,7 +33,7 @@ export function helperInstructions(): string {
         PLATFORM_CONTEXT,
         TASK_GUIDE_RULE,
         DOCUMENT_EDITOR_RULE,
-        'These tools control the dashboard tab that has the agent helper turned on.',
+        'These tools control the open Fourss dashboard tab.',
         HELPER_TOOL_ORDER,
         'Paths that contain :name need a real id from the open page.',
         'To call the API, call api_access. It tells you the OpenAPI document for this app and gives you the authorization token from this browser localStorage. Look up the operation in that document, then call the API with that token.',

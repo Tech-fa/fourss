@@ -38,7 +38,7 @@ function hang(signal?: AbortSignal) {
 describe('agent helper client', () => {
     afterEach(async () => {
         delete window.__buhoHost
-        await setAgentHelperEnabled(false)
+        endAgentHelperSession()
         sessionStorage.clear()
         localStorage.removeItem('auth')
         localStorage.removeItem('fourss.agentHelper.mcp')
@@ -50,15 +50,22 @@ describe('agent helper client', () => {
         document.body.innerHTML = ''
     })
 
-    it('leaves the helper off in a regular browser', async () => {
-        const fetchMock = vi.fn()
+    it('connects automatically in a regular browser when signed in', async () => {
+        localStorage.setItem('auth', JSON.stringify({ token: 'Bearer browser-token' }))
+        const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+            const url = String(input)
+            if (url.includes('/session')) {
+                return Promise.resolve(jsonResponse({ token: 'secret' }))
+            }
+            if (url.includes('/wait')) return hang(init?.signal ?? undefined)
+            return Promise.resolve(jsonResponse({ ok: true }))
+        })
         vi.stubGlobal('fetch', fetchMock)
 
         bootAgentHelper({ push: async () => undefined })
-        await Promise.resolve()
 
-        expect(fetchMock).not.toHaveBeenCalled()
-        expect(agentHelperState().status).toBe('off')
+        await vi.waitFor(() => expect(agentHelperState().status).toBe('connected'))
+        expect(agentHelperState().mcpUrl).toContain('token=secret')
     })
 
     it('turns the helper on inside Buho and keeps it on', async () => {
@@ -77,7 +84,6 @@ describe('agent helper client', () => {
         bootAgentHelper({ push: async () => undefined })
 
         await vi.waitFor(() => expect(agentHelperState().status).toBe('connected'))
-        expect(sessionStorage.getItem('fourss.agentHelper')).toBeNull()
         expect(window.__buhoOffer?.mcp?.url).toContain('token=secret')
 
         await setAgentHelperEnabled(false)
@@ -112,6 +118,30 @@ describe('agent helper client', () => {
         await vi.waitFor(() => expect(agentHelperState().status).toBe('connected'))
     })
 
+    it('connects in a regular browser after sign-in', async () => {
+        let signedIn = false
+        vi.stubGlobal(
+            'fetch',
+            vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+                const url = String(input)
+                if (url.includes('/session')) {
+                    return Promise.resolve(signedIn ? jsonResponse({ token: 'secret' }) : jsonResponse({ error: 'no' }, 401))
+                }
+                if (url.includes('/wait')) return hang(init?.signal ?? undefined)
+                return Promise.resolve(jsonResponse({ ok: true }))
+            })
+        )
+
+        bootAgentHelper({ push: async () => undefined })
+        await vi.waitFor(() => expect(agentHelperState().status).toBe('unavailable'))
+
+        signedIn = true
+        localStorage.setItem('auth', JSON.stringify({ token: 'Bearer browser-token' }))
+        agentHelperAuthChanged()
+
+        await vi.waitFor(() => expect(agentHelperState().status).toBe('connected'))
+    })
+
     it('keeps the Fourss tools connected when a wait fails inside Buho', async () => {
         window.__buhoHost = true
         localStorage.setItem('auth', JSON.stringify({ token: 'Bearer browser-token' }))
@@ -137,8 +167,7 @@ describe('agent helper client', () => {
         expect(window.__buhoOffer?.mcp?.url).toContain('token=secret')
     })
 
-    it('restores a turned-on helper after reload', async () => {
-        sessionStorage.setItem('fourss.agentHelper', 'on')
+    it('restores the helper after reload', async () => {
         localStorage.setItem('auth', JSON.stringify({ token: 'Bearer browser-token' }))
         const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
             const url = String(input)
@@ -165,15 +194,9 @@ describe('agent helper client', () => {
         expect(window.__buhoOffer).toEqual({
             mcp: { name: 'fourss', url: 'https://api.example.com/__agent-helper/mcp?token=secret' }
         })
-
-        await setAgentHelperEnabled(true)
-        expect(window.__buhoOffer).toEqual({
-            mcp: { name: 'fourss', url: 'https://api.example.com/__agent-helper/mcp?token=secret' }
-        })
     })
 
     it('reuses the token saved for this login', async () => {
-        sessionStorage.setItem('fourss.agentHelper', 'on')
         localStorage.setItem(
             'auth',
             JSON.stringify({ token: 'Bearer browser-token', userDetails: { id: 'user-1' } })
@@ -210,7 +233,6 @@ describe('agent helper client', () => {
     })
 
     it('does not send a token saved for a different login', async () => {
-        sessionStorage.setItem('fourss.agentHelper', 'on')
         localStorage.setItem(
             'auth',
             JSON.stringify({ token: 'Bearer browser-token', userDetails: { id: 'user-2' } })
@@ -265,6 +287,7 @@ describe('agent helper client', () => {
     })
 
     it('fills the open page and refuses to confirm it', async () => {
+        localStorage.setItem('auth', JSON.stringify({ token: 'Bearer browser-token' }))
         document.body.innerHTML = '<button type="button">Save</button>'
         let clicked = false
         document.querySelector('button')?.addEventListener('click', () => {
@@ -320,7 +343,6 @@ describe('agent helper client', () => {
         )
 
         bootAgentHelper({ push: async () => undefined })
-        await setAgentHelperEnabled(true)
 
         await vi.waitFor(() => expect(results).toHaveLength(2))
         expect(results[0]).toMatchObject({ ok: false, error: SUBMIT_FORM_REFUSAL })
@@ -345,19 +367,18 @@ describe('agent helper client', () => {
         if (answer.ok) expect(answer.result).not.toHaveProperty('navigateTo')
     })
 
-    it('turns the switch off when the dev server has no helper', async () => {
+    it('reports unavailable when the dev server has no helper', async () => {
+        localStorage.setItem('auth', JSON.stringify({ token: 'Bearer browser-token' }))
         vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ error: 'missing' }, 404)))
         bootAgentHelper({ push: async () => undefined })
 
-        await setAgentHelperEnabled(true)
-
+        await vi.waitFor(() => expect(agentHelperState().status).toBe('unavailable'))
         expect(agentHelperState().enabled).toBe(false)
-        expect(agentHelperState().status).toBe('unavailable')
-        expect(agentHelperState().message).toContain('Turn it on to try again')
-        expect(sessionStorage.getItem('fourss.agentHelper')).toBeNull()
+        expect(agentHelperState().message).toBe(HELPER_UNAVAILABLE)
     })
 
-    it('stops driving the tab when the page closes', async () => {
+    it('stops driving the tab when the page closes and reconnects from the back-forward cache', async () => {
+        localStorage.setItem('auth', JSON.stringify({ token: 'Bearer browser-token' }))
         const calls: string[] = []
         let waits = 0
         vi.stubGlobal(
@@ -383,7 +404,6 @@ describe('agent helper client', () => {
             })
         )
         bootAgentHelper({ push: async () => undefined })
-        await setAgentHelperEnabled(true)
         await vi.waitFor(() => expect(waits).toBeGreaterThan(1))
 
         window.dispatchEvent(new Event('pagehide'))
@@ -391,9 +411,10 @@ describe('agent helper client', () => {
         await vi.waitFor(() => expect(calls.some((url) => url.includes('/release'))).toBe(true))
         expect(agentHelperState().status).toBe('off')
         expect(window.__buhoOffer).toBeUndefined()
-        expect(sessionStorage.getItem('fourss.agentHelper')).toBe('on')
 
         window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
         await vi.waitFor(() => expect(agentHelperState().status).toBe('connected'))
     })
 })
+
+const HELPER_UNAVAILABLE = 'Could not reach the agent helper.'
