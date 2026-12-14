@@ -1,42 +1,63 @@
 ---
 name: fourss
-description: What Fourss is, how it is built, and the rules that must not be broken. Use before changing code in this repository.
+description: Fourss OH&S (ISO 45001 / COR) document and audit platform. Nest API, Vue dashboard, MySQL migrations. Read before changing code.
 ---
 
 # Fourss
 
-Living project memory for the Fourss OH&S / document-and-audit stack. Update this file on every ticket branch before reporting.
+Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashboard (`web_dashboard`, en/fr/ar). One organization per deployment; permissions scope data through flat **teams** (`request.user.teamIds`).
 
-## What the project is
+## Layout
 
-Nest 11 API (`web_backend`, TypeORM, MySQL, Redis, RabbitMQ) and Vue 3 dashboard (`web_dashboard`, Pinia, Tailwind, locales en/fr/ar), deployed with Buho Deploy. Spec and backlog: `docs/ohs-spec.md`, `docs/fourss-work-items.json`.
+| Area | Path |
+|------|------|
+| Backend modules | `web_backend/src/<module>/` |
+| Migrations | `web_backend/src/migrations/` |
+| Dashboard modules | `web_dashboard/src/components/<module>/` |
+| Locales | `web_dashboard/src/locales/{en,fr,ar}.json` |
+| OH&S spec | `docs/ohs-spec.md` |
 
 ## Agent helper (MCP)
 
 - Dashboard boot always starts the helper session (`web_dashboard/src/agent/helper-client.ts` → `bootAgentHelper`). There is no nav toggle and no `sessionStorage` opt-in.
 - Buho sets `window.__buhoHost`; connected MCP is advertised on `window.__buhoOffer` for the shell.
 - Nav entry opens `AgentHelperDialog` (`web_dashboard/src/components/agent/`) with MCP URL copy + full handoff text.
-- Backend broker: `web_backend/src/agent-helper/` (`helper-broker.ts`, `instructions.ts`). Dashboard handoff copy must stay in sync with `web_dashboard/src/agent/confirmation.ts` (see `helper-broker.spec.ts` on both sides).
+- Backend broker: `web_backend/src/agent-helper/`. Dashboard handoff copy must stay in sync with `web_dashboard/src/agent/confirmation.ts` (`helper-broker.spec.ts` on both sides).
 
-## Commands
+## Commands (ticket runner `--test-cmd`)
 
 | What | Command |
-|---|---|
-| Dashboard unit tests | `cd web_dashboard && npm run test:unit` |
-| Backend unit tests | `cd web_backend && npm test` |
-| Ticket runner test (agent helper) | `php tests/run.php` (needs `npm ci` in both apps first) |
+|------|---------|
+| Agent helper gate | `php tests/run.php` (needs `npm ci` in both apps first) |
+| Backend tests | `cd web_backend && npm test` |
+| Backend coverage | `cd web_backend && npm run test:cov` |
+| Dashboard unit tests | `cd web_dashboard && npm run test:unit run` |
+| Dashboard build | `cd web_dashboard && npm run build` |
+| Full WI gate | `cd web_backend && npm test && cd ../web_dashboard && npm run test:unit run && npm run build` |
 
-## Non-negotiable rules
+## Risk and hazards (WI-2001)
 
-- Nest modules: permissions on every endpoint, `formatResponse`, migrations for schema changes.
-- Extend existing modules; do not rebuild parallel systems (see `docs/ohs-spec.md` CON-*).
+- **Backend:** `web_backend/src/risk/`, `web_backend/src/hazard/`. API base paths `/risks` and `/hazards`.
+- **Score:** `PUT .../risks/:riskId/rpn` with `{ type: 'initial' \| 'residual', scaleIds: uuid[] }`; computed in `web_backend/src/risk/score.ts`.
+- **Actions:** `immediate_actions.risk_id` and `parentType: 'risk'`; NC actions unchanged.
+- **Review:** `risk_assessments.next_review_date`; reminder source `risk_assessment`.
+- **Dashboard:** `/plan/risk-management`, `/plan/hazards` — routes in `risks/routes.ts` and `hazards/routes.ts`.
+
+4es multi-tenant/process/site links are **not** ported; assessments use required `team_id`.
+
+## Rules
+
+- New endpoints: `@hasPermission` and entries in `web_backend/src/permissions/permissions.ts`.
+- Schema: TypeORM migrations with working `down`; no `synchronize`.
+- History: `@TrackChanges` on entities that users edit through the API.
 - Agent helper: agents must not submit forms; user confirms in the UI (`submit_form` refusal).
 
 ## Gotchas
 
-- `helper-broker.spec.ts` in the dashboard resolves the repo root as `../../..` from `web_dashboard/src/agent/` (not `fourss/`).
+- `helper-broker.spec.ts` resolves `web_backend` via `webBackendRoot()` (supports `fourss/`, `WI-2001/`, or repo root layouts).
 - `tests/run.php` runs scoped agent-helper Vitest and Jest suites only.
 
 ## Changelog
 
+- WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.

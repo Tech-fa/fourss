@@ -37,6 +37,8 @@
   "risk_types": "Type de risque",
   "risks": "Risque",
   "risk_management": "Gestion des risques",
+  "hazards": "Dangers",
+  "hazard_types": "Type de danger",
   "audit_personnels": "Personnel d'audit",
   "audit_roles": "Rôle d'audit",
   "audit_activity_types": "Type d'activité d'audit",

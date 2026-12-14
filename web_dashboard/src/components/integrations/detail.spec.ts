@@ -4,7 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import i18n from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import IntegrationDetail from './detail.vue'
-import { markIntegrationStep, readIntegration, saveIntegrationValues } from './endpoints'
+import {
+    markIntegrationStep,
+    readIntegration,
+    saveIntegrationValues,
+    type IntegrationDetail as IntegrationDetailDto
+} from './endpoints'
 
 vi.mock('vue-router', () => ({
     useRoute: () => ({ path: '/plan/integrations/i1', params: { id: 'i1' }, query: {} }),
@@ -17,10 +22,13 @@ vi.mock('./endpoints', () => ({
     markIntegrationStep: vi.fn()
 }))
 
-const detail = {
+const detail: IntegrationDetailDto = {
     id: 'i1',
     name: 'Gmail',
     status: 'needs_input',
+    pageHtml: '',
+    pageJs: '',
+    hookBase: 'https://app.example/integrations/hooks',
     inputs: [
         {
             key: 'clientId',

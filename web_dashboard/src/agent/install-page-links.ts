@@ -143,6 +143,7 @@ declare global {
             call: (name: string, args?: Record<string, unknown>) => Promise<unknown> | unknown
             __agentOriginalCall?: (name: string, args?: Record<string, unknown>) => Promise<unknown> | unknown
             __agentPatched?: boolean
+            __helperOwned?: boolean
         }
         __agentInsertDocumentContent?: (markdown: string) => Promise<boolean | void> | boolean | void
         __agentReadDocumentContent?: () =>

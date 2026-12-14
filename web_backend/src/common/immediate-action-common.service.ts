@@ -29,7 +29,7 @@ import { ApiProperty } from "@nestjs/swagger";
 
 export interface ParentEntityConfig {
   repository: Repository<any>;
-  relationField: "nc";
+  relationField: "nc" | "risk";
   entityName: string;
   parentRelations?: string[];
   getOrgUnitId?: (entity: any) => string | string[];
@@ -60,7 +60,7 @@ export interface UpdateImmediateActionRequest {
 export interface ImmediateActionResponse {
   id: string;
   parentEntityId?: string;
-  parentType?: "nc";
+  parentType?: "nc" | "risk";
   description: string;
   assignedTo: BaseUserDTO;
   createdBy: BaseUserDTO;
@@ -197,12 +197,17 @@ export class ImmediateActionCommonService {
       .leftJoinAndSelect("evidence.createdBy", "evidenceCreatedBy")
       .leftJoinAndSelect("immediateAction.comments", "comments")
       .leftJoinAndSelect("comments.createdBy", "commentCreatedBy")
-      .leftJoinAndSelect("immediateAction.nc", "nc");
+      .leftJoinAndSelect(
+        `immediateAction.${config.relationField}`,
+        config.relationField,
+      );
 
     if (parentEntityId) {
-      query.andWhere("nc.id = :parentEntityId", { parentEntityId });
+      query.andWhere(`${config.relationField}.id = :parentEntityId`, {
+        parentEntityId,
+      });
     } else if (config.relationField) {
-      query.andWhere("nc.id IS NOT NULL");
+      query.andWhere(`immediateAction.${config.relationField} IS NOT NULL`);
     }
 
     if (filter.status) {
@@ -321,10 +326,12 @@ export class ImmediateActionCommonService {
 
   private readonly IA_CREATE_METHODS: Record<string, true> = {
     createImmediateAction: true,
+    createRiskImmediateAction: true,
   };
 
   private readonly IA_STATUS_METHODS: Record<string, true> = {
     updateImmediateActionStatus: true,
+    updateRiskImmediateActionStatus: true,
     verifyImmediateAction: true,
   };
 
@@ -400,7 +407,7 @@ export class ImmediateActionCommonService {
         "assignedTo",
         "verifiedBy",
         "createdBy",
-        "nc",
+        config.relationField,
         ...(config.parentRelations?.map(
           (relation) => `${config.relationField}.${relation}`,
         ) ?? []),
@@ -765,10 +772,13 @@ export class ImmediateActionCommonService {
   }
 
   private formatResponse(action: ImmediateAction): ImmediateActionResponse {
+    const parentType = action.risk?.id ? "risk" : "nc";
+  const parentEntityId =
+      parentType === "risk" ? action.risk?.id : action.nc?.id;
     return {
       id: action.id,
-      parentEntityId: action.nc?.id,
-      parentType: "nc",
+      parentEntityId,
+      parentType,
       description: action.description,
       assignedTo: this.formatUser(action.assignedTo),
       createdBy: this.formatUser(action.createdBy),

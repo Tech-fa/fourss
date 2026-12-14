@@ -45,7 +45,7 @@ export function frameFile(value: unknown): File | undefined {
     if (!bytes) return undefined
     const type = typeof file.type === 'string' && file.type ? file.type : 'application/octet-stream'
     const name = typeof file.name === 'string' && file.name ? file.name : 'attachment'
-    return new File([bytes], name, { type })
+    return new File([bytes as BlobPart], name, { type })
 }
 
 export function frameCallWrites(call: FrameCall) {

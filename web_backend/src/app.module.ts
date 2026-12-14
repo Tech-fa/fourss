@@ -37,6 +37,8 @@ import { AuditModule } from "./audit/audit.module";
 import { RemindersModule } from "./reminders/reminder.module";
 import { NonConformityModule } from "./non-conformities/non-conformity.module";
 import { IntegrationModule } from "./integrations/integration.module";
+import { RiskModule } from "./risk/risk.module";
+import { HazardModule } from "./hazard/hazard.module";
 
 @Module({
   imports: [
@@ -79,6 +81,8 @@ import { IntegrationModule } from "./integrations/integration.module";
     RemindersModule,
     NonConformityModule,
     IntegrationModule,
+    RiskModule,
+    HazardModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

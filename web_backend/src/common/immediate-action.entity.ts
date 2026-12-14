@@ -10,6 +10,7 @@ import {
 } from "typeorm";
 import { User } from "../user/user.entity";
 import { NonConformity } from "../non-conformities/entities/non-conformity.entity";
+import { Risk } from "../risk/entities/risk.entity";
 import { ImmediateActionEvidence } from "./evidence.entity";
 import { ImmediateActionComment } from "./immediate-action-comment.entity";
 import { ImmediateActionEvidenceType } from "./immediate-action-evidence-type";
@@ -31,6 +32,13 @@ export class ImmediateAction {
   @ManyToOne(() => NonConformity, { nullable: true })
   @JoinColumn({ name: "nc_id" })
   nc: NonConformity;
+
+  @ManyToOne(() => Risk, { nullable: true, onDelete: "CASCADE" })
+  @JoinColumn({ name: "risk_id" })
+  risk: Risk | null;
+
+  @Column({ name: "risk_id", type: "varchar", length: 36, nullable: true })
+  riskId: string | null;
 
   @Column({ type: "text" })
   description: string;
