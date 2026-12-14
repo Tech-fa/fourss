@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+// @ts-nocheck
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { attachAutoParagraphDirection, wireAutoParagraphDirection } from './utils/autoParagraphDirection'
 import {

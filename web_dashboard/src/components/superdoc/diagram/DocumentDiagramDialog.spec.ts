@@ -42,7 +42,7 @@ describe('DocumentDiagramDialog', () => {
     await wrapper.get('[test-id="document-diagram-process"]').trigger('click')
     expect(wrapper.text()).toContain('Start')
     expect(wrapper.text()).toContain('Approved?')
-    expect(wrapper.get('[test-id="document-diagram-add-step"]').exists()).toBe(true)
+    expect(wrapper.find('[test-id="document-diagram-add-step"]').element).toBeTruthy()
     wrapper.unmount()
   })
 })

@@ -139,6 +139,120 @@ export const integrationsPermission = {
   module_included: true,
 };
 
+export const riskAssessmentPermission = {
+  subject: "risk_assessments",
+  label: "Risk Assessment",
+  actions: actions,
+  service_tag: "risk",
+  base_route: "plan/risk-management",
+  entity_route: "plan/risk-management/assessments/@@id@@",
+  entityName: "RiskAssessment",
+};
+
+export const riskSettingPermission = {
+  subject: "risk_settings",
+  label: "Matrix Setting",
+  actions: actions,
+  service_tag: "risk",
+  base_route: "plan/risk-management/settings?currentTab=1",
+  entityName: "RiskSetting",
+};
+
+export const riskOperationalControlPermission = {
+  subject: "risk_operational_controls",
+  label: "Action Item",
+  actions: actions,
+  service_tag: "risk",
+  base_route: "plan/risk-management/assessments/@@id@@",
+  entity_route: "plan/risk-management/assessments/@@id@@",
+  entityName: "RiskOperationalControl",
+  user_task_included: true,
+};
+
+export const riskActivityPermission = {
+  subject: "risk_activities",
+  label: "Activity",
+  actions: actions,
+  service_tag: "risk",
+  base_route: "plan/risk-management/settings?currentTab=2",
+  entityName: "RiskActivity",
+};
+
+export const riskFactorPermission = {
+  subject: "risk_factors",
+  label: "Factor",
+  actions: actions,
+  service_tag: "risk",
+  base_route: "plan/risk-management/settings?currentTab=0",
+  entityName: "RiskFactor",
+};
+
+export const riskRangePermission = {
+  subject: "risk_ranges",
+  label: "Range",
+  actions: actions,
+  service_tag: "risk",
+  base_route: "plan/risk-management/settings?currentTab=0",
+  entityName: "RiskRange",
+};
+
+export const riskPermission = {
+  subject: "risks",
+  label: "Risk",
+  actions: [...actions, "assign_rpn"],
+  service_tag: "risk",
+  base_route: "plan/risk-management/assessments/@@id@@",
+  entity_route: "plan/risk-management/assessments/@@id@@/risks/@@id@@",
+  entityName: "Risk",
+};
+
+export const riskTypesPermission = {
+  subject: "risk_types",
+  label: "Risk Type",
+  actions: actions,
+  service_tag: "risk",
+  base_route: "plan/risk-management/settings?currentTab=3",
+  entityName: "RiskType",
+};
+
+export const riskManagementPermission = {
+  subject: "risk_management",
+  label: "Risk Management",
+  actions: [],
+  service_tag: "risk",
+  base_route: "plan/risk-management",
+  submodules: [
+    riskAssessmentPermission,
+    riskPermission,
+    riskSettingPermission,
+    riskOperationalControlPermission,
+    riskActivityPermission,
+    riskFactorPermission,
+    riskRangePermission,
+    riskTypesPermission,
+  ],
+  module_included: true,
+};
+
+export const hazardTypePermission = {
+  subject: "hazard_types",
+  label: "Hazard Type",
+  actions: actions,
+  service_tag: "hazards",
+  base_route: "plan/hazards/settings?tab=0",
+};
+
+export const hazardsPermission = {
+  subject: "hazards",
+  label: "Hazard",
+  actions: actions,
+  service_tag: "hazards",
+  base_route: "plan/hazards",
+  entity_route: "plan/hazards/@@id@@",
+  submodules: [hazardTypePermission],
+  module_included: true,
+};
+
 export const nonConformityTypePermission = {
   subject: "non_conformity_types",
   label: "Non-Conformity Type",
@@ -393,6 +507,8 @@ export const permissions: {
   auditInstancePermission,
   auditChecklistResponsePermission,
   auditFindingPermission,
+  riskManagementPermission,
+  hazardsPermission,
   nonConformityPermission,
   nonConformityTypePermission,
   nonConformityRiskLevelPermission,
@@ -420,6 +536,8 @@ export const permissionTree: {
   playgroundsPermission,
   integrationsPermission,
   auditProgramPermission,
+  riskManagementPermission,
+  hazardsPermission,
   nonConformityPermission,
 };
 
