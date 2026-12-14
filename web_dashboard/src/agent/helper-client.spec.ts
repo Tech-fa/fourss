@@ -124,7 +124,7 @@ describe('agent helper client', () => {
                 if (url.includes('/wait')) {
                     waits += 1
                     if (waits === 1) return Promise.reject(new TypeError('network'))
-                    return hang(init?.signal)
+                    return hang(init?.signal ?? undefined)
                 }
                 return Promise.resolve(jsonResponse({ ok: true }))
             })

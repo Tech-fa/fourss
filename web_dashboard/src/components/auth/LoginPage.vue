@@ -146,7 +146,7 @@ if (handoffSession) {
     try {
         authStore.setLoginState(
             `Bearer ${handoffSession.access_token}`,
-            handoffSession.user as UserDetails & { locale?: 'en' | 'ar' | 'fr' }
+            handoffSession.user as unknown as UserDetails & { locale?: 'en' | 'ar' | 'fr' }
         )
         acceptingHandoff.value = true
         void router.replace(dashboardRedirect(router.currentRoute.value.query.redirect))

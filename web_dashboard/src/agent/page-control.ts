@@ -149,7 +149,7 @@ export async function selectOption(args: ControlArgs) {
     if (mode.searchable) typeSearch(dropdown, option)
     const match = await waitForOption(dropdown, option, mode.searchable ? SEARCH_WAIT_MS : OPTION_WAIT_MS)
     if (!match) throw new Error(optionMiss(dropdown, option))
-    match.click()
+    ;(match as HTMLElement).click()
     await new Promise((resolve) => setTimeout(resolve, 0))
     const selected = clean(match.textContent)
     if (!mode.multiple) return { field, option, selected }

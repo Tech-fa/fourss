@@ -529,14 +529,17 @@ export interface RiskFactorScale {
 }
 
 export interface RiskAssessment {
-    id: number
+    id: string | number
     name: string
     activity: Activity
     assessmentDate: number
     riskSetting: RiskSetting
     riskType?: RiskType | null
+    teamId?: number
+    team?: { id: number; name?: string }
     issueId?: string | null
     issue?: { id: string; name: string } | null
+    interestedParty?: { id: string; name: string } | null
     siteId?: string | null
     site?: {
         id: string
@@ -594,8 +597,12 @@ export interface Risk {
     name: string
     causes: string[]
     effects: string[]
-    preRpn: Rpn
-    postRpn: Rpn
+    initialRpn: Rpn
+    residualRpn: Rpn
+    /** @deprecated use initialRpn */
+    preRpn?: Rpn
+    /** @deprecated use residualRpn */
+    postRpn?: Rpn
     status: RiskStatus
     createdBy: User
     immediateActions: RiskImmediateAction[]
@@ -872,41 +879,6 @@ export interface MandatoryTraining {
     competency?: { id: number; name: string } | null
     competencyLevel?: { id: number; name: string } | null
 }
-export interface RiskAssessment {
-    id: number
-    name: string
-    activity: Activity
-    assessmentDate: number
-    riskSetting: RiskSetting
-    riskType?: RiskType | null
-    issueId?: string | null
-    issue?: { id: string; name: string } | null
-    siteId?: string | null
-    site?: {
-        id: string
-        name: string
-        code?: string | null
-        status?: string
-    } | null
-    process?: {
-        id: string
-        name: string
-        code?: string | null
-        organizationUnits?: Array<{
-            id?: number
-            name?: string
-            organizationUnit?: { id?: number; name?: string | null }
-        }>
-    } | null
-    hazardLinks?: {
-        id: string
-        hazardId: string
-        hazard: { id: string; name: string }
-    }[]
-    createdAt: number
-    createdBy: User
-}
-
 export interface TrainingInstance {
     id: string
     name: string
@@ -1907,6 +1879,7 @@ export interface NonConformity {
     status: NCStatus
     isOverdue?: boolean
     team: {id:string, name:string}
+    organizationUnit?: { id?: number; name?: string }
     nonConformityRiskLevel: NonConformityRiskLevel
     nonConformityType: NonConformityType
     category?: NonConformityCategory

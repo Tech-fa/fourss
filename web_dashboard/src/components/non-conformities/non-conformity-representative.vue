@@ -276,9 +276,9 @@ const fetchNonConformityRepresentatives = async (fromSearch = false) => {
         if (selectedPersonnelType.value?.id) {
             params.set('personnelType', String(selectedPersonnelType.value.id).toLowerCase())
         }
-        const orgUnits = authStore.state.userDetails.orgUnits ?? []
-        if (orgUnits.length > 0) {
-            params.set('organizationUnitIds', orgUnits.join(','))
+        const teamIds = authStore.state.userDetails.teams?.map((team) => team.id) ?? []
+        if (teamIds.length > 0) {
+            params.set('organizationUnitIds', teamIds.join(','))
         }
         const qs = params.toString()
         const response = await apiGet<AuditPersonnel[]>(

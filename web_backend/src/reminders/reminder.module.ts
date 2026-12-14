@@ -16,6 +16,8 @@ import { CorrectiveActionReminderSource } from './sources/corrective-action.sour
 import { DocumentReminderSource } from './sources/document.source';
 import { ImmediateActionReminderSource } from './sources/immediate-action.source';
 import { NonConformityReminderSource } from './sources/non-conformity.source';
+import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
+import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
 
 @Module({
   imports: [
@@ -27,6 +29,7 @@ import { NonConformityReminderSource } from './sources/non-conformity.source';
       NCCorrectiveAction,
       ImmediateAction,
       Document,
+      RiskAssessment,
     ]),
     QueueModule,
   ],
@@ -37,6 +40,7 @@ import { NonConformityReminderSource } from './sources/non-conformity.source';
     CorrectiveActionReminderSource,
     ImmediateActionReminderSource,
     DocumentReminderSource,
+    RiskAssessmentReminderSource,
     {
       provide: REMINDER_SOURCES,
       useFactory: (
@@ -45,12 +49,14 @@ import { NonConformityReminderSource } from './sources/non-conformity.source';
         correctiveActions: CorrectiveActionReminderSource,
         immediateActions: ImmediateActionReminderSource,
         documents: DocumentReminderSource,
+        riskAssessments: RiskAssessmentReminderSource,
       ) => [
         audits,
         nonConformities,
         correctiveActions,
         immediateActions,
         documents,
+        riskAssessments,
       ],
       inject: [
         AuditInstanceReminderSource,
@@ -58,6 +64,7 @@ import { NonConformityReminderSource } from './sources/non-conformity.source';
         CorrectiveActionReminderSource,
         ImmediateActionReminderSource,
         DocumentReminderSource,
+        RiskAssessmentReminderSource,
       ],
     },
     ReminderService,

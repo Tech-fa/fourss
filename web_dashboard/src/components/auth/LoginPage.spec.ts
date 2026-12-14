@@ -87,7 +87,7 @@ describe('login token handoff', () => {
         const wrapper = mountLogin()
 
         expect(window.localStorage.getItem('auth')).toBeNull()
-        expect(wrapper.get('#login-page').exists()).toBe(true)
+        expect(wrapper.find('#login-page').exists()).toBe(true)
         expect(replace).toHaveBeenCalledWith({ name: 'Login', query: {} })
     })
 })
