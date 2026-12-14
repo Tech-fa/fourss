@@ -23,23 +23,24 @@ describe('agent helper controls', () => {
         delete window.__buhoHost
     })
 
-    it('shows the switch in a regular browser', () => {
+    it('opens the dialog from the nav without a toggle', () => {
         const nav = mountNav()
         const dialog = mountDialog()
 
-        expect(nav.find('[test-id="agent-helper-toggle"]').exists()).toBe(true)
-        expect(dialog.text()).toContain('Turn it on, then copy')
-        expect(dialog.find('[test-id="agent-helper-turn-on"]').exists()).toBe(true)
+        expect(nav.find('[test-id="agent-helper-toggle"]').exists()).toBe(false)
+        expect(dialog.find('[test-id="agent-helper-turn-on"]').exists()).toBe(false)
+        expect(dialog.find('[test-id="agent-helper-turn-off"]').exists()).toBe(false)
+        expect(dialog.text()).toContain('Copy the MCP URL')
     })
 
-    it('hides the switch inside Buho', () => {
+    it('explains Buho auto-connect in the dialog', () => {
         window.__buhoHost = true
         const nav = mountNav()
         const dialog = mountDialog()
 
         expect(nav.find('[test-id="agent-helper-toggle"]').exists()).toBe(false)
         expect(nav.text()).toContain('Agent helper')
-        expect(dialog.text()).toContain('Buho keeps the helper on')
+        expect(dialog.text()).toContain('Buho connects other agents')
         expect(dialog.find('[test-id="agent-helper-turn-on"]').exists()).toBe(false)
         expect(dialog.find('[test-id="agent-helper-turn-off"]').exists()).toBe(false)
     })

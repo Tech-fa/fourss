@@ -297,7 +297,7 @@ export class AgentHelperBroker {
         if (this.pending) {
             const pending = this.pending
             this.pending = null
-            pending.done(toolError('The dashboard tab closed. Turn the agent helper back on.'))
+            pending.done(toolError('The dashboard tab closed. Open the Fourss dashboard tab again.'))
         }
         if (this.waiter) {
             const waiter = this.waiter
@@ -317,7 +317,7 @@ export class AgentHelperBroker {
         if (this.pending) {
             const pending = this.pending
             this.pending = null
-            pending.done(toolError('The dashboard tab closed. Turn the agent helper back on.'))
+            pending.done(toolError('The dashboard tab closed. Open the Fourss dashboard tab again.'))
         }
         if (this.waiter) {
             const waiter = this.waiter

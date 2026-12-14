@@ -18,7 +18,7 @@ import {
     helperInstructions
 } from './confirmation'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 
 function webBackendRoot() {
     const candidates = [
@@ -76,20 +76,14 @@ describe('agent helper confirmation', () => {
         expect(handoff).not.toContain(NON_CONFORMITY_GUIDE)
         expect(handoff).not.toContain(INTEGRATIONS_GUIDE)
 
-        const serverGuide = readFileSync(
-            resolve(webBackendRoot(), 'src/agent-helper/audit-program.ts'),
-            'utf8'
-        )
+        const serverGuide = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/audit-program.ts'), 'utf8')
         expect(serverGuide).toContain(AUDIT_PROGRAM_GUIDE)
         const serverNonConformity = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/non-conformity.ts'),
             'utf8'
         )
         expect(serverNonConformity).toContain(NON_CONFORMITY_GUIDE)
-        const serverIntegrations = readFileSync(
-            resolve(webBackendRoot(), 'src/agent-helper/integrations.ts'),
-            'utf8'
-        )
+        const serverIntegrations = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/integrations.ts'), 'utf8')
         expect(serverIntegrations).toContain(INTEGRATIONS_GUIDE)
     })
 })

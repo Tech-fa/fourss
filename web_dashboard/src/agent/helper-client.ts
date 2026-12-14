@@ -2,9 +2,8 @@ import { installHelperPageControl, removeHelperPageControl } from './page-contro
 import { SUBMIT_FORM_REFUSAL } from './confirmation'
 import { getRuntimeConfig } from '@/util/runtime-config'
 
-const STORAGE_KEY = 'fourss.agentHelper'
 const MCP_TOKEN_KEY = 'fourss.agentHelper.mcp'
-const HELPER_UNAVAILABLE = 'Could not reach the agent helper. Turn it on to try again.'
+const HELPER_UNAVAILABLE = 'Could not reach the agent helper.'
 
 export type AgentHelperStatus = 'off' | 'connecting' | 'connected' | 'unavailable'
 
@@ -47,7 +46,7 @@ export function subscribeAgentHelper(listener: (next: AgentHelperState) => void)
 }
 
 export function agentHelperEnabled() {
-    return sessionStorage.getItem(STORAGE_KEY) === 'on'
+    return state.status === 'connecting' || state.status === 'connected'
 }
 
 export function bootAgentHelper(router: AgentRouter) {
@@ -59,19 +58,14 @@ export function bootAgentHelper(router: AgentRouter) {
         })
         window.addEventListener('pageshow', (event) => {
             if (!(event instanceof PageTransitionEvent) || !event.persisted) return
-            if (hostedByBuho() || agentHelperEnabled()) void start()
+            void start()
         })
     }
-    if (hostedByBuho() || agentHelperEnabled()) void start()
+    void start()
 }
 
 export function setAgentHelperEnabled(enabled: boolean): Promise<void> {
-    if (!enabled) {
-        if (hostedByBuho()) return Promise.resolve()
-        disconnect()
-        return Promise.resolve()
-    }
-    sessionStorage.setItem(STORAGE_KEY, 'on')
+    if (!enabled) return Promise.resolve()
     return start()
 }
 
@@ -90,7 +84,6 @@ export function endAgentHelperSession() {
 }
 
 export function agentHelperAuthChanged() {
-    if (!hostedByBuho()) return
     const token = authToken()
     if (!token) {
         failedToken = ''
@@ -164,12 +157,12 @@ function clearRetry() {
     retryTimer = 0
 }
 
-function scheduleHostRetry() {
-    if (!hostedByBuho() || !authToken()) return
+function scheduleReconnect() {
+    if (!authToken()) return
     clearRetry()
     retryTimer = window.setTimeout(() => {
         retryTimer = 0
-        if (!hostedByBuho() || state.status === 'connected' || state.status === 'connecting') return
+        if (state.status === 'connected' || state.status === 'connecting') return
         void start()
     }, 2000)
 }
@@ -183,7 +176,6 @@ function disconnect() {
     stopLoop()
     generation += 1
     removeHelperPageControl()
-    sessionStorage.removeItem(STORAGE_KEY)
     if (token && pageId) void release(token, pageId)
     publish({ enabled: false, status: 'off', mcpUrl: '', message: '' })
 }
@@ -198,7 +190,7 @@ function stopBecausePageIsLeaving() {
     generation += 1
     removeHelperPageControl()
     if (token && pageId) void release(token, pageId)
-    publish({ enabled: agentHelperEnabled(), status: 'off', mcpUrl: '', message: '' })
+    publish({ enabled: false, status: 'off', mcpUrl: '', message: '' })
 }
 
 async function start() {
@@ -265,7 +257,7 @@ async function pump(current: number, signal: AbortSignal, token: string) {
             })
         } catch (error) {
             if (current !== generation || isAbort(error)) return
-            if (await keepBuhoSession(signal)) continue
+            if (await keepSession(signal)) continue
             fail(HELPER_UNAVAILABLE, true)
             return
         }
@@ -284,7 +276,7 @@ async function pump(current: number, signal: AbortSignal, token: string) {
             return
         }
         if (!response.ok) {
-            if (await keepBuhoSession(signal)) continue
+            if (await keepSession(signal)) continue
             fail(HELPER_UNAVAILABLE, true)
             return
         }
@@ -314,7 +306,7 @@ async function pump(current: number, signal: AbortSignal, token: string) {
             })
         } catch (error) {
             if (current !== generation || isAbort(error)) return
-            if (await keepBuhoSession(signal)) continue
+            if (await keepSession(signal)) continue
             fail(HELPER_UNAVAILABLE, true)
             return
         }
@@ -323,7 +315,7 @@ async function pump(current: number, signal: AbortSignal, token: string) {
             return
         }
         if (!posted.ok && current === generation && !signal.aborted) {
-            if (await keepBuhoSession(signal)) continue
+            if (await keepSession(signal)) continue
             fail(HELPER_UNAVAILABLE, true)
             return
         }
@@ -345,14 +337,13 @@ function waitFor(ms: number, signal: AbortSignal) {
     })
 }
 
-async function keepBuhoSession(signal: AbortSignal) {
-    if (!hostedByBuho()) return false
+async function keepSession(signal: AbortSignal) {
     await waitFor(1000, signal)
-    return true
+    return !signal.aborted
 }
 
 function signInMessage() {
-    return hostedByBuho() ? 'Sign in to connect the agent helper.' : 'Sign in, then turn the agent helper on.'
+    return 'Sign in to connect the agent helper.'
 }
 
 function fail(message: string, retry = false) {
@@ -360,11 +351,10 @@ function fail(message: string, retry = false) {
     const pageId = currentPageId
     sessionToken = ''
     currentPageId = ''
-    sessionStorage.removeItem(STORAGE_KEY)
     if (token && pageId) void release(token, pageId)
     failedToken = authToken()
     publish({ enabled: false, status: 'unavailable', mcpUrl: '', message })
-    if (retry) scheduleHostRetry()
+    if (retry) scheduleReconnect()
 }
 
 function helperPath(name: string, token = '') {

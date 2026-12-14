@@ -22,21 +22,43 @@
                 <p class="mt-1 text-sm leading-6">
                     An agent can open pages and fill fields in this tab. It can also read the login token in this
                     browser and call the API as you. It cannot click submit or save in this tab. You confirm those
-                    yourself. Closing this tab turns the helper off.
+                    yourself. The helper reconnects when you reload this tab and stops when you sign out.
                 </p>
             </div>
             <p class="text-sm leading-6 text-neutral-700">
                 <template v-if="hosted">
-                    Buho keeps the helper on for this tab. Copy the text below into Cursor or Claude Code if another
-                    agent needs it.
+                    Buho connects other agents to this tab automatically. Copy the MCP URL below into Cursor or
+                    Claude Code when you need it elsewhere.
                 </template>
                 <template v-else>
-                    Turn it on, then copy the text below into Cursor or Claude Code. That text tells the agent how to
-                    create an audit program, its schedule entries, an audit instance, and a checklist. It also tells the
-                    agent to ask this tab for the OpenAPI document and the login token, and to stop so you can confirm.
+                    This tab keeps the agent helper on while it is open. Copy the MCP URL into another agent's MCP
+                    settings, or copy the full handoff text for Cursor or Claude Code.
                 </template>
             </p>
             <p class="text-sm text-neutral-800" aria-live="polite">{{ statusText }}</p>
+            <div v-if="state.mcpUrl" class="space-y-2">
+                <label class="block text-sm font-semibold text-neutral-800" for="agent-helper-mcp-url"> MCP URL </label>
+                <div class="flex gap-2">
+                    <input
+                        id="agent-helper-mcp-url"
+                        class="min-w-0 flex-1 rounded-md border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm text-neutral-800"
+                        dir="ltr"
+                        readonly
+                        spellcheck="false"
+                        :value="state.mcpUrl"
+                        test-id="agent-helper-mcp-url"
+                        @focus="selectMcpUrl"
+                    />
+                    <AppButton
+                        button-style="secondary"
+                        type="button"
+                        test-id="agent-helper-copy-url"
+                        @click="copyMcpUrl"
+                    >
+                        {{ copiedUrl ? 'Copied' : 'Copy URL' }}
+                    </AppButton>
+                </div>
+            </div>
             <div v-if="handoff" class="space-y-2">
                 <label class="block text-sm font-semibold text-neutral-800" for="agent-helper-handoff">
                     Pass this to the agent
@@ -58,27 +80,6 @@
             <AppButton button-style="secondary" type="button" test-id="agent-helper-close" @click="onClose">
                 Close
             </AppButton>
-            <template v-if="!hosted">
-                <AppButton
-                    v-if="!state.enabled"
-                    button-style="primary"
-                    type="button"
-                    :loading="turningOn"
-                    test-id="agent-helper-turn-on"
-                    @click="turnOn"
-                >
-                    Turn on
-                </AppButton>
-                <AppButton
-                    v-else
-                    button-style="secondary"
-                    type="button"
-                    test-id="agent-helper-turn-off"
-                    @click="turnOff"
-                >
-                    Turn off
-                </AppButton>
-            </template>
             <AppButton
                 v-if="handoff"
                 button-style="primary"
@@ -86,7 +87,7 @@
                 test-id="agent-helper-copy"
                 @click="copyHandoff"
             >
-                {{ copied ? 'Copied' : 'Copy for the agent' }}
+                {{ copiedHandoff ? 'Copied' : 'Copy for the agent' }}
             </AppButton>
         </div>
     </div>
@@ -97,7 +98,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/AppButton.vue'
 import { agentHandoff } from '@/agent/confirmation'
-import { agentHelperState, hostedByBuho, setAgentHelperEnabled, subscribeAgentHelper, type AgentHelperState } from '@/agent/helper-client'
+import { agentHelperState, hostedByBuho, subscribeAgentHelper, type AgentHelperState } from '@/agent/helper-client'
 
 defineProps<{
     onClose: () => void
@@ -106,11 +107,12 @@ defineProps<{
 const { locale } = useI18n()
 const hosted = hostedByBuho()
 const state = ref<AgentHelperState>(agentHelperState())
-const turningOn = ref(false)
-const copied = ref(false)
+const copiedUrl = ref(false)
+const copiedHandoff = ref(false)
 const handoff = computed(() => (state.value.mcpUrl ? agentHandoff(state.value.mcpUrl) : ''))
 let unsubscribe = () => {}
-let copiedTimer = 0
+let copiedUrlTimer = 0
+let copiedHandoffTimer = 0
 
 onMounted(() => {
     unsubscribe = subscribeAgentHelper((next) => {
@@ -120,27 +122,20 @@ onMounted(() => {
 
 onUnmounted(() => {
     unsubscribe()
-    window.clearTimeout(copiedTimer)
+    window.clearTimeout(copiedUrlTimer)
+    window.clearTimeout(copiedHandoffTimer)
 })
 
 const statusText = computed(() => {
     if (state.value.message) return state.value.message
     if (state.value.status === 'connecting') return 'Connecting to this dev server.'
     if (state.value.status === 'connected') return 'This tab is listening.'
-    return 'The helper is off.'
+    return 'Waiting to connect.'
 })
 
-async function turnOn() {
-    turningOn.value = true
-    try {
-        await setAgentHelperEnabled(true)
-    } finally {
-        turningOn.value = false
-    }
-}
-
-async function turnOff() {
-    await setAgentHelperEnabled(false)
+function selectMcpUrl(event: FocusEvent) {
+    const input = event.target
+    if (input instanceof HTMLInputElement) input.select()
 }
 
 function selectHandoff(event: FocusEvent) {
@@ -148,17 +143,35 @@ function selectHandoff(event: FocusEvent) {
     if (input instanceof HTMLTextAreaElement) input.select()
 }
 
-async function copyHandoff() {
-    if (!handoff.value) return
+async function copyText(text: string, which: 'url' | 'handoff') {
     try {
-        await navigator.clipboard.writeText(handoff.value)
-        copied.value = true
-        window.clearTimeout(copiedTimer)
-        copiedTimer = window.setTimeout(() => {
-            copied.value = false
-        }, 2000)
+        await navigator.clipboard.writeText(text)
+        if (which === 'url') {
+            copiedUrl.value = true
+            window.clearTimeout(copiedUrlTimer)
+            copiedUrlTimer = window.setTimeout(() => {
+                copiedUrl.value = false
+            }, 2000)
+        } else {
+            copiedHandoff.value = true
+            window.clearTimeout(copiedHandoffTimer)
+            copiedHandoffTimer = window.setTimeout(() => {
+                copiedHandoff.value = false
+            }, 2000)
+        }
     } catch {
-        copied.value = false
+        if (which === 'url') copiedUrl.value = false
+        else copiedHandoff.value = false
     }
+}
+
+function copyMcpUrl() {
+    if (!state.value.mcpUrl) return
+    void copyText(state.value.mcpUrl, 'url')
+}
+
+function copyHandoff() {
+    if (!handoff.value) return
+    void copyText(handoff.value, 'handoff')
 }
 </script>
