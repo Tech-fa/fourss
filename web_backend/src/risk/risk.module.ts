@@ -16,6 +16,9 @@ import { RiskType } from './entities/risk-type.entity';
 import { Risk } from './entities/risk.entity';
 import { Rpn } from './entities/rpn.entity';
 import { ImmediateAction } from '../common/immediate-action.entity';
+import { ImmediateActionEvidence } from '../common/evidence.entity';
+import { ImmediateActionComment } from '../common/immediate-action-comment.entity';
+import { ImmediateActionCommonService } from '../common/immediate-action-common.service';
 import { CommonModule } from '../common/common.module';
 import { HazardModule } from '../hazard/hazard.module';
 import { PermissionModule } from '../permissions/permission.module';
@@ -37,13 +40,15 @@ import { PermissionModule } from '../permissions/permission.module';
       Risk,
       Rpn,
       ImmediateAction,
+      ImmediateActionEvidence,
+      ImmediateActionComment,
     ]),
     CommonModule,
     HazardModule,
     PermissionModule,
   ],
   controllers: [RiskController],
-  providers: [RiskService],
+  providers: [RiskService, ImmediateActionCommonService],
   exports: [RiskService],
 })
 export class RiskModule {}
