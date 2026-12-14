@@ -6,7 +6,7 @@
                     <IconTooltipButton buttonStyle="secondary" class="flex items-center gap-2" :href="settingsHref"
                         test-id="settings-button" :text="t('common.settings')" iconClass="fa-solid fa-gear" />
                 </Can>
-                <Can subject="risks" :actions="['create']">
+                <Can subject="risk_assessments" :actions="['create']">
                     <IconTooltipButton test-id="add-assessment-button" buttonStyle="secondary"
                         class="flex items-center gap-2" :href="addHref" :text="t('risks.main.add_assessment')"
                         iconClass="fa-solid fa-plus" />
@@ -52,7 +52,7 @@
                                 :href="settingsHref" test-id="settings-button" :text="t('common.settings')"
                                 iconClass="fa-solid fa-gear" />
                         </Can>
-                        <Can subject="risks" :actions="['create']">
+                        <Can subject="risk_assessments" :actions="['create']">
                             <IconTooltipButton test-id="add-assessment-button" buttonStyle="secondary"
                                 class="flex items-center gap-2" :href="addHref" :text="t('risks.main.add_assessment')"
                                 iconClass="fa-solid fa-plus" />
@@ -81,7 +81,8 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { storeToRefs } from 'pinia'
-import { apiGet, apiPost } from '@/util/api'
+import { apiGet } from '@/util/api'
+import { getOrgUnits } from '@/components/common/endpoints'
 import { TEAMS_FEATURE_ENABLED } from '@/util/teams-feature'
 import { DateTime } from 'luxon'
 import BreadCrums from '../breadCrums.vue'
@@ -288,7 +289,7 @@ const fetchRisks = async () => {
             ? `&activity=${filterData.value.activity.id}`
             : ''
         const organizationUnitParam = filterData.value.organizationUnit?.id
-            ? `&organizationUnit=${filterData.value.organizationUnit.id}`
+            ? `&team=${filterData.value.organizationUnit.id}`
             : ''
         const siteParam = filterData.value.site?.id
             ? `&siteId=${filterData.value.site.id}`
@@ -318,12 +319,20 @@ const fetchFilterOptions = async () => {
     error.value = null
     try {
         const [activitiesResponse, organizationUnitsResponse] = await Promise.all([
-            apiGet<any>('/risks/activities', authStore),
-            apiPost<any>('/permissions/org-unit/user', { subject: 'risk_assessments' }, authStore)
+            apiGet<any>('/risks/activities', authStore).catch((err) => {
+                console.error('Error fetching activities filter:', err)
+                return [] as any[]
+            }),
+            getOrgUnits('risk_assessments', authStore).catch((err) => {
+                console.error('Error fetching team filter:', err)
+                return []
+            })
         ])
 
-        apiActivities.value = activitiesResponse
-        apiOrganizationUnits.value = organizationUnitsResponse
+        apiActivities.value = Array.isArray(activitiesResponse) ? activitiesResponse : []
+        apiOrganizationUnits.value = Array.isArray(organizationUnitsResponse)
+            ? organizationUnitsResponse
+            : []
 
         if (sitesModuleEnabled.value) {
             try {

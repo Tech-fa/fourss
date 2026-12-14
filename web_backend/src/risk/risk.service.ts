@@ -670,6 +670,7 @@ export class RiskService implements NotificationInfo {
       .leftJoinAndSelect('a.activity', 'activity')
       .leftJoinAndSelect('a.riskType', 'riskType')
       .leftJoinAndSelect('a.team', 'team')
+      .leftJoinAndSelect('a.createdBy', 'createdBy')
       .where('a.deleted = :deleted', { deleted: false })
       .andWhere('a.team_id IN (:...teamIds)', {
         teamIds: this.accessibleTeamIds(user),
@@ -677,8 +678,9 @@ export class RiskService implements NotificationInfo {
     if (filter.search) {
       qb.andWhere('a.name LIKE :search', { search: `%${filter.search}%` });
     }
-    if (filter.team) {
-      qb.andWhere('a.team_id = :teamId', { teamId: filter.team });
+    const teamFilter = filter.team ?? filter.organizationUnit;
+    if (teamFilter) {
+      qb.andWhere('a.team_id = :teamId', { teamId: teamFilter });
     }
     if (filter.activity) {
       qb.andWhere('a.activity_id = :activityId', { activityId: filter.activity });
