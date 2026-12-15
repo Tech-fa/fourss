@@ -18,7 +18,9 @@
         "tasks": "المهام",
         "reminders": "التذكيرات",
         "riskManagement": "إدارة المخاطر",
-        "hazards": "الأخطار"
+        "hazards": "الأخطار",
+        "sites": "المواقع",
+        "jobRoles": "الأدوار الوظيفية"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -254,6 +256,13 @@
         "rule_mobile_phone": "يُرجى إدخال رقم هاتف صالح",
         "label_status": "الحالة",
         "label_top_management": "الإدارة العليا",
+        "section_organization": "الهيكل التنظيمي",
+        "label_primary_site": "الموقع الرئيسي",
+        "placeholder_primary_site": "اختر الموقع الرئيسي",
+        "label_manager": "المدير",
+        "placeholder_manager": "اختر المدير",
+        "label_job_roles": "الأدوار الوظيفية",
+        "placeholder_job_roles": "اختر الأدوار",
         "top_management_yes": "نعم",
         "top_management_no": "لا",
         "new_user_must_activate": "يجب على المستخدمين الجدد تأكيد حسابهم قبل تسجيل الدخول.",
@@ -3049,7 +3058,30 @@
             "DOC_119": "لا يمكن حذف استراتيجية الاعتماد الافتراضية"
         },
         "user": {
-            "USER_022": "لا يمكنك حذف المستخدم الخاص بك"
+            "USER_022": "لا يمكنك حذف المستخدم الخاص بك",
+            "USER_030": "لا يمكن للشخص أن يكون مديراً لنفسه",
+            "USER_031": "لا يمكن أن تتشكل حلقة في سلسلة الإدارة"
+        },
+        "sites": {
+            "SITE_001": "الموقع غير موجود",
+            "SITE_002": "يوجد موقع بهذا الاسم مسبقاً",
+            "SITE_003": "يوجد موقع بهذا الرمز مسبقاً",
+            "SITE_004": "المنطقة الزمنية غير صالحة",
+            "SITE_005": "يجب أن يكون تاريخ الانتهاء في أو بعد تاريخ البداية",
+            "SITE_006": "يُسمح بمكتب رئيسي واحد فقط",
+            "SITE_007": "الموقع غير نشط أو محذوف",
+            "SITE_008": "منطقة الموقع غير موجودة",
+            "SITE_009": "المنطقة لا تنتمي إلى هذا الموقع",
+            "SITE_010": "منطقة الموقع غير نشطة",
+            "SITE_011": "تتطلب منطقة الموقع تحديد موقع",
+            "SITE_012": "توجد منطقة بهذا الاسم في هذا الموقع",
+            "SITE_013": "لا يمكن حذف الموقع ما دام موقعاً رئيسياً لشخص",
+            "SITE_014": "منطقة الموقع غير موجودة تحت هذا الموقع"
+        },
+        "job_roles": {
+            "JOB_ROLE_001": "الدور الوظيفي غير موجود",
+            "JOB_ROLE_002": "يوجد دور بهذا الاسم مسبقاً",
+            "JOB_ROLE_003": "لا يمكن حذف الدور ما دام معيناً لشخص"
         },
         "permission": {
             "PERMISSION_017": "يمكن للمستخدم امتلاك مجموعة صلاحيات واحدة فقط لكل فريق"
@@ -3431,6 +3463,8 @@
             "label_created_by": "أنشئ بواسطة",
             "label_matrix": "مصفوفة المخاطر",
             "label_threshold": "عتبة خطة العمل",
+            "label_assessment_date": "تاريخ التقييم",
+            "label_next_review": "تاريخ المراجعة القادمة",
             "section_associated_risks": "المخاطر في هذا التقييم",
             "add_risk": "إضافة خطر",
             "table_entity_risk": "خطر",
@@ -3770,6 +3804,113 @@
             "range_selector_title": "اختر النطاقات",
             "range_selector_empty": "لا توجد نطاقات. أنشئ النطاقات من الإعدادات أولًا.",
             "add_selected": "إضافة المحدد"
+        }
+    },
+    "sites": {
+        "main": {
+            "add_button": "إضافة موقع",
+            "search_placeholder": "البحث في المواقع…",
+            "type_placeholder": "كل الأنواع",
+            "all_types": "كل الأنواع",
+            "entity_name": "موقع",
+            "na": "—",
+            "delete_confirm": "حذف هذا الموقع؟ لا يمكن التراجع.",
+            "toast_fetch_failed": "تعذّر تحميل المواقع.",
+            "toast_deleted": "تم حذف الموقع.",
+            "toast_delete_failed": "تعذّر حذف الموقع."
+        },
+        "form": {
+            "title_add": "إضافة موقع",
+            "title_edit": "تعديل الموقع",
+            "subtitle": "تجمع المواقع المناطق وتحدد المنطقة الزمنية للتواريخ.",
+            "breadcrumb_add": "إضافة موقع",
+            "breadcrumb_edit": "تعديل الموقع",
+            "name_required": "اسم الموقع مطلوب",
+            "type_required": "نوع الموقع مطلوب",
+            "type_placeholder": "اختر النوع",
+            "owner_placeholder": "اختر مالك الموقع",
+            "toast_created": "تم إنشاء الموقع.",
+            "toast_updated": "تم تحديث الموقع.",
+            "toast_save_failed": "تعذّر حفظ الموقع.",
+            "toast_load_failed": "تعذّر تحميل الموقع."
+        },
+        "view": {
+            "breadcrumb": "تفاصيل الموقع",
+            "tab_details": "التفاصيل",
+            "tab_areas": "المناطق",
+            "toast_load_failed": "تعذّر تحميل الموقع."
+        },
+        "areas": {
+            "entity_name": "منطقة",
+            "add_button": "إضافة منطقة",
+            "search_placeholder": "البحث في المناطق…",
+            "dialog_title_add": "إضافة منطقة",
+            "dialog_title_edit": "تعديل المنطقة",
+            "name_placeholder": "اسم المنطقة",
+            "name_required": "اسم المنطقة مطلوب",
+            "description_placeholder": "وصف اختياري",
+            "label_active": "نشط",
+            "col_active": "نشط",
+            "delete_confirm": "حذف هذه المنطقة؟",
+            "toast_saved": "تم حفظ المنطقة.",
+            "toast_save_failed": "تعذّر حفظ المنطقة.",
+            "toast_deleted": "تم حذف المنطقة.",
+            "toast_delete_failed": "تعذّر حذف المنطقة."
+        },
+        "select": {
+            "site_label": "الموقع",
+            "site_placeholder": "اختر موقعاً",
+            "area_label": "المنطقة",
+            "area_placeholder": "اختر منطقة"
+        },
+        "fields": {
+            "code": "الرمز",
+            "type": "نوع الموقع",
+            "address_line1": "العنوان",
+            "address_line2": "سطر العنوان 2",
+            "city": "المدينة",
+            "province": "المقاطعة",
+            "postal_code": "الرمز البريدي",
+            "country": "البلد",
+            "time_zone": "المنطقة الزمنية",
+            "active_from": "نشط من",
+            "active_to": "نشط حتى",
+            "owner": "مالك الموقع",
+            "is_main_office": "المكتب الرئيسي"
+        },
+        "types": {
+            "office": "مكتب",
+            "plant": "مصنع",
+            "warehouse": "مستودع",
+            "construction_project": "مشروع إنشاء",
+            "telework": "عمل عن بُعد",
+            "other": "أخرى"
+        }
+    },
+    "job_roles": {
+        "main": {
+            "add_button": "إضافة دور",
+            "search_placeholder": "البحث في الأدوار…",
+            "entity_name": "دور وظيفي",
+            "delete_confirm": "حذف هذا الدور؟",
+            "toast_fetch_failed": "تعذّر تحميل الأدوار.",
+            "toast_saved": "تم حفظ الدور.",
+            "toast_save_failed": "تعذّر حفظ الدور.",
+            "toast_deleted": "تم حذف الدور.",
+            "toast_delete_failed": "تعذّر حذف الدور."
+        },
+        "dialog": {
+            "title_add": "إضافة دور",
+            "title_edit": "تعديل الدور",
+            "name_required": "الاسم مطلوب"
+        },
+        "fields": {
+            "category": "الفئة",
+            "active": "نشط"
+        },
+        "categories": {
+            "worker": "عامل",
+            "manager_supervisor": "مدير أو مشرف"
         }
     },
     "hazards": {

@@ -1,6 +1,7 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 
 /**
@@ -54,6 +55,13 @@ const procedures: Procedure[] = [
             /\boauth\b/.test(intent) ||
             /third[- ]party/.test(intent) ||
             /\bconnect(?:\s+\S+){0,4}\s+(?:slack|jira|teams|github|system|account|api)\b/.test(intent)
+    },
+    {
+        guide: ORGANIZATION_SETUP_GUIDE,
+        matches: (intent) =>
+            /set up our sites and job roles/.test(intent) ||
+            (/(?:set up|setup).{0,40}sites?/.test(intent) && /job roles?/.test(intent)) ||
+            /organizational?\s+(?:profile|structure)/.test(intent)
     },
     {
         guide: STANDARDS_LIBRARY_GUIDE,

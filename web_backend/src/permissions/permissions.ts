@@ -261,6 +261,27 @@ export const hazardsPermission = {
   module_included: true,
 };
 
+export const sitesPermission = {
+  subject: "sites",
+  label: "Site",
+  actions: actions,
+  service_tag: "sites",
+  base_route: "admin/sites",
+  entity_route: "admin/sites/@@id@@",
+  entityName: "Site",
+  module_included: true,
+};
+
+export const jobRolesPermission = {
+  subject: "job_roles",
+  label: "Job Role",
+  actions: actions,
+  service_tag: "job_roles",
+  base_route: "admin/job-roles",
+  entityName: "JobRole",
+  module_included: true,
+};
+
 export const nonConformityTypePermission = {
   subject: "non_conformity_types",
   label: "Non-Conformity Type",
@@ -518,6 +539,8 @@ export const permissions: {
   auditFindingPermission,
   riskManagementPermission,
   hazardsPermission,
+  sitesPermission,
+  jobRolesPermission,
   nonConformityPermission,
   nonConformityTypePermission,
   nonConformityRiskLevelPermission,
@@ -548,6 +571,8 @@ export const permissionTree: {
   auditProgramPermission,
   riskManagementPermission,
   hazardsPermission,
+  sitesPermission,
+  jobRolesPermission,
   nonConformityPermission,
 };
 
@@ -585,14 +610,18 @@ export const defaultRoles = [
   },
   {
     name: "Process Owner",
-    permissions: processOwnerModules
-      .flatMap((module) => [module, ...(module.submodules ?? [])])
-      .flatMap((permission) =>
-        permission.actions.map((action) => ({
-          subject: permission.subject,
-          action,
-        })),
-      ),
+    permissions: [
+      ...processOwnerModules
+        .flatMap((module) => [module, ...(module.submodules ?? [])])
+        .flatMap((permission) =>
+          permission.actions.map((action) => ({
+            subject: permission.subject,
+            action,
+          })),
+        ),
+      { subject: sitesPermission.subject, action: "read" },
+      { subject: jobRolesPermission.subject, action: "read" },
+    ],
     description:
       "Process Owner role gives access to documents and related document settings",
   },

@@ -18,7 +18,9 @@
         "tasks": "Tâches",
         "reminders": "Rappels",
         "riskManagement": "Gestion des risques",
-        "hazards": "Dangers"
+        "hazards": "Dangers",
+        "sites": "Sites",
+        "jobRoles": "Rôles"
     },
     "reminders": {
         "title": "Rappels",
@@ -254,6 +256,13 @@
         "rule_mobile_phone": "Entrez un numéro de téléphone valide",
         "label_status": "Statut",
         "label_top_management": "Direction générale",
+        "section_organization": "Organisation",
+        "label_primary_site": "Site principal",
+        "placeholder_primary_site": "Choisir un site principal",
+        "label_manager": "Gestionnaire",
+        "placeholder_manager": "Choisir un gestionnaire",
+        "label_job_roles": "Rôles",
+        "placeholder_job_roles": "Choisir des rôles",
         "top_management_yes": "Oui",
         "top_management_no": "Non",
         "new_user_must_activate": "Les nouveaux utilisateurs doivent confirmer leur compte avant de pouvoir se connecter.",
@@ -3041,7 +3050,30 @@
             "DOC_119": "La stratégie d'approbation par défaut ne peut pas être supprimée"
         },
         "user": {
-            "USER_022": "Vous ne pouvez pas supprimer votre propre utilisateur"
+            "USER_022": "Vous ne pouvez pas supprimer votre propre utilisateur",
+            "USER_030": "Une personne ne peut pas être son propre gestionnaire",
+            "USER_031": "La chaîne de gestion ne peut pas boucler"
+        },
+        "sites": {
+            "SITE_001": "Site introuvable",
+            "SITE_002": "Un site porte déjà ce nom",
+            "SITE_003": "Un site porte déjà ce code",
+            "SITE_004": "Fuseau horaire non valide",
+            "SITE_005": "La date de fin doit être au moins égale à la date de début",
+            "SITE_006": "Un seul bureau principal est autorisé",
+            "SITE_007": "Le site est inactif ou a été supprimé",
+            "SITE_008": "Zone du site introuvable",
+            "SITE_009": "La zone n'appartient pas à ce site",
+            "SITE_010": "La zone du site est inactive",
+            "SITE_011": "Une zone nécessite un site",
+            "SITE_012": "Une zone porte déjà ce nom sur ce site",
+            "SITE_013": "Le site ne peut pas être supprimé tant qu'il est le site principal d'une personne",
+            "SITE_014": "Zone introuvable pour ce site"
+        },
+        "job_roles": {
+            "JOB_ROLE_001": "Rôle introuvable",
+            "JOB_ROLE_002": "Un rôle porte déjà ce nom",
+            "JOB_ROLE_003": "Ce rôle ne peut pas être supprimé tant qu'une personne y est assignée"
         },
         "permission": {
             "PERMISSION_017": "Un utilisateur ne peut avoir qu'un seul groupe d'autorisations par équipe"
@@ -3431,6 +3463,8 @@
             "label_created_by": "Créé par",
             "label_matrix": "Matrice des risques",
             "label_threshold": "Seuil du plan d'action",
+            "label_assessment_date": "Date d'évaluation",
+            "label_next_review": "Prochaine date de révision",
             "section_associated_risks": "Risques dans cette évaluation",
             "add_risk": "Ajouter un risque",
             "table_entity_risk": "risque",
@@ -3770,6 +3804,113 @@
             "range_selector_title": "Sélectionner des plages",
             "range_selector_empty": "Aucune gamme disponible. Créez d'abord des plages dans les paramètres.",
             "add_selected": "Ajouter la sélection"
+        }
+    },
+    "sites": {
+        "main": {
+            "add_button": "Ajouter un site",
+            "search_placeholder": "Rechercher des sites…",
+            "type_placeholder": "Tous les types",
+            "all_types": "Tous les types",
+            "entity_name": "site",
+            "na": "—",
+            "delete_confirm": "Supprimer ce site ? Cette action est irréversible.",
+            "toast_fetch_failed": "Impossible de charger les sites.",
+            "toast_deleted": "Site supprimé.",
+            "toast_delete_failed": "Impossible de supprimer le site."
+        },
+        "form": {
+            "title_add": "Ajouter un site",
+            "title_edit": "Modifier le site",
+            "subtitle": "Les sites regroupent les zones et définissent le fuseau horaire des dates.",
+            "breadcrumb_add": "Ajouter un site",
+            "breadcrumb_edit": "Modifier le site",
+            "name_required": "Le nom du site est obligatoire",
+            "type_required": "Le type de site est obligatoire",
+            "type_placeholder": "Choisir un type",
+            "owner_placeholder": "Choisir un responsable de site",
+            "toast_created": "Site créé.",
+            "toast_updated": "Site mis à jour.",
+            "toast_save_failed": "Impossible d'enregistrer le site.",
+            "toast_load_failed": "Impossible de charger le site."
+        },
+        "view": {
+            "breadcrumb": "Détails du site",
+            "tab_details": "Détails",
+            "tab_areas": "Zones",
+            "toast_load_failed": "Impossible de charger le site."
+        },
+        "areas": {
+            "entity_name": "zone",
+            "add_button": "Ajouter une zone",
+            "search_placeholder": "Rechercher des zones…",
+            "dialog_title_add": "Ajouter une zone",
+            "dialog_title_edit": "Modifier la zone",
+            "name_placeholder": "Nom de la zone",
+            "name_required": "Le nom de la zone est obligatoire",
+            "description_placeholder": "Description facultative",
+            "label_active": "Active",
+            "col_active": "Active",
+            "delete_confirm": "Supprimer cette zone ?",
+            "toast_saved": "Zone enregistrée.",
+            "toast_save_failed": "Impossible d'enregistrer la zone.",
+            "toast_deleted": "Zone supprimée.",
+            "toast_delete_failed": "Impossible de supprimer la zone."
+        },
+        "select": {
+            "site_label": "Site",
+            "site_placeholder": "Choisir un site",
+            "area_label": "Zone",
+            "area_placeholder": "Choisir une zone"
+        },
+        "fields": {
+            "code": "Code",
+            "type": "Type de site",
+            "address_line1": "Adresse",
+            "address_line2": "Adresse (ligne 2)",
+            "city": "Ville",
+            "province": "Province",
+            "postal_code": "Code postal",
+            "country": "Pays",
+            "time_zone": "Fuseau horaire",
+            "active_from": "Actif à partir du",
+            "active_to": "Actif jusqu'au",
+            "owner": "Responsable du site",
+            "is_main_office": "Bureau principal"
+        },
+        "types": {
+            "office": "Bureau",
+            "plant": "Usine",
+            "warehouse": "Entrepôt",
+            "construction_project": "Chantier",
+            "telework": "Télétravail",
+            "other": "Autre"
+        }
+    },
+    "job_roles": {
+        "main": {
+            "add_button": "Ajouter un rôle",
+            "search_placeholder": "Rechercher des rôles…",
+            "entity_name": "rôle",
+            "delete_confirm": "Supprimer ce rôle ?",
+            "toast_fetch_failed": "Impossible de charger les rôles.",
+            "toast_saved": "Rôle enregistré.",
+            "toast_save_failed": "Impossible d'enregistrer le rôle.",
+            "toast_deleted": "Rôle supprimé.",
+            "toast_delete_failed": "Impossible de supprimer le rôle."
+        },
+        "dialog": {
+            "title_add": "Ajouter un rôle",
+            "title_edit": "Modifier le rôle",
+            "name_required": "Le nom est obligatoire"
+        },
+        "fields": {
+            "category": "Catégorie",
+            "active": "Actif"
+        },
+        "categories": {
+            "worker": "Travailleur",
+            "manager_supervisor": "Gestionnaire ou superviseur"
         }
     },
     "hazards": {

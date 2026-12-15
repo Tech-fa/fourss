@@ -135,6 +135,28 @@
                                     }}
                                 </p>
                         </div>
+                        <div v-if="assessment.assessmentDate" class="mb-6">
+                            <label class="block text-sm text-neutral-600 mb-1">{{
+                                t('risks.assessment_detail.label_assessment_date')
+                            }}</label>
+                            <p class="text-lg" test-id="assessment-date-value">
+                                <SiteDate
+                                    :timestamp-ms="assessment.assessmentDate"
+                                    :time-zone="assessmentSiteTimeZone"
+                                />
+                            </p>
+                        </div>
+                        <div v-if="assessment.nextReviewDate" class="mb-6">
+                            <label class="block text-sm text-neutral-600 mb-1">{{
+                                t('risks.assessment_detail.label_next_review')
+                            }}</label>
+                            <p class="text-lg" test-id="next-review-date-value">
+                                <SiteDate
+                                    :timestamp-ms="assessment.nextReviewDate"
+                                    :time-zone="assessmentSiteTimeZone"
+                                />
+                            </p>
+                        </div>
                     </div>
                     </div>
 
@@ -284,6 +306,9 @@ import { type ProcessLinkSummary } from '@/components/processes/endpoints'
 import { PROCESS_ROOT, resolveProcessId } from '@/components/processes/process-paths'
 import { riskCrumbs, riskPaths } from './paths'
 import { inheritedTeamNames } from './inherited-teams'
+import SiteDate from '@/components/common/SiteDate.vue'
+import { getSiteOptions } from '@/components/sites/endpoints'
+import { getSite } from '@/components/sites/endpoints'
 
 type LinkKind = 'issue' | 'interestedParty' | 'hazards'
 
@@ -371,6 +396,13 @@ const crumbs = computed(() => {
 
 const loading = ref(true)
 const assessment = ref<RiskAssessment>()
+const siteZoneById = ref<Record<string, string>>({})
+
+const assessmentSiteTimeZone = computed(() => {
+    const site = assessment.value?.site
+    if (!site?.id) return null
+    return site.timeZone || siteZoneById.value[site.id] || null
+})
 const risks = ref<Risk[]>([])
 const riskLoading = ref(true)
 
@@ -644,11 +676,29 @@ const riskRows = computed(() => {
     return mapRiskRows(risks.value)
 })
 
+const resolveSiteTimeZone = async (assessmentValue: RiskAssessment) => {
+    const siteId = assessmentValue.site?.id || assessmentValue.siteId
+    if (!siteId || siteZoneById.value[siteId]) return
+    try {
+        const site = await getSite(siteId, authStore)
+        siteZoneById.value = { ...siteZoneById.value, [siteId]: site.timeZone }
+    } catch {
+        const options = await getSiteOptions(authStore).catch(() => [])
+        const map = Object.fromEntries(
+            (options || []).map((s) => [s.id, 'America/Toronto'])
+        )
+        siteZoneById.value = { ...siteZoneById.value, ...map }
+    }
+}
+
 const fetchAssessment = async (showLoading = true) => {
     if (showLoading) loading.value = true
     try {
         const response = await apiGet<any>(`/risks/assessments/${id}`, authStore)
         assessment.value = response
+        if (response?.site?.id || response?.siteId) {
+            await resolveSiteTimeZone(response)
+        }
         if (showLoading) fetchRisks()
     } catch (error) {
         console.error('Error fetching assessment:', error)

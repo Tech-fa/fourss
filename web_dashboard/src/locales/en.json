@@ -18,7 +18,9 @@
         "tasks": "Tasks",
         "reminders": "Reminders",
         "riskManagement": "Risk Management",
-        "hazards": "Hazards"
+        "hazards": "Hazards",
+        "sites": "Sites",
+        "jobRoles": "Job roles"
     },
     "reminders": {
         "title": "Reminders",
@@ -254,6 +256,13 @@
         "rule_mobile_phone": "Enter a valid phone number",
         "label_status": "Status",
         "label_top_management": "Top management",
+        "section_organization": "Organization",
+        "label_primary_site": "Primary site",
+        "placeholder_primary_site": "Choose a primary site",
+        "label_manager": "Manager",
+        "placeholder_manager": "Choose a manager",
+        "label_job_roles": "Job roles",
+        "placeholder_job_roles": "Choose job roles",
         "top_management_yes": "Yes",
         "top_management_no": "No",
         "new_user_must_activate": "New users must confirm their account before they can sign in.",
@@ -3022,7 +3031,30 @@
             "DOC_119": "The default approval strategy cannot be deleted"
         },
         "user": {
-            "USER_022": "You cannot delete your own user"
+            "USER_022": "You cannot delete your own user",
+            "USER_030": "A person cannot be their own manager",
+            "USER_031": "The manager chain cannot loop"
+        },
+        "sites": {
+            "SITE_001": "Site not found",
+            "SITE_002": "A site with this name already exists",
+            "SITE_003": "A site with this code already exists",
+            "SITE_004": "The time zone is not valid",
+            "SITE_005": "The end date must be on or after the start date",
+            "SITE_006": "Only one main office is allowed",
+            "SITE_007": "The site is not active or has been deleted",
+            "SITE_008": "Site area not found",
+            "SITE_009": "The area does not belong to this site",
+            "SITE_010": "The site area is inactive",
+            "SITE_011": "A site area requires a site",
+            "SITE_012": "An area with this name already exists at this site",
+            "SITE_013": "The site cannot be deleted while it is someone’s primary site",
+            "SITE_014": "Site area not found under this site"
+        },
+        "job_roles": {
+            "JOB_ROLE_001": "Job role not found",
+            "JOB_ROLE_002": "A job role with this name already exists",
+            "JOB_ROLE_003": "This job role cannot be deleted while someone is assigned to it"
         },
         "permission": {
             "PERMISSION_017": "A user can only have one permission group per team"
@@ -3431,6 +3463,8 @@
             "label_created_by": "Created by",
             "label_matrix": "Risk matrix",
             "label_threshold": "Action plan threshold",
+            "label_assessment_date": "Assessment date",
+            "label_next_review": "Next review date",
             "section_associated_risks": "Risks in this assessment",
             "add_risk": "Add risk",
             "table_entity_risk": "risk",
@@ -3770,6 +3804,113 @@
             "range_selector_title": "Select ranges",
             "range_selector_empty": "No ranges available. Create ranges in settings first.",
             "add_selected": "Add selected"
+        }
+    },
+    "sites": {
+        "main": {
+            "add_button": "Add site",
+            "search_placeholder": "Search sites…",
+            "type_placeholder": "All site types",
+            "all_types": "All types",
+            "entity_name": "site",
+            "na": "—",
+            "delete_confirm": "Delete this site? This can’t be undone.",
+            "toast_fetch_failed": "Couldn’t load sites.",
+            "toast_deleted": "Site deleted.",
+            "toast_delete_failed": "Couldn’t delete the site."
+        },
+        "form": {
+            "title_add": "Add site",
+            "title_edit": "Edit site",
+            "subtitle": "Sites group areas and set the time zone used for dates.",
+            "breadcrumb_add": "Add site",
+            "breadcrumb_edit": "Edit site",
+            "name_required": "Site name is required",
+            "type_required": "Site type is required",
+            "type_placeholder": "Choose a site type",
+            "owner_placeholder": "Choose a site owner",
+            "toast_created": "Site created.",
+            "toast_updated": "Site updated.",
+            "toast_save_failed": "Couldn’t save the site.",
+            "toast_load_failed": "Couldn’t load the site."
+        },
+        "view": {
+            "breadcrumb": "Site details",
+            "tab_details": "Details",
+            "tab_areas": "Areas",
+            "toast_load_failed": "Couldn’t load the site."
+        },
+        "areas": {
+            "entity_name": "area",
+            "add_button": "Add area",
+            "search_placeholder": "Search areas…",
+            "dialog_title_add": "Add area",
+            "dialog_title_edit": "Edit area",
+            "name_placeholder": "Area name",
+            "name_required": "Area name is required",
+            "description_placeholder": "Optional description",
+            "label_active": "Active",
+            "col_active": "Active",
+            "delete_confirm": "Delete this area?",
+            "toast_saved": "Area saved.",
+            "toast_save_failed": "Couldn’t save the area.",
+            "toast_deleted": "Area deleted.",
+            "toast_delete_failed": "Couldn’t delete the area."
+        },
+        "select": {
+            "site_label": "Site",
+            "site_placeholder": "Choose a site",
+            "area_label": "Area",
+            "area_placeholder": "Choose an area"
+        },
+        "fields": {
+            "code": "Code",
+            "type": "Site type",
+            "address_line1": "Address",
+            "address_line2": "Address line 2",
+            "city": "City",
+            "province": "Province",
+            "postal_code": "Postal code",
+            "country": "Country",
+            "time_zone": "Time zone",
+            "active_from": "Active from",
+            "active_to": "Active to",
+            "owner": "Site owner",
+            "is_main_office": "Main office"
+        },
+        "types": {
+            "office": "Office",
+            "plant": "Plant",
+            "warehouse": "Warehouse",
+            "construction_project": "Construction project",
+            "telework": "Telework",
+            "other": "Other"
+        }
+    },
+    "job_roles": {
+        "main": {
+            "add_button": "Add job role",
+            "search_placeholder": "Search job roles…",
+            "entity_name": "job role",
+            "delete_confirm": "Delete this job role?",
+            "toast_fetch_failed": "Couldn’t load job roles.",
+            "toast_saved": "Job role saved.",
+            "toast_save_failed": "Couldn’t save the job role.",
+            "toast_deleted": "Job role deleted.",
+            "toast_delete_failed": "Couldn’t delete the job role."
+        },
+        "dialog": {
+            "title_add": "Add job role",
+            "title_edit": "Edit job role",
+            "name_required": "Name is required"
+        },
+        "fields": {
+            "category": "Category",
+            "active": "Active"
+        },
+        "categories": {
+            "worker": "Worker",
+            "manager_supervisor": "Manager or supervisor"
         }
     },
     "hazards": {
