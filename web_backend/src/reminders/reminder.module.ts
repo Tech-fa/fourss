@@ -6,6 +6,7 @@ import { Document } from '../document/document.entity';
 import { Site } from '../sites/entities/site.entity';
 import { NCCorrectiveAction } from '../non-conformities/entities/nc-corrective-action.entity';
 import { NonConformity } from '../non-conformities/entities/non-conformity.entity';
+import { CommonModule } from '../common/common.module';
 import { NotificationModule } from '../notification/notification.module';
 import { QueueModule } from '../queue/queue.module';
 import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
@@ -63,6 +64,7 @@ import { OhsMeetingReminderSource } from '../ohs-meetings/sources/ohs-meeting.so
       OhsMeeting,
     ]),
     QueueModule,
+    CommonModule,
     NotificationModule,
     UsersModule,
   ],

@@ -28,6 +28,17 @@
                             />
                             {{ t('ai.settings.enabled_label') }}
                         </label>
+                        <label
+                            class="flex cursor-pointer items-start gap-2 text-sm text-neutral-700"
+                            test-id="ai-settings-cross-border"
+                        >
+                            <input
+                                v-model="crossBorderAcknowledged"
+                                type="checkbox"
+                                :disabled="envLocked || !canUpdate"
+                            />
+                            <span>{{ t('ai.settings.cross_border_label') }}</span>
+                        </label>
                         <fieldset :disabled="!enabled || envLocked || !canUpdate" class="space-y-3 border-0 p-0">
                             <legend class="mb-2 text-sm font-medium text-neutral-800">
                                 {{ t('ai.settings.features_heading') }}
@@ -114,6 +125,8 @@ const settingsError = ref<string | null>(null)
 const saving = ref(false)
 const enabled = ref(false)
 const envLocked = ref(false)
+const crossBorderAcknowledged = ref(false)
+
 const featureOn = reactive<Record<AiFeatureKey, boolean>>({
     agent_helper: true,
     document_text: true,
@@ -135,9 +148,15 @@ function disabledFeaturesFromUi(): AiFeatureKey[] {
     return featureKeys.filter((key) => !featureOn[key])
 }
 
-function applySettings(data: { enabled: boolean; disabledFeatures: AiFeatureKey[]; envLocked: boolean }) {
+function applySettings(data: {
+    enabled: boolean
+    disabledFeatures: AiFeatureKey[]
+    envLocked: boolean
+    crossBorderAcknowledged?: boolean
+}) {
     enabled.value = data.enabled
     envLocked.value = data.envLocked
+    crossBorderAcknowledged.value = data.crossBorderAcknowledged ?? false
     for (const key of featureKeys) {
         featureOn[key] = !data.disabledFeatures.includes(key)
     }
@@ -161,7 +180,11 @@ async function save() {
     saving.value = true
     try {
         const updated = await updateAiSettings(
-            { enabled: enabled.value, disabledFeatures: disabledFeaturesFromUi() },
+            {
+                enabled: enabled.value,
+                disabledFeatures: disabledFeaturesFromUi(),
+                crossBorderAcknowledged: crossBorderAcknowledged.value,
+            },
             auth,
         )
         applySettings(updated)

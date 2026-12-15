@@ -23,6 +23,9 @@ export type AiSettings = {
     enabled: boolean
     disabledFeatures: AiFeatureKey[]
     envLocked: boolean
+    crossBorderAcknowledged: boolean
+    crossBorderAcknowledgedBy: string | null
+    crossBorderAcknowledgedAt: number | null
 }
 
 export type AiCallLogItem = {
@@ -85,7 +88,11 @@ export function getAiSettings(auth: AuthStore) {
 }
 
 export function updateAiSettings(
-    body: { enabled: boolean; disabledFeatures: AiFeatureKey[] },
+    body: {
+        enabled: boolean
+        disabledFeatures: AiFeatureKey[]
+        crossBorderAcknowledged?: boolean
+    },
     auth: AuthStore,
 ) {
     return apiPut<AiSettings>(aiEndpoints.settings, body, auth)

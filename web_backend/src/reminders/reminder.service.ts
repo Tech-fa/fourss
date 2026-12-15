@@ -9,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
 import { Repository } from 'typeorm';
 import { EmailType } from '../common/dto';
+import { EmailService } from '../common/email.service';
 import { PaginatedResponse, PaginationDto } from '../common/pagination';
 import { UserNotificationService } from '../notification/user-notification.service';
 import { QueuePublisher } from '../queue/queue.publisher';
@@ -82,6 +83,7 @@ export class ReminderService {
     private readonly userNotifications: UserNotificationService,
     private readonly usersService: UsersService,
     private readonly escalations: EscalationService,
+    private readonly emailService: EmailService,
   ) {}
 
   getCatalog() {
@@ -269,17 +271,22 @@ export class ReminderService {
       });
       if (!user?.email) continue;
       const locale = locales[userId] || user.locale || 'en';
-      const body = buildDigestEmailBody(items);
       const link = absoluteLink('/tasks');
+      const fullBody = buildDigestEmailBody(items);
+      const message = this.emailService.shouldUseMinimalEmailBodies()
+        ? `${this.emailService.minimalReminderMessage(locale)}\n\n${items.length}\n${link}`
+        : fullBody;
+      const replaceString = this.emailService.buildReminderReplaceString({
+        name: `${user.fname} ${user.lname}`,
+        message,
+        link,
+        lang: locale,
+      });
       this.queuePublisher.sendEmail({
         to: user.email,
         type: EmailType.NOTIFICATION,
         subject: digestEmailSubject(now, locale),
-        replaceString: {
-          name: `${user.fname} ${user.lname}`,
-          message: body,
-          link,
-        },
+        replaceString,
       });
       count += 1;
     }
@@ -356,18 +363,28 @@ export class ReminderService {
       }
       if (emailed.has(emailKey)) continue;
       emailed.add(emailKey);
+      const link = absoluteLink(input.match.linkPath);
+      const locale = recipient.userId
+        ? (await this.usersService.findLocalesByIds([recipient.userId]))[recipient.userId]
+        : 'en';
+      const replaceString = this.emailService.buildReminderReplaceString({
+        name: recipient.name,
+        message: input.message,
+        link,
+        lang: locale || 'en',
+      });
+      const subject = this.emailService.shouldUseMinimalEmailBodies()
+        ? input.kind === 'escalation'
+          ? 'Escalation reminder'
+          : 'Reminder'
+        : input.kind === 'escalation'
+          ? `Escalation: ${input.match.title}`
+          : `Reminder: ${input.match.title}`;
       this.queuePublisher.sendEmail({
         to: recipient.email,
         type: EmailType.NOTIFICATION,
-        subject:
-          input.kind === 'escalation'
-            ? `Escalation: ${input.match.title}`
-            : `Reminder: ${input.match.title}`,
-        replaceString: {
-          name: recipient.name,
-          message: input.message,
-          link: absoluteLink(input.match.linkPath),
-        },
+        subject,
+        replaceString,
       });
       await this.logSend({
         deliveryId: input.deliveryId,

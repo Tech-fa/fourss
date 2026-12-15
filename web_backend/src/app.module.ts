@@ -59,6 +59,7 @@ import { ConsultationModule } from "./consultation/consultation.module";
 import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
 import { OhsOpportunityModule } from "./ohs-opportunity/ohs-opportunity.module";
 import { OhsMeetingsModule } from "./ohs-meetings/ohs-meetings.module";
+import { ResidencyModule } from "./residency/residency.module";
 
 @Module({
   imports: [
@@ -123,6 +124,7 @@ import { OhsMeetingsModule } from "./ohs-meetings/ohs-meetings.module";
     EvidenceBinderModule,
     OhsOpportunityModule,
     OhsMeetingsModule,
+    ResidencyModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

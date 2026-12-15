@@ -299,6 +299,15 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Agent helper:** `GAP_ASSESSMENT_GUIDE` in `gap-assessment.ts` (backend + dashboard), matched by `task_guide`.
 - **Verification:** `docs/verification/WI-2034.md`.
 
+## Data residency (WI-2099)
+
+- API: `web_backend/src/residency/` — `GET /system/data-residency`, startup warn logs, `region-country.ts` DigitalOcean map.
+- Env: `DATA_RESIDENCY` (default `CA`), `HOSTING_REGION`, `EMAIL_TRANSPORT` / `SMTP_*`, `EMAIL_MINIMAL=auto|false`.
+- Email: nodemailer SMTP transport; minimal notification/reminder bodies when mail leaves Canada (Resend counts as outside).
+- AI: migration `1795000000007-ai-cross-border-ack.ts`; acknowledgement on `/admin/ai` gates `AiFeatureGuard` and agent helper.
+- Dashboard: `/admin/data-residency`, home banner when status is `not_compliant`; permission `data_residency:read`.
+- Docs: `docs/deployment/data-residency.md`, manual checklist `docs/verification/WI-2099.md`.
+
 ## AI readiness scan (WI-2093)
 
 - **Backend:** `web_backend/src/ai/readiness-scan.*`, tables `ai_readiness_scans`, `ai_gap_findings`, citations `owner_type` `gap_finding`. Routes `/ai/readiness-scans`, `PUT /ai/gap-findings/:id/decision`; feature `readiness_scan`.
@@ -308,6 +317,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2099: Canadian data residency report, SMTP/minimal email, AI cross-border acknowledgement, admin residency page, and deployment guide.
 - WI-2093: AI readiness scan drafts gap assessments with verified citations, human review UI, and agent procedure.
 - WI-2092: AI settings/call log admin UI, per-user feature status, clause suggestion review panel, agent helper gated on `agent_helper`, and dashboard AI i18n/errors.
 - WI-2076: Annual all-employee OH&S meetings module (API, migration, dashboard, reminders, evidence, signatures, actions, PDF minutes, agent guide).
