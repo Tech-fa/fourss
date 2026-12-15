@@ -767,6 +767,55 @@ export class LegalService implements NotificationInfo {
     return this.getRequirementLinks(requirementId, user);
   }
 
+  /** Replace all legal links pointing at one operational record (record-side API). */
+  async replaceForRecord(
+    recordType: string,
+    recordId: string,
+    legalRequirementIds: string[] | undefined,
+    user: UserRequest,
+  ): Promise<void> {
+    if (legalRequirementIds === undefined) {
+      return;
+    }
+    const def = this.legalLinkRegistry.get(recordType);
+    if (!def) {
+      throw new BadRequestException(legalHttpError('LEGAL_014'));
+    }
+    const teams = await def.teamOf(recordId);
+    if (teams === null) {
+      throw new BadRequestException(legalHttpError('LEGAL_015'));
+    }
+    await this.permissionService.hasPermissions(
+      user,
+      def.permissionSubject,
+      ['update'],
+    );
+    const unique: string[] = [];
+    const seen = new Set<string>();
+    for (const requirementId of legalRequirementIds) {
+      if (seen.has(requirementId)) continue;
+      seen.add(requirementId);
+      unique.push(requirementId);
+      await this.getRequirement(requirementId, user);
+    }
+    await this.dataSource.transaction(async (manager) => {
+      await manager.delete(LegalRequirementLink, { recordType, recordId });
+      const now = this.now();
+      for (const legalRequirementId of unique) {
+        await manager.save(
+          manager.create(LegalRequirementLink, {
+            id: this.newId(),
+            legalRequirementId,
+            recordType,
+            recordId,
+            createdById: user.id,
+            createdAt: now,
+          }),
+        );
+      }
+    });
+  }
+
   async requirementsByRecord(
     user: UserRequest,
     recordType: string,

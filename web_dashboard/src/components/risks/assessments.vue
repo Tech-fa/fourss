@@ -619,7 +619,7 @@ const totalRisks = ref(0)
 const perPage = ref(5)
 const totalPages = ref(1)
 
-const columns = ['Risk', 'Created By', 'Causes', 'Effects', 'Initial risk', 'Residual risk', 'Source', 'Status']
+const columns = ['Risk', 'Created By', 'Causes', 'Effects', 'Current risk', 'Residual risk', 'Source', 'Status']
 
 const riskColumnLabels = computed(() => {
     void locale.value
@@ -628,7 +628,7 @@ const riskColumnLabels = computed(() => {
         'Created By': t('risks.assessment_detail.col_created_by'),
         Causes: t('risks.assessment_detail.col_causes'),
         Effects: t('risks.assessment_detail.col_effects'),
-        'Initial risk': t('risks.assessment_detail.col_pre_rpn'),
+        'Current risk': t('risks.assessment_detail.col_current_rpn'),
         'Residual risk': t('risks.assessment_detail.col_post_rpn'),
         Source: t('risks.assessment_detail.col_source'),
         Status: t('risks.assessment_detail.col_status')
@@ -643,32 +643,35 @@ const mapRiskRows = (riskList: any[]) => {
         'Created By': risk.createdBy?.fname + ' ' + risk.createdBy?.lname,
         Causes: risk.causes.join('\n'),
         Effects: risk.effects.join('\n'),
-        'Initial risk': risk.initialRpn?.score
-            ? h(
-                  'span',
-                  {
-                      class: 'flex flex-row items-center gap-2'
-                  },
-                  [
-                      h('i', {
-                          class: 'fa-solid fa-circle text-sm',
-                          style: {
-                              color: assessment?.value?.riskSetting?.riskRanges.find(
+        'Current risk': (() => {
+            const current = risk.currentRpn ?? risk.initialRpn
+            const score = current?.score
+            return score
+                ? h(
+                      'span',
+                      {
+                          class: 'flex flex-row items-center gap-2'
+                      },
+                      [
+                          h('i', {
+                              class: 'fa-solid fa-circle text-sm',
+                              style: {
+                                  color: assessment?.value?.riskSetting?.riskRanges.find(
+                                      (range: RiskRangeSetting) =>
+                                          range.min <= score && range.max >= score
+                                  )?.range.color
+                              }
+                          }),
+                          `${score} ${
+                              assessment?.value?.riskSetting?.riskRanges.find(
                                   (range: RiskRangeSetting) =>
-                                      range.min <= risk.initialRpn?.score &&
-                                      range.max >= risk.initialRpn?.score
-                              )?.range.color
-                          }
-                      }),
-                      `${risk.initialRpn?.score} ${
-                          assessment?.value?.riskSetting?.riskRanges.find(
-                              (range: RiskRangeSetting) =>
-                                  range.min <= risk.initialRpn?.score && range.max >= risk.initialRpn?.score
-                          )?.range.title
-                      }`
-                  ]
-              )
-            : na,
+                                      range.min <= score && range.max >= score
+                              )?.range.title
+                          }`
+                      ]
+                  )
+                : na
+        })(),
         'Residual risk': risk.residualRpn?.score
             ? h(
                   'span',

@@ -14,17 +14,29 @@ export class CreateHazardTypeDto {
   @IsString()
   @IsNotEmpty()
   name: string;
+
+  @IsUUID('4')
+  @IsOptional()
+  parentId?: string;
 }
 
 export class UpdateHazardTypeDto {
   @IsString()
   @IsOptional()
   name?: string;
+
+  @IsUUID('4')
+  @IsOptional()
+  parentId?: string | null;
 }
 
 export class HazardTypeResponseDTO {
   id: string;
   name: string;
+  code?: string | null;
+  parentId?: string | null;
+  isSystem?: boolean;
+  children?: HazardTypeResponseDTO[];
 }
 
 export class CreateHazardDto {

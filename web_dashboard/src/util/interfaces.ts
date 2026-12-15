@@ -522,6 +522,44 @@ export interface RiskFactorScale {
     factor?: RiskFactor
 }
 
+export type ExposedGroup = 'workers' | 'contractors' | 'visitors' | 'public'
+export type RiskExposureActivityType = 'routine' | 'non_routine' | 'emergency'
+export type RpnStage = 'inherent' | 'current' | 'residual' | 'initial'
+
+export interface RiskScoreBand {
+    title: string
+    colour: string
+    aboveThreshold: boolean
+}
+
+export interface RpnView {
+    score: number
+    scaleIds: string[]
+    band: RiskScoreBand | null
+    factors: {
+        factorTitle: string
+        scaleName: string
+        scaleValue: number
+        weight: number
+    }[]
+    createdBy?: Rpn['createdBy']
+    createdAt?: number
+    factorIds?: number[]
+}
+
+export interface RiskAssessmentParticipantRow {
+    userId: string
+    nonManagerial: boolean
+    user?: Pick<User, 'id' | 'fname' | 'lname' | 'email'>
+}
+
+export interface RiskControl {
+    id: string
+    description: string
+    hierarchyLevel: string
+    legalRequirementIds: string[]
+}
+
 export interface RiskAssessment {
     id: string | number
     name: string
@@ -530,6 +568,7 @@ export interface RiskAssessment {
     nextReviewDate?: number | null
     siteAreaId?: string | null
     siteArea?: { id: string; name: string } | null
+    participants?: RiskAssessmentParticipantRow[]
     riskSetting: RiskSetting
     riskType?: RiskType | null
     teamId?: number
@@ -591,22 +630,36 @@ export interface RiskUniversalControlLink {
 }
 
 export interface Risk {
-    id: number
+    id: number | string
     name: string
     causes: string[]
     effects: string[]
-    initialRpn: Rpn
-    residualRpn: Rpn
-    /** @deprecated use initialRpn */
+    inherentRpn?: RpnView | Rpn | null
+    currentRpn?: RpnView | Rpn | null
+    residualRpn?: RpnView | Rpn | null
+    /** @deprecated use currentRpn */
+    initialRpn?: RpnView | Rpn | null
+    /** @deprecated aliases */
     preRpn?: Rpn
-    /** @deprecated use residualRpn */
+    /** @deprecated aliases */
     postRpn?: Rpn
+    scoreWarnings?: string[]
+    controls?: RiskControl[]
+    exposedGroups?: ExposedGroup[]
+    exposedCount?: number | null
+    activityType?: RiskExposureActivityType
+    siteAreaId?: string | null
+    siteArea?: { id: string; name: string } | null
+    hazardId?: string | null
+    hazard?: { id: string; name: string } | null
+    jobRoleIds?: string[]
+    legalRequirementIds?: string[]
     status: RiskStatus
-    createdBy: User
-    immediateActions: RiskImmediateAction[]
+    createdBy?: User
+    immediateActions?: RiskImmediateAction[]
     universalControlLinks?: RiskUniversalControlLink[]
-    createdAt: number
-    assessment: RiskAssessment
+    createdAt?: number
+    assessment?: RiskAssessment
     sourceId?: string | null
     sourceType?: string | null
 }

@@ -15,6 +15,7 @@ import { RiskActivity } from './risk-activity.entity';
 import { RiskSetting } from './risk-setting.entity';
 import { RiskType } from './risk-type.entity';
 import { Risk } from './risk.entity';
+import { RiskAssessmentParticipant } from './risk-assessment-participant.entity';
 import { Site } from '../../sites/entities/site.entity';
 import { SiteArea } from '../../sites/entities/site-area.entity';
 import { ContextIssue } from '../../organization/entities/context-issue.entity';
@@ -105,6 +106,13 @@ export class RiskAssessment {
   @OneToMany(() => HazardRiskAssessmentLink, (link) => link.riskAssessment)
   @ExcludeField()
   hazardLinks: HazardRiskAssessmentLink[];
+
+  @OneToMany(
+    () => RiskAssessmentParticipant,
+    (participant) => participant.riskAssessment,
+  )
+  @ExcludeField()
+  participants: RiskAssessmentParticipant[];
 
   @Column({ name: 'created_at', type: 'bigint' })
   createdAt: number;

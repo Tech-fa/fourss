@@ -19,10 +19,11 @@ function chainQb(rows: unknown[] = [], total?: number) {
 
 function build() {
   const hazardTypeRepository: any = {
-    findOne: jest.fn(async () => ({ id: 't1', name: 'Chem', deleted: false })),
+    findOne: jest.fn(async () => ({ id: 't1', name: 'Chem', deleted: false, isSystem: false })),
     save: jest.fn(async (v) => v),
     create: jest.fn((v) => v),
     createQueryBuilder: jest.fn(() => chainQb()),
+    count: jest.fn(async () => 0),
   };
   const hazardRepository: any = {
     findOne: jest.fn(async () => ({
@@ -69,6 +70,7 @@ function build() {
     linkService as any,
     permissionService as any,
     teamService as any,
+    { register: jest.fn() } as any,
   );
   return {
     service,

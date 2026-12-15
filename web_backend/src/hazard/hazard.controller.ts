@@ -58,6 +58,7 @@ export class HazardController {
   ) {}
 
   @Post('types')
+  @ApiOperation({ summary: 'Create a custom hazard type' })
   @hasPermission({
     subject: hazardTypePermission.subject,
     actions: ['create'],
@@ -80,14 +81,19 @@ export class HazardController {
     subject: hazardTypePermission.subject,
     actions: ['read'],
   })
+  @ApiOperation({ summary: 'List hazard types (optional nested tree)' })
+  @ApiQuery({ name: 'tree', required: false, type: Boolean })
   async findAllHazardTypes(
     @Res() res,
     @Req() req,
     @Query() paginationDto: PaginationDto,
+    @Query('tree') tree?: string,
   ) {
     return formatResponse(
       this.logger,
-      this.hazardService.findAllHazardTypes(req.user, paginationDto),
+      this.hazardService.findAllHazardTypes(req.user, paginationDto, {
+        tree: tree === 'true' || tree === '1',
+      }),
       res,
       'Hazard types fetched successfully',
     );

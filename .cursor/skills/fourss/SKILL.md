@@ -245,6 +245,14 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - Reminder source `auditor_certificate` (`web_backend/src/reminders/sources/auditor-certificate.source.ts`).
 - Dashboard: settings lead rule toggle, personnel Competence tab/dialog, impartiality warnings in `add-team-member-modal.vue` and auditee section of `schedule-audit-instance.vue` (`util/audit-impartiality.ts`, `audit-impartiality-fields.vue`), role `isLead` checkbox.
 
+## Risk assessments: categories, controls, scoring, exposure (WI-2055)
+
+- **Migrations:** `1795200000000-hazard-categories.ts` (hazard type tree + ISO seed via `hazard-categories.seed.ts`), `1795200000001-risk-controls-exposure.ts` (`risk_controls`, participants, job roles on risks, `inherent_rpn_id` / `current_rpn_id`, assessment site).
+- **Backend:** extended `web_backend/src/risk/` and `web_backend/src/hazard/` — three-stage RPN (`inherent` | `current` | `residual`, `initial` alias), `scoreWarnings`, existing controls CRUD, legal links on `risk` and `risk_control` through WI-2040; errors `RISK_040`–`RISK_059`, `HAZARD_018`–`HAZARD_029`.
+- **Dashboard:** hazard type tree with system categories (`hazards.categories.<code>`); assessment site/participants; risk exposure fields; `score-cards.vue`, `risk-controls.vue`; risk detail Existing controls tab (replaces universal-control modal).
+- **Agent helper:** `RISK_ASSESSMENT_GUIDE` in `risk-assessment.ts` (backend + dashboard); OpenAPI tags on risk/hazard controllers.
+- **Verification:** `docs/verification/WI-2055.md`.
+
 ## Gap assessments (WI-2034)
 
 - **Backend:** `web_backend/src/gap/` — `/gap-assessments`, templates/scales under same prefix, `gap-score.ts`, built-in conformity/maturity scales and ISO 45001 template seed (`1795100000000-gap-assessments.ts`, `1795100000001-gap-builtin-template.ts`), `GapClauseReferenceProviders`, evidence type `gap_assessment`.
@@ -255,6 +263,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2055: ISO 45001 hazard categories, existing controls by hierarchy, inherent/current/residual scoring, assessment site and participants, risk exposure and legal links, and `RISK_ASSESSMENT_GUIDE`.
 - WI-2034: Gap assessment register with templates, built-in ISO 45001 seed, conformity/maturity scales, clause-reference providers, dashboard under Check, and agent `GAP_ASSESSMENT_GUIDE`.
 - WI-2030: Non-conformity source, breached clauses, site, extent and risk reviews, investigation/RCA participants, configurable cause categories, close rules, evidence and clause-findings registration, and dashboard CAPA UI.
 - WI-2025: Auditor impartiality reasons on team members, competence records, configurable lead competence rule, certificate expiry reminders, and dashboard/API surfaces.

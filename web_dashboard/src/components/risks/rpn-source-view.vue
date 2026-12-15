@@ -6,11 +6,7 @@
         <div class="p-6 border-b sticky top-0 bg-white z-10">
             <div class="flex items-center justify-between" test-id="rpn-source-modal-header">
                 <h2 class="text-lg font-semibold" test-id="rpn-source-modal-title">
-                    {{
-                        type === 'pre'
-                            ? t('risks.rpn_source_view.title_pre')
-                            : t('risks.rpn_source_view.title_post')
-                    }}
+                    {{ title }}
                 </h2>
                 <button
                     class="text-neutral-400 hover:text-neutral-600 outline-none"
@@ -111,9 +107,9 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DateTime } from 'luxon'
-import type { Rpn, RiskFactorScale, ScaleInfo } from '@/util/interfaces'
+import type { Rpn, RpnView, RiskFactorScale, ScaleInfo } from '@/util/interfaces'
 
-const { t, locale } = useI18n()
+const { t, locale, te } = useI18n()
 
 const formatCreatedAt = (ts: number) => {
     const loc = locale.value?.toLowerCase().startsWith('ar') ? 'ar' : 'en'
@@ -121,11 +117,27 @@ const formatCreatedAt = (ts: number) => {
 }
 
 const props = defineProps<{
-    rpn: Rpn | null
-    type: 'pre' | 'post'
+    rpn: Rpn | RpnView | null
+    stage?: 'inherent' | 'current' | 'residual' | 'initial'
+    /** @deprecated use stage */
+    type?: 'pre' | 'post'
     factors: { [key: string]: RiskFactorScale[] }
     close: () => void
 }>()
+
+const title = computed(() => {
+    const stage =
+        props.stage ??
+        (props.type === 'pre' ? 'current' : props.type === 'post' ? 'residual' : undefined)
+    const normalized = stage === 'initial' ? 'current' : stage
+    if (normalized) {
+        const key = `risks.rpn_source_view.title_${normalized}`
+        if (te(key)) return t(key)
+    }
+    if (props.type === 'pre') return t('risks.rpn_source_view.title_pre')
+    if (props.type === 'post') return t('risks.rpn_source_view.title_post')
+    return t('risks.rpn_source_view.score_label')
+})
 
 const normalizeScaleIds = (scaleIds: number[] | string[] | string | undefined): number[] => {
     if (!scaleIds) return []
@@ -145,6 +157,14 @@ const normalizeScaleIds = (scaleIds: number[] | string[] | string | undefined): 
 
 const selectedScales = computed<ScaleInfo[]>(() => {
     if (!props.rpn || !props.factors) return []
+
+    if ('factors' in props.rpn && props.rpn.factors?.length) {
+        return props.rpn.factors.map((f) => ({
+            factorTitle: f.factorTitle,
+            scale: f.scaleValue,
+            scaleName: f.scaleName
+        }))
+    }
 
     const normalizedScaleIds = normalizeScaleIds(props.rpn.scaleIds)
 

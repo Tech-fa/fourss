@@ -1,6 +1,9 @@
 import {
+  ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -11,8 +14,10 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IdReferenceDTO } from '../common/pagination';
-import { RiskStatus } from './entities/risk.entity';
+import { ExposedGroup, RiskActivityType, RiskStatus } from './entities/risk.entity';
+import { HierarchyLevel } from '../common/actions/hierarchy';
 import { ReviewPeriod } from './entities/risk-setting.entity';
 import { ImmediateActionStatus } from '../common/immediate-action.entity';
 
@@ -143,6 +148,33 @@ export class RiskTypeDto {
   name: string;
 }
 
+export class RiskAssessmentParticipantDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  userId: string;
+
+  @ApiPropertyOptional({ default: true })
+  @IsBoolean()
+  @IsOptional()
+  nonManagerial?: boolean;
+}
+
+const EXPOSED_GROUPS = ['workers', 'contractors', 'visitors', 'public'] as const;
+const RPN_STAGES = [
+  'inherent',
+  'current',
+  'residual',
+  'initial',
+] as const;
+const HIERARCHY_LEVELS_DTO = [
+  'elimination',
+  'substitution',
+  'engineering',
+  'administrative',
+  'ppe',
+] as const;
+
 export class RiskAssessmentDto {
   @IsString()
   @IsNotEmpty()
@@ -174,13 +206,22 @@ export class RiskAssessmentDto {
   @IsUUID('4', { each: true })
   hazardIds?: string[];
 
+  @ApiProperty()
   @IsUUID('4')
-  @IsOptional()
-  siteId?: string | null;
+  @IsNotEmpty()
+  siteId: string;
 
+  @ApiPropertyOptional()
   @IsUUID('4')
   @IsOptional()
   siteAreaId?: string | null;
+
+  @ApiPropertyOptional({ type: [RiskAssessmentParticipantDto] })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => RiskAssessmentParticipantDto)
+  participants?: RiskAssessmentParticipantDto[];
 
   @IsUUID('4')
   @IsOptional()
@@ -192,15 +233,96 @@ export class RiskAssessmentDto {
 }
 
 export class RiskDto {
+  @ApiProperty()
   @IsString()
   @IsNotEmpty()
   name: string;
 
+  @ApiProperty({ type: [String] })
   @IsArray()
   causes: string[];
 
+  @ApiProperty({ type: [String] })
   @IsArray()
   effects: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    enum: EXPOSED_GROUPS,
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsIn(EXPOSED_GROUPS, { each: true })
+  @IsOptional()
+  exposedGroups?: ExposedGroup[];
+
+  @ApiPropertyOptional()
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  exposedCount?: number | null;
+
+  @ApiPropertyOptional({ enum: RiskActivityType })
+  @IsEnum(RiskActivityType)
+  @IsOptional()
+  activityType?: RiskActivityType;
+
+  @ApiPropertyOptional()
+  @IsUUID('4')
+  @IsOptional()
+  siteAreaId?: string | null;
+
+  @ApiPropertyOptional()
+  @IsUUID('4')
+  @IsOptional()
+  hazardId?: string | null;
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsArray()
+  @IsUUID('4', { each: true })
+  @IsOptional()
+  jobRoleIds?: string[];
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsArray()
+  @IsUUID('4', { each: true })
+  @IsOptional()
+  legalRequirementIds?: string[];
+}
+
+export class CreateRiskControlDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  description: string;
+
+  @ApiProperty({ enum: HIERARCHY_LEVELS_DTO })
+  @IsIn(HIERARCHY_LEVELS_DTO)
+  hierarchyLevel: HierarchyLevel;
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsArray()
+  @IsUUID('4', { each: true })
+  @IsOptional()
+  legalRequirementIds?: string[];
+}
+
+export class UpdateRiskControlDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  description?: string;
+
+  @ApiPropertyOptional({ enum: HIERARCHY_LEVELS_DTO })
+  @IsIn(HIERARCHY_LEVELS_DTO)
+  @IsOptional()
+  hierarchyLevel?: HierarchyLevel;
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsArray()
+  @IsUUID('4', { each: true })
+  @IsOptional()
+  legalRequirementIds?: string[];
 }
 
 export class UpdateRiskStatusDto {
@@ -209,8 +331,9 @@ export class UpdateRiskStatusDto {
 }
 
 export class AssignRpnDto {
-  @IsEnum(['initial', 'residual'] as const)
-  type: 'initial' | 'residual';
+  @ApiProperty({ enum: RPN_STAGES })
+  @IsIn(RPN_STAGES)
+  type: 'inherent' | 'current' | 'residual' | 'initial';
 
   @IsArray()
   @IsUUID('4', { each: true })
@@ -286,9 +409,21 @@ export class RpnViewDto {
   factors: { factorTitle: string; scaleName: string; scaleValue: number; weight: number }[];
 }
 
+export class RiskControlViewDto {
+  id: string;
+  description: string;
+  hierarchyLevel: HierarchyLevel;
+  legalRequirementIds: string[];
+}
+
 export class RiskDetailDto extends RiskDto {
   id: string;
   status: RiskStatus;
-  initialRpn?: RpnViewDto | null;
+  inherentRpn?: RpnViewDto | null;
+  currentRpn?: RpnViewDto | null;
   residualRpn?: RpnViewDto | null;
+  scoreWarnings?: string[];
+  controls?: RiskControlViewDto[];
+  jobRoleIds?: string[];
+  legalRequirementIds?: string[];
 }

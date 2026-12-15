@@ -83,7 +83,9 @@ export class RiskAssessmentPurgeDefinition implements OnModuleInit {
     });
     const riskIds = risks.map((r) => r.id);
     const rpnIds = risks.flatMap((r) =>
-      [r.initialRpnId, r.residualRpnId].filter(Boolean) as string[],
+      [r.inherentRpnId, r.currentRpnId, r.residualRpnId].filter(
+        Boolean,
+      ) as string[],
     );
 
     if (riskIds.length) {
@@ -119,7 +121,11 @@ export class RiskAssessmentPurgeDefinition implements OnModuleInit {
       await manager.update(
         Risk,
         { id: In(riskIds) },
-        { initialRpnId: null, residualRpnId: null },
+        {
+          inherentRpnId: null,
+          currentRpnId: null,
+          residualRpnId: null,
+        },
       );
     }
     if (rpnIds.length) {
