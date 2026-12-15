@@ -212,6 +212,15 @@ export class UserProfileResponseDto {
 
   @ApiPropertyOptional()
   phone?: string;
+
+  @ApiProperty({ enum: ["immediate", "daily_digest"] })
+  reminderDelivery: "immediate" | "daily_digest";
+}
+
+export class UpdateReminderDeliveryRequestDto {
+  @ApiProperty({ enum: ["immediate", "daily_digest"] })
+  @IsIn(["immediate", "daily_digest"])
+  reminderDelivery: "immediate" | "daily_digest";
 }
 
 export class UserCreatedByResponseDto {

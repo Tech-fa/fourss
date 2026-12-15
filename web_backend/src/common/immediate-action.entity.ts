@@ -50,6 +50,9 @@ export class ImmediateAction {
   @Column({ name: "due_date", type: "bigint", nullable: true })
   dueDate: number;
 
+  @Column({ name: "site_id", type: "varchar", length: 36, nullable: true })
+  siteId: string | null;
+
   @Column({
     name: "status",
     type: "enum",

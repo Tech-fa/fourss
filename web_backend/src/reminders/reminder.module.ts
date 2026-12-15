@@ -3,20 +3,27 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditInstance } from '../audit/entities/audit-instance.entity';
 import { ImmediateAction } from '../common/immediate-action.entity';
 import { Document } from '../document/document.entity';
+import { Site } from '../organization/site.entity';
 import { NCCorrectiveAction } from '../non-conformities/entities/nc-corrective-action.entity';
 import { NonConformity } from '../non-conformities/entities/non-conformity.entity';
+import { NotificationModule } from '../notification/notification.module';
 import { QueueModule } from '../queue/queue.module';
+import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
+import { User } from '../user/user.entity';
+import { UsersModule } from '../user/user.module';
+import { EscalationService } from './escalation.service';
 import { ReminderController } from './reminder.controller';
 import { ReminderCronService } from './reminder.cron';
 import { ReminderDelivery } from './reminder-delivery.entity';
+import { ReminderEscalation } from './reminder-escalation.entity';
 import { ReminderRule } from './reminder-rule.entity';
+import { ReminderSend } from './reminder-send.entity';
 import { REMINDER_SOURCES, ReminderService } from './reminder.service';
 import { AuditInstanceReminderSource } from './sources/audit-instance.source';
 import { CorrectiveActionReminderSource } from './sources/corrective-action.source';
 import { DocumentReminderSource } from './sources/document.source';
 import { ImmediateActionReminderSource } from './sources/immediate-action.source';
 import { NonConformityReminderSource } from './sources/non-conformity.source';
-import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
 import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
 
 @Module({
@@ -24,6 +31,10 @@ import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
     TypeOrmModule.forFeature([
       ReminderRule,
       ReminderDelivery,
+      ReminderEscalation,
+      ReminderSend,
+      User,
+      Site,
       AuditInstance,
       NonConformity,
       NCCorrectiveAction,
@@ -32,6 +43,8 @@ import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
       RiskAssessment,
     ]),
     QueueModule,
+    NotificationModule,
+    UsersModule,
   ],
   controllers: [ReminderController],
   providers: [
@@ -41,6 +54,7 @@ import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
     ImmediateActionReminderSource,
     DocumentReminderSource,
     RiskAssessmentReminderSource,
+    EscalationService,
     {
       provide: REMINDER_SOURCES,
       useFactory: (

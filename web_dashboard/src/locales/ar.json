@@ -103,6 +103,43 @@
             "published": "منشور",
             "in_review": "قيد المراجعة",
             "obsolete": "ملغى الصلاحية"
+        },
+        "tabs": {
+            "rules": "القواعد",
+            "escalations": "التصعيد",
+            "sent": "سجل الإرسال"
+        },
+        "escalations": {
+            "add": "إضافة تصعيد",
+            "edit": "تعديل التصعيد",
+            "level": "المستوى",
+            "overdue_days": "أيام التأخير",
+            "recipients": "إشعار",
+            "recipient_manager": "المدير",
+            "recipient_site_owner": "مالك الموقع",
+            "recipient_top_management": "الإدارة العليا",
+            "save": "حفظ التصعيد",
+            "delete_confirm": "حذف هذا التصعيد؟",
+            "toast_saved": "تم حفظ التصعيد."
+        },
+        "sent": {
+            "source_filter": "المصدر",
+            "recipient_filter": "المستلم",
+            "kind_filter": "النوع",
+            "kind_all": "كل الأنواع",
+            "kind_reminder": "تذكير",
+            "kind_escalation": "تصعيد",
+            "apply_filters": "تطبيق المرشحات",
+            "search": "البحث في سجل الإرسال…",
+            "col_source": "المصدر",
+            "col_record": "السجل",
+            "col_recipient": "المستلم",
+            "col_channel": "القناة",
+            "col_kind": "النوع",
+            "col_sent_at": "وقت الإرسال (تورونتو)",
+            "channel_email": "بريد",
+            "channel_in_app": "داخل التطبيق",
+            "channel_digest": "ملخص"
         }
     },
     "comments": {
@@ -1202,7 +1239,12 @@
         "loadErrorMsg": "فشل تحميل بيانات الملف الشخصي",
         "updateSuccess": "تم تحديث الملف الشخصي بنجاح",
         "updateError": "خطأ في تحديث الملف الشخصي",
-        "updateErrorMsg": "فشل تحديث الملف الشخصي"
+        "updateErrorMsg": "فشل تحديث الملف الشخصي",
+        "reminderDeliveryTitle": "رسائل التذكير",
+        "reminderDeliveryImmediate": "رسالة لكل تذكير",
+        "reminderDeliveryDigest": "ملخص يومي",
+        "reminderDeliverySaved": "تم حفظ تفضيل التذكير",
+        "reminderDeliveryError": "تعذر حفظ تفضيل التذكير"
     },
     "audit": {
         "settings": {
@@ -3005,6 +3047,17 @@
         },
         "user": {
             "USER_022": "لا يمكنك حذف المستخدم الخاص بك"
+        },
+        "reminders": {
+            "REMINDER_001": "مستلم تصعيد غير معروف",
+            "REMINDER_002": "تاريخ تذكير غير معروف لنوع السجل هذا",
+            "REMINDER_003": "يجب أن تكون أيام التأخير 1 على الأقل",
+            "REMINDER_004": "يجب أن تكون أيام التأخير للمستوى 2 أكبر من المستوى 1 لنفس النوع والتاريخ",
+            "REMINDER_005": "تصعيد التذكير غير موجود",
+            "REMINDER_006": "يوجد تصعيد بالفعل لهذا المستوى",
+            "REMINDER_007": "حالة تذكير غير معروفة لنوع السجل هذا",
+            "REMINDER_008": "لا يمكن أن تكون مفاتيح مستلمي التصعيد فارغة",
+            "REMINDER_009": "تفضيل تسليم التذكير غير صالح"
         },
         "permission": {
             "PERMISSION_017": "يمكن للمستخدم امتلاك مجموعة صلاحيات واحدة فقط لكل فريق"

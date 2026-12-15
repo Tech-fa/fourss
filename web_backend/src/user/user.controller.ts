@@ -34,6 +34,7 @@ import { hasPermission } from "../authentication/permission.decorator";
 import {
   UpdateLocaleRequestDto,
   UpdateMyUserRequestDto,
+  UpdateReminderDeliveryRequestDto,
   UpdateUserDTO,
   UserActionParamDto,
   UserCompetencyResponseDto,
@@ -96,6 +97,7 @@ export class UserController {
         lname: true,
         email: true,
         phone: true,
+        reminderDelivery: true,
       }),
       res,
       "Profile fetched successfully",
@@ -278,6 +280,25 @@ export class UserController {
       "User updated successfully",
     );
   }
+  @Patch("me/reminder-delivery")
+  @ApiOperation({ summary: "Update how the signed-in user receives reminder emails." })
+  @ApiBody({ type: UpdateReminderDeliveryRequestDto })
+  @ApiOkResponse({ type: UserProfileResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  async updateReminderDelivery(
+    @Res() res: Response,
+    @Req() req,
+    @Body() body: UpdateReminderDeliveryRequestDto,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.userService.updateReminderDelivery(req.user.id, body.reminderDelivery),
+      res,
+      "Reminder delivery preference updated",
+    );
+  }
+
   @Patch("me/locale")
   @ApiOperation({ summary: "Update the signed-in user locale." })
   @ApiBody({ type: UpdateLocaleRequestDto })

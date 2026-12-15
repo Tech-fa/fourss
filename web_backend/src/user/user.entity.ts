@@ -83,4 +83,19 @@ export class User {
 
   @Column({ name: "is_top_management", type: "boolean", default: false })
   isTopManagement?: boolean;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: "manager_id" })
+  manager?: User | null;
+
+  @Column({ name: "manager_id", type: "varchar", length: 255, nullable: true })
+  managerId?: string | null;
+
+  @Column({
+    name: "reminder_delivery",
+    type: "enum",
+    enum: ["immediate", "daily_digest"],
+    default: "immediate",
+  })
+  reminderDelivery: "immediate" | "daily_digest";
 }

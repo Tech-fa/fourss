@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { reminderHttpError } from "../reminders/reminder.errors";
 import { userHttpError } from "./user.errors";
 import { InjectRepository } from "@nestjs/typeorm";
 import { DataSource, In, Repository } from "typeorm";
@@ -633,6 +634,26 @@ export class UsersService {
       isTopManagement: dto.isTopManagement ?? false,
     } as User;
     return newUser;
+  }
+
+  async updateReminderDelivery(
+    userId: string,
+    reminderDelivery: string,
+  ): Promise<User> {
+    if (reminderDelivery !== "immediate" && reminderDelivery !== "daily_digest") {
+      throw new BadRequestException(reminderHttpError("REMINDER_009"));
+    }
+    await this.userRepository.update(userId, {
+      reminderDelivery: reminderDelivery as "immediate" | "daily_digest",
+    });
+    return this.findBy({ id: userId }, [], {
+      id: true,
+      fname: true,
+      lname: true,
+      email: true,
+      phone: true,
+      reminderDelivery: true,
+    });
   }
 
   async updateLocale(userId: string, locale: string): Promise<void> {

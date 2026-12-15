@@ -103,6 +103,43 @@
             "published": "Published",
             "in_review": "In review",
             "obsolete": "Obsolete"
+        },
+        "tabs": {
+            "rules": "Rules",
+            "escalations": "Escalations",
+            "sent": "Sent log"
+        },
+        "escalations": {
+            "add": "Add escalation",
+            "edit": "Edit escalation",
+            "level": "Level",
+            "overdue_days": "Overdue days",
+            "recipients": "Notify",
+            "recipient_manager": "Manager",
+            "recipient_site_owner": "Site owner",
+            "recipient_top_management": "Top management",
+            "save": "Save escalation",
+            "delete_confirm": "Delete this escalation?",
+            "toast_saved": "Escalation saved."
+        },
+        "sent": {
+            "source_filter": "Source",
+            "recipient_filter": "Recipient",
+            "kind_filter": "Kind",
+            "kind_all": "All kinds",
+            "kind_reminder": "Reminder",
+            "kind_escalation": "Escalation",
+            "apply_filters": "Apply filters",
+            "search": "Search sent log…",
+            "col_source": "Source",
+            "col_record": "Record",
+            "col_recipient": "Recipient",
+            "col_channel": "Channel",
+            "col_kind": "Kind",
+            "col_sent_at": "Sent at (Toronto)",
+            "channel_email": "Email",
+            "channel_in_app": "In-app",
+            "channel_digest": "Digest"
         }
     },
     "comments": {
@@ -1202,7 +1239,12 @@
         "loadErrorMsg": "Failed to load profile data",
         "updateSuccess": "Profile updated successfully",
         "updateError": "Error updating profile",
-        "updateErrorMsg": "Failed to update profile"
+        "updateErrorMsg": "Failed to update profile",
+        "reminderDeliveryTitle": "Reminder emails",
+        "reminderDeliveryImmediate": "One per reminder",
+        "reminderDeliveryDigest": "Daily digest",
+        "reminderDeliverySaved": "Reminder email preference saved",
+        "reminderDeliveryError": "Could not save reminder email preference"
     },
     "audit": {
         "settings": {
@@ -2978,6 +3020,17 @@
         },
         "user": {
             "USER_022": "You cannot delete your own user"
+        },
+        "reminders": {
+            "REMINDER_001": "Unknown escalation recipient",
+            "REMINDER_002": "Unknown reminder date for this record type",
+            "REMINDER_003": "Overdue days must be at least 1",
+            "REMINDER_004": "Level 2 overdue days must be greater than level 1 for the same record type and date",
+            "REMINDER_005": "Reminder escalation not found",
+            "REMINDER_006": "An escalation already exists for this level",
+            "REMINDER_007": "Unknown reminder status for this record type",
+            "REMINDER_008": "Escalation recipient keys cannot be empty",
+            "REMINDER_009": "Invalid reminder delivery preference"
         },
         "permission": {
             "PERMISSION_017": "A user can only have one permission group per team"
