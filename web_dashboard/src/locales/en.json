@@ -14,6 +14,7 @@
         "newNotification": "New Notification",
         "newNotificationMsg": "You have {count} new notifications",
         "audit": "Audits",
+        "evidenceBinder": "Evidence binder",
         "nonConformities": "Non-conformities",
         "tasks": "Tasks",
         "reminders": "Reminders",
@@ -4775,6 +4776,45 @@
             "audit_finding": "Audit finding",
             "risk_assessment": "Risk assessment",
             "non_conformity": "Non-conformity"
+        }
+    },
+    "evidenceBinder": {
+        "title": "Evidence binder",
+        "subtitle": "Per-clause controlling documents, records, audit results, and crosswalk candidates.",
+        "version_label": "Standard version",
+        "filter_stale": "Stale clauses only",
+        "filter_no_owner": "Without owner only",
+        "load_button": "Load binder",
+        "stale_badge": "Stale",
+        "settings": {
+            "open": "Binder settings",
+            "title": "Evidence binder settings",
+            "stale_months_label": "Stale after (months without dated evidence)"
+        },
+        "table": {
+            "clause": "Clause",
+            "owner": "Owner",
+            "documents": "Documents",
+            "records": "Records",
+            "last_evidence": "Last evidence",
+            "audit": "Audit result",
+            "open_ncs": "Open NCs",
+            "stale": "Stale",
+            "candidates": "Candidates"
+        },
+        "drawer": {
+            "title": "Clause {number}",
+            "owner": "Owner",
+            "owner_placeholder": "Choose owner",
+            "save_owner": "Save owner",
+            "controlling_documents": "Controlling documents",
+            "records": "Records",
+            "audit_result": "Latest internal audit",
+            "open_ncs": "Open non-conformities",
+            "candidates": "Crosswalk candidates",
+            "accept_candidate": "Accept",
+            "dismiss_candidate": "Dismiss",
+            "none": "None"
         }
     },
     "purge": {

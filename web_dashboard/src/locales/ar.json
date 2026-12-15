@@ -14,6 +14,7 @@
         "newNotification": "إشعار جديد",
         "newNotificationMsg": "لديك {count} إشعارات جديدة",
         "audit": "التدقيق",
+        "evidenceBinder": "ملف الأدلة",
         "nonConformities": "عدم المطابقة",
         "tasks": "المهام",
         "reminders": "التذكيرات",
@@ -4775,6 +4776,45 @@
             "audit_finding": "نتيجة تدقيق",
             "risk_assessment": "تقييم مخاطر",
             "non_conformity": "عدم مطابقة"
+        }
+    },
+    "evidenceBinder": {
+        "title": "ملف الأدلة",
+        "subtitle": "مستندات التحكم والسجلات ونتائج التدقيق ومرشحو التطابق لكل بند.",
+        "version_label": "إصدار المعيار",
+        "filter_stale": "البنود القديمة فقط",
+        "filter_no_owner": "بدون مالك فقط",
+        "load_button": "تحميل الملف",
+        "stale_badge": "قديم",
+        "settings": {
+            "open": "إعدادات الملف",
+            "title": "إعدادات ملف الأدلة",
+            "stale_months_label": "يُعتبر قديماً بعد (أشهر بدون دليل مؤرخ)"
+        },
+        "table": {
+            "clause": "البند",
+            "owner": "المالك",
+            "documents": "المستندات",
+            "records": "السجلات",
+            "last_evidence": "آخر دليل",
+            "audit": "نتيجة التدقيق",
+            "open_ncs": "عدم مطابقة مفتوحة",
+            "stale": "قديم",
+            "candidates": "مرشحون"
+        },
+        "drawer": {
+            "title": "البند {number}",
+            "owner": "المالك",
+            "owner_placeholder": "اختر المالك",
+            "save_owner": "حفظ المالك",
+            "controlling_documents": "مستندات التحكم",
+            "records": "السجلات",
+            "audit_result": "آخر تدقيق داخلي",
+            "open_ncs": "حالات عدم مطابقة مفتوحة",
+            "candidates": "مرشحو التطابق",
+            "accept_candidate": "قبول",
+            "dismiss_candidate": "رفض",
+            "none": "لا يوجد"
         }
     },
     "purge": {
