@@ -70,7 +70,7 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 | Backend coverage | `cd web_backend && npm run test:cov` |
 | Dashboard unit tests | `cd web_dashboard && npm run test:unit run` |
 | Dashboard build | `cd web_dashboard && npm run build` |
-| Full WI gate | `cd web_backend && npm test && cd ../web_dashboard && npm run test:unit run && npm run build` |
+| Full WI gate | `cd web_backend && npm test -- --runInBand && cd ../web_dashboard && npm run test:unit && npm run build` |
 | Export smoke (PDF + XLSX) | `cd web_backend && CHROMIUM_PATH="<chrome>" npm run export:smoke` |
 | Browser check (library / COR import) | Start API + dashboard per row above; open `/plan/standards/library`, ISO and COR version pages |
 
@@ -118,7 +118,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 - **Backend:** `web_backend/src/evidence-binder/` — `GET /evidence/binder`, clause detail, owner, candidate accept/dismiss, settings.
 - **Tables:** `clause_owners`, `evidence_binder_settings` (singleton `id=1`), `evidence_candidate_dismissals`; index `IDX_clause_evidence_clause_record_type` on `clause_evidence_links`.
-- **Hook:** `clause-findings.provider.ts` — optional `ClauseFindingsProvider` for open NCs per clause (WI-2030 registers later).
+- **Hook:** `clause-findings.provider.ts` — `NcClauseFindingsProvider` registers `openNonconformitiesByClause` from `nc_clauses` (WI-2030).
 - **Dashboard:** `/check/evidence-binder` — `web_dashboard/src/components/evidence/evidence-binder.vue` (+ drawer, settings).
 - **Permission:** `evidence_binder` (`read`, `update`), module_included.
 - **Perf:** `web_backend/scripts/perf/evidence-binder.perf.ts` (requires local MySQL 8.4 for full 100k-link run).
@@ -223,6 +223,14 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** `/check/audits/:id?tab=coverage|planning` — `program-coverage.vue`, `program-planning.vue`; schedule `siteId` / `clauseIds`; default programme duration 3 years.
 - **Errors:** `AUDIT_110`–`AUDIT_119`.
 
+## Non-conformity CAPA source, extent, participants (WI-2030)
+
+- **Migrations:** `1795000000301-nc-source-extent-participants.ts`, `1795000000302-nc-cause-categories.ts` — `source`, breached `nc_clauses`, site/area, extent, `nc_risk_assessment_reviews`, `nc_participants`, cause category seeds, `is_major` on risk levels, RCA `cause_category_id`.
+- **Backend:** extended `web_backend/src/non-conformities/` — `NcCapaService`, `nc-close-rules.ts` (+ spec), CRUD cause categories, extent/risk review/participants endpoints; evidence registration type `non_conformity` (`iso-45001:10.2`); `nc-clause-findings.provider.ts`.
+- **Dashboard:** NC form/list/detail extent panel, investigation/RCA `NcParticipantsPanel`, `NcCauseCategorySelect` on five whys and cause/effect, cause categories settings tab 4, locales `nc.source`, `nc.extent`, `nc.participants`, `nc.causeCategories`.
+- **Agent helper:** `NON_CONFORMITY_GUIDE` documents `source`, `clauseIds`, `siteId`, extent API, participants, `causeCategoryId`.
+- **Verification:** `docs/verification/WI-2030.md` (migrations + manual UI checklist).
+
 ## Audit impartiality and competence (WI-2025)
 
 - Migration `1795000000200-auditor-impartiality-competence.ts`; logic in `web_backend/src/audit/impartiality.ts` and `competence.ts`.
@@ -232,6 +240,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2030: Non-conformity source, breached clauses, site, extent and risk reviews, investigation/RCA participants, configurable cause categories, close rules, evidence and clause-findings registration, and dashboard CAPA UI.
 - WI-2025: Auditor impartiality reasons on team members, competence records, configurable lead competence rule, certificate expiry reminders, and dashboard/API surfaces.
 - WI-2024: Programme coverage matrix, risk-based frequency suggestions/decisions, site and planned-clause schedule links, and Coverage/Planning tabs on audit programme detail.
 - WI-2026: Clause crosswalks, COR–ISO seed, version transition report/plan with reference remap, COR equivalency checklist, dashboard routes, and `STANDARD_TRANSITION_GUIDE`.

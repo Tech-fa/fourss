@@ -82,6 +82,7 @@
   "non_conformity_custom_field_values": "Non-Conformity Custom Field Value",
   "non_conformity_types": "Non-conformity Type",
   "non_conformity_risk_levels": "Non-conformity Risk Level",
+  "nc_cause_categories": "NC Cause Category",
   "non_conformity_representatives": "Non-Conformity Representative",
   "non_conformity_corrective_actions": "Non-conformity Corrective Action",
   "ca_change_requests": "CA Change Request",

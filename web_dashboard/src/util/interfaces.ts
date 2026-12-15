@@ -2236,6 +2236,7 @@ export interface FishboneResponseDTO {
 
 export interface FishboneCauseDto {
     text: string
+    causeCategoryId?: string | null
     children?: FishboneCauseDto[]
 }
 
@@ -2480,6 +2481,7 @@ export const OFI_STATUS: StatusOption[] = [
 export interface RCACeCause {
     id?: string
     text: string
+    causeCategoryId?: string | null
 }
 export interface RCACeCategory {
     id?: string

@@ -128,7 +128,15 @@ import {
   immediateActionEvidencePermission,
   caEffectivenessEvidencePermission,
   rcaFiveWhyStepPermission,
+  ncCauseCategoriesPermission,
 } from '../permissions/permissions';
+import {
+  CreateNcCauseCategoryDto,
+  CreateNcRiskAssessmentReviewDto,
+  ReplaceNcParticipantsDto,
+  UpdateNcCauseCategoryDto,
+  UpdateNcExtentDto,
+} from './dtos';
 
 import { AnyFilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
 import { uploadLimits } from '../common/upload-limits';
@@ -735,6 +743,95 @@ export class NonConformityController {
       this.nonConformityService.deleteNonConformityType(id, req.user),
       res,
       'Non-conformity type deleted successfully',
+    );
+  }
+
+  @Get('cause-categories')
+  @ApiOperation({ summary: 'List non-conformity cause categories.' })
+  @ApiQuery({ name: 'active', required: false, type: Boolean })
+  @ApiOkResponse({ description: 'Cause categories.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: ncCauseCategoriesPermission.subject,
+    actions: ['read'],
+  })
+  async listNcCauseCategories(
+    @Query('active') active: string,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    const onlyActive = active === 'true';
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.listNcCauseCategories(
+        active === undefined ? undefined : onlyActive,
+      ),
+      res,
+      'Cause categories fetched successfully',
+    );
+  }
+
+  @Post('cause-categories')
+  @ApiOperation({ summary: 'Create a non-conformity cause category.' })
+  @ApiBody({ type: CreateNcCauseCategoryDto })
+  @ApiOkResponse({ description: 'Created cause category.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: ncCauseCategoriesPermission.subject,
+    actions: ['create'],
+  })
+  async createNcCauseCategory(
+    @Body() dto: CreateNcCauseCategoryDto,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.createNcCauseCategory(dto, req.user),
+      res,
+      'Cause category created successfully',
+    );
+  }
+
+  @Put('cause-categories/:id')
+  @ApiOperation({ summary: 'Update a non-conformity cause category.' })
+  @ApiBody({ type: UpdateNcCauseCategoryDto })
+  @ApiOkResponse({ description: 'Updated cause category.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: ncCauseCategoriesPermission.subject,
+    actions: ['update'],
+  })
+  async updateNcCauseCategory(
+    @Param('id') id: string,
+    @Body() dto: UpdateNcCauseCategoryDto,
+    @Res() res: Response,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.updateNcCauseCategory(id, dto),
+      res,
+      'Cause category updated successfully',
+    );
+  }
+
+  @Delete('cause-categories/:id')
+  @ApiOperation({ summary: 'Delete a non-conformity cause category.' })
+  @ApiOkResponse({ description: 'Cause category deleted.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: ncCauseCategoriesPermission.subject,
+    actions: ['delete'],
+  })
+  async deleteNcCauseCategory(@Param('id') id: string, @Res() res: Response) {
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.deleteNcCauseCategory(id),
+      res,
+      'Cause category deleted successfully',
     );
   }
 
@@ -1566,6 +1663,100 @@ export class NonConformityController {
     );
   }
 
+  @Put(':id/extent')
+  @ApiOperation({ summary: 'Record non-conformity extent and similar-case assessment.' })
+  @ApiBody({ type: UpdateNcExtentDto })
+  @ApiOkResponse({ description: 'Extent saved.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: nonConformityPermission.subject,
+    actions: ['update'],
+  })
+  async updateNonConformityExtent(
+    @Param('id') id: string,
+    @Body() dto: UpdateNcExtentDto,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.updateNonConformityExtent(id, dto, req.user),
+      res,
+      'Non-conformity extent updated successfully',
+    );
+  }
+
+  @Get(':id/cause-categories')
+  @ApiOperation({
+    summary: 'List distinct cause categories coded on this non-conformity.',
+  })
+  @ApiOkResponse({ description: 'Distinct coded cause categories.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: nonConformityPermission.subject,
+    actions: ['read'],
+  })
+  async distinctNcCauseCategories(
+    @Param('id') id: string,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.distinctNcCauseCategories(id, req.user),
+      res,
+      'Cause categories fetched successfully',
+    );
+  }
+
+  @Post(':id/risk-assessment-reviews')
+  @ApiOperation({
+    summary: 'Record a risk assessment reviewed as a result of this non-conformity.',
+  })
+  @ApiBody({ type: CreateNcRiskAssessmentReviewDto })
+  @ApiOkResponse({ description: 'Risk assessment review created.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: nonConformityPermission.subject,
+    actions: ['update'],
+  })
+  async createNcRiskAssessmentReview(
+    @Param('id') id: string,
+    @Body() dto: CreateNcRiskAssessmentReviewDto,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.createNcRiskAssessmentReview(id, dto, req.user),
+      res,
+      'Risk assessment review created successfully',
+    );
+  }
+
+  @Delete('risk-assessment-reviews/:id')
+  @ApiOperation({ summary: 'Remove a risk assessment review from a non-conformity.' })
+  @ApiOkResponse({ description: 'Review removed.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: nonConformityPermission.subject,
+    actions: ['update'],
+  })
+  async deleteNcRiskAssessmentReview(
+    @Param('id') id: string,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.deleteNcRiskAssessmentReview(id, req.user),
+      res,
+      'Risk assessment review deleted successfully',
+    );
+  }
+
   @Put(':id')
   @ApiOperation({ summary: 'Update a nonconformity.' })
   @ApiConsumes('multipart/form-data')
@@ -2133,6 +2324,32 @@ export class NonConformityController {
     );
   }
 
+  @Put('root-cause-analysis/:id/participants')
+  @ApiOperation({
+    summary: 'Replace participants on a root cause analysis.',
+  })
+  @ApiBody({ type: ReplaceNcParticipantsDto })
+  @ApiOkResponse({ description: 'Participants saved.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: rootCauseAnalysisPermission.subject,
+    actions: ['update'],
+  })
+  async replaceRcaParticipants(
+    @Param('id') id: string,
+    @Body() dto: ReplaceNcParticipantsDto,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.replaceRcaParticipants(id, dto, req.user),
+      res,
+      'Root cause analysis participants saved successfully',
+    );
+  }
+
   @Delete('root-cause-analysis/:id')
   @ApiOperation({ summary: 'Delete a root cause analysis.' })
   @ApiOkResponse({
@@ -2258,6 +2475,34 @@ export class NonConformityController {
       ),
       res,
       'Investigation updated successfully',
+    );
+  }
+
+  @Put('investigation/:id/participants')
+  @ApiOperation({ summary: 'Replace participants on an investigation.' })
+  @ApiBody({ type: ReplaceNcParticipantsDto })
+  @ApiOkResponse({ description: 'Participants saved.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: investigationPermission.subject,
+    actions: ['update'],
+  })
+  async replaceInvestigationParticipants(
+    @Param('id') id: string,
+    @Body() dto: ReplaceNcParticipantsDto,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.nonConformityService.replaceInvestigationParticipants(
+        id,
+        dto,
+        req.user,
+      ),
+      res,
+      'Investigation participants saved successfully',
     );
   }
 
