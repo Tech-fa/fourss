@@ -37,7 +37,6 @@ import { DocumentReviewService } from "./document-review.service";
 import { DocumentReviewController } from "./document-review.controller";
 import { SitesModule } from "../sites/sites.module";
 import { InboxModule } from "../inbox/inbox.module";
-import { DocumentReviewInboxRegistration } from "./document-review.inbox-registration";
 import { DocumentReviewEvidenceRegistration } from "./document-review.evidence-registration";
 
 @Module({
@@ -82,7 +81,6 @@ import { DocumentReviewEvidenceRegistration } from "./document-review.evidence-r
     DocumentAiIndexService,
     AgentRulesService,
     DocumentConsultationRegistration,
-    DocumentReviewInboxRegistration,
     DocumentReviewEvidenceRegistration,
   ],
   exports: [DocumentService, DocumentReviewService, DocumentAiIndexService],
