@@ -6,7 +6,18 @@
         </div>
         <template v-else>
             <section class="rounded-lg border border-neutral-200 bg-white p-4">
-                <h1 class="text-lg font-semibold">{{ versionLabel }}</h1>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h1 class="text-lg font-semibold">{{ versionLabel }}</h1>
+                    <Can
+                        v-if="versionKey === 'cor-2020'"
+                        subject="standard_library"
+                        :actions="['create']"
+                    >
+                        <AppButton buttonStyle="primary" type="button" @click="showCorImport = true">
+                            {{ t('standardsLibrary.corImport.open_button') }}
+                        </AppButton>
+                    </Can>
+                </div>
                 <ClauseTree class="mt-4" :clauses="clauses" @select="openClause" />
             </section>
             <ClauseDrawer
@@ -24,6 +35,11 @@
             @close="showApplicability = false"
             @save="saveApplicability"
         />
+        <CorImportDialog
+            :open="showCorImport"
+            @close="showCorImport = false"
+            @imported="onCorImported"
+        />
     </main>
 </template>
 
@@ -32,8 +48,11 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Breadcrumb from '../breadCrums.vue'
+import AppButton from '../AppButton.vue'
+import Can from '../Can.vue'
 import Spinner from '../Spinner.vue'
 import ApplicabilityDialog from './applicability-dialog.vue'
+import CorImportDialog from './cor-import-dialog.vue'
 import ClauseDrawer from './clause-drawer.vue'
 import ClauseTree from './ClauseTree.vue'
 import {
@@ -56,7 +75,9 @@ const toast = useToast()
 const loading = ref(true)
 const clauses = ref<PublicClause[]>([])
 const versionLabel = ref('')
+const versionKey = ref('')
 const activeClause = ref<PublicClause | null>(null)
+const showCorImport = ref(false)
 const showApplicability = ref(false)
 const savingApplicability = ref(false)
 const savingLicensed = ref(false)
@@ -80,10 +101,12 @@ const load = async () => {
             fetchVersionClauses(versionId.value, auth)
         ])
         clauses.value = tree
-        versionLabel.value =
+        const version =
             library
                 .flatMap((standard) => standard.versions)
-                .find((version) => version.id === versionId.value)?.label ?? ''
+                .find((item) => item.id === versionId.value) ?? null
+        versionLabel.value = version?.label ?? ''
+        versionKey.value = version?.key ?? ''
     } catch (error: any) {
         const raw = formatApiErrorMessage(error.response?.data, t, 'errors.standard')
         toast.showToast(t('common.error'), raw, 'error')
@@ -131,6 +154,10 @@ const saveLicensed = async (text: string | null) => {
     } finally {
         savingLicensed.value = false
     }
+}
+
+const onCorImported = async () => {
+    await load()
 }
 
 onMounted(load)

@@ -2885,7 +2885,23 @@
             "search_label": "البحث في البنود",
             "search_placeholder": "رقم البند أو العنوان",
             "expand": "توسيع البند {number}",
-            "not_applicable_chip": "غير قابل للتطبيق"
+            "not_applicable_chip": "غير قابل للتطبيق",
+            "split_cell_badge": "خلية مقسمة",
+            "legislated_badge": "LQ"
+        },
+        "corImport": {
+            "open_button": "استيراد أسئلة COR",
+            "title": "استيراد أسئلة COR 2020",
+            "help": "نزّل القالب، انسخ أسئلة تدقيق IHSA المرخصة، ثم ارفع CSV أو XLSX. يتحقق الاستيراد من 554 نقطة قبل الحفظ.",
+            "template_button": "تنزيل قالب الأسئلة",
+            "file_label": "ملف أسئلة COR (CSV أو XLSX)",
+            "import_button": "استيراد الأسئلة",
+            "success": "تم استيراد أسئلة COR",
+            "grand_total": "إجمالي النقاط: {loaded} من {expected}",
+            "summary": "أُضيف {added}، حُدّث {updated}، دون تغيير {unchanged}",
+            "table_element": "العنصر",
+            "table_expected": "المتوقع",
+            "table_loaded": "المحمّل"
         },
         "import": {
             "title": "استيراد معيار",
