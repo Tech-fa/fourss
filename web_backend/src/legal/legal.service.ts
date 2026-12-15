@@ -589,6 +589,8 @@ export class LegalService implements NotificationInfo {
     const total = await qb.getCount();
     const rows = await qb
       .select(['r.id'])
+      .addSelect('instrument.title')
+      .addSelect('r.section')
       .orderBy('instrument.title', 'ASC')
       .addOrderBy('r.section', 'ASC')
       .skip((page - 1) * perPage)
