@@ -39,6 +39,7 @@ import { NonConformityModule } from "./non-conformities/non-conformity.module";
 import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
+import { ActionsModule } from "./common/actions/actions.module";
 
 @Module({
   imports: [
@@ -72,6 +73,7 @@ import { HazardModule } from "./hazard/hazard.module";
     PermissionModule,
     HistoryModule,
     CommonModule,
+    ActionsModule,
     EmailHandlerModule,
     QueueModule,
     NotificationModule,

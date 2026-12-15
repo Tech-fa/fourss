@@ -38,6 +38,13 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 
 After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
+## Action engine (WI-2005)
+
+- **Backend:** global `ActionsModule` — `web_backend/src/common/actions/` (`ActionParentRegistry`, `ActionService`, `GET/POST /actions`).
+- **Parents:** `nc` and `risk` register in `onModuleInit`; later registers call `ActionParentRegistry.register` (see `docs/SKILL.md`).
+- **Dashboard:** shared `web_dashboard/src/components/common/immediate-actions.vue` with `parent-type` and `parent-id`; tasks stay `/tasks/immediate-actions/:id`.
+- **Verification:** designated verifier, note required; owner cannot verify.
+
 ## Risk and hazards (WI-2001)
 
 - **Backend:** `web_backend/src/risk/`, `web_backend/src/hazard/`. API base paths `/risks` and `/hazards`.
@@ -66,6 +73,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.
 - FS-3: Registered `ImmediateActionCommonService` in `RiskModule`; skill documents post-ticket backend/dashboard verification.

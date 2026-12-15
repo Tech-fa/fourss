@@ -125,6 +125,7 @@ import {
   CreateImmediateActionCommentDto,
   UpdateImmediateActionStatusDto,
 } from '../common/immediate-action.dto';
+import { VerifyActionDto } from '../common/actions/dtos';
 import {
   CatalogErrorResponseDto,
   UnauthorizedResponseDto,
@@ -1748,31 +1749,38 @@ export class NonConformityController {
 
   // Verify immediate action endpoint (specific permission required)
   @Put('immediate-actions/:id/verify')
-  @ApiOperation({ summary: 'Verify an immediate action.' })
+  @ApiOperation({
+    summary:
+      'Verify or reject an immediate action that is ready for verification.',
+  })
+  @ApiBody({ type: VerifyActionDto })
   @ApiOkResponse({
-    description: 'Immediate action verified. Response body is empty.',
+    description: 'Verification recorded. Response body is empty.',
   })
   @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @hasPermission({
     subject: immediateActionPermission.subject,
-    actions: ['verify_action'],
+    actions: ['update'],
   })
   async verifyImmediateAction(
     @Param('id') id: string,
+    @Body() body: VerifyActionDto,
     @Res() res: Response,
     @Req() req,
   ) {
     return formatResponse(
       this.logger,
-      this.nonConformityService.updateImmediateActionStatus(
+      this.nonConformityService.verifyImmediateAction(
         id,
-        ImmediateActionStatus.VERIFIED,
+        body.outcome,
         req.user,
+        body.verificationNote,
+        body.rejectionExplanation,
       ),
       res,
-      'Immediate action verified successfully',
+      'Immediate action verification recorded',
     );
   }
 

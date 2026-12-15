@@ -1,6 +1,7 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { ACTIONS_GUIDE } from './actions'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -43,6 +44,15 @@ const procedures: Procedure[] = [
             /five whys?/.test(intent) ||
             /\b5 whys?/.test(intent) ||
             /\bcapa\b/.test(intent)
+    },
+    {
+        guide: ACTIONS_GUIDE,
+        matches: (intent) =>
+            /add an action to this incident/.test(intent) ||
+            (/immediate actions?/.test(intent) &&
+                /(raise|add|create)/.test(intent)) ||
+            /hand over for verification/.test(intent) ||
+            /verify an action/.test(intent)
     },
     {
         guide: INTEGRATIONS_GUIDE,

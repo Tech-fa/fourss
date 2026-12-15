@@ -26,6 +26,7 @@ import {
   fetchUserLinkedRecords,
   type FetchUserLinkedRecordsOptions,
 } from "./user-linked-records";
+import { ActionParentRegistry } from "../common/actions/action-parent.registry";
 @Injectable()
 export class UsersService {
   constructor(
@@ -43,6 +44,7 @@ export class UsersService {
     private readonly roleRepository: Repository<Role>,
     private readonly cacheService: CacheService,
     private readonly dataSource: DataSource,
+    private readonly actionParentRegistry: ActionParentRegistry,
   ) {}
 
   async findLocalesByIds(ids: string[]): Promise<Record<string, string>> {
@@ -68,7 +70,12 @@ export class UsersService {
     return user;
   }
   async getMyTasks(userId: string, options?: FetchUserLinkedRecordsOptions) {
-    return fetchUserLinkedRecords(this.dataSource, userId, options);
+    return fetchUserLinkedRecords(
+      this.dataSource,
+      userId,
+      options,
+      this.actionParentRegistry,
+    );
   }
   async findAllBy(cond, relations = []): Promise<User[]> {
     return await this.userRepository.find({
