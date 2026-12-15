@@ -3,7 +3,7 @@ import { installHelperPageControl, removeHelperPageControl } from './page-contro
 import { SUBMIT_FORM_REFUSAL } from './confirmation'
 
 vi.mock('@/util/runtime-config', () => ({
-    getRuntimeConfig: () => ({ apiUrl: 'http://127.0.0.1:3012', docUrl: '' })
+    getRuntimeConfig: () => ({ apiUrl: 'http://127.0.0.1:3004', docUrl: '' })   
 }))
 
 describe('helper page control', () => {
@@ -328,9 +328,9 @@ describe('helper page control', () => {
         )
 
         await expect(window.__appControl?.call('api_access')).resolves.toEqual({
-            apiUrl: 'http://127.0.0.1:3012',
-            openApiUrl: 'http://127.0.0.1:3012/docs-json',
-            swaggerUrl: 'http://127.0.0.1:3012/docs',
+            apiUrl: 'http://127.0.0.1:3004',
+            openApiUrl: 'http://127.0.0.1:3004/docs-json',
+            swaggerUrl: 'http://127.0.0.1:3004/docs',
             authorization: 'Bearer browser-token'
         })
     })

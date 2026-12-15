@@ -14,7 +14,7 @@ npm ci
 Create `.env.development` in this directory (it is gitignored):
 
 ```bash
-VITE_API_URL=http://127.0.0.1:3012
+VITE_API_URL=http://127.0.0.1:3004
 VITE_PORT=3003
 ```
 

@@ -9,16 +9,16 @@ const auth = JSON.stringify({
 
 describe('api_access', () => {
     it('names the swagger document and returns the localStorage token', () => {
-        expect(browserApiAccess({ apiUrl: 'http://127.0.0.1:3012/', authJson: auth })).toEqual({
-            apiUrl: 'http://127.0.0.1:3012',
-            openApiUrl: 'http://127.0.0.1:3012/docs-json',
-            swaggerUrl: 'http://127.0.0.1:3012/docs',
+        expect(browserApiAccess({ apiUrl: 'http://127.0.0.1:3004/', authJson: auth })).toEqual({
+            apiUrl: 'http://127.0.0.1:3004',
+            openApiUrl: 'http://127.0.0.1:3004/docs-json',
+            swaggerUrl: 'http://127.0.0.1:3004/docs',
             authorization: 'Bearer browser-token'
         })
     })
 
     it('does not invent a token when the browser is signed out', () => {
-        expect(() => browserApiAccess({ apiUrl: 'http://127.0.0.1:3012', authJson: '{}' })).toThrow(/localStorage/)
+        expect(() => browserApiAccess({ apiUrl: 'http://127.0.0.1:3004', authJson: '{}' })).toThrow(/localStorage/)
         expect(() => browserApiAccess({ apiUrl: 'not a url', authJson: auth })).toThrow(/not configured/)
     })
 })

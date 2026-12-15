@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { installAgentPageLinks } from './install-page-links'
 
 vi.mock('@/util/runtime-config', () => ({
-    getRuntimeConfig: () => ({ apiUrl: 'http://127.0.0.1:3012', docUrl: '' })
+    getRuntimeConfig: () => ({ apiUrl: 'http://127.0.0.1:3004', docUrl: '' })
 }))
 
 function fakeRouter(): Router {
@@ -120,7 +120,7 @@ describe('installAgentPageLinks', () => {
         )
 
         await expect(window.__appControl?.call('api_access')).resolves.toMatchObject({
-            openApiUrl: 'http://127.0.0.1:3012/docs-json',
+            openApiUrl: 'http://127.0.0.1:3004/docs-json',
             authorization: 'Bearer browser-token'
         })
 
