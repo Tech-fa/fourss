@@ -102,6 +102,7 @@ function buildService(overrides: Partial<Record<string, unknown>> = {}) {
     { register: jest.fn(), get: jest.fn(), require: jest.fn() } as any,
     sitesService as any,
     { applyRules: jest.fn() } as any,
+    { get: jest.fn(), listTypes: jest.fn() } as any,
     contextService as any,
   );
   return {

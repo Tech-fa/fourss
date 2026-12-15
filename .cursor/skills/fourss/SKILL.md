@@ -107,12 +107,13 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** shared `web_dashboard/src/components/common/immediate-actions.vue` with `parent-type` and `parent-id`; tasks stay `/tasks/immediate-actions/:id`.
 - **Verification:** designated verifier, note required; owner cannot verify.
 
-## Legal register (WI-2040)
+## Legal register (WI-2040, WI-2041)
 
 - **Backend:** `web_backend/src/legal/` — instruments (org-wide), team-scoped requirements, topics, `LegalLinkRegistry` (hazard, document, risk_assessment, risk), evidence type `legal_requirement` with default clauses `iso-45001:6.1.3` and `cor:13`. API prefix `/legal`. Errors `LEGAL_001`+.
-- **Migrations:** `1795000000010-legal-register.ts`, `1795000000011-legal-topics-seed.ts`.
-- **Dashboard:** `web_dashboard/src/components/legal-register/` at `/plan/legal-register` (locale `legalRegister.*`; do not use `legal.*` — that is Terms/Privacy). `LegalRequirementsPanel.vue` on hazard, risk assessment, and document detail pages.
-- **Agent helper:** `LEGAL_REGISTER_GUIDE` in `web_backend/src/agent-helper/legal-register.ts` and `web_dashboard/src/agent/legal-register.ts`; `task-guide.ts` matches legal register intents.
+- **Ontario pack (WI-2041):** `web_backend/src/legal/packs/ontario.pack.json` loaded by `LegalPackService` (not migration). `GET /legal/packs`, `POST /legal/packs/ontario/load`, pending review endpoints; register queries filter `review_status=accepted`. Permissions `legal_packs` (read, create), `legal_requirements` action `accept`.
+- **Migrations:** `1795000000010-legal-register.ts`, `1795000000011-legal-topics-seed.ts`, `1795100000002-legal-pack-review.ts`.
+- **Dashboard:** `web_dashboard/src/components/legal-register/` at `/plan/legal-register` (locale `legalRegister.*`; do not use `legal.*` — that is Terms/Privacy). Settings tabs Topics/Packs; `/plan/legal-register/pack-review`; pending badge on register. `LegalRequirementsPanel.vue` on hazard, risk assessment, and document detail pages.
+- **Agent helper:** `LEGAL_REGISTER_GUIDE` in `web_backend/src/agent-helper/legal-register.ts` and `web_dashboard/src/agent/legal-register.ts`; `task-guide.ts` matches legal register and Ontario starter pack intents.
 
 ## Sites, job roles and deadlines (WI-2002)
 
@@ -255,6 +256,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2041: Ontario starter pack data file, on-demand sector load, pending/review workflow, pack settings and pack-review UI, migration for pack/review columns.
 - WI-2034: Gap assessment register with templates, built-in ISO 45001 seed, conformity/maturity scales, clause-reference providers, dashboard under Check, and agent `GAP_ASSESSMENT_GUIDE`.
 - WI-2030: Non-conformity source, breached clauses, site, extent and risk reviews, investigation/RCA participants, configurable cause categories, close rules, evidence and clause-findings registration, and dashboard CAPA UI.
 - WI-2025: Auditor impartiality reasons on team members, competence records, configurable lead competence rule, certificate expiry reminders, and dashboard/API surfaces.

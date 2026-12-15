@@ -15,6 +15,10 @@
       {
         "include": "common/emails/**/*",
         "watchAssets": true
+      },
+      {
+        "include": "legal/packs/**/*",
+        "watchAssets": true
       }
     ]
   }

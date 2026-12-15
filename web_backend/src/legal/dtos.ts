@@ -4,6 +4,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -499,4 +500,76 @@ export class LegalRequirementSummaryDto {
 
   @ApiProperty()
   instrumentCitation: string;
+}
+
+export class LoadOntarioPackDto {
+  @ApiProperty({
+    type: [String],
+    enum: ['industrial', 'construction'],
+    description: 'Sectors to load in addition to rows tagged for all workplaces',
+  })
+  @IsArray()
+  @IsIn(['industrial', 'construction'], { each: true })
+  sectors: Array<'industrial' | 'construction'>;
+}
+
+export class LegalPackStatusDto {
+  @ApiProperty()
+  packId: string;
+
+  @ApiProperty()
+  packVersion: string;
+
+  @ApiProperty({ type: [String] })
+  sectors: string[];
+
+  @ApiProperty()
+  loaded: number;
+
+  @ApiProperty()
+  pending: number;
+
+  @ApiProperty()
+  accepted: number;
+
+  @ApiProperty()
+  rejected: number;
+}
+
+export class RejectLegalRequirementDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  reason: string;
+}
+
+export class PendingLegalRequirementDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  section: string;
+
+  @ApiProperty()
+  summary: string;
+
+  @ApiProperty()
+  sector: string | null;
+
+  @ApiPropertyOptional()
+  reviewNote: string | null;
+
+  @ApiProperty()
+  topicId: string;
+
+  @ApiProperty()
+  topicName: string;
+}
+
+export class PendingLegalRequirementsByInstrumentDto {
+  @ApiProperty({ type: LegalInstrumentResponseDto })
+  instrument: LegalInstrumentResponseDto;
+
+  @ApiProperty({ type: [PendingLegalRequirementDto] })
+  requirements: PendingLegalRequirementDto[];
 }

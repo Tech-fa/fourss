@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { LegalController } from './legal.controller';
+import { LegalPackService } from './legal-pack.service';
 import { LegalService } from './legal.service';
 import { LegalLinkRegistry } from './legal-link.registry';
 import { LegalInstrument } from './entities/legal-instrument.entity';
@@ -30,7 +31,7 @@ import { JobRole } from '../job-roles/entities/job-role.entity';
     SitesModule,
   ],
   controllers: [LegalController],
-  providers: [LegalLinkRegistry, LegalService],
-  exports: [LegalLinkRegistry, LegalService],
+  providers: [LegalLinkRegistry, LegalService, LegalPackService],
+  exports: [LegalLinkRegistry, LegalService, LegalPackService],
 })
 export class LegalModule {}

@@ -84,6 +84,12 @@ export class LegalInstrument {
   @Column({ type: 'boolean', default: false })
   deleted: boolean;
 
+  @Column({ name: 'pack_key', type: 'varchar', length: 100, nullable: true })
+  packKey: string | null;
+
+  @Column({ name: 'pack_version', type: 'varchar', length: 20, nullable: true })
+  packVersion: string | null;
+
   @OneToMany(() => LegalRequirement, (r) => r.instrument)
   @ExcludeField()
   requirements: LegalRequirement[];

@@ -23,6 +23,15 @@ export const LEGAL_ERROR_MAP = {
   LEGAL_020: { message: 'Summary is required' },
   LEGAL_021: { message: 'Job role not found' },
   LEGAL_022: { message: 'Site not found' },
+  LEGAL_023: { message: 'Select at least one sector to load' },
+  LEGAL_024: { message: 'Pack topic not found in organization topics' },
+  LEGAL_025: { message: 'Rejection reason is required' },
+  LEGAL_026: { message: 'Requirement is not pending review' },
+  LEGAL_027: { message: 'Requirement is not rejected' },
+  LEGAL_028: {
+    message:
+      'Accept requires applicability, owner, and team for applicable requirements',
+  },
 } as const;
 
 export type LegalErrorCode = keyof typeof LEGAL_ERROR_MAP;

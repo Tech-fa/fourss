@@ -300,11 +300,20 @@ export const legalInstrumentsPermission = {
 export const legalRequirementsPermission = {
   subject: "legal_requirements",
   label: "Legal Requirement",
-  actions: actions,
+  actions: [...actions, "accept"],
   service_tag: "legal",
   base_route: "plan/legal-register",
   entity_route: "plan/legal-register/requirements/@@id@@",
   entityName: "LegalRequirement",
+};
+
+export const legalPacksPermission = {
+  subject: "legal_packs",
+  label: "Legal Pack",
+  actions: ["read", "create"],
+  service_tag: "legal",
+  base_route: "plan/legal-register/settings",
+  entityName: "LegalPack",
 };
 
 export const legalTopicsPermission = {
@@ -325,6 +334,7 @@ export const legalRegisterPermission = {
   submodules: [
     legalInstrumentsPermission,
     legalRequirementsPermission,
+    legalPacksPermission,
     legalTopicsPermission,
   ],
   module_included: true,

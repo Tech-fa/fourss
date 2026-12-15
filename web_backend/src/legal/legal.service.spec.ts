@@ -11,6 +11,7 @@ import {
 import {
   LegalApplicability,
   LegalRequirement,
+  LegalRequirementReviewStatus,
 } from './entities/legal-requirement.entity';
 import { LegalLinkRegistry, LEGAL_LINK_HAZARD } from './legal-link.registry';
 import { LegalInstrument } from './entities/legal-instrument.entity';
@@ -146,8 +147,45 @@ function buildService(overrides: Record<string, unknown> = {}) {
         const instrument = instruments.find((i) => i.id === row!.instrumentId);
         row = { ...row, instrument } as LegalRequirement;
       }
+      if (opts.relations?.includes('topic')) {
+        const topic = topics.find((t) => t.id === row!.topicId);
+        row = { ...row, topic } as LegalRequirement;
+      }
       return row;
     }),
+    find: jest.fn(
+      async (opts: {
+        where: Record<string, unknown>;
+        relations?: string[];
+        order?: Record<string, string>;
+      }) => {
+        let rows = requirements.filter((r) => {
+          if (opts.where.deleted !== undefined && r.deleted !== opts.where.deleted) {
+            return false;
+          }
+          if (
+            opts.where.reviewStatus &&
+            r.reviewStatus !== opts.where.reviewStatus
+          ) {
+            return false;
+          }
+          return true;
+        });
+        if (opts.relations?.includes('instrument')) {
+          rows = rows.map((r) => ({
+            ...r,
+            instrument: instruments.find((i) => i.id === r.instrumentId),
+          })) as LegalRequirement[];
+        }
+        if (opts.relations?.includes('topic')) {
+          rows = rows.map((r) => ({
+            ...r,
+            topic: topics.find((t) => t.id === r.topicId),
+          })) as LegalRequirement[];
+        }
+        return rows;
+      },
+    ),
     count: jest.fn(async (opts: { where: Record<string, unknown> }) =>
       requirements.filter((r) =>
         Object.entries(opts.where).every(
@@ -181,6 +219,9 @@ function buildService(overrides: Record<string, unknown> = {}) {
         if (k.includes('filterTeamId')) filters.filterTeamId = p.filterTeamId;
         if (k.includes('job_role_id')) filters.jobRoleId = p.jobRoleId;
         if (k.includes('jobRoleId')) filters.jobRoleId = p.jobRoleId;
+        if (k.includes('review_status') || k.includes('acceptedRegister')) {
+          filters.reviewStatus = LegalRequirementReviewStatus.ACCEPTED;
+        }
         return chain;
       });
       chain.select = jest.fn(() => chain);
@@ -201,7 +242,18 @@ function buildService(overrides: Record<string, unknown> = {}) {
       function matchRequirement(r: LegalRequirement, f: Record<string, unknown>) {
         if (r.deleted) return false;
         const teamIds = (f.teamIds as number[]) ?? [];
-        if (teamIds.length && !teamIds.includes(r.teamId)) return false;
+        if (
+          teamIds.length &&
+          (r.teamId === null || r.teamId === undefined || !teamIds.includes(r.teamId))
+        ) {
+          return false;
+        }
+        if (
+          f.reviewStatus &&
+          r.reviewStatus !== f.reviewStatus
+        ) {
+          return false;
+        }
         if (f.instrumentId && r.instrumentId !== f.instrumentId) return false;
         if (f.topicId && r.topicId !== f.topicId) return false;
         if (f.applicability && r.applicability !== f.applicability) return false;
@@ -276,6 +328,9 @@ function buildService(overrides: Record<string, unknown> = {}) {
       chain.andWhere = jest.fn((k, p) => {
         if (k.includes('record_id')) state.recordId = p.recordId;
         if (k.includes('team_id')) state.teamIds = p.teamIds;
+        if (k.includes('review_status')) {
+          (state as { acceptedOnly?: boolean }).acceptedOnly = true;
+        }
         return chain;
       });
       chain.getMany = jest.fn(async () =>
@@ -296,12 +351,16 @@ function buildService(overrides: Record<string, unknown> = {}) {
               },
             };
           })
-          .filter(
-            (l) =>
-              l.legalRequirement &&
-              !l.legalRequirement.deleted &&
-              state.teamIds?.includes(l.legalRequirement.teamId),
-          ),
+          .filter((l) => {
+            if (!l.legalRequirement || l.legalRequirement.deleted) return false;
+            if (
+              (state as { acceptedOnly?: boolean }).acceptedOnly &&
+              l.legalRequirement.reviewStatus !== LegalRequirementReviewStatus.ACCEPTED
+            ) {
+              return false;
+            }
+            return state.teamIds?.includes(l.legalRequirement.teamId ?? -1);
+          }),
       );
       return chain;
     }),
@@ -650,6 +709,7 @@ describe('LegalService list filters (AC-4)', () => {
         createdAt: 1,
         updatedAt: 1,
         deleted: false,
+        reviewStatus: LegalRequirementReviewStatus.ACCEPTED,
         ...extra,
       } as LegalRequirement);
     };
@@ -727,6 +787,7 @@ describe('LegalService team scoping (AC-6)', () => {
       createdAt: 1,
       updatedAt: 1,
       deleted: false,
+      reviewStatus: LegalRequirementReviewStatus.ACCEPTED,
     } as LegalRequirement);
 
     await expect(
@@ -1013,6 +1074,156 @@ describe('LegalService requirement lifecycle (coverage)', () => {
     await expect(
       bundle.service.deleteInstrument(inst.id),
     ).resolves.toEqual({ id: inst.id });
+  });
+});
+
+describe('LegalService pack review (AC-4, AC-5)', () => {
+  it('excludes pending and rejected rows from register queries', async () => {
+    const bundle = buildService();
+    const inst = await bundle.service.createInstrument(
+      {
+        jurisdiction: LegalJurisdiction.ONTARIO,
+        instrumentType: LegalInstrumentType.ACT,
+        title: 'OHSA',
+        citation: 'C',
+      },
+      { id: 'u1', teamIds: [1] },
+    );
+    const accepted = {
+      id: 'acc-1',
+      instrumentId: inst.id,
+      section: 's.25(2)(j)',
+      summary: 'Accepted',
+      topicId: 'topic-1',
+      applicability: LegalApplicability.APPLICABLE,
+      applicabilityRationale: null,
+      allSites: true,
+      ownerId: 'owner-1',
+      teamId: 1,
+      reviewStatus: LegalRequirementReviewStatus.ACCEPTED,
+      createdAt: 1,
+      updatedAt: 1,
+      deleted: false,
+    } as LegalRequirement;
+    bundle.requirements.push(
+      accepted,
+      {
+        ...accepted,
+        id: 'pend-1',
+        section: 's.25.2',
+        reviewStatus: LegalRequirementReviewStatus.PENDING,
+        ownerId: null,
+        teamId: null,
+        applicability: null,
+      } as LegalRequirement,
+      {
+        ...accepted,
+        id: 'rej-1',
+        section: 's.25.3',
+        reviewStatus: LegalRequirementReviewStatus.REJECTED,
+        ownerId: null,
+        teamId: null,
+        applicability: null,
+      } as LegalRequirement,
+    );
+
+    const list = await bundle.service.listRequirements(
+      { id: 'u1', teamIds: [1] },
+      { page: 1, perPage: 20 },
+    );
+    expect(list.data.map((r) => r.id)).toEqual(['acc-1']);
+
+    const pending = await bundle.service.listPendingRequirements({
+      id: 'u1',
+      teamIds: [1],
+    });
+    expect(pending[0].requirements.map((r) => r.id)).toEqual(['pend-1']);
+  });
+
+  it('accepts, rejects, and returns pending with validation', async () => {
+    const bundle = buildService();
+    const inst = await bundle.service.createInstrument(
+      {
+        jurisdiction: LegalJurisdiction.ONTARIO,
+        instrumentType: LegalInstrumentType.ACT,
+        title: 'OHSA',
+        citation: 'C',
+      },
+      { id: 'u1', teamIds: [1] },
+    );
+    bundle.requirements.push({
+      id: 'pend-1',
+      instrumentId: inst.id,
+      section: 's.25.2',
+      summary: 'Naloxone',
+      topicId: 'topic-1',
+      applicability: null,
+      applicabilityRationale: null,
+      allSites: true,
+      ownerId: null,
+      teamId: null,
+      reviewStatus: LegalRequirementReviewStatus.PENDING,
+      createdAt: 1,
+      updatedAt: 1,
+      deleted: false,
+    } as LegalRequirement);
+
+    await expect(
+      bundle.service.acceptPackRequirement(
+        'pend-1',
+        {
+          applicability: LegalApplicability.APPLICABLE,
+          ownerId: 'owner-1',
+          teamId: 1,
+          section: 's.25.2',
+          summary: 'Naloxone',
+        },
+        { id: 'u1', teamIds: [1] },
+      ),
+    ).resolves.toEqual({ id: 'pend-1' });
+
+    bundle.requirements[0].reviewStatus = LegalRequirementReviewStatus.PENDING;
+    bundle.requirements[0].ownerId = null;
+    bundle.requirements[0].teamId = null;
+
+    await expect(
+      bundle.service.acceptPackRequirement(
+        'pend-1',
+        {
+          applicability: LegalApplicability.NOT_APPLICABLE,
+          ownerId: 'owner-1',
+          teamId: 1,
+          section: 's.25.2',
+          summary: 'Naloxone',
+        },
+        { id: 'u1', teamIds: [1] },
+      ),
+    ).rejects.toMatchObject({ response: { key: 'LEGAL_008' } });
+
+    await expect(
+      bundle.service.rejectPackRequirement(
+        'pend-1',
+        { reason: '  ' },
+        { id: 'u1', teamIds: [1] },
+      ),
+    ).rejects.toMatchObject({ response: { key: 'LEGAL_025' } });
+
+    await bundle.service.rejectPackRequirement(
+      'pend-1',
+      { reason: 'Not applicable to us' },
+      { id: 'u1', teamIds: [1] },
+    );
+    expect(bundle.requirements[0].reviewStatus).toBe(
+      LegalRequirementReviewStatus.REJECTED,
+    );
+
+    await bundle.service.returnPackRequirementToPending('pend-1', {
+      id: 'u1',
+      teamIds: [1],
+    });
+    expect(bundle.requirements[0].reviewStatus).toBe(
+      LegalRequirementReviewStatus.PENDING,
+    );
   });
 });
 
