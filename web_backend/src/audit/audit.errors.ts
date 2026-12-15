@@ -215,6 +215,30 @@ export const AUDIT_ERROR_MAP = {
   AUDIT_117: { message: 'Interval must be between 1 and 60 months' },
   AUDIT_118: { message: 'Decision must be accepted or overridden' },
   AUDIT_119: { message: 'Selected site was not found or is not active' },
+  AUDIT_120: {
+    message:
+      'One or more auditors have impartiality conflicts. Provide a reason for each conflicted member before saving.',
+  },
+  AUDIT_121: {
+    message:
+      'This auditor cannot be assigned as lead because they are not competent as lead on the audit start date',
+  },
+  AUDIT_122: {
+    message:
+      'Impartiality reason must be between 3 and 2000 characters for each conflicted team member',
+  },
+  AUDIT_123: {
+    message:
+      'Impartiality reason was provided for a team member who has no impartiality conflict',
+  },
+  AUDIT_124: { message: 'Auditor competence record not found' },
+  AUDIT_125: {
+    message: 'Evaluation records require a result of satisfactory, needs_improvement or unsatisfactory',
+  },
+  AUDIT_126: { message: 'Invalid auditor competence record kind' },
+  AUDIT_127: { message: 'That file type is not allowed for competence records' },
+  AUDIT_128: { message: 'Competence record title is required' },
+  AUDIT_129: { message: 'Failed to save auditor competence record' },
 } as const;
 
 export type AuditErrorCode = keyof typeof AUDIT_ERROR_MAP;

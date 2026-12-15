@@ -45,6 +45,10 @@ import { AuditInstanceAuditee } from './entities/audit-instance-auditee.entity';
 import { AuditInstanceWorkerRep } from './entities/audit-instance-worker-rep.entity';
 import { AuditReportRecipient } from './entities/audit-report-recipient.entity';
 import { ExportModule } from '../export/export.module';
+import { AuditorCompetenceRecord } from './entities/auditor-competence-record.entity';
+import { AuditSettings } from './entities/audit-settings.entity';
+import { TeamMember } from '../teams/team-member.entity';
+import { AuditCompetenceService } from './audit-competence.service';
 import { SitesModule } from '../sites/sites.module';
 import { Site } from '../sites/entities/site.entity';
 import { AuditCoverageService } from './audit-coverage.service';
@@ -92,6 +96,9 @@ import { RiskRangeScale } from '../risk/entities/risk-range-scale.entity';
       AuditInstanceAuditee,
       AuditInstanceWorkerRep,
       AuditReportRecipient,
+      AuditorCompetenceRecord,
+      AuditSettings,
+      TeamMember,
       AuditScheduleEntryClause,
       AuditFrequencyDecision,
       Site,
@@ -114,6 +121,7 @@ import { RiskRangeScale } from '../risk/entities/risk-range-scale.entity';
     ChecklistReferenceConverter,
     AuditFindingGradeService,
     AuditChecklistClausesService,
+    AuditCompetenceService,
     AuditCoverageService,
     {
       provide: AuditPlanningSignalRegistry,
@@ -122,6 +130,11 @@ import { RiskRangeScale } from '../risk/entities/risk-range-scale.entity';
     AuditRiskPlanningSignal,
     AuditFindingsPlanningSignal,
   ],
-  exports: [AuditService, AuditCoverageService, AuditPlanningSignalRegistry],
+  exports: [
+    AuditService,
+    AuditCompetenceService,
+    AuditCoverageService,
+    AuditPlanningSignalRegistry,
+  ],
 })
 export class AuditModule {}

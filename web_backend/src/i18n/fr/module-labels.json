@@ -40,6 +40,7 @@
   "hazards": "Dangers",
   "hazard_types": "Type de danger",
   "audit_personnels": "Personnel d'audit",
+  "auditor_competence": "Compétence des auditeurs",
   "audit_roles": "Rôle d'audit",
   "audit_activity_types": "Type d'activité d'audit",
   "audit_criteria": "Critère d'audit",

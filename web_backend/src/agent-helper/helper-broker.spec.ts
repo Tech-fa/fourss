@@ -144,6 +144,13 @@ describe('agent helper broker', () => {
         expect(resultBody(clauseLinks).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
         expect(resultBody(clauseLinks).content[0].text).toContain('clauseIds')
 
+        const mariaCert = await broker.handle(
+            mcp('task_guide', { intent: 'add a lead auditor certificate for Maria' })
+        )
+        expect(resultBody(mariaCert).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(resultBody(mariaCert).content[0].text).toContain('competence-records')
+        expect(resultBody(mariaCert).content[0].text).toContain('impartialityReasons')
+
         const coverage = await broker.handle(
             mcp('task_guide', {
                 intent: 'which ISO 45001 clauses has the audit programme not covered',

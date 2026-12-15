@@ -1,6 +1,6 @@
 /**
  * How the connected agent creates an audit program.
- * The same text lives in web_backend/src/agent-helper/audit-program.ts.
+ * The same text lives in web_dashboard/src/agent/audit-program.ts.
  * helper-broker.spec.ts fails if the two copies drift.
  */
 export const AUDIT_PROGRAM_GUIDE = `Creating an audit program.
@@ -24,6 +24,10 @@ Audit type. Open /check/audits/activity-types/add, or the Audit types tab at /ch
 Audit role. Open the Audit roles tab at /check/audits/settings?tab=1. POST /audits/roles with name and an optional description.
 
 Audit personnel. Open the Audit personnel tab at /check/audits/settings?tab=2. POST /audits/personnels. An internal person sends userId. An external person sends isExternal true, firstName, lastName, and email.
+
+Auditor competence (FR-AUD-05). Open Competence for a person on the Audit personnel tab. GET /audits/personnels/:id/competence returns records, audits performed, and competentAsLead. POST /audits/personnels/:id/competence-records with kind training, lead_auditor_certificate, auditor_certificate, or evaluation; evaluations require result. Optional multipart file field file. PUT and DELETE /audits/personnels/:id/competence-records/:recordId. GET and PUT /audits/settings control leadRequiresCompetence. Only competent auditors may take a lead role when that setting is true.
+
+Impartiality (FR-AUD-04). When POST or PUT /audits/instances would assign an auditor to their own auditee team or own work, the API returns AUDIT_120 until impartialityReasons lists a 3–2000 character reason per conflicted auditPersonnelId. Ask the user for each reason; never invent one. Fourss does not track process ownership; auditee teams cover that case in the UI help text.
 
 Checklist. Open /audits/checklist-definitions/add-checklist. The list is the Checklist definitions tab at /check/audits/settings?tab=3. POST /audits/checklist-definitions with title, activityTypeId, teamIds, and isDraft true. teamIds come from GET /teams. description is optional. Saving on the page opens /check/audits/checklist-definitions/:id/edit.
 

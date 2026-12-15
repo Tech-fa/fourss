@@ -206,8 +206,16 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** `/check/audits/:id?tab=coverage|planning` — `program-coverage.vue`, `program-planning.vue`; schedule `siteId` / `clauseIds`; default programme duration 3 years.
 - **Errors:** `AUDIT_110`–`AUDIT_119`.
 
+## Audit impartiality and competence (WI-2025)
+
+- Migration `1795000000200-auditor-impartiality-competence.ts`; logic in `web_backend/src/audit/impartiality.ts` and `competence.ts`.
+- Instance DTO `impartialityReasons`; API `GET/PUT /audits/settings` and personnel competence endpoints; permission `auditor_competence`.
+- Reminder source `auditor_certificate` (`web_backend/src/reminders/sources/auditor-certificate.source.ts`).
+- Dashboard: settings lead rule toggle, personnel Competence tab/dialog, impartiality warnings in `add-team-member-modal.vue` and auditee section of `schedule-audit-instance.vue` (`util/audit-impartiality.ts`, `audit-impartiality-fields.vue`), role `isLead` checkbox.
+
 ## Changelog
 
+- WI-2025: Auditor impartiality reasons on team members, competence records, configurable lead competence rule, certificate expiry reminders, and dashboard/API surfaces.
 - WI-2024: Programme coverage matrix, risk-based frequency suggestions/decisions, site and planned-clause schedule links, and Coverage/Planning tabs on audit programme detail.
 - WI-2023: Audit plan and sampling on instances and responses, extended lifecycle statuses, server PDF audit report preview/issue with recipients and clause 9.2 evidence, and dashboard/agent-helper updates.
 - WI-2022: Clause links on checklist questions, configurable finding grades, citation validation on nonconformities, clause search API, and audit dashboard/settings UI with tests.

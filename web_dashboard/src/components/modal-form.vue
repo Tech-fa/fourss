@@ -37,6 +37,20 @@
                       :placeholder="descriptionPlaceholder"
                       :test-id="`${testIdSlug}-description-textarea`"
                   />
+                  <label
+                      v-if="showIsLead"
+                      class="flex items-center gap-2 text-sm"
+                      :for="`${testIdSlug}-is-lead`"
+                  >
+                      <input
+                          :id="`${testIdSlug}-is-lead`"
+                          name="isLead"
+                          type="checkbox"
+                          v-model="formData.isLead"
+                          test-id="audit-role-is-lead-checkbox"
+                      />
+                      {{ t('audit.roles.is_lead_label') }}
+                  </label>
               </div>
       </div>
       
@@ -84,6 +98,7 @@
       onClose: () => void;
       namePlaceholder: string;
       descriptionPlaceholder: string;
+      showIsLead?: boolean;
   }>();
 
   const testIdSlug = computed(
@@ -107,6 +122,7 @@
   const formData = ref<any>({
       name: props.initialData?.name ,
       description: props.initialData?.description,
+      isLead: props.initialData?.isLead ?? false,
   });
   watch(() => props.initialData, (newData) => {
       if (newData) {
@@ -119,6 +135,7 @@
           id: props.initialData?.id,
           name: values.name,
           description: values.description,
+          isLead: props.showIsLead ? !!formData.value.isLead : undefined,
       }
     await props.onSubmit(data);
   };

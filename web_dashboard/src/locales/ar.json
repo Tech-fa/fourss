@@ -1413,7 +1413,8 @@
             "toast_update_failed": "تعذر تحديث دور التدقيق",
             "toast_deleted": "تم حذف دور التدقيق",
             "toast_delete_failed": "تعذر حذف دور التدقيق",
-            "toast_fetch_failed": "تعذر تحميل أدوار التدقيق"
+            "toast_fetch_failed": "تعذر تحميل أدوار التدقيق",
+            "is_lead_label": "Counts as a lead auditor role"
         },
         "personnel": {
             "title": "موظفو التدقيق",
@@ -2310,6 +2311,44 @@
                 "OPPORTUNITY_FOR_IMPROVEMENT": "فرصة للتحسين",
                 "POSITIVE_PRACTICE": "ممارسة إيجابية"
             }
+        },
+        "impartiality": {
+            "warning_title": "Impartiality concern",
+            "help": "Fourss does not track process ownership separately; auditee teams represent processes you may audit.",
+            "own_team": "This person belongs to an auditee team.",
+            "own_work": "This person is listed as auditee contact for their own work.",
+            "reason_label": "Reason to proceed",
+            "reason_placeholder": "Explain how objectivity is maintained (required, 3–2000 characters)"
+        },
+        "competence": {
+            "title": "Auditor competence",
+            "records_heading": "Training, certificates and evaluations",
+            "audits_performed_heading": "Audits performed",
+            "add_record": "Add record",
+            "edit_record": "Edit record",
+            "no_records": "No competence records yet.",
+            "no_audits": "No completed audits on record.",
+            "badge_competent_lead": "Competent as lead",
+            "badge_not_competent_lead": "Not competent as lead",
+            "field_kind": "Record type",
+            "field_title": "Title",
+            "field_result": "Evaluation result",
+            "field_file": "Certificate or evidence file",
+            "expires": "Expires",
+            "toast_saved": "Competence record saved.",
+            "kind_training": "Training",
+            "kind_lead_auditor_certificate": "Lead auditor certificate",
+            "kind_auditor_certificate": "Auditor certificate",
+            "kind_evaluation": "Evaluation",
+            "result_satisfactory": "Satisfactory",
+            "result_needs_improvement": "Needs improvement",
+            "result_unsatisfactory": "Unsatisfactory"
+        },
+        "programme_settings": {
+            "heading": "Audit programme rules",
+            "lead_requires_competence": "Only competent auditors may be assigned as lead",
+            "lead_requires_competence_help": "Requires a valid lead auditor certificate on the audit start date and no unsatisfactory latest evaluation.",
+            "saved": "Settings saved."
         }
     },
     "pi": {
@@ -3700,7 +3739,17 @@
             "AUDIT_116": "الفترة بالأشهر مطلوبة عند التجاوز",
             "AUDIT_117": "يجب أن تكون الفترة بين 1 و60 شهراً",
             "AUDIT_118": "يجب أن يكون القرار قبولاً أو تجاوزاً",
-            "AUDIT_119": "الموقع المحدد غير موجود أو غير نشط"
+            "AUDIT_119": "الموقع المحدد غير موجود أو غير نشط",
+            "AUDIT_120": "An auditor has an impartiality conflict. Enter a reason for each affected member before saving.",
+            "AUDIT_121": "This person cannot lead the audit without a valid lead auditor certificate and satisfactory evaluation.",
+            "AUDIT_122": "Impartiality reason must be between 3 and 2000 characters.",
+            "AUDIT_123": "Impartiality reason was given for a member without a conflict.",
+            "AUDIT_124": "Competence record not found.",
+            "AUDIT_125": "Evaluation records require a result.",
+            "AUDIT_126": "Invalid competence record type.",
+            "AUDIT_127": "That file type is not allowed.",
+            "AUDIT_128": "Title is required.",
+            "AUDIT_129": "Could not save the competence record."
         },
         "non_conformity": {
             "NON_CONFORMITY_001": "الشخص المسؤول ليس ضمن الفريق المحدد",

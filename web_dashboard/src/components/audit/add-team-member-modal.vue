@@ -45,6 +45,14 @@
             </div>
         </div>
 
+        <AuditImpartialityFields
+            v-if="memberConflicts.length"
+            :conflicts="memberConflicts"
+            :reason="impartialityReason"
+            :org-teams="props.orgTeams"
+            @update:reason="(v) => (impartialityReason = v)"
+        />
+
         <div class="mb-6" test-id="select-role-field">
             <label class="block text-sm font-medium text-neutral-700 mb-2">{{ t('audit.team_member_modal.select_role') }} <span class="text-red-700">*</span></label>
             <div :class="errors.role ? 'ring-1 ring-red-500 rounded-md' : ''">
@@ -89,6 +97,13 @@ import { useDialog } from '@/stores/dialog'
 import { apiGet, apiPost } from '@/util/api'
 import type { AuditPersonnel, AuditRole, AuditTeamMember } from '@/util/interfaces'
 import AddPersonnelModal from './audit-personnel-modal.vue'
+import AuditImpartialityFields from './audit-impartiality-fields.vue'
+import {
+    conflictsFor,
+    teamIdsForUser,
+    type ImpartialityConflict,
+} from '@/util/audit-impartiality'
+import type { OrganizationUnit } from '@/util/interfaces'
 
 interface Props {
     onSave: (teamMember: AuditTeamMember) => void
@@ -97,6 +112,9 @@ interface Props {
     editingMember?: AuditTeamMember // The member being edited
     dialogCommand: Function
     id?: string
+    auditeeTeamIds?: number[]
+    auditeeUserIds?: string[]
+    orgTeams?: OrganizationUnit[]
 }
 
 const props = defineProps<Props>()
@@ -117,7 +135,21 @@ const loading = ref(false)
 // Validation errors
 const errors = ref({
     personnel: '',
-    role: ''
+    role: '',
+    impartialityReason: '',
+})
+
+const impartialityReason = ref('')
+
+const memberConflicts = computed((): ImpartialityConflict[] => {
+    const personnel = selectedPersonnel.value
+    if (!personnel) return []
+    return conflictsFor(
+        personnel.userId,
+        props.auditeeTeamIds ?? [],
+        props.auditeeUserIds ?? [],
+        teamIdsForUser(personnel.userId, props.orgTeams ?? []),
+    )
 })
 
 // Watch selectedPersonnel to clear error when personnel is selected
@@ -141,6 +173,7 @@ onMounted(async () => {
     // Pre-populate fields if editing
     if (isEditMode.value && props.editingMember) {
         selectedPersonnel.value = props.editingMember.auditPersonnel
+        impartialityReason.value = props.editingMember.impartialityReason ?? ''
         // Find and set the selected role after roles are loaded
         const role = availableRoles.value.find(r => r.id === props.editingMember!.auditRole.id)
         if (role) {
@@ -242,7 +275,8 @@ const handleSaveMember = async () => {
     // Reset errors
     errors.value = {
         personnel: '',
-        role: ''
+        role: '',
+        impartialityReason: '',
     }
 
     // Validate required fields
@@ -256,6 +290,19 @@ const handleSaveMember = async () => {
     if (!selectedRole.value) {
         errors.value.role = t('audit.team_member_modal.error_role_required')
         hasErrors = true
+    }
+
+    if (memberConflicts.value.length) {
+        const reason = impartialityReason.value.trim()
+        if (reason.length < 3 || reason.length > 2000) {
+            errors.value.impartialityReason = t('audit.impartiality.reason_placeholder')
+            toast.showToast(
+                t('common.error'),
+                t('errors.audit.AUDIT_120'),
+                'error',
+            )
+            return
+        }
     }
 
     if (hasErrors) {
@@ -280,7 +327,10 @@ const handleSaveMember = async () => {
             id: isEditMode.value ? props.editingMember!.id : `temp_${Date.now()}`,
             auditPersonnel: selectedPersonnel.value!,
             auditRole: selectedRole.value!,
-            assignedAt: isEditMode.value ? props.editingMember!.assignedAt : Date.now()
+            assignedAt: isEditMode.value ? props.editingMember!.assignedAt : Date.now(),
+            impartialityReason: memberConflicts.value.length
+                ? impartialityReason.value.trim()
+                : undefined,
         }
 
         props.onSave(teamMember)
