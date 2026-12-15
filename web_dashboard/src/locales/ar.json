@@ -21,7 +21,12 @@
         "hazards": "الأخطار",
         "sites": "المواقع",
         "jobRoles": "الأدوار الوظيفية",
-        "evidenceRules": "قواعد الأدلة"
+        "evidenceRules": "قواعد الأدلة",
+        "contextOfOrganization": "سياق المنظمة",
+        "contextProfile": "ملف المنظمة",
+        "contextScope": "نطاق نظام الصحة والسلامة",
+        "contextIssues": "قضايا السياق",
+        "contextInterestedParties": "الأطراف المعنية"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -3578,6 +3583,28 @@
             "UPLOAD_004": "محتوى الملف لا يطابق الامتداد.",
             "UPLOAD_005": "الملفات التنفيذية غير مسموحة.",
             "UPLOAD_006": "مستندات Office التي تحتوي على ماكرو غير مسموحة."
+        },
+        "organization": {
+            "ORG_001": "ملف المنظمة غير موجود",
+            "ORG_002": "رقم شركة WSIB غير صالح",
+            "ORG_003": "رقم مجموعة التعريفة غير صالح",
+            "ORG_004": "عدد العاملين غير صالح",
+            "ORG_005": "تعريف الوردية غير صالح",
+            "ORG_006": "تعقيد المخاطر غير صالح",
+            "ORG_007": "نطاق الصحة والسلامة غير موجود",
+            "ORG_008": "استبعاد النطاق يتطلب مبرراً لا يقل عن 10 أحرف",
+            "ORG_009": "المستند غير موجود",
+            "ORG_010": "موقع واحد أو أكثر غير صالح أو غير نشط"
+        },
+        "issues": {
+            "CONTEXT_001": "قضية السياق غير موجودة",
+            "CONTEXT_003": "توجد بالفعل تحديد لتغير المناخ",
+            "CONTEXT_004": "حقول قضية السياق غير صالحة لهذا النوع",
+            "CONTEXT_005": "سجل السياق المرتبط غير متاح"
+        },
+        "interested_parties": {
+            "CONTEXT_002": "الطرف المعني غير موجود",
+            "CONTEXT_005": "سجل السياق المرتبط غير متاح"
         }
     },
     "legal": {
@@ -4406,6 +4433,230 @@
         },
         "discard": {
             "success": "تم إلغاء المعاينة."
+        }
+    },
+    "context": {
+        "profile": {
+            "title": "ملف المنظمة",
+            "subtitle": "حقول الشهادة والتدقيق. تُدار المواقع بشكل منفصل.",
+            "breadcrumb": "الملف",
+            "legal_name": "الاسم القانوني",
+            "legal_name_required": "الاسم القانوني مطلوب",
+            "operating_name": "الاسم التشغيلي",
+            "wsib_firm_number": "رقم شركة WSIB",
+            "wsib_firm_invalid": "يجب أن يحتوي الرقم على أرقام فقط",
+            "wsib_rate_groups": "مجموعات التعريفة",
+            "add_rate_group": "إضافة مجموعة",
+            "remove_rate_group": "إزالة المجموعة",
+            "rate_group_number": "رقم المجموعة",
+            "rate_group_description": "الوصف",
+            "wsib_rate_group_invalid": "كل مجموعة تحتاج رقماً من 1–6 أرقام ووصفاً",
+            "effective_headcount": "عدد العاملين",
+            "sector": "القطاع",
+            "naics_code": "رمز NAICS",
+            "risk_complexity": "تعقيد مخاطر الصحة والسلامة",
+            "risk_complexity_placeholder": "اختر التعقيد",
+            "main_contact": "جهة الاتصال الرئيسية",
+            "main_contact_placeholder": "اختر مستخدماً",
+            "active_sites_title": "المواقع النشطة",
+            "active_sites_hint": "تُدار من الإدارة → المواقع",
+            "no_active_sites": "لا توجد مواقع نشطة",
+            "validation_failed": "صحّح الحقول قبل الحفظ",
+            "toast_saved": "تم حفظ الملف",
+            "toast_save_failed": "تعذر حفظ الملف",
+            "toast_load_failed": "تعذر تحميل الملف"
+        },
+        "scope": {
+            "title": "نطاق نظام الصحة والسلامة",
+            "subtitle": "بيان النطاق والأنشطة والمواقع والاستثناءات المرتبطة بالبند 4.3",
+            "breadcrumb": "النطاق",
+            "statement": "بيان النطاق",
+            "statement_required": "بيان النطاق مطلوب",
+            "activities": "الأنشطة",
+            "activities_required": "الأنشطة مطلوبة",
+            "boundaries": "الحدود",
+            "controlled_document": "المستند المعتمد للنطاق",
+            "document_placeholder": "البحث في المستندات",
+            "covered_sites": "المواقع المشمولة",
+            "sites_placeholder": "اختر المواقع",
+            "sites_required": "اختر موقعاً واحداً على الأقل",
+            "exclusions": "الاستثناءات",
+            "add_exclusion": "إضافة استثناء",
+            "remove_exclusion": "إزالة الاستثناء",
+            "exclusion_description": "وصف الاستثناء",
+            "exclusion_justification": "المبرر (10 أحرف على الأقل)",
+            "exclusion_fields_required": "كل استثناء يحتاج وصفاً ومبرراً",
+            "exclusion_justification_min": "يجب ألا يقل المبرر عن 10 أحرف",
+            "no_published_version_warning": "المستند المرتبط ليس له إصدار منشور بعد.",
+            "published_version": "الإصدار المنشور {version}",
+            "toast_saved": "تم حفظ النطاق",
+            "toast_save_failed": "تعذر حفظ النطاق",
+            "toast_load_failed": "تعذر تحميل النطاق"
+        },
+        "issues": {
+            "breadcrumb": "قضايا السياق",
+            "add_button": "إضافة قضية",
+            "entity_name": "قضية السياق",
+            "search_placeholder": "البحث في القضايا…",
+            "team_filter_placeholder": "كل الفرق",
+            "kind_filter_placeholder": "كل الأنواع",
+            "all_teams": "كل الفرق",
+            "all_kinds": "كل الأنواع",
+            "col_kind": "النوع",
+            "col_owner": "المسؤول",
+            "col_review_date": "تاريخ المراجعة",
+            "col_status": "الحالة",
+            "climate_warning_label": "تحديد المناخ مفقود.",
+            "climate_warning": "يتطلب تعديل ISO 45001 1 توثيقاً لمدى صلة تغير المناخ.",
+            "climate_create_button": "إنشاء التحديد",
+            "delete_confirm": "حذف هذه القضية؟",
+            "toast_deleted": "تم حذف القضية",
+            "toast_delete_failed": "تعذر حذف القضية",
+            "toast_fetch_failed": "تعذر تحميل القضايا",
+            "kinds": {
+                "issue": "قضية",
+                "climate_change_determination": "تحديد تغير المناخ"
+            },
+            "statuses": {
+                "active": "نشط",
+                "archived": "مؤرشف"
+            }
+        },
+        "issue_form": {
+            "title_add": "إضافة قضية سياق",
+            "title_edit": "تعديل القضية",
+            "breadcrumb_add": "إضافة",
+            "breadcrumb_edit": "تعديل",
+            "kind": "النوع",
+            "kind_placeholder": "اختر النوع",
+            "team": "الفريق",
+            "team_placeholder": "اختر فريقاً",
+            "team_required": "الفريق مطلوب",
+            "title": "العنوان",
+            "title_required": "العنوان مطلوب",
+            "description_required": "الوصف مطلوب",
+            "issue_type": "نوع القضية",
+            "issue_type_placeholder": "داخلي أو خارجي",
+            "issue_type_required": "نوع القضية مطلوب للقضايا",
+            "climate_relevant": "ذو صلة بالمناخ",
+            "climate_relevant_placeholder": "هل المناخ ذو صلة؟",
+            "climate_relevant_required": "صلة المناخ مطلوبة لتحديد المناخ",
+            "climate_relevant_not_allowed": "صلة المناخ تخص تحديد المناخ فقط",
+            "category": "الفئة",
+            "category_placeholder": "فئة اختيارية",
+            "effect": "الأثر",
+            "effect_placeholder": "خطر أو فرصة أو محايد",
+            "owner": "المسؤول",
+            "owner_placeholder": "اختر المسؤول",
+            "owner_required": "المسؤول مطلوب",
+            "review_date": "تاريخ المراجعة",
+            "review_date_required": "تاريخ المراجعة مطلوب",
+            "status": "الحالة",
+            "toast_saved": "تم حفظ القضية",
+            "toast_save_failed": "تعذر حفظ القضية",
+            "toast_load_failed": "تعذر تحميل القضية",
+            "issue_types": {
+                "internal": "داخلي",
+                "external": "خارجي"
+            },
+            "categories": {
+                "political": "سياسي",
+                "economic": "اقتصادي",
+                "social": "اجتماعي",
+                "technological": "تقني",
+                "legal": "قانوني",
+                "environmental": "بيئي",
+                "organizational": "تنظيمي",
+                "workforce": "القوى العاملة",
+                "other": "أخرى"
+            },
+            "effects": {
+                "risk": "خطر",
+                "opportunity": "فرصة",
+                "both": "خطر وفرصة",
+                "neutral": "محايد"
+            }
+        },
+        "view_issue": {
+            "title": "قضية",
+            "toast_load_failed": "تعذر تحميل القضية"
+        },
+        "parties": {
+            "breadcrumb": "الأطراف المعنية",
+            "add_button": "إضافة طرف",
+            "entity_name": "طرف معني",
+            "search_placeholder": "البحث…",
+            "team_filter_placeholder": "كل الفرق",
+            "all_teams": "كل الفرق",
+            "col_type": "النوع",
+            "col_category": "الفئة",
+            "col_owner": "المسؤول",
+            "col_review_date": "تاريخ المراجعة",
+            "col_status": "الحالة",
+            "delete_confirm": "حذف هذا الطرف؟",
+            "toast_deleted": "تم حذف الطرف",
+            "toast_delete_failed": "تعذر حذف الطرف",
+            "toast_fetch_failed": "تعذر تحميل الأطراف",
+            "party_types": {
+                "internal": "داخلي",
+                "external": "خارجي"
+            },
+            "categories": {
+                "workers": "العمال",
+                "worker_representatives": "ممثلو العمال",
+                "jhsc": "لجنة الصحة والسلامة",
+                "management": "الإدارة",
+                "contractors": "المقاولون",
+                "suppliers": "الموردون",
+                "customers": "العملاء",
+                "regulators": "الجهات التنظيمية",
+                "insurers": "شركات التأمين",
+                "unions": "النقابات",
+                "community": "المجتمع",
+                "emergency_services": "خدمات الطوارئ",
+                "other": "أخرى"
+            }
+        },
+        "party_form": {
+            "title_add": "إضافة طرف معني",
+            "title_edit": "تعديل الطرف",
+            "breadcrumb_add": "إضافة",
+            "breadcrumb_edit": "تعديل",
+            "team": "الفريق",
+            "team_placeholder": "اختر فريقاً",
+            "team_required": "الفريق مطلوب",
+            "name": "الاسم",
+            "name_required": "الاسم مطلوب",
+            "party_type": "نوع الطرف",
+            "party_type_placeholder": "داخلي أو خارجي",
+            "party_type_required": "نوع الطرف مطلوب",
+            "category": "الفئة",
+            "category_placeholder": "اختر فئة",
+            "category_required": "الفئة مطلوبة",
+            "needs_expectations": "الاحتياجات والتوقعات",
+            "needs_expectations_required": "الاحتياجات والتوقعات مطلوبة",
+            "legal_requirement": "متطلب قانوني",
+            "legal_requirement_placeholder": "نعم أو لا أو قد يصبح",
+            "legal_requirement_required": "المتطلب القانوني مطلوب",
+            "how_addressed": "كيفية المعالجة",
+            "owner": "المسؤول",
+            "owner_placeholder": "اختر المسؤول",
+            "owner_required": "المسؤول مطلوب",
+            "review_date": "تاريخ المراجعة",
+            "review_date_required": "تاريخ المراجعة مطلوب",
+            "status": "الحالة",
+            "toast_saved": "تم حفظ الطرف",
+            "toast_save_failed": "تعذر حفظ الطرف",
+            "toast_load_failed": "تعذر تحميل الطرف",
+            "legal_requirements": {
+                "yes": "نعم",
+                "no": "لا",
+                "could_become": "قد يصبح"
+            }
+        },
+        "view_party": {
+            "title": "طرف معني",
+            "toast_load_failed": "تعذر تحميل الطرف"
         }
     }
 }

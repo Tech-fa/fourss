@@ -299,6 +299,44 @@ export const jobRolesPermission = {
   module_included: true,
 };
 
+export const organizationProfilePermission = {
+  subject: "organization_profile",
+  label: "Organization Profile",
+  actions: ["read", "update"],
+  service_tag: "organization",
+  base_route: "context-of-organization/profile",
+  module_included: true,
+};
+
+export const ohsScopePermission = {
+  subject: "ohs_scope",
+  label: "OH&S Scope",
+  actions: ["read", "update"],
+  service_tag: "organization",
+  base_route: "context-of-organization/scope",
+  module_included: true,
+};
+
+export const issuesPermission = {
+  subject: "issues",
+  label: "Context Issue",
+  actions: actions,
+  service_tag: "organization",
+  base_route: "context-of-organization/issues",
+  entity_route: "context-of-organization/issues/@@id@@",
+  module_included: true,
+};
+
+export const interestedPartiesPermission = {
+  subject: "interested_parties",
+  label: "Interested Party",
+  actions: actions,
+  service_tag: "organization",
+  base_route: "context-of-organization/interested-parties",
+  entity_route: "context-of-organization/interested-parties/@@id@@",
+  module_included: true,
+};
+
 export const nonConformityTypePermission = {
   subject: "non_conformity_types",
   label: "Non-Conformity Type",
@@ -593,6 +631,10 @@ export const permissions: {
   hazardsPermission,
   sitesPermission,
   jobRolesPermission,
+  organizationProfilePermission,
+  ohsScopePermission,
+  issuesPermission,
+  interestedPartiesPermission,
   nonConformityPermission,
   nonConformityTypePermission,
   nonConformityRiskLevelPermission,
@@ -631,6 +673,10 @@ export const permissionTree: {
   hazardsPermission,
   sitesPermission,
   jobRolesPermission,
+  organizationProfilePermission,
+  ohsScopePermission,
+  issuesPermission,
+  interestedPartiesPermission,
   nonConformityPermission,
 };
 

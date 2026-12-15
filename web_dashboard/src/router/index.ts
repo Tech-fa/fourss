@@ -20,6 +20,7 @@ import { riskRoutes } from "@/components/risks/routes";
 import { hazardsRoutes } from "@/components/hazards/routes";
 import { sitesRoutes } from "@/components/sites/routes";
 import { jobRolesRoutes } from "@/components/job-roles/routes";
+import { contextRoutes } from "@/components/context/routes";
 
 export const isRouteChanging = ref(false);
 
@@ -61,6 +62,7 @@ const router = createRouter({
         ...tasksRoutes,
         ...riskRoutes,
         ...hazardsRoutes,
+        ...contextRoutes,
       ],
     },
     {

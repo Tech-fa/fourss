@@ -181,6 +181,14 @@ export class RiskAssessmentDto {
   @IsUUID('4')
   @IsOptional()
   siteAreaId?: string | null;
+
+  @IsUUID('4')
+  @IsOptional()
+  issueId?: string | null;
+
+  @IsUUID('4')
+  @IsOptional()
+  interestedPartyId?: string | null;
 }
 
 export class RiskDto {

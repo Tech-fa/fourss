@@ -21,7 +21,12 @@
         "hazards": "Hazards",
         "sites": "Sites",
         "jobRoles": "Job roles",
-        "evidenceRules": "Evidence rules"
+        "evidenceRules": "Evidence rules",
+        "contextOfOrganization": "Context of organization",
+        "contextProfile": "Organization profile",
+        "contextScope": "OH&S scope",
+        "contextIssues": "Context issues",
+        "contextInterestedParties": "Interested parties"
     },
     "reminders": {
         "title": "Reminders",
@@ -3578,6 +3583,28 @@
             "HAZARD_015": "Failed to update hazard",
             "HAZARD_016": "Failed to delete hazard",
             "HAZARD_017": "Risk assessment not found"
+        },
+        "organization": {
+            "ORG_001": "Organization profile not found",
+            "ORG_002": "Invalid WSIB firm number",
+            "ORG_003": "Invalid WSIB rate group number",
+            "ORG_004": "Invalid effective headcount",
+            "ORG_005": "Invalid shift definition",
+            "ORG_006": "Invalid risk complexity",
+            "ORG_007": "OH&S scope not found",
+            "ORG_008": "Scope exclusion requires justification of at least 10 characters",
+            "ORG_009": "Document not found",
+            "ORG_010": "One or more sites are invalid or inactive"
+        },
+        "issues": {
+            "CONTEXT_001": "Context issue not found",
+            "CONTEXT_003": "A climate change determination already exists",
+            "CONTEXT_004": "Invalid context issue fields for kind",
+            "CONTEXT_005": "Linked context record is not accessible"
+        },
+        "interested_parties": {
+            "CONTEXT_002": "Interested party not found",
+            "CONTEXT_005": "Linked context record is not accessible"
         }
     },
     "legal": {
@@ -4406,6 +4433,230 @@
         },
         "discard": {
             "success": "Preview discarded."
+        }
+    },
+    "context": {
+        "profile": {
+            "title": "Organization profile",
+            "subtitle": "Certification and COR fields used by auditors. Sites are managed separately.",
+            "breadcrumb": "Profile",
+            "legal_name": "Legal name",
+            "legal_name_required": "Legal name is required",
+            "operating_name": "Operating name",
+            "wsib_firm_number": "WSIB firm number",
+            "wsib_firm_invalid": "WSIB firm number must contain digits only",
+            "wsib_rate_groups": "WSIB rate groups",
+            "add_rate_group": "Add rate group",
+            "remove_rate_group": "Remove rate group",
+            "rate_group_number": "Rate group number",
+            "rate_group_description": "Description",
+            "wsib_rate_group_invalid": "Each rate group needs a 1–6 digit number and description",
+            "effective_headcount": "Effective headcount",
+            "sector": "Sector",
+            "naics_code": "NAICS code",
+            "risk_complexity": "OH&S risk complexity",
+            "risk_complexity_placeholder": "Select complexity",
+            "main_contact": "Main OH&S contact",
+            "main_contact_placeholder": "Choose a user",
+            "active_sites_title": "Active sites",
+            "active_sites_hint": "Managed under Admin → Sites",
+            "no_active_sites": "No active sites yet",
+            "validation_failed": "Fix the highlighted fields before saving",
+            "toast_saved": "Organization profile saved",
+            "toast_save_failed": "Could not save organization profile",
+            "toast_load_failed": "Could not load organization profile"
+        },
+        "scope": {
+            "title": "OH&S management system scope",
+            "subtitle": "Scope statement, activities, sites and exclusions linked to clause 4.3",
+            "breadcrumb": "Scope",
+            "statement": "Scope statement",
+            "statement_required": "Scope statement is required",
+            "activities": "Activities",
+            "activities_required": "Activities are required",
+            "boundaries": "Boundaries",
+            "controlled_document": "Controlled scope document",
+            "document_placeholder": "Search documents",
+            "covered_sites": "Covered sites",
+            "sites_placeholder": "Select sites",
+            "sites_required": "Select at least one site",
+            "exclusions": "Exclusions",
+            "add_exclusion": "Add exclusion",
+            "remove_exclusion": "Remove exclusion",
+            "exclusion_description": "Exclusion description",
+            "exclusion_justification": "Justification (min. 10 characters)",
+            "exclusion_fields_required": "Each exclusion needs a description and justification",
+            "exclusion_justification_min": "Justification must be at least 10 characters",
+            "no_published_version_warning": "The linked document has no published version yet.",
+            "published_version": "Published version {version}",
+            "toast_saved": "Scope saved",
+            "toast_save_failed": "Could not save scope",
+            "toast_load_failed": "Could not load scope"
+        },
+        "issues": {
+            "breadcrumb": "Context issues",
+            "add_button": "Add issue",
+            "entity_name": "Context issue",
+            "search_placeholder": "Search issues…",
+            "team_filter_placeholder": "All teams",
+            "kind_filter_placeholder": "All kinds",
+            "all_teams": "All teams",
+            "all_kinds": "All kinds",
+            "col_kind": "Kind",
+            "col_owner": "Owner",
+            "col_review_date": "Review date",
+            "col_status": "Status",
+            "climate_warning_label": "Climate determination missing.",
+            "climate_warning": "ISO 45001 Amendment 1 requires a documented climate change relevance determination.",
+            "climate_create_button": "Create determination",
+            "delete_confirm": "Delete this context issue?",
+            "toast_deleted": "Issue deleted",
+            "toast_delete_failed": "Could not delete issue",
+            "toast_fetch_failed": "Could not load issues",
+            "kinds": {
+                "issue": "Issue",
+                "climate_change_determination": "Climate change determination"
+            },
+            "statuses": {
+                "active": "Active",
+                "archived": "Archived"
+            }
+        },
+        "issue_form": {
+            "title_add": "Add context issue",
+            "title_edit": "Edit context issue",
+            "breadcrumb_add": "Add",
+            "breadcrumb_edit": "Edit",
+            "kind": "Kind",
+            "kind_placeholder": "Select kind",
+            "team": "Team",
+            "team_placeholder": "Choose a team",
+            "team_required": "Team is required",
+            "title": "Title",
+            "title_required": "Title is required",
+            "description_required": "Description is required",
+            "issue_type": "Issue type",
+            "issue_type_placeholder": "Internal or external",
+            "issue_type_required": "Issue type is required for issues",
+            "climate_relevant": "Climate relevant",
+            "climate_relevant_placeholder": "Is climate change relevant?",
+            "climate_relevant_required": "Climate relevance is required for the determination",
+            "climate_relevant_not_allowed": "Climate relevance applies only to the climate determination",
+            "category": "Category",
+            "category_placeholder": "Optional category",
+            "effect": "Effect",
+            "effect_placeholder": "Risk, opportunity, or neutral",
+            "owner": "Owner",
+            "owner_placeholder": "Choose owner",
+            "owner_required": "Owner is required",
+            "review_date": "Review date",
+            "review_date_required": "Review date is required",
+            "status": "Status",
+            "toast_saved": "Issue saved",
+            "toast_save_failed": "Could not save issue",
+            "toast_load_failed": "Could not load issue",
+            "issue_types": {
+                "internal": "Internal",
+                "external": "External"
+            },
+            "categories": {
+                "political": "Political",
+                "economic": "Economic",
+                "social": "Social",
+                "technological": "Technological",
+                "legal": "Legal",
+                "environmental": "Environmental",
+                "organizational": "Organizational",
+                "workforce": "Workforce",
+                "other": "Other"
+            },
+            "effects": {
+                "risk": "Risk",
+                "opportunity": "Opportunity",
+                "both": "Risk and opportunity",
+                "neutral": "Neutral"
+            }
+        },
+        "view_issue": {
+            "title": "Issue",
+            "toast_load_failed": "Could not load issue"
+        },
+        "parties": {
+            "breadcrumb": "Interested parties",
+            "add_button": "Add interested party",
+            "entity_name": "Interested party",
+            "search_placeholder": "Search parties…",
+            "team_filter_placeholder": "All teams",
+            "all_teams": "All teams",
+            "col_type": "Type",
+            "col_category": "Category",
+            "col_owner": "Owner",
+            "col_review_date": "Review date",
+            "col_status": "Status",
+            "delete_confirm": "Delete this interested party?",
+            "toast_deleted": "Party deleted",
+            "toast_delete_failed": "Could not delete party",
+            "toast_fetch_failed": "Could not load interested parties",
+            "party_types": {
+                "internal": "Internal",
+                "external": "External"
+            },
+            "categories": {
+                "workers": "Workers",
+                "worker_representatives": "Worker representatives",
+                "jhsc": "JHSC",
+                "management": "Management",
+                "contractors": "Contractors",
+                "suppliers": "Suppliers",
+                "customers": "Customers",
+                "regulators": "Regulators",
+                "insurers": "Insurers",
+                "unions": "Unions",
+                "community": "Community",
+                "emergency_services": "Emergency services",
+                "other": "Other"
+            }
+        },
+        "party_form": {
+            "title_add": "Add interested party",
+            "title_edit": "Edit interested party",
+            "breadcrumb_add": "Add",
+            "breadcrumb_edit": "Edit",
+            "team": "Team",
+            "team_placeholder": "Choose a team",
+            "team_required": "Team is required",
+            "name": "Name",
+            "name_required": "Name is required",
+            "party_type": "Party type",
+            "party_type_placeholder": "Internal or external",
+            "party_type_required": "Party type is required",
+            "category": "Category",
+            "category_placeholder": "Select category",
+            "category_required": "Category is required",
+            "needs_expectations": "Needs and expectations",
+            "needs_expectations_required": "Needs and expectations are required",
+            "legal_requirement": "Legal requirement",
+            "legal_requirement_placeholder": "Yes, no, or could become",
+            "legal_requirement_required": "Legal requirement is required",
+            "how_addressed": "How addressed",
+            "owner": "Owner",
+            "owner_placeholder": "Choose owner",
+            "owner_required": "Owner is required",
+            "review_date": "Review date",
+            "review_date_required": "Review date is required",
+            "status": "Status",
+            "toast_saved": "Interested party saved",
+            "toast_save_failed": "Could not save interested party",
+            "toast_load_failed": "Could not load interested party",
+            "legal_requirements": {
+                "yes": "Yes",
+                "no": "No",
+                "could_become": "Could become"
+            }
+        },
+        "view_party": {
+            "title": "Interested party",
+            "toast_load_failed": "Could not load interested party"
         }
     }
 }
