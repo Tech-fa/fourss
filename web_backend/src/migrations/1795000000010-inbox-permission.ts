@@ -13,7 +13,7 @@ export class InboxPermission1795000000010 implements MigrationInterface {
       `SELECT id, permissions FROM roles WHERE deleted = 0`,
     );
     for (const row of rows) {
-      const permissions = JSON.parse(row.permissions) as RolePermissionRow[];
+      const permissions = row.permissions as unknown as RolePermissionRow[];
       const next = appendInboxRead(permissions);
       if (next.length === permissions.length) continue;
       await queryRunner.query(`UPDATE roles SET permissions = ? WHERE id = ?`, [

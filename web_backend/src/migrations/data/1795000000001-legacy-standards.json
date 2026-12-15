@@ -24,7 +24,8 @@
             "key": "qms-scope",
             "title": "Scope of the quality management system",
             "kind": "document",
-            "description": "The scope of the QMS, including boundaries, applicability, and any justified exclusions."
+            "description": "The scope of the QMS, including boundaries, applicability, and any justified exclusions.",
+            "sort_order": 1
           }
         ]
       },
@@ -38,7 +39,8 @@
             "key": "qms-process-documentation",
             "title": "Process operation documentation",
             "kind": "document",
-            "description": "Documented information needed to support the operation of QMS processes."
+            "description": "Documented information needed to support the operation of QMS processes.",
+            "sort_order": 1
           }
         ]
       },
@@ -52,7 +54,8 @@
             "key": "quality-policy",
             "title": "Quality policy",
             "kind": "document",
-            "description": "The quality policy established by top management."
+            "description": "The quality policy established by top management.",
+            "sort_order": 1
           }
         ]
       },
@@ -66,7 +69,8 @@
             "key": "quality-objectives",
             "title": "Quality objectives",
             "kind": "document",
-            "description": "Quality objectives at relevant functions, levels, and processes."
+            "description": "Quality objectives at relevant functions, levels, and processes.",
+            "sort_order": 1
           }
         ]
       },
@@ -80,7 +84,8 @@
             "key": "measuring-resources",
             "title": "Monitoring and measuring resource records",
             "kind": "record",
-            "description": "Evidence of fitness for purpose of monitoring and measuring resources, including calibration or verification."
+            "description": "Evidence of fitness for purpose of monitoring and measuring resources, including calibration or verification.",
+            "sort_order": 1
           }
         ]
       },
@@ -94,7 +99,8 @@
             "key": "competence",
             "title": "Competence records",
             "kind": "record",
-            "description": "Evidence of competence of persons doing work under the organization's control."
+            "description": "Evidence of competence of persons doing work under the organization's control.",
+            "sort_order": 1
           }
         ]
       },
@@ -108,7 +114,8 @@
             "key": "requirements-review",
             "title": "Product and service requirements review",
             "kind": "record",
-            "description": "Results of the review of requirements related to products and services, including any new requirements."
+            "description": "Results of the review of requirements related to products and services, including any new requirements.",
+            "sort_order": 1
           }
         ]
       },
@@ -122,7 +129,8 @@
             "key": "design-and-development",
             "title": "Design and development records",
             "kind": "record",
-            "description": "Design and development planning, inputs, controls, outputs, and changes, where the organization performs design."
+            "description": "Design and development planning, inputs, controls, outputs, and changes, where the organization performs design.",
+            "sort_order": 1
           }
         ]
       },
@@ -136,13 +144,15 @@
             "key": "external-provider-criteria",
             "title": "External provider evaluation criteria",
             "kind": "document",
-            "description": "Criteria for the evaluation, selection, monitoring of performance, and re-evaluation of external providers."
+            "description": "Criteria for the evaluation, selection, monitoring of performance, and re-evaluation of external providers.",
+            "sort_order": 1
           },
           {
             "key": "external-provider-evaluation",
             "title": "External provider evaluation records",
             "kind": "record",
-            "description": "Records of the evaluation of external providers and any necessary actions arising."
+            "description": "Records of the evaluation of external providers and any necessary actions arising.",
+            "sort_order": 2
           }
         ]
       },
@@ -156,7 +166,8 @@
             "key": "production-service-information",
             "title": "Production and service provision information",
             "kind": "record",
-            "description": "Documented information that defines the characteristics of the products and services to be provided, the activities to be performed, and the results to be achieved."
+            "description": "Documented information that defines the characteristics of the products and services to be provided, the activities to be performed, and the results to be achieved.",
+            "sort_order": 1
           }
         ]
       },
@@ -170,7 +181,8 @@
             "key": "identification-traceability",
             "title": "Identification and traceability",
             "kind": "record",
-            "description": "Unique identification of outputs when traceability is a requirement."
+            "description": "Unique identification of outputs when traceability is a requirement.",
+            "sort_order": 1
           }
         ]
       },
@@ -184,7 +196,8 @@
             "key": "customer-provider-property",
             "title": "Customer or external provider property",
             "kind": "record",
-            "description": "Records of what has occurred when customer or external provider property is lost, damaged, or otherwise found unsuitable."
+            "description": "Records of what has occurred when customer or external provider property is lost, damaged, or otherwise found unsuitable.",
+            "sort_order": 1
           }
         ]
       },
@@ -198,7 +211,8 @@
             "key": "change-control",
             "title": "Control of changes",
             "kind": "record",
-            "description": "Results of the review of changes, the person(s) authorizing the change, and any necessary actions."
+            "description": "Results of the review of changes, the person(s) authorizing the change, and any necessary actions.",
+            "sort_order": 1
           }
         ]
       },
@@ -212,7 +226,8 @@
             "key": "release-of-products-services",
             "title": "Release of products and services",
             "kind": "record",
-            "description": "Evidence of conformity with acceptance criteria and traceability to the person(s) authorizing release."
+            "description": "Evidence of conformity with acceptance criteria and traceability to the person(s) authorizing release.",
+            "sort_order": 1
           }
         ]
       },
@@ -226,7 +241,8 @@
             "key": "nonconforming-outputs",
             "title": "Control of nonconforming outputs",
             "kind": "record",
-            "description": "Description of the nonconformity, actions taken, concessions obtained, and the authority deciding the action."
+            "description": "Description of the nonconformity, actions taken, concessions obtained, and the authority deciding the action.",
+            "sort_order": 1
           }
         ]
       },
@@ -240,7 +256,8 @@
             "key": "monitoring-results",
             "title": "Monitoring, measurement, analysis and evaluation",
             "kind": "record",
-            "description": "Evidence of the results of monitoring, measurement, analysis, and evaluation."
+            "description": "Evidence of the results of monitoring, measurement, analysis, and evaluation.",
+            "sort_order": 1
           }
         ]
       },
@@ -254,7 +271,8 @@
             "key": "internal-audit",
             "title": "Internal audit programme and results",
             "kind": "record",
-            "description": "Evidence of the implementation of the audit programme and the audit results."
+            "description": "Evidence of the implementation of the audit programme and the audit results.",
+            "sort_order": 1
           }
         ]
       },
@@ -268,7 +286,8 @@
             "key": "management-review",
             "title": "Management review results",
             "kind": "record",
-            "description": "Evidence of the results of management reviews."
+            "description": "Evidence of the results of management reviews.",
+            "sort_order": 1
           }
         ]
       },
@@ -282,7 +301,8 @@
             "key": "nonconformity-corrective-action",
             "title": "Nonconformity and corrective action",
             "kind": "record",
-            "description": "The nature of nonconformities, subsequent actions taken, and the results of any corrective action."
+            "description": "The nature of nonconformities, subsequent actions taken, and the results of any corrective action.",
+            "sort_order": 1
           }
         ]
       }
@@ -313,7 +333,8 @@
             "key": "isms-scope",
             "title": "Scope of the information security management system",
             "kind": "document",
-            "description": "The scope of the ISMS, available as documented information."
+            "description": "The scope of the ISMS, available as documented information.",
+            "sort_order": 1
           }
         ]
       },
@@ -327,7 +348,8 @@
             "key": "information-security-policy",
             "title": "Information security policy",
             "kind": "document",
-            "description": "The information security policy established by top management."
+            "description": "The information security policy established by top management.",
+            "sort_order": 1
           }
         ]
       },
@@ -341,7 +363,8 @@
             "key": "risk-assessment-process",
             "title": "Information security risk assessment process",
             "kind": "record",
-            "description": "Documented information about the information security risk assessment process."
+            "description": "Documented information about the information security risk assessment process.",
+            "sort_order": 1
           }
         ]
       },
@@ -355,13 +378,15 @@
             "key": "statement-of-applicability",
             "title": "Statement of Applicability",
             "kind": "document",
-            "description": "The Statement of Applicability, including necessary controls, justification, implementation status, and exclusions."
+            "description": "The Statement of Applicability, including necessary controls, justification, implementation status, and exclusions.",
+            "sort_order": 1
           },
           {
             "key": "risk-treatment-process",
             "title": "Information security risk treatment process",
             "kind": "record",
-            "description": "Documented information about the information security risk treatment process."
+            "description": "Documented information about the information security risk treatment process.",
+            "sort_order": 2
           }
         ]
       },
@@ -375,7 +400,8 @@
             "key": "information-security-objectives",
             "title": "Information security objectives",
             "kind": "document",
-            "description": "Information security objectives and documented information retained on those objectives."
+            "description": "Information security objectives and documented information retained on those objectives.",
+            "sort_order": 1
           }
         ]
       },
@@ -389,7 +415,8 @@
             "key": "competence",
             "title": "Competence records",
             "kind": "record",
-            "description": "Evidence of competence of persons doing work under the organization's control."
+            "description": "Evidence of competence of persons doing work under the organization's control.",
+            "sort_order": 1
           }
         ]
       },
@@ -403,7 +430,8 @@
             "key": "operational-planning-control",
             "title": "Operational planning and control records",
             "kind": "record",
-            "description": "Documented information necessary to have confidence that processes are carried out as planned."
+            "description": "Documented information necessary to have confidence that processes are carried out as planned.",
+            "sort_order": 1
           }
         ]
       },
@@ -417,7 +445,8 @@
             "key": "risk-assessment-results",
             "title": "Information security risk assessment results",
             "kind": "record",
-            "description": "Results of information security risk assessments."
+            "description": "Results of information security risk assessments.",
+            "sort_order": 1
           }
         ]
       },
@@ -431,7 +460,8 @@
             "key": "risk-treatment-results",
             "title": "Information security risk treatment results",
             "kind": "record",
-            "description": "Results of information security risk treatment."
+            "description": "Results of information security risk treatment.",
+            "sort_order": 1
           }
         ]
       },
@@ -445,7 +475,8 @@
             "key": "monitoring-results",
             "title": "Monitoring and measurement results",
             "kind": "record",
-            "description": "Evidence of the results of monitoring, measurement, analysis, and evaluation of information security performance."
+            "description": "Evidence of the results of monitoring, measurement, analysis, and evaluation of information security performance.",
+            "sort_order": 1
           }
         ]
       },
@@ -459,7 +490,8 @@
             "key": "internal-audit",
             "title": "Internal audit programme and results",
             "kind": "record",
-            "description": "Evidence of the implementation of the audit programme and the audit results."
+            "description": "Evidence of the implementation of the audit programme and the audit results.",
+            "sort_order": 1
           }
         ]
       },
@@ -473,7 +505,8 @@
             "key": "management-review",
             "title": "Management review results",
             "kind": "record",
-            "description": "Evidence of the results of management reviews."
+            "description": "Evidence of the results of management reviews.",
+            "sort_order": 1
           }
         ]
       },
@@ -487,7 +520,8 @@
             "key": "nonconformity-corrective-action",
             "title": "Nonconformity and corrective action",
             "kind": "record",
-            "description": "The nature of nonconformities, subsequent actions taken, and the results of any corrective action."
+            "description": "The nature of nonconformities, subsequent actions taken, and the results of any corrective action.",
+            "sort_order": 1
           }
         ]
       },
@@ -501,7 +535,8 @@
             "key": "topic-specific-policies",
             "title": "Topic-specific information security policies",
             "kind": "document",
-            "description": "Information security policies required by the selected Annex A controls and the Statement of Applicability."
+            "description": "Information security policies required by the selected Annex A controls and the Statement of Applicability.",
+            "sort_order": 1
           }
         ]
       },
@@ -515,7 +550,8 @@
             "key": "a-5-2-roles",
             "title": "Information security roles and responsibilities",
             "kind": "document",
-            "description": "Defined information security roles, responsibilities, and authorization levels."
+            "description": "Defined information security roles, responsibilities, and authorization levels.",
+            "sort_order": 1
           }
         ]
       },
@@ -529,7 +565,8 @@
             "key": "a-5-9-asset-inventory",
             "title": "Inventory of information and other associated assets",
             "kind": "document",
-            "description": "Inventory of information and other associated assets, including owners."
+            "description": "Inventory of information and other associated assets, including owners.",
+            "sort_order": 1
           }
         ]
       },
@@ -543,7 +580,8 @@
             "key": "a-5-10-acceptable-use",
             "title": "Acceptable use and asset handling rules",
             "kind": "document",
-            "description": "Documented rules for acceptable use and procedures for handling information and other associated assets."
+            "description": "Documented rules for acceptable use and procedures for handling information and other associated assets.",
+            "sort_order": 1
           }
         ]
       },
@@ -557,7 +595,8 @@
             "key": "a-5-11-return-of-assets",
             "title": "Return of assets",
             "kind": "document",
-            "description": "Procedure for the return of assets, including the assets that must be returned when employment or a contract ends."
+            "description": "Procedure for the return of assets, including the assets that must be returned when employment or a contract ends.",
+            "sort_order": 1
           }
         ]
       },
@@ -571,7 +610,8 @@
             "key": "a-5-12-classification",
             "title": "Information classification scheme",
             "kind": "document",
-            "description": "Classification scheme for information, based on confidentiality, integrity, availability, and interested-party requirements."
+            "description": "Classification scheme for information, based on confidentiality, integrity, availability, and interested-party requirements.",
+            "sort_order": 1
           }
         ]
       },
@@ -585,7 +625,8 @@
             "key": "a-5-13-labelling",
             "title": "Information labelling procedures",
             "kind": "document",
-            "description": "Procedures for labelling information in line with the organization's classification scheme."
+            "description": "Procedures for labelling information in line with the organization's classification scheme.",
+            "sort_order": 1
           }
         ]
       },
@@ -599,7 +640,8 @@
             "key": "a-5-14-information-transfer",
             "title": "Information transfer rules, procedures and agreements",
             "kind": "document",
-            "description": "Rules, procedures, or agreements for transferring information inside the organization and with other parties."
+            "description": "Rules, procedures, or agreements for transferring information inside the organization and with other parties.",
+            "sort_order": 1
           }
         ]
       },
@@ -613,7 +655,8 @@
             "key": "a-5-15-access-control",
             "title": "Access control rules",
             "kind": "document",
-            "description": "Rules for physical and logical access to information and other associated assets."
+            "description": "Rules for physical and logical access to information and other associated assets.",
+            "sort_order": 1
           }
         ]
       },
@@ -627,7 +670,8 @@
             "key": "a-5-18-access-rights",
             "title": "Access rights records",
             "kind": "record",
-            "description": "Records of access rights granted, reviewed, changed, and removed."
+            "description": "Records of access rights granted, reviewed, changed, and removed.",
+            "sort_order": 1
           }
         ]
       },
@@ -641,7 +685,8 @@
             "key": "a-5-19-supplier-processes",
             "title": "Supplier information security processes and procedures",
             "kind": "document",
-            "description": "Processes and procedures for managing information security risks from supplier products and services."
+            "description": "Processes and procedures for managing information security risks from supplier products and services.",
+            "sort_order": 1
           }
         ]
       },
@@ -655,7 +700,8 @@
             "key": "a-5-20-supplier-agreements",
             "title": "Supplier information security agreements",
             "kind": "document",
-            "description": "Agreements that set the information security requirements for each supplier relationship."
+            "description": "Agreements that set the information security requirements for each supplier relationship.",
+            "sort_order": 1
           }
         ]
       },
@@ -669,7 +715,8 @@
             "key": "a-5-21-ict-supply-chain",
             "title": "ICT supply chain security processes and procedures",
             "kind": "document",
-            "description": "Processes and procedures for managing information security risks in the ICT supply chain."
+            "description": "Processes and procedures for managing information security risks in the ICT supply chain.",
+            "sort_order": 1
           }
         ]
       },
@@ -683,7 +730,8 @@
             "key": "a-5-23-cloud-services",
             "title": "Cloud services security processes",
             "kind": "document",
-            "description": "Processes for acquiring, using, managing, and exiting cloud services."
+            "description": "Processes for acquiring, using, managing, and exiting cloud services.",
+            "sort_order": 1
           }
         ]
       },
@@ -697,7 +745,8 @@
             "key": "a-5-24-incident-management",
             "title": "Information security incident management plan",
             "kind": "document",
-            "description": "Incident management processes, roles, and responsibilities for preparing for information security incidents."
+            "description": "Incident management processes, roles, and responsibilities for preparing for information security incidents.",
+            "sort_order": 1
           }
         ]
       },
@@ -711,7 +760,8 @@
             "key": "a-5-26-incident-response",
             "title": "Information security incident response procedures",
             "kind": "document",
-            "description": "Documented procedures for responding to information security incidents."
+            "description": "Documented procedures for responding to information security incidents.",
+            "sort_order": 1
           }
         ]
       },
@@ -725,7 +775,8 @@
             "key": "a-5-27-incident-lessons",
             "title": "Lessons learned from information security incidents",
             "kind": "record",
-            "description": "Records of knowledge gained from information security incidents and the control improvements that followed."
+            "description": "Records of knowledge gained from information security incidents and the control improvements that followed.",
+            "sort_order": 1
           }
         ]
       },
@@ -739,7 +790,8 @@
             "key": "a-5-28-evidence",
             "title": "Evidence collection and preservation procedures",
             "kind": "document",
-            "description": "Procedures for identifying, collecting, acquiring, and preserving evidence related to information security events."
+            "description": "Procedures for identifying, collecting, acquiring, and preserving evidence related to information security events.",
+            "sort_order": 1
           }
         ]
       },
@@ -753,7 +805,8 @@
             "key": "a-5-29-disruption",
             "title": "Information security during disruption",
             "kind": "document",
-            "description": "Plan for maintaining information security at an appropriate level during disruption."
+            "description": "Plan for maintaining information security at an appropriate level during disruption.",
+            "sort_order": 1
           }
         ]
       },
@@ -767,7 +820,8 @@
             "key": "a-5-30-ict-readiness",
             "title": "ICT readiness for business continuity",
             "kind": "document",
-            "description": "ICT readiness plan based on business continuity objectives and ICT continuity requirements, including evidence that it is maintained and tested."
+            "description": "ICT readiness plan based on business continuity objectives and ICT continuity requirements, including evidence that it is maintained and tested.",
+            "sort_order": 1
           }
         ]
       },
@@ -781,7 +835,8 @@
             "key": "a-5-31-legal-requirements",
             "title": "Legal, statutory, regulatory and contractual requirements",
             "kind": "document",
-            "description": "Documented legal, statutory, regulatory, and contractual requirements relevant to information security, and how the organization meets them."
+            "description": "Documented legal, statutory, regulatory, and contractual requirements relevant to information security, and how the organization meets them.",
+            "sort_order": 1
           }
         ]
       },
@@ -795,7 +850,8 @@
             "key": "a-5-32-intellectual-property",
             "title": "Intellectual property rights procedures",
             "kind": "document",
-            "description": "Procedures to protect intellectual property rights."
+            "description": "Procedures to protect intellectual property rights.",
+            "sort_order": 1
           }
         ]
       },
@@ -809,7 +865,8 @@
             "key": "a-5-33-records",
             "title": "Records retention and protection",
             "kind": "document",
-            "description": "Records retention schedule and rules for protecting records from loss, destruction, falsification, and unauthorized access or release."
+            "description": "Records retention schedule and rules for protecting records from loss, destruction, falsification, and unauthorized access or release.",
+            "sort_order": 1
           }
         ]
       },
@@ -823,7 +880,8 @@
             "key": "a-5-34-privacy",
             "title": "Privacy and protection of PII",
             "kind": "document",
-            "description": "Policy and procedures for preserving privacy and protecting personally identifiable information."
+            "description": "Policy and procedures for preserving privacy and protecting personally identifiable information.",
+            "sort_order": 1
           }
         ]
       },
@@ -837,7 +895,8 @@
             "key": "a-5-35-independent-review",
             "title": "Independent information security review results",
             "kind": "record",
-            "description": "Records of independent reviews of the organization's approach to information security and its implementation."
+            "description": "Records of independent reviews of the organization's approach to information security and its implementation.",
+            "sort_order": 1
           }
         ]
       },
@@ -851,7 +910,8 @@
             "key": "a-5-36-compliance-review",
             "title": "Information security compliance review results",
             "kind": "record",
-            "description": "Records of reviews of compliance with the information security policy, topic-specific policies, rules, and standards, and of corrective actions taken."
+            "description": "Records of reviews of compliance with the information security policy, topic-specific policies, rules, and standards, and of corrective actions taken.",
+            "sort_order": 1
           }
         ]
       },
@@ -865,7 +925,8 @@
             "key": "a-5-37-operating-procedures",
             "title": "Documented operating procedures",
             "kind": "document",
-            "description": "Operating procedures for information processing facilities, available to the personnel who need them."
+            "description": "Operating procedures for information processing facilities, available to the personnel who need them.",
+            "sort_order": 1
           }
         ]
       },
@@ -879,7 +940,8 @@
             "key": "a-6-1-screening",
             "title": "Personnel screening procedure",
             "kind": "document",
-            "description": "Procedure defining criteria and limitations for background verification checks."
+            "description": "Procedure defining criteria and limitations for background verification checks.",
+            "sort_order": 1
           }
         ]
       },
@@ -893,7 +955,8 @@
             "key": "a-6-2-employment-terms",
             "title": "Employment information security terms",
             "kind": "document",
-            "description": "Employment agreements that state the personnel's and the organization's information security responsibilities."
+            "description": "Employment agreements that state the personnel's and the organization's information security responsibilities.",
+            "sort_order": 1
           }
         ]
       },
@@ -907,7 +970,8 @@
             "key": "a-6-3-awareness",
             "title": "Information security awareness, education and training programme",
             "kind": "document",
-            "description": "Programme for information security awareness, education, and training, including updates of relevant policies and procedures."
+            "description": "Programme for information security awareness, education, and training, including updates of relevant policies and procedures.",
+            "sort_order": 1
           }
         ]
       },
@@ -921,7 +985,8 @@
             "key": "a-6-4-disciplinary-process",
             "title": "Information security disciplinary process",
             "kind": "document",
-            "description": "Formal disciplinary process for information security policy violations."
+            "description": "Formal disciplinary process for information security policy violations.",
+            "sort_order": 1
           }
         ]
       },
@@ -935,7 +1000,8 @@
             "key": "a-6-5-post-employment",
             "title": "Information security responsibilities after employment ends",
             "kind": "document",
-            "description": "Information security responsibilities and duties that remain valid after termination or change of employment."
+            "description": "Information security responsibilities and duties that remain valid after termination or change of employment.",
+            "sort_order": 1
           }
         ]
       },
@@ -949,7 +1015,8 @@
             "key": "a-6-6-confidentiality-agreements",
             "title": "Confidentiality or non-disclosure agreements",
             "kind": "document",
-            "description": "Confidentiality or non-disclosure agreements for personnel and other relevant interested parties."
+            "description": "Confidentiality or non-disclosure agreements for personnel and other relevant interested parties.",
+            "sort_order": 1
           }
         ]
       },
@@ -963,7 +1030,8 @@
             "key": "a-6-7-remote-working",
             "title": "Remote working policy",
             "kind": "document",
-            "description": "Topic-specific policy defining conditions and restrictions for remote working."
+            "description": "Topic-specific policy defining conditions and restrictions for remote working.",
+            "sort_order": 1
           }
         ]
       },
@@ -977,7 +1045,8 @@
             "key": "a-7-2-physical-entry",
             "title": "Physical entry records",
             "kind": "record",
-            "description": "Records of visitor entry and departure, and of access to secure areas."
+            "description": "Records of visitor entry and departure, and of access to secure areas.",
+            "sort_order": 1
           }
         ]
       },
@@ -991,7 +1060,8 @@
             "key": "a-7-7-clear-desk",
             "title": "Clear desk and clear screen rules",
             "kind": "document",
-            "description": "Clear desk rules for papers and removable storage media, and clear screen rules for information processing facilities."
+            "description": "Clear desk rules for papers and removable storage media, and clear screen rules for information processing facilities.",
+            "sort_order": 1
           }
         ]
       },
@@ -1005,7 +1075,8 @@
             "key": "a-7-10-storage-media",
             "title": "Storage media handling procedures",
             "kind": "document",
-            "description": "Procedures for managing storage media through acquisition, use, transportation, reuse, and disposal."
+            "description": "Procedures for managing storage media through acquisition, use, transportation, reuse, and disposal.",
+            "sort_order": 1
           }
         ]
       },
@@ -1019,7 +1090,8 @@
             "key": "a-7-13-equipment-maintenance",
             "title": "Equipment maintenance records",
             "kind": "record",
-            "description": "Records of suspected or actual faults and of preventive and corrective maintenance."
+            "description": "Records of suspected or actual faults and of preventive and corrective maintenance.",
+            "sort_order": 1
           }
         ]
       },
@@ -1033,7 +1105,8 @@
             "key": "a-8-1-endpoint-devices",
             "title": "User endpoint device policy",
             "kind": "document",
-            "description": "Topic-specific policy on secure configuration and handling of user endpoint devices."
+            "description": "Topic-specific policy on secure configuration and handling of user endpoint devices.",
+            "sort_order": 1
           }
         ]
       },
@@ -1047,7 +1120,8 @@
             "key": "a-8-2-privileged-access",
             "title": "Privileged access rights records",
             "kind": "record",
-            "description": "Records of privileged access rights allocated and used."
+            "description": "Records of privileged access rights allocated and used.",
+            "sort_order": 1
           }
         ]
       },
@@ -1061,7 +1135,8 @@
             "key": "a-8-5-authentication",
             "title": "Secure authentication procedures",
             "kind": "document",
-            "description": "Procedures for secure authentication, based on access restrictions and the access control policy."
+            "description": "Procedures for secure authentication, based on access restrictions and the access control policy.",
+            "sort_order": 1
           }
         ]
       },
@@ -1075,7 +1150,8 @@
             "key": "a-8-8-technical-vulnerabilities",
             "title": "Technical vulnerability management procedure",
             "kind": "document",
-            "description": "Procedures for obtaining vulnerability information, evaluating exposure, and taking measures, including vulnerability reporting."
+            "description": "Procedures for obtaining vulnerability information, evaluating exposure, and taking measures, including vulnerability reporting.",
+            "sort_order": 1
           }
         ]
       },
@@ -1089,7 +1165,8 @@
             "key": "a-8-9-configuration",
             "title": "Documented security configurations",
             "kind": "document",
-            "description": "Documented configurations, including security configurations, of hardware, software, services, and networks."
+            "description": "Documented configurations, including security configurations, of hardware, software, services, and networks.",
+            "sort_order": 1
           }
         ]
       },
@@ -1103,7 +1180,8 @@
             "key": "a-8-10-information-deletion",
             "title": "Information deletion procedure",
             "kind": "document",
-            "description": "Procedure for deleting information when it is no longer required, in line with the retention rules."
+            "description": "Procedure for deleting information when it is no longer required, in line with the retention rules.",
+            "sort_order": 1
           }
         ]
       },
@@ -1117,7 +1195,8 @@
             "key": "a-8-13-backup",
             "title": "Backup policy and restoration procedures",
             "kind": "document",
-            "description": "Topic-specific backup policy, backup plans, and documented restoration procedures."
+            "description": "Topic-specific backup policy, backup plans, and documented restoration procedures.",
+            "sort_order": 1
           }
         ]
       },
@@ -1131,7 +1210,8 @@
             "key": "a-8-14-redundancy",
             "title": "Redundancy activation procedures",
             "kind": "document",
-            "description": "Procedures for activating redundant components and information processing facilities."
+            "description": "Procedures for activating redundant components and information processing facilities.",
+            "sort_order": 1
           }
         ]
       },
@@ -1145,7 +1225,8 @@
             "key": "a-8-15-logging",
             "title": "Logging policy",
             "kind": "document",
-            "description": "Topic-specific policy on logging, including which events are recorded and how logs are stored, protected, and analysed."
+            "description": "Topic-specific policy on logging, including which events are recorded and how logs are stored, protected, and analysed.",
+            "sort_order": 1
           }
         ]
       },
@@ -1159,7 +1240,8 @@
             "key": "a-8-16-monitoring",
             "title": "Monitoring records",
             "kind": "record",
-            "description": "Records of monitoring networks, systems, and applications for anomalous behaviour, retained for the defined period."
+            "description": "Records of monitoring networks, systems, and applications for anomalous behaviour, retained for the defined period.",
+            "sort_order": 1
           }
         ]
       },
@@ -1173,7 +1255,8 @@
             "key": "a-8-17-clock-synchronization",
             "title": "Clock synchronization requirements",
             "kind": "document",
-            "description": "Documented requirements for time representation, synchronization, and accuracy."
+            "description": "Documented requirements for time representation, synchronization, and accuracy.",
+            "sort_order": 1
           }
         ]
       },
@@ -1187,7 +1270,8 @@
             "key": "a-8-19-software-installation",
             "title": "Software installation procedures",
             "kind": "document",
-            "description": "Procedures for securely managing software installation on operational systems."
+            "description": "Procedures for securely managing software installation on operational systems.",
+            "sort_order": 1
           }
         ]
       },
@@ -1201,7 +1285,8 @@
             "key": "a-8-21-network-services",
             "title": "Network service rules",
             "kind": "document",
-            "description": "Rules for the use of networks and network services, including allowed services and authentication requirements."
+            "description": "Rules for the use of networks and network services, including allowed services and authentication requirements.",
+            "sort_order": 1
           }
         ]
       },
@@ -1215,7 +1300,8 @@
             "key": "a-8-24-cryptography",
             "title": "Cryptography and key management rules",
             "kind": "document",
-            "description": "Rules for the use of cryptography, including cryptographic key management."
+            "description": "Rules for the use of cryptography, including cryptographic key management.",
+            "sort_order": 1
           }
         ]
       },
@@ -1229,7 +1315,8 @@
             "key": "a-8-25-secure-development",
             "title": "Secure development rules",
             "kind": "document",
-            "description": "Rules for the secure development of software and systems."
+            "description": "Rules for the secure development of software and systems.",
+            "sort_order": 1
           }
         ]
       },
@@ -1243,7 +1330,8 @@
             "key": "a-8-26-application-security",
             "title": "Application security requirements",
             "kind": "document",
-            "description": "Information security requirements identified, specified, and approved when developing or acquiring applications."
+            "description": "Information security requirements identified, specified, and approved when developing or acquiring applications.",
+            "sort_order": 1
           }
         ]
       },
@@ -1257,7 +1345,8 @@
             "key": "a-8-27-secure-engineering",
             "title": "Secure system engineering principles",
             "kind": "document",
-            "description": "Documented principles for engineering secure systems, applied to information system development."
+            "description": "Documented principles for engineering secure systems, applied to information system development.",
+            "sort_order": 1
           }
         ]
       },
@@ -1271,7 +1360,8 @@
             "key": "a-8-28-secure-coding",
             "title": "Secure coding principles",
             "kind": "document",
-            "description": "Approved secure coding principles for in-house and outsourced software development."
+            "description": "Approved secure coding principles for in-house and outsourced software development.",
+            "sort_order": 1
           }
         ]
       },
@@ -1285,7 +1375,8 @@
             "key": "a-8-29-security-testing",
             "title": "Security testing processes",
             "kind": "document",
-            "description": "Security testing processes defined for the development life cycle."
+            "description": "Security testing processes defined for the development life cycle.",
+            "sort_order": 1
           }
         ]
       },
@@ -1299,7 +1390,8 @@
             "key": "a-8-32-change-management",
             "title": "Change management procedures",
             "kind": "document",
-            "description": "Documented change management procedures for information processing facilities and information systems."
+            "description": "Documented change management procedures for information processing facilities and information systems.",
+            "sort_order": 1
           }
         ]
       },
@@ -1313,7 +1405,8 @@
             "key": "a-8-34-audit-testing",
             "title": "Agreed audit testing plans",
             "kind": "record",
-            "description": "Plans and agreements for audit tests and other assurance activities that assess operational systems."
+            "description": "Plans and agreements for audit tests and other assurance activities that assess operational systems.",
+            "sort_order": 1
           }
         ]
       }
@@ -1344,7 +1437,8 @@
             "key": "ohs-scope",
             "title": "Scope of the OH&S management system",
             "kind": "document",
-            "description": "The scope of the OH&S management system, available as documented information."
+            "description": "The scope of the OH&S management system, available as documented information.",
+            "sort_order": 1
           }
         ]
       },
@@ -1358,7 +1452,8 @@
             "key": "ohs-policy",
             "title": "OH&S policy",
             "kind": "document",
-            "description": "The OH&S policy established by top management."
+            "description": "The OH&S policy established by top management.",
+            "sort_order": 1
           }
         ]
       },
@@ -1372,7 +1467,8 @@
             "key": "roles-responsibilities",
             "title": "Roles, responsibilities and authorities",
             "kind": "document",
-            "description": "Documented information on responsibilities, accountabilities, and authorities for relevant OH&S roles."
+            "description": "Documented information on responsibilities, accountabilities, and authorities for relevant OH&S roles.",
+            "sort_order": 1
           }
         ]
       },
@@ -1386,7 +1482,8 @@
             "key": "risks-and-opportunities",
             "title": "OH&S risks and opportunities",
             "kind": "document",
-            "description": "Documented information on OH&S risks and opportunities, and the processes and actions needed to address them."
+            "description": "Documented information on OH&S risks and opportunities, and the processes and actions needed to address them.",
+            "sort_order": 1
           }
         ]
       },
@@ -1400,7 +1497,8 @@
             "key": "risk-assessment-methodology",
             "title": "OH&S risk assessment methodology",
             "kind": "document",
-            "description": "Methodology and criteria for the assessment of OH&S risks, maintained as documented information."
+            "description": "Methodology and criteria for the assessment of OH&S risks, maintained as documented information.",
+            "sort_order": 1
           }
         ]
       },
@@ -1414,7 +1512,8 @@
             "key": "legal-other-requirements",
             "title": "Legal requirements and other requirements",
             "kind": "document",
-            "description": "Documented information on legal requirements and other requirements, and how they apply to the organization."
+            "description": "Documented information on legal requirements and other requirements, and how they apply to the organization.",
+            "sort_order": 1
           }
         ]
       },
@@ -1428,7 +1527,8 @@
             "key": "ohs-objectives",
             "title": "OH&S objectives and plans",
             "kind": "document",
-            "description": "OH&S objectives and plans to achieve them."
+            "description": "OH&S objectives and plans to achieve them.",
+            "sort_order": 1
           }
         ]
       },
@@ -1442,7 +1542,8 @@
             "key": "competence",
             "title": "Competence records",
             "kind": "record",
-            "description": "Evidence of competence of workers."
+            "description": "Evidence of competence of workers.",
+            "sort_order": 1
           }
         ]
       },
@@ -1456,7 +1557,8 @@
             "key": "communications",
             "title": "Communication records",
             "kind": "record",
-            "description": "Evidence of OH&S communications."
+            "description": "Evidence of OH&S communications.",
+            "sort_order": 1
           }
         ]
       },
@@ -1470,7 +1572,8 @@
             "key": "operational-planning-control",
             "title": "Operational planning and control processes",
             "kind": "document",
-            "description": "Documented information to the extent necessary to have confidence that operational processes are carried out as planned."
+            "description": "Documented information to the extent necessary to have confidence that operational processes are carried out as planned.",
+            "sort_order": 1
           }
         ]
       },
@@ -1484,7 +1587,8 @@
             "key": "emergency-preparedness",
             "title": "Emergency preparedness and response",
             "kind": "document",
-            "description": "Processes needed to prepare for and respond to potential emergency situations."
+            "description": "Processes needed to prepare for and respond to potential emergency situations.",
+            "sort_order": 1
           }
         ]
       },
@@ -1498,7 +1602,8 @@
             "key": "monitoring-results",
             "title": "Monitoring, measurement, analysis and performance evaluation",
             "kind": "record",
-            "description": "Evidence of monitoring, measurement, analysis and performance evaluation, including calibration or verification of equipment."
+            "description": "Evidence of monitoring, measurement, analysis and performance evaluation, including calibration or verification of equipment.",
+            "sort_order": 1
           }
         ]
       },
@@ -1512,7 +1617,8 @@
             "key": "compliance-evaluation",
             "title": "Compliance evaluation results",
             "kind": "record",
-            "description": "Results of the evaluation of compliance with legal requirements and other requirements."
+            "description": "Results of the evaluation of compliance with legal requirements and other requirements.",
+            "sort_order": 1
           }
         ]
       },
@@ -1526,7 +1632,8 @@
             "key": "internal-audit",
             "title": "Internal audit programme and results",
             "kind": "record",
-            "description": "Evidence of the implementation of the audit programme and the audit results."
+            "description": "Evidence of the implementation of the audit programme and the audit results.",
+            "sort_order": 1
           }
         ]
       },
@@ -1540,7 +1647,8 @@
             "key": "management-review",
             "title": "Management review results",
             "kind": "record",
-            "description": "Evidence of the results of management reviews."
+            "description": "Evidence of the results of management reviews.",
+            "sort_order": 1
           }
         ]
       },
@@ -1554,7 +1662,8 @@
             "key": "incidents-nonconformities",
             "title": "Incidents, nonconformities and corrective actions",
             "kind": "record",
-            "description": "The nature of incidents or nonconformities, actions taken, and the results and effectiveness of corrective action."
+            "description": "The nature of incidents or nonconformities, actions taken, and the results and effectiveness of corrective action.",
+            "sort_order": 1
           }
         ]
       },
@@ -1568,7 +1677,8 @@
             "key": "continual-improvement",
             "title": "Continual improvement evidence",
             "kind": "record",
-            "description": "Evidence of continual improvement of the OH&S management system."
+            "description": "Evidence of continual improvement of the OH&S management system.",
+            "sort_order": 1
           }
         ]
       }
@@ -1599,7 +1709,8 @@
             "key": "ems-scope",
             "title": "Scope of the environmental management system",
             "kind": "document",
-            "description": "The scope of the EMS, available as documented information and available to interested parties."
+            "description": "The scope of the EMS, available as documented information and available to interested parties.",
+            "sort_order": 1
           }
         ]
       },
@@ -1613,7 +1724,8 @@
             "key": "environmental-policy",
             "title": "Environmental policy",
             "kind": "document",
-            "description": "The environmental policy, available as documented information."
+            "description": "The environmental policy, available as documented information.",
+            "sort_order": 1
           }
         ]
       },
@@ -1627,7 +1739,8 @@
             "key": "planning-processes",
             "title": "Planning processes for aspects, obligations, and risks",
             "kind": "document",
-            "description": "Processes needed to meet 6.1.2 to 6.1.5, available as documented information to the extent necessary."
+            "description": "Processes needed to meet 6.1.2 to 6.1.5, available as documented information to the extent necessary.",
+            "sort_order": 1
           }
         ]
       },
@@ -1641,7 +1754,8 @@
             "key": "environmental-aspects",
             "title": "Environmental aspects",
             "kind": "document",
-            "description": "Environmental aspects and associated impacts, criteria used to determine significance, and significant aspects."
+            "description": "Environmental aspects and associated impacts, criteria used to determine significance, and significant aspects.",
+            "sort_order": 1
           }
         ]
       },
@@ -1655,7 +1769,8 @@
             "key": "compliance-obligations",
             "title": "Compliance obligations",
             "kind": "document",
-            "description": "Compliance obligations, available as documented information."
+            "description": "Compliance obligations, available as documented information.",
+            "sort_order": 1
           }
         ]
       },
@@ -1669,7 +1784,8 @@
             "key": "risks-and-opportunities",
             "title": "Risks and opportunities",
             "kind": "document",
-            "description": "Risks and opportunities that need to be addressed."
+            "description": "Risks and opportunities that need to be addressed.",
+            "sort_order": 1
           }
         ]
       },
@@ -1683,7 +1799,8 @@
             "key": "environmental-objectives",
             "title": "Environmental objectives",
             "kind": "document",
-            "description": "Environmental objectives, available as documented information."
+            "description": "Environmental objectives, available as documented information.",
+            "sort_order": 1
           }
         ]
       },
@@ -1697,7 +1814,8 @@
             "key": "competence",
             "title": "Competence records",
             "kind": "record",
-            "description": "Evidence of competence of persons doing work under the organization's control."
+            "description": "Evidence of competence of persons doing work under the organization's control.",
+            "sort_order": 1
           }
         ]
       },
@@ -1711,7 +1829,8 @@
             "key": "communications",
             "title": "Communication records",
             "kind": "record",
-            "description": "Evidence of the organization's EMS communications."
+            "description": "Evidence of the organization's EMS communications.",
+            "sort_order": 1
           }
         ]
       },
@@ -1725,7 +1844,8 @@
             "key": "operational-planning-control",
             "title": "Operational planning and control processes",
             "kind": "document",
-            "description": "Operational processes, available as documented information to the extent necessary to have confidence they are carried out as planned."
+            "description": "Operational processes, available as documented information to the extent necessary to have confidence they are carried out as planned.",
+            "sort_order": 1
           }
         ]
       },
@@ -1739,7 +1859,8 @@
             "key": "emergency-preparedness",
             "title": "Emergency preparedness and response",
             "kind": "document",
-            "description": "Processes needed to prepare for and respond to potential emergency situations."
+            "description": "Processes needed to prepare for and respond to potential emergency situations.",
+            "sort_order": 1
           }
         ]
       },
@@ -1753,7 +1874,8 @@
             "key": "monitoring-results",
             "title": "Monitoring, measurement, analysis and evaluation",
             "kind": "record",
-            "description": "Evidence of the monitoring, measurement, analysis, and evaluation of environmental performance."
+            "description": "Evidence of the monitoring, measurement, analysis, and evaluation of environmental performance.",
+            "sort_order": 1
           }
         ]
       },
@@ -1767,7 +1889,8 @@
             "key": "compliance-evaluation",
             "title": "Compliance evaluation results",
             "kind": "record",
-            "description": "Evidence of the compliance evaluation result(s)."
+            "description": "Evidence of the compliance evaluation result(s).",
+            "sort_order": 1
           }
         ]
       },
@@ -1781,7 +1904,8 @@
             "key": "internal-audit",
             "title": "Internal audit programme and results",
             "kind": "record",
-            "description": "Evidence of the implementation of the audit programme and the audit results."
+            "description": "Evidence of the implementation of the audit programme and the audit results.",
+            "sort_order": 1
           }
         ]
       },
@@ -1795,7 +1919,8 @@
             "key": "management-review",
             "title": "Management review results",
             "kind": "record",
-            "description": "Evidence of the results of management reviews."
+            "description": "Evidence of the results of management reviews.",
+            "sort_order": 1
           }
         ]
       },
@@ -1809,7 +1934,8 @@
             "key": "nonconformity-corrective-action",
             "title": "Nonconformity and corrective action",
             "kind": "record",
-            "description": "The nature of the nonconformities, subsequent actions taken, and the results of any corrective action."
+            "description": "The nature of the nonconformities, subsequent actions taken, and the results of any corrective action.",
+            "sort_order": 1
           }
         ]
       }

@@ -3,9 +3,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-type LegacyPayload = {
-  entries: LegacyEntry[];
-};
+
 
 type LegacyEntry = {
   standard: {
@@ -25,13 +23,13 @@ type LegacyEntry = {
     number: string;
     title: string;
     parentNumber: string | null;
-    sortOrder: number;
-    documentedInformation: {
+    sort_order: number;
+    documented_information: {
       key: string;
       title: string;
       kind: string;
       description: string;
-      sortOrder: number;
+      sort_order: number;
     }[];
   }[];
 };
@@ -53,10 +51,9 @@ export class ClauseModelLegacyData1795000000001 implements MigrationInterface {
     );
     const payload = JSON.parse(
       fs.readFileSync(filePath, "utf8"),
-    ) as LegacyPayload;
+    ) as LegacyEntry[];
     const now = Date.now();
-
-    for (const entry of payload.entries) {
+    for (const entry of payload) {
       const standardName = entry.standard.name;
       let standardId: string | undefined;
 
@@ -132,14 +129,14 @@ export class ClauseModelLegacyData1795000000001 implements MigrationInterface {
             parentId,
             clause.number,
             clause.title,
-            clause.sortOrder,
+            clause.sort_order,
             computedDepth,
             now,
             now,
           ],
         );
 
-        for (const doc of clause.documentedInformation) {
+        for (const doc of clause.documented_information) {
           const docId = randomUUID();
           await queryRunner.query(
             `INSERT INTO clause_documented_information (id, clause_id, \`key\`, title, kind, description, sort_order, created_at, updated_at, deleted) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
@@ -150,7 +147,7 @@ export class ClauseModelLegacyData1795000000001 implements MigrationInterface {
               doc.title,
               doc.kind,
               doc.description,
-              doc.sortOrder,
+              doc.sort_order,
               now,
               now,
             ],
