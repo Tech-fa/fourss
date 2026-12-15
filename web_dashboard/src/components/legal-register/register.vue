@@ -3,7 +3,16 @@
         <BreadCrums :crumbs="crumbs" />
         <main class="p-4 sm:p-6 lg:p-8 space-y-6">
             <header class="flex flex-wrap items-center justify-between gap-3">
-                <p class="text-sm text-neutral-600 max-w-2xl">{{ t('legalRegister.register.subtitle') }}</p>
+                <div class="flex flex-wrap items-center gap-3 max-w-2xl">
+                    <p class="text-sm text-neutral-600">{{ t('legalRegister.register.subtitle') }}</p>
+                    <a
+                        v-if="pendingCount > 0"
+                        href="/plan/legal-register/pack-review"
+                        class="inline-flex items-center rounded-full bg-amber-100 text-amber-900 text-xs font-medium px-2.5 py-1"
+                    >
+                        {{ t('legalRegister.pack.pending_badge', { count: pendingCount }) }}
+                    </a>
+                </div>
                 <nav class="flex flex-wrap gap-2">
                     <Can subject="legal_instruments" :actions="['read']">
                         <AppButton buttonStyle="secondary" href="/plan/legal-register/instruments">
@@ -124,6 +133,7 @@ import { formatApiErrorMessage } from '@/util/util'
 import {
     getRequirement,
     LEGAL_ERROR_I18N_PREFIX,
+    listLegalPacks,
     listRequirements,
     listTopics,
     type LegalInstrument,
@@ -138,6 +148,7 @@ const authStore = useAuthStore()
 const toast = useToast()
 
 const loading = ref(false)
+const pendingCount = ref(0)
 const topics = ref<LegalTopic[]>([])
 const requirements = ref<LegalRequirement[]>([])
 const filters = ref({ search: '' })
@@ -215,6 +226,12 @@ onMounted(async () => {
         topics.value = await listTopics(authStore)
     } catch {
         topics.value = []
+    }
+    try {
+        const packs = await listLegalPacks(authStore)
+        pendingCount.value = packs.find((p) => p.packId === 'ontario')?.pending ?? 0
+    } catch {
+        pendingCount.value = 0
     }
     await load()
 })

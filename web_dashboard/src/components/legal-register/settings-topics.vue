@@ -1,11 +1,6 @@
 <template>
-    <div class="min-h-screen bg-neutral-50">
-        <BreadCrums :crumbs="crumbs" />
-        <main class="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto space-y-6">
-            <header>
-                <h1 class="text-lg font-semibold">{{ t('legalRegister.settings.title') }}</h1>
-                <p class="text-sm text-neutral-600">{{ t('legalRegister.settings.subtitle') }}</p>
-            </header>
+    <section class="space-y-6">
+            <p class="text-sm text-neutral-600">{{ t('legalRegister.settings.subtitle') }}</p>
 
             <Can subject="legal_topics" :actions="['create']">
                 <form
@@ -37,15 +32,13 @@
                     </Can>
                 </li>
             </ul>
-        </main>
-    </div>
+    </section>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '@/components/AppButton.vue'
-import BreadCrums from '@/components/breadCrums.vue'
 import Can from '@/components/Can.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
@@ -65,11 +58,6 @@ const toast = useToast()
 const topics = ref<LegalTopic[]>([])
 const newName = ref('')
 const saving = ref(false)
-
-const crumbs = computed(() => [
-    { name: t('nav.legalRegister'), path: '/plan/legal-register', icon: 'fa-solid fa-gavel' },
-    { name: t('legalRegister.settings.title'), path: '/plan/legal-register/settings', icon: 'fa-solid fa-gear' },
-])
 
 const load = async () => {
     topics.value = await listTopics(authStore)

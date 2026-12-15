@@ -5674,7 +5674,48 @@
             "risk_assessment": "Risk assessment",
             "risk": "Risk"
         },
+        "pack": {
+            "pending_badge": "{count} pending pack review",
+            "settings": {
+                "intro": "Starter packs add plain-language requirement summaries for review. Nothing applies until you accept each row.",
+                "ontario_title": "Ontario starter pack",
+                "version": "Pack version {version}",
+                "load_button": "Load Ontario starter pack",
+                "loaded": "Loaded",
+                "pending": "Pending review",
+                "accepted": "Accepted",
+                "rejected": "Rejected",
+                "review_link": "Open pack review"
+            },
+            "load": {
+                "title": "Load Ontario starter pack",
+                "description": "Choose which sectors apply. Rows tagged for all workplaces always load.",
+                "sectors": "Sectors",
+                "sector_industrial": "Industrial establishments (Reg. 851)",
+                "sector_construction": "Construction projects (O. Reg. 213/91)",
+                "sector_required": "Select at least one sector.",
+                "confirm": "Load pack"
+            },
+            "review": {
+                "title": "Pack review",
+                "progress": "Row {current} of {total}",
+                "empty": "No pending pack rows. Load the Ontario pack from settings or finish reviewing.",
+                "previous": "Previous",
+                "next": "Next",
+                "accept": "Accept into register",
+                "reject": "Reject",
+                "reject_reason": "Rejection reason",
+                "reject_confirm": "Reject row",
+                "accepted": "Requirement accepted into the register.",
+                "rejected": "Requirement rejected.",
+                "save_failed": "Could not save this review action."
+            }
+        },
         "settings": {
+            "page_title": "Legal register settings",
+            "page_subtitle": "Topics and starter packs for the legal register.",
+            "tab_topics": "Topics",
+            "tab_packs": "Packs",
             "title": "Legal topics",
             "subtitle": "Topics group requirements in the register.",
             "topic_name": "Topic name",

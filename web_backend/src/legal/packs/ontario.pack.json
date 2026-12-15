@@ -1,0 +1,568 @@
+{
+  "pack_id": "ontario",
+  "pack_version": "2026.12",
+  "instruments": [
+    {
+      "pack_key": "ohsa",
+      "title": "Occupational Health and Safety Act",
+      "citation": "R.S.O. 1990, c. O.1",
+      "instrument_type": "act",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/statute/90o01",
+      "issuer": "Ministry of Labour, Immigration, Training and Skills Development",
+      "requirements": [
+        {
+          "pack_key": "ohsa.s.8",
+          "section": "s.8",
+          "sector": "all",
+          "topic": "Joint health and safety committee and representative",
+          "summary": "Where there is no joint health and safety committee and more than five workers are regularly employed, appoint a health and safety representative and ensure the workplace is inspected at least monthly (or annually with a rotating partial inspection schedule when monthly is impractical)."
+        },
+        {
+          "pack_key": "ohsa.s.9-2",
+          "section": "s.9(2)",
+          "sector": "all",
+          "topic": "Joint health and safety committee and representative",
+          "summary": "Establish a joint health and safety committee when twenty or more workers are regularly employed, when an order requires it, or when a designated-substance regulation applies."
+        },
+        {
+          "pack_key": "ohsa.s.9-6",
+          "section": "s.9(6)",
+          "sector": "all",
+          "topic": "Joint health and safety committee and representative",
+          "summary": "Size the joint committee with at least two members when there are fewer than fifty workers, and at least four members at fifty or more workers."
+        },
+        {
+          "pack_key": "ohsa.s.9-12",
+          "section": "s.9(12)",
+          "sector": "all",
+          "topic": "Joint health and safety committee and representative",
+          "summary": "Ensure at least one certified member represents workers and at least one certified member represents the employer on the joint committee."
+        },
+        {
+          "pack_key": "ohsa.s.9-20-21",
+          "section": "s.9(20)-(21)",
+          "sector": "all",
+          "topic": "Joint health and safety committee and representative",
+          "summary": "Respond in writing to joint committee recommendations within twenty-one days, including reasons or a timetable when the recommendation is not accepted in full."
+        },
+        {
+          "pack_key": "ohsa.s.9-22",
+          "section": "s.9(22)",
+          "sector": "all",
+          "topic": "Joint health and safety committee and representative",
+          "summary": "Keep minutes of joint committee proceedings and make them available to an inspector on request."
+        },
+        {
+          "pack_key": "ohsa.s.9-23-28",
+          "section": "s.9(23)-(28)",
+          "sector": "all",
+          "topic": "Joint health and safety committee and representative",
+          "summary": "Have a designated worker member inspect the workplace at least monthly (or on a committee schedule with partial monthly coverage when monthly is impractical) and report hazards to the committee."
+        },
+        {
+          "pack_key": "ohsa.s.9-32",
+          "section": "s.9(32)",
+          "sector": "all",
+          "topic": "Joint health and safety committee and representative",
+          "summary": "Post the names and work locations of joint committee members where workers can see them, including in an electronic format where permitted."
+        },
+        {
+          "pack_key": "ohsa.s.9-33",
+          "section": "s.9(33)",
+          "sector": "all",
+          "topic": "Joint health and safety committee and representative",
+          "summary": "Hold joint committee meetings at least every three months; virtual meetings are permitted when the law allows."
+        },
+        {
+          "pack_key": "ohsa.s.25-2-a",
+          "section": "s.25(2)(a)",
+          "sector": "all",
+          "topic": "General duties",
+          "summary": "Provide information, instruction, and supervision to protect workers."
+        },
+        {
+          "pack_key": "ohsa.s.25-2-c",
+          "section": "s.25(2)(c)",
+          "sector": "all",
+          "topic": "General duties",
+          "summary": "Appoint a supervisor who is competent for the work being supervised."
+        },
+        {
+          "pack_key": "ohsa.s.25-2-h",
+          "section": "s.25(2)(h)",
+          "sector": "all",
+          "topic": "General duties",
+          "summary": "Take every precaution reasonable in the circumstances for the protection of workers."
+        },
+        {
+          "pack_key": "ohsa.s.25-2-i",
+          "section": "s.25(2)(i)",
+          "sector": "all",
+          "topic": "Postings",
+          "summary": "Post a copy of the Act and any explanatory material prepared by the ministry, in English and the majority workplace language, physically or electronically as allowed."
+        },
+        {
+          "pack_key": "ohsa.s.25-2-j",
+          "section": "s.25(2)(j)",
+          "sector": "all",
+          "topic": "Policies and programs",
+          "summary": "Prepare a written occupational health and safety policy and review it at least annually, and maintain a program to implement that policy (unless exempt for very small workplaces)."
+        },
+        {
+          "pack_key": "ohsa.s.25-2-k",
+          "section": "s.25(2)(k)",
+          "sector": "all",
+          "topic": "Postings",
+          "summary": "Post the occupational health and safety policy where workers can see it, including electronically where permitted."
+        },
+        {
+          "pack_key": "ohsa.s.25-2",
+          "section": "s.25.2",
+          "sector": "all",
+          "topic": "Policies and programs",
+          "summary": "Where opioid overdose risk is known or ought to be known, provide and maintain a naloxone kit in the charge of a trained worker nearby while workers are present."
+        },
+        {
+          "pack_key": "ohsa.s.25-3",
+          "section": "s.25.3",
+          "sector": "all",
+          "topic": "Washrooms and facilities",
+          "summary": "Keep workplace washrooms clean and sanitary and maintain cleaning records as required."
+        },
+        {
+          "pack_key": "ohsa.s.27",
+          "section": "s.27",
+          "sector": "all",
+          "topic": "General duties",
+          "summary": "Ensure supervisors comply with the Act and regulations, advise workers of hazards, provide written direction, and take every reasonable precaution."
+        },
+        {
+          "pack_key": "ohsa.s.32-0-1",
+          "section": "s.32.0.1",
+          "sector": "all",
+          "topic": "Workplace violence and harassment",
+          "summary": "Maintain written workplace violence and harassment policies, review them at least annually, and post them where required."
+        },
+        {
+          "pack_key": "ohsa.s.32-0-2",
+          "section": "s.32.0.2",
+          "sector": "all",
+          "topic": "Workplace violence and harassment",
+          "summary": "Implement a workplace violence program including risk controls, reporting, investigation, and summoning immediate assistance."
+        },
+        {
+          "pack_key": "ohsa.s.32-0-3",
+          "section": "s.32.0.3",
+          "sector": "all",
+          "topic": "Workplace violence and harassment",
+          "summary": "Assess workplace violence risks and share assessment results with the joint committee or health and safety representative."
+        },
+        {
+          "pack_key": "ohsa.s.32-0-4",
+          "section": "s.32.0.4",
+          "sector": "all",
+          "topic": "Workplace violence and harassment",
+          "summary": "Take reasonable precautions when domestic violence may endanger a worker in the workplace."
+        },
+        {
+          "pack_key": "ohsa.s.32-0-5",
+          "section": "s.32.0.5",
+          "sector": "all",
+          "topic": "Workplace violence and harassment",
+          "summary": "Provide information about a person with a history of violent behaviour when required for worker protection, within privacy limits."
+        },
+        {
+          "pack_key": "ohsa.s.32-0-6",
+          "section": "s.32.0.6",
+          "sector": "all",
+          "topic": "Workplace violence and harassment",
+          "summary": "Develop the workplace harassment program in consultation with the joint committee or health and safety representative."
+        },
+        {
+          "pack_key": "ohsa.s.32-0-7",
+          "section": "s.32.0.7",
+          "sector": "all",
+          "topic": "Workplace violence and harassment",
+          "summary": "Investigate harassment incidents, inform both parties of results in writing, and review the harassment program at least annually."
+        },
+        {
+          "pack_key": "ohsa.s.32-0-8",
+          "section": "s.32.0.8",
+          "sector": "all",
+          "topic": "Workplace violence and harassment",
+          "summary": "Provide workers with information and instruction on workplace violence and harassment policies and programs."
+        },
+        {
+          "pack_key": "ohsa.s.42-3",
+          "section": "s.42(3)",
+          "sector": "all",
+          "topic": "Hazardous materials and WHMIS",
+          "summary": "Review WHMIS instruction and training at least annually with the joint committee or health and safety representative."
+        },
+        {
+          "pack_key": "ohsa.s.43",
+          "section": "s.43",
+          "sector": "all",
+          "topic": "Work refusal",
+          "summary": "Follow the statutory work refusal process when a worker has reasonable grounds to believe work is unsafe."
+        },
+        {
+          "pack_key": "ohsa.s.51",
+          "section": "s.51",
+          "sector": "all",
+          "topic": "Notices and reporting",
+          "summary": "Notify the ministry without delay when a death or critical injury occurs at a workplace, and preserve the scene as required."
+        },
+        {
+          "pack_key": "ohsa.s.52",
+          "section": "s.52",
+          "sector": "all",
+          "topic": "Notices and reporting",
+          "summary": "Report lost-time injuries, medical attention cases, and occupational illnesses within four days as prescribed."
+        },
+        {
+          "pack_key": "ohsa.s.53",
+          "section": "s.53",
+          "sector": "all",
+          "topic": "Notices and reporting",
+          "summary": "Report prescribed incidents, including fires, explosions, and certain equipment failures, within two days."
+        },
+        {
+          "pack_key": "ohsa.s.53-1",
+          "section": "s.53.1",
+          "sector": "all",
+          "topic": "Notices and reporting",
+          "summary": "Obtain a professional engineer opinion within fourteen days when ordered after a structural failure or related event."
+        }
+      ]
+    },
+    {
+      "pack_key": "oreg-420-21",
+      "title": "Notices and Reports under the OHSA",
+      "citation": "O. Reg. 420/21",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/210420",
+      "requirements": [
+        {
+          "pack_key": "oreg-420-21.critical-injury",
+          "section": "s.1",
+          "sector": "all",
+          "topic": "Notices and reporting",
+          "summary": "Use the regulation definition of critical injury when deciding whether section 51 notice is required."
+        },
+        {
+          "pack_key": "oreg-420-21.notice-content",
+          "section": "s.2",
+          "sector": "all",
+          "topic": "Notices and reporting",
+          "summary": "Include the prescribed details when giving notices and written reports under sections 51 to 53.1 of the Act."
+        },
+        {
+          "pack_key": "oreg-420-21.prescribed-incidents",
+          "section": "s.4",
+          "sector": "all",
+          "topic": "Notices and reporting",
+          "summary": "Recognize incidents that must be reported under section 53, including fires, explosions, and listed equipment failures."
+        },
+        {
+          "pack_key": "oreg-420-21.retention",
+          "section": "s.6",
+          "sector": "all",
+          "topic": "Notices and reporting",
+          "summary": "Keep copies of notices and reports required under the Act for at least three years."
+        }
+      ]
+    },
+    {
+      "pack_key": "oreg-297-13",
+      "title": "Occupational Health and Safety Awareness and Training",
+      "citation": "O. Reg. 297/13",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/130297",
+      "requirements": [
+        {
+          "pack_key": "oreg-297-13.worker-awareness",
+          "section": "s.1",
+          "sector": "all",
+          "topic": "Training and competence",
+          "summary": "Provide basic occupational health and safety awareness training to workers as soon as practicable after they begin work."
+        },
+        {
+          "pack_key": "oreg-297-13.supervisor-awareness",
+          "section": "s.2",
+          "sector": "all",
+          "topic": "Training and competence",
+          "summary": "Provide supervisor awareness training within one week of a worker beginning work as a supervisor."
+        },
+        {
+          "pack_key": "oreg-297-13.records",
+          "section": "s.5",
+          "sector": "all",
+          "topic": "Training and competence",
+          "summary": "Keep training records and provide proof to the worker on request, including within six months after employment ends."
+        },
+        {
+          "pack_key": "oreg-297-13.working-at-heights",
+          "section": "s.7",
+          "sector": "all",
+          "topic": "Training and competence",
+          "summary": "Ensure working-at-heights training is delivered by an approved provider, remains valid for three years, and records required fields for inspectors."
+        }
+      ]
+    },
+    {
+      "pack_key": "reg-851",
+      "title": "Industrial Establishments",
+      "citation": "R.R.O. 1990, Reg. 851",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/900851",
+      "requirements": [
+        {
+          "pack_key": "reg-851.s.7",
+          "section": "s.7",
+          "sector": "industrial",
+          "topic": "Industrial establishments",
+          "summary": "Complete a pre-start health and safety review before using certain apparatus, structures, or protective elements listed in the regulation."
+        },
+        {
+          "pack_key": "reg-851.s.51",
+          "section": "s.51",
+          "sector": "industrial",
+          "topic": "Inspections and maintenance",
+          "summary": "Have lifting devices examined by a competent person before first use and at least annually, and keep a signed record of each examination."
+        }
+      ]
+    },
+    {
+      "pack_key": "oreg-213-91",
+      "title": "Construction Projects",
+      "citation": "O. Reg. 213/91",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/210213",
+      "requirements": [
+        {
+          "pack_key": "oreg-213-91.s.26",
+          "section": "s.26",
+          "sector": "construction",
+          "topic": "Construction projects",
+          "summary": "Protect workers from falls using the hierarchy of controls required on construction projects, including guardrails, travel restraint, or fall arrest as applicable."
+        },
+        {
+          "pack_key": "oreg-213-91.s.26-2",
+          "section": "s.26.2",
+          "sector": "construction",
+          "topic": "Construction projects",
+          "summary": "Train workers on the safe use of fall-protection and access equipment specific to the systems used on the project."
+        },
+        {
+          "pack_key": "oreg-213-91.s.27-1",
+          "section": "s.27.1",
+          "sector": "construction",
+          "topic": "Construction projects",
+          "summary": "Provide an automated external defibrillator on projects with twenty or more workers lasting three months or more, inspect it quarterly, and keep a trained worker present."
+        },
+        {
+          "pack_key": "oreg-213-91.s.28-1",
+          "section": "s.28.1",
+          "sector": "construction",
+          "topic": "Washrooms and facilities",
+          "summary": "Provide menstrual products on construction projects that meet the worker-count and duration thresholds in the regulation."
+        },
+        {
+          "pack_key": "oreg-213-91.s.29",
+          "section": "s.29",
+          "sector": "construction",
+          "topic": "Washrooms and facilities",
+          "summary": "Locate toilets within prescribed horizontal and vertical distances and keep toilet servicing records for six months."
+        }
+      ]
+    },
+    {
+      "pack_key": "reg-833",
+      "title": "Control of Exposure to Biological or Chemical Agents",
+      "citation": "R.R.O. 1990, Reg. 833",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/900833",
+      "requirements": [
+        {
+          "pack_key": "reg-833.exposure",
+          "section": "s.3",
+          "sector": "all",
+          "topic": "Industrial establishments",
+          "summary": "Limit worker exposure to biological and chemical agents using prescribed occupational exposure limits and required control measures."
+        }
+      ]
+    },
+    {
+      "pack_key": "reg-860",
+      "title": "Workplace Hazardous Materials Information System (WHMIS)",
+      "citation": "R.R.O. 1990, Reg. 860",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/900860",
+      "requirements": [
+        {
+          "pack_key": "reg-860.whmis",
+          "section": "s.6",
+          "sector": "all",
+          "topic": "Hazardous materials and WHMIS",
+          "summary": "Maintain WHMIS supplier labels and safety data sheets and educate workers about hazardous products in the workplace."
+        }
+      ]
+    },
+    {
+      "pack_key": "oreg-381-15",
+      "title": "Noise",
+      "citation": "O. Reg. 381/15",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/150381",
+      "requirements": [
+        {
+          "pack_key": "oreg-381-15.noise",
+          "section": "s.2",
+          "sector": "all",
+          "topic": "Noise",
+          "summary": "Keep noise exposure at or below the 85 dBA Lex,8 limit using the hierarchy of controls, hearing protection, and training where required."
+        }
+      ]
+    },
+    {
+      "pack_key": "oreg-632-05",
+      "title": "Confined Spaces",
+      "citation": "O. Reg. 632/05",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/050632",
+      "requirements": [
+        {
+          "pack_key": "oreg-632-05.program",
+          "section": "s.5",
+          "sector": "all",
+          "topic": "Confined spaces",
+          "summary": "Maintain a confined space program including assessment, entry plan, worker training, permits for each entry, and retention of required records."
+        }
+      ]
+    },
+    {
+      "pack_key": "oreg-490-09",
+      "title": "Designated Substances",
+      "citation": "O. Reg. 490/09",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/090490",
+      "requirements": [
+        {
+          "pack_key": "oreg-490-09.assessment",
+          "section": "s.3",
+          "sector": "all",
+          "topic": "Designated substances",
+          "summary": "Complete a designated substance assessment and implement a control program when a designated substance is present in the workplace."
+        }
+      ]
+    },
+    {
+      "pack_key": "oreg-480-24",
+      "title": "Washroom Cleaning Records",
+      "citation": "O. Reg. 480/24",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/240480",
+      "requirements": [
+        {
+          "pack_key": "oreg-480-24.posting",
+          "section": "s.2",
+          "sector": "all",
+          "topic": "Washrooms and facilities",
+          "summary": "Post a washroom cleaning record showing the date and time of the two most recent cleanings at or near the washroom or electronically as allowed.",
+          "review_note": "Verify against the current e-Laws consolidation"
+        }
+      ]
+    },
+    {
+      "pack_key": "wsia",
+      "title": "Workplace Safety and Insurance Act, 1997",
+      "citation": "S.O. 1997, c. 16, Sch. A",
+      "instrument_type": "act",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/statute/97w41",
+      "requirements": [
+        {
+          "pack_key": "wsia.form-7",
+          "section": "s.12",
+          "sector": "all",
+          "topic": "Notices and reporting",
+          "summary": "File an employer report of injury (Form 7) with the WSIB within three business days of learning of a workplace injury."
+        }
+      ]
+    },
+    {
+      "pack_key": "reg-1101",
+      "title": "First Aid Requirements",
+      "citation": "R.R.O. 1990, Reg. 1101",
+      "instrument_type": "regulation",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/regulation/901101",
+      "requirements": [
+        {
+          "pack_key": "reg-1101.station",
+          "section": "s.3",
+          "sector": "all",
+          "topic": "First aid",
+          "summary": "Provide a first aid station and kit, post the Form 82 In Case of Injury poster, maintain an inspection card, and list certified first aiders."
+        },
+        {
+          "pack_key": "reg-1101.inspection",
+          "section": "s.5",
+          "sector": "all",
+          "topic": "First aid",
+          "summary": "Inspect first aid kits at least quarterly and record inspections on the inspection card."
+        },
+        {
+          "pack_key": "reg-1101.certification",
+          "section": "s.8",
+          "sector": "all",
+          "topic": "First aid",
+          "summary": "Staff each shift with at least one Basic certified first aider for five or fewer workers, or Intermediate for six or more, with certificates valid for three years."
+        }
+      ]
+    },
+    {
+      "pack_key": "esa-2000",
+      "title": "Employment Standards Act, 2000",
+      "citation": "S.O. 2000, c. 41",
+      "instrument_type": "act",
+      "jurisdiction": "ontario",
+      "source_url": "https://www.ontario.ca/laws/statute/00e41",
+      "requirements": [
+        {
+          "pack_key": "esa-2000.poster",
+          "section": "s.5",
+          "sector": "all",
+          "topic": "Employment standards",
+          "summary": "Give each employee a copy of the Employment Standards Act poster within thirty days of hire."
+        },
+        {
+          "pack_key": "esa-2000.disconnect",
+          "section": "s.21.1.2",
+          "sector": "all",
+          "topic": "Employment standards",
+          "summary": "At workplaces with twenty-five or more employees, publish a disconnecting-from-work policy by the statutory deadline and keep it while employees are employed."
+        },
+        {
+          "pack_key": "esa-2000.monitoring",
+          "section": "s.21.1.3",
+          "sector": "all",
+          "topic": "Employment standards",
+          "summary": "At workplaces with twenty-five or more employees, publish an electronic monitoring policy by the statutory deadline and retain it for three years after it ceases to apply."
+        }
+      ]
+    }
+  ]
+}

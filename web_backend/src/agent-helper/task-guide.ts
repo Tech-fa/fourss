@@ -167,7 +167,10 @@ const procedures: Procedure[] = [
             /regulations?/.test(intent) ||
             /\bohsa\b/.test(intent) ||
             /instruments?/.test(intent) ||
-            /compliance obligations?/.test(intent)
+            /compliance obligations?/.test(intent) ||
+            /ontario starter pack/.test(intent) ||
+            /starter pack/.test(intent) ||
+            /pack review/.test(intent)
     }
 ]
 
