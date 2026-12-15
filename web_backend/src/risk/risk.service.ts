@@ -690,7 +690,7 @@ export class RiskService implements NotificationInfo {
     }
     const total = await qb.getCount();
     const data = await qb
-      .orderBy('a.created_at', 'DESC')
+      .orderBy('a.createdAt', 'DESC')
       .skip((page - 1) * perPage)
       .take(perPage)
       .getMany();
@@ -854,7 +854,7 @@ export class RiskService implements NotificationInfo {
     }
     const total = await qb.getCount();
     const data = await qb
-      .orderBy('risk.created_at', 'DESC')
+      .orderBy('risk.createdAt', 'DESC')
       .skip((page - 1) * perPage)
       .take(perPage)
       .getMany();

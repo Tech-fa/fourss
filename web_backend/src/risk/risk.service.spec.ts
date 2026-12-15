@@ -221,11 +221,12 @@ describe('RiskService team scoping (AC-7)', () => {
     const getMany = jest.fn(async () => []);
     const getCount = jest.fn(async () => 0);
     const andWhere = jest.fn(() => qb);
+    const orderBy = jest.fn(() => qb);
     const qb: any = {
       leftJoinAndSelect: () => qb,
       where: () => qb,
       andWhere,
-      orderBy: () => qb,
+      orderBy,
       skip: () => qb,
       take: () => qb,
       getMany,
@@ -243,6 +244,7 @@ describe('RiskService team scoping (AC-7)', () => {
       'a.team_id IN (:...teamIds)',
       { teamIds: [1, 3] },
     );
+    expect(orderBy).toHaveBeenCalledWith('a.createdAt', 'DESC');
   });
 
   it('scopes list by organizationUnit query alias (team)', async () => {
