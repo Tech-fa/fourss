@@ -1489,7 +1489,8 @@
             "tab_audit_personnel": "Personnel d'audit",
             "tab_checklist_definitions": "Définitions de listes",
             "tab_audit_criteria": "Critères d'audit",
-            "tab_audit_programs": "Programmes d'audit"
+            "tab_audit_programs": "Programmes d'audit",
+            "tab_finding_grades": "Catégories de constatation"
         },
         "months": {
             "january": "Janvier",
@@ -1789,7 +1790,11 @@
             "guidance_placeholder": "Notes facultatives pour l'auditeur",
             "submit_add": "Ajouter la question",
             "submit_edit": "Enregistrer la question",
-            "cancel": "Annuler"
+            "cancel": "Annuler",
+            "reference_label": "Référence",
+            "reference_placeholder": "p. ex. Clause 6.1.2 (conservée en texte)",
+            "clauses_label": "Clauses liées",
+            "clauses_placeholder": "Rechercher par numéro ou titre…"
         },
         "program_list": {
             "title": "Programmes d'audit",
@@ -2132,7 +2137,10 @@
             "toast_deleted": "Constat supprimé",
             "toast_delete_failed": "Impossible de supprimer le constat",
             "toast_readonly_add": "Cet audit est en lecture seule. Impossible d'ajouter un constat.",
-            "toast_readonly_delete": "Cet audit est en lecture seule. Impossible de supprimer un constat."
+            "toast_readonly_delete": "Cet audit est en lecture seule. Impossible de supprimer un constat.",
+            "filter_grade": "Catégorie",
+            "filter_all_grades": "Toutes les catégories",
+            "col_grade": "Catégorie"
         },
         "finding_form": {
             "breadcrumb_instance": "Audit",
@@ -2173,7 +2181,16 @@
             "toast_evidence_type_required": "Sélectionnez une source de preuve",
             "toast_finding_not_found": "Constat introuvable",
             "toast_load_finding_error": "Impossible de charger le constat",
-            "toast_load_instance_error": "Impossible de charger l'audit"
+            "toast_load_instance_error": "Impossible de charger l'audit",
+            "grade_label": "Catégorie",
+            "grade_placeholder": "Choisir une catégorie",
+            "grade_required": "Choisissez une catégorie",
+            "clause_label": "Clause",
+            "clause_placeholder": "Rechercher des clauses…",
+            "legal_reference_label": "Référence légale",
+            "legal_reference_placeholder": "Citation si aucune clause",
+            "objective_evidence_label": "Preuve objective",
+            "objective_evidence_placeholder": "Ce qui a été examiné et observé"
         },
         "evidence_modal": {
             "title": "Ajouter une preuve",
@@ -2308,7 +2325,44 @@
             "toast_pdf_too_large": "Le PDF fait {size} Mo, au-dessus de la limite de 10 Mo.",
             "toast_pdf_downloaded": "Rapport téléchargé",
             "toast_pdf_download_failed": "Impossible de télécharger le rapport",
-            "toast_pdf_save_failed": "Impossible d'enregistrer le rapport généré"
+            "toast_pdf_save_failed": "Impossible d'enregistrer le rapport généré",
+            "col_grade": "Catégorie"
+        },
+        "grades": {
+            "major_nc": "Non-conformité majeure",
+            "minor_nc": "Non-conformité mineure",
+            "observation": "Observation",
+            "ofi": "Opportunité d'amélioration",
+            "positive_practice": "Bonne pratique"
+        },
+        "finding_grades": {
+            "title": "Catégories de constatation",
+            "subtitle": "Configurez le classement des constatations.",
+            "add_button": "Ajouter une catégorie",
+            "entity_name": "catégorie de constatation",
+            "col_name": "Nom",
+            "col_category": "Catégorie",
+            "col_colour": "Couleur",
+            "add_title": "Ajouter une catégorie",
+            "edit_title": "Modifier la catégorie",
+            "field_name": "Nom",
+            "field_category": "Catégorie",
+            "field_colour": "Couleur (hex)",
+            "name_required": "Saisissez un nom",
+            "colour_required": "Saisissez une couleur",
+            "delete_confirm": "Supprimer cette catégorie ?",
+            "toast_created": "Catégorie créée",
+            "toast_updated": "Catégorie mise à jour",
+            "toast_deleted": "Catégorie supprimée",
+            "toast_create_failed": "Impossible de créer la catégorie",
+            "toast_update_failed": "Impossible de mettre à jour la catégorie",
+            "toast_delete_failed": "Impossible de supprimer la catégorie",
+            "category": {
+                "NON_CONFORMITY": "Non-conformité",
+                "OBSERVATION": "Observation",
+                "OPPORTUNITY_FOR_IMPROVEMENT": "Opportunité d'amélioration",
+                "POSITIVE_PRACTICE": "Bonne pratique"
+            }
         }
     },
     "pi": {
@@ -3471,7 +3525,17 @@
             "AUDIT_081": "Pièce jointe introuvable",
             "AUDIT_082": "Les pièces jointes ne peuvent être modifiées que pendant l'audit",
             "AUDIT_083": "Choisissez un fichier à joindre",
-            "AUDIT_084": "Ce fichier est introuvable."
+            "AUDIT_084": "Ce fichier est introuvable.",
+            "AUDIT_085": "Un ou plusieurs liens de clause sont invalides",
+            "AUDIT_086": "Une non-conformité nécessite une clause ou une référence légale",
+            "AUDIT_087": "Une non-conformité nécessite un énoncé",
+            "AUDIT_088": "Une non-conformité nécessite une preuve objective",
+            "AUDIT_089": "Les catégories intégrées ne peuvent pas être supprimées",
+            "AUDIT_090": "Il doit rester au moins une catégorie active dans cette famille",
+            "AUDIT_091": "Catégorie de constatation introuvable",
+            "AUDIT_092": "Seules les non-conformités peuvent ouvrir une NC",
+            "AUDIT_093": "La catégorie de constatation est obligatoire",
+            "AUDIT_094": "La classification est définie par la catégorie"
         },
         "non_conformity": {
             "NON_CONFORMITY_001": "La personne responsable n'appartient pas à l'équipe choisie",

@@ -1339,7 +1339,25 @@ export const AUDIT_STATUS_OPTIONS: StatusOption[] = [
 export enum AuditFindingClassification {
     NON_CONFORMITY = 'NON_CONFORMITY',
     OBSERVATION = 'OBSERVATION',
-    OPPORTUNITY = 'OPPORTUNITY_FOR_IMPROVEMENT'
+    OPPORTUNITY = 'OPPORTUNITY_FOR_IMPROVEMENT',
+    POSITIVE_PRACTICE = 'POSITIVE_PRACTICE'
+}
+
+export interface ChecklistClauseLink {
+    id: string
+    number: string
+    title: string
+    standardVersionId?: string
+}
+
+export interface AuditFindingGrade {
+    id: string
+    code: string
+    name: string
+    category: string
+    colour: string
+    sortOrder: number
+    isDefault: boolean
 }
 
 export enum AuditFindingSeverity {
@@ -1379,12 +1397,21 @@ export interface Evidence {
 }
 
 export interface Finding {
+    id?: string
     title: string
     description: string
-    classification: string
+    classification?: string
+    gradeId?: string
+    clauseId?: string | null
+    legalReference?: string | null
+    objectiveEvidence?: string | null
     severity?: string | null
     evidences?: Evidence[]
     files?: File[]
+    questionId?: string
+    auditInstanceId?: string
+    raisedNc?: boolean
+    linkedNcId?: string | null
 }
 
 export interface AuditFindingDetailResponseDTO {
@@ -1392,6 +1419,12 @@ export interface AuditFindingDetailResponseDTO {
     title: string
     description: string
     classification: AuditFindingClassification
+    gradeId?: string
+    grade?: AuditFindingGrade | null
+    clauseId?: string | null
+    clause?: { id: string; number: string; title: string } | null
+    legalReference?: string | null
+    objectiveEvidence?: string | null
     severity?: AuditFindingSeverity | null
     linkedNcId?: string | null
     ncName?: string | null
@@ -1414,6 +1447,10 @@ export interface AuditFindingResponseDTO {
     title: string
     questionText: string | null
     classification: AuditFindingClassification
+    gradeId?: string
+    grade?: AuditFindingGrade | null
+    clauseId?: string | null
+    clause?: { id: string; number: string; title: string } | null
     severity?: AuditFindingSeverity | null
     numberOfEvidences: number
     auditTeamMember: {

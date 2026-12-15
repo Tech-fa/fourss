@@ -1304,7 +1304,8 @@
             "tab_audit_personnel": "موظفو التدقيق",
             "tab_checklist_definitions": "تعريفات قوائم التحقق",
             "tab_audit_criteria": "معايير التدقيق",
-            "tab_audit_programs": "برامج التدقيق"
+            "tab_audit_programs": "برامج التدقيق",
+            "tab_finding_grades": "درجات الملاحظات"
         },
         "months": {
             "january": "يناير",
@@ -1604,7 +1605,11 @@
             "guidance_placeholder": "ملاحظات اختيارية للمدقق",
             "submit_add": "إضافة سؤال",
             "submit_edit": "حفظ السؤال",
-            "cancel": "إلغاء"
+            "cancel": "إلغاء",
+            "reference_label": "المرجع",
+            "reference_placeholder": "مثل البند 6.1.2 (يبقى كنص)",
+            "clauses_label": "البنود المرتبطة",
+            "clauses_placeholder": "ابحث برقم البند أو العنوان…"
         },
         "program_list": {
             "title": "برامج التدقيق",
@@ -1947,7 +1952,10 @@
             "toast_deleted": "تم حذف النتيجة",
             "toast_delete_failed": "تعذر حذف النتيجة",
             "toast_readonly_add": "هذا التدقيق للقراءة فقط. لا يمكن إضافة نتائج.",
-            "toast_readonly_delete": "هذا التدقيق للقراءة فقط. لا يمكن حذف النتائج."
+            "toast_readonly_delete": "هذا التدقيق للقراءة فقط. لا يمكن حذف النتائج.",
+            "filter_grade": "الدرجة",
+            "filter_all_grades": "كل الدرجات",
+            "col_grade": "الدرجة"
         },
         "finding_form": {
             "breadcrumb_instance": "تدقيق",
@@ -1988,7 +1996,16 @@
             "toast_evidence_type_required": "اختر مصدر الدليل",
             "toast_finding_not_found": "النتيجة غير موجودة",
             "toast_load_finding_error": "تعذر تحميل النتيجة",
-            "toast_load_instance_error": "تعذر تحميل التدقيق"
+            "toast_load_instance_error": "تعذر تحميل التدقيق",
+            "grade_label": "الدرجة",
+            "grade_placeholder": "اختر درجة",
+            "grade_required": "اختر درجة",
+            "clause_label": "البند",
+            "clause_placeholder": "ابحث عن البنود…",
+            "legal_reference_label": "المرجع القانوني",
+            "legal_reference_placeholder": "استشهاد عند عدم اختيار بند",
+            "objective_evidence_label": "الدليل الموضوعي",
+            "objective_evidence_placeholder": "ما تم فحصه وملاحظته"
         },
         "evidence_modal": {
             "title": "إضافة دليل",
@@ -2123,7 +2140,44 @@
             "toast_pdf_too_large": "حجم ملف PDF هو {size} ميغابايت، وهو يتجاوز حد 10 ميغابايت.",
             "toast_pdf_downloaded": "تم تنزيل التقرير",
             "toast_pdf_download_failed": "تعذر تنزيل التقرير",
-            "toast_pdf_save_failed": "تعذر حفظ التقرير المُنشأ"
+            "toast_pdf_save_failed": "تعذر حفظ التقرير المُنشأ",
+            "col_grade": "الدرجة"
+        },
+        "grades": {
+            "major_nc": "عدم مطابقة جوهرية",
+            "minor_nc": "عدم مطابقة طفيفة",
+            "observation": "ملاحظة",
+            "ofi": "فرصة للتحسين",
+            "positive_practice": "ممارسة إيجابية"
+        },
+        "finding_grades": {
+            "title": "درجات الملاحظات",
+            "subtitle": "اضبط تصنيف ملاحظات التدقيق.",
+            "add_button": "إضافة درجة",
+            "entity_name": "درجة ملاحظة",
+            "col_name": "الاسم",
+            "col_category": "الفئة",
+            "col_colour": "اللون",
+            "add_title": "إضافة درجة",
+            "edit_title": "تعديل الدرجة",
+            "field_name": "الاسم",
+            "field_category": "الفئة",
+            "field_colour": "اللون (hex)",
+            "name_required": "أدخل اسماً",
+            "colour_required": "أدخل لوناً",
+            "delete_confirm": "حذف هذه الدرجة؟",
+            "toast_created": "تم إنشاء الدرجة",
+            "toast_updated": "تم تحديث الدرجة",
+            "toast_deleted": "تم حذف الدرجة",
+            "toast_create_failed": "تعذر إنشاء الدرجة",
+            "toast_update_failed": "تعذر تحديث الدرجة",
+            "toast_delete_failed": "تعذر حذف الدرجة",
+            "category": {
+                "NON_CONFORMITY": "عدم مطابقة",
+                "OBSERVATION": "ملاحظة",
+                "OPPORTUNITY_FOR_IMPROVEMENT": "فرصة للتحسين",
+                "POSITIVE_PRACTICE": "ممارسة إيجابية"
+            }
         }
     },
     "pi": {
@@ -3479,7 +3533,17 @@
             "AUDIT_081": "المرفق غير موجود",
             "AUDIT_082": "لا يمكن تغيير المرفقات إلا أثناء تنفيذ التدقيق",
             "AUDIT_083": "اختر ملفًا لإرفاقه",
-            "AUDIT_084": "هذا الملف غير موجود."
+            "AUDIT_084": "هذا الملف غير موجود.",
+            "AUDIT_085": "واحد أو أكثر من روابط البنود غير صالحة",
+            "AUDIT_086": "يتطلب عدم المطابقة بنداً أو مرجعاً قانونياً",
+            "AUDIT_087": "يتطلب عدم المطابقة بياناً",
+            "AUDIT_088": "يتطلب عدم المطابقة دليلاً موضوعياً",
+            "AUDIT_089": "لا يمكن حذف الدرجات المدمجة",
+            "AUDIT_090": "يجب أن تبقى درجة واحدة نشطة على الأقل في هذه الفئة",
+            "AUDIT_091": "درجة الملاحظة غير موجودة",
+            "AUDIT_092": "يمكن رفع عدم مطابقة فقط لدرجات عدم المطابقة",
+            "AUDIT_093": "درجة الملاحظة مطلوبة",
+            "AUDIT_094": "يُحدد التصنيف من درجة الملاحظة"
         },
         "non_conformity": {
             "NON_CONFORMITY_001": "الشخص المسؤول ليس ضمن الفريق المحدد",

@@ -131,6 +131,12 @@ describe('agent helper broker', () => {
             mcp('task_guide', { intent: 'Create an internal audit program for ISO 9001.' })
         )
         expect(resultBody(audit).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+
+        const clauseLinks = await broker.handle(
+            mcp('task_guide', { intent: 'add clause links to the audit checklist questions' })
+        )
+        expect(resultBody(clauseLinks).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(resultBody(clauseLinks).content[0].text).toContain('clauseIds')
         expect(resultBody(audit).content[0].text).not.toContain('Working a non-conformity')
         expect(resultBody(audit).content[0].text).not.toContain('A connection is one row')
         expect(resultBody(audit).content[0].text.length).toBeGreaterThan(AUDIT_PROGRAM_GUIDE.length)

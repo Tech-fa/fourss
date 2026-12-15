@@ -171,7 +171,7 @@
                                             <tr class="TableHeader">
                                                 <th style="width: 20%">{{ t('audit.generated_report.col_finding_title') }}</th>
                                                 <th style="width: 20%">{{ t('audit.generated_report.col_related_question') }}</th>
-                                                <th style="width: 12%">{{ t('audit.generated_report.col_classification') }}</th>
+                                                <th style="width: 12%">{{ t('audit.generated_report.col_grade') }}</th>
                                                 <th style="width: 10%">{{ t('audit.generated_report.col_nc_raised') }}</th>
                                                 <th style="width: 10%">{{ t('audit.generated_report.col_evidence_count') }}</th>
                                                 <th style="width: 15%">{{ t('audit.generated_report.col_recorded_by') }}</th>
@@ -184,7 +184,7 @@
                                             >
                                                 <td>{{ finding.title || t('audit.generated_report.not_provided') }}</td>
                                                 <td>{{ finding.questionText || t('audit.all_findings.question_general') }}</td>
-                                                <td>{{ formatLabelList(finding.classification) }}</td>
+                                                <td>{{ findingGradeLabel(finding) }}</td>
                                                 <td>{{ finding.raisedNc ? t('common.yes') : t('common.no') }}</td>
                                                 <td>{{ finding.numberOfEvidences ?? 0 }}</td>
                                                 <td>{{ finding.auditTeamMember ? `${finding.auditTeamMember.fname || ''} ${finding.auditTeamMember.lname || ''}`.trim() || t('audit.instance_page.na') : t('audit.instance_page.na') }}</td>
@@ -269,6 +269,7 @@ import { snakeToCamelCase, formatDateToDay, formatDate, sanitizeFileName, format
 import AppButton from '../AppButton.vue'
 import Spinner from '../Spinner.vue'
 import type { AuditReportData, AuditInstanceResponse, AuditFindingResponseDTO } from '@/util/interfaces'
+import { gradeDisplayName } from '@/util/audit-grades'
 import { AuditReportType } from '@/util/interfaces'
 import Can from '../Can.vue'
 import jsPDF from 'jspdf'
@@ -292,8 +293,14 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 const downloading = ref(false)
 
+const findingGradeLabel = (finding: AuditFindingResponseDTO) => {
+    if (finding.grade) return gradeDisplayName(finding.grade, t)
+    return formatLabelList(finding.classification)
+}
+
 const translateCatalogValue = (value: string) => {
     const candidates = [
+        `audit.grades.${value}`,
         `audit.finding_classification.${value}`,
         `audit.finding_severity.${value}`,
         `audit.evidence_type.${value}`,

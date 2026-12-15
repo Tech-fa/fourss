@@ -70,6 +70,19 @@
                                 {{ t('audit.checklist_section.ref_prefix') }} {{ question.reference }}
                             </div>
                         </div>
+                        <div
+                            v-if="question.clauses?.length"
+                            class="flex flex-wrap gap-1 mt-2"
+                            test-id="question-clause-chips"
+                        >
+                            <span
+                                v-for="clause in question.clauses"
+                                :key="clause.id"
+                                class="text-xs px-2 py-1 rounded bg-indigo-100 text-indigo-800"
+                            >
+                                {{ clause.number }} — {{ clause.title }}
+                            </span>
+                        </div>
 
                         <!-- Response Input Area -->
                         <div class="mt-4 flex flex-col gap-2" test-id="response-wrapper">

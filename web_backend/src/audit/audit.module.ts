@@ -33,6 +33,13 @@ import { AuditProgramStandard } from './entities/audit-program-standard.entity';
 import { Standard } from './entities/standard.entity';
 import { StandardImplementation } from '../standards/standard-implementation.entity';
 import { StandardsModule } from '../standards/standards.module';
+import { ChecklistQuestionClause } from './entities/checklist-question-clause.entity';
+import { AuditFindingGrade } from './entities/audit-finding-grade.entity';
+import { Clause } from '../standards/entities/clause.entity';
+import { StandardVersion } from '../standards/entities/standard-version.entity';
+import { ChecklistReferenceConverter } from './checklist-reference';
+import { AuditFindingGradeService } from './audit-finding-grade.service';
+import { AuditChecklistClausesService } from './audit-checklist-clauses.service';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -60,6 +67,10 @@ import { StandardsModule } from '../standards/standards.module';
       AuditProgramStandard,
       Standard,
       StandardImplementation,
+      ChecklistQuestionClause,
+      AuditFindingGrade,
+      Clause,
+      StandardVersion,
     ]),
     UsersModule,
     TeamModule,
@@ -70,7 +81,12 @@ import { StandardsModule } from '../standards/standards.module';
     StandardsModule,
   ],
   controllers: [AuditController],
-  providers: [AuditService],
+  providers: [
+    AuditService,
+    ChecklistReferenceConverter,
+    AuditFindingGradeService,
+    AuditChecklistClausesService,
+  ],
   exports: [AuditService],
 })
 export class AuditModule {}

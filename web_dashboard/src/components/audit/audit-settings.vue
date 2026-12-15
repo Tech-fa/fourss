@@ -23,6 +23,10 @@
       <Can subject="audit_programs" :actions="['read']" showIfNoPermission>
         <AuditPrograms v-if="currentTab === 4" />
       </Can>
+
+      <Can subject="audit_finding_grades" :actions="['read']" showIfNoPermission>
+        <FindingGrades v-if="currentTab === 5" />
+      </Can>
     </main>
   </div>
 </template>
@@ -40,6 +44,7 @@ import Can from '../Can.vue'
 import AuditActivityTypePage from './audit-activity-type.vue'
 import AuditChecklistDefinitions from './audit-checklist-definitions.vue'
 import AuditPrograms from './audit-programs.vue'
+import FindingGrades from './finding-grades.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -68,7 +73,8 @@ const tabs = computed(() => {
         t('audit.settings.tab_audit_roles'),
         t('audit.settings.tab_audit_personnel'),
         t('audit.settings.tab_checklist_definitions'),
-        t('audit.settings.tab_audit_programs')
+        t('audit.settings.tab_audit_programs'),
+        t('audit.settings.tab_finding_grades')
     ]
 })
 
@@ -77,7 +83,8 @@ const tabTestIds = [
     'audit-roles-tab-button',
     'audit-personnel-tab-button',
     'audit-checklist-definitions-tab-button',
-    'audit-programs-tab-button'
+    'audit-programs-tab-button',
+    'finding-grades-tab-button'
 ]
 
 const currentTab = ref(0)
@@ -86,7 +93,7 @@ const currentTab = ref(0)
 const tabParam = route.query.tab
 if (tabParam && !isNaN(Number(tabParam))) {
     const tabIndex = Number(tabParam)
-    if (tabIndex >= 0 && tabIndex < 5) {
+    if (tabIndex >= 0 && tabIndex < 6) {
         currentTab.value = tabIndex
     }
 }
