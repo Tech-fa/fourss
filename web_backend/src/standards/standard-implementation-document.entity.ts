@@ -7,6 +7,7 @@ import {
   Unique,
 } from "typeorm";
 import { Document } from "../document/document.entity";
+import { ClauseDocumentedInformation } from "./entities/clause-documented-information.entity";
 import { StandardImplementation } from "./standard-implementation.entity";
 import {
   ImplementationDocumentStatus,
@@ -36,6 +37,21 @@ export class StandardImplementationDocument {
 
   @Column({ type: "varchar", length: 128 })
   clause: string;
+
+  @ManyToOne(() => ClauseDocumentedInformation, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
+  @JoinColumn({ name: "documented_information_id" })
+  documentedInformation: ClauseDocumentedInformation | null;
+
+  @Column({
+    name: "documented_information_id",
+    type: "varchar",
+    length: 36,
+    nullable: true,
+  })
+  documentedInformationId: string | null;
 
   @Column({ type: "boolean", default: false })
   custom: boolean;

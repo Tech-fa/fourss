@@ -20,13 +20,14 @@ import {
   ImplementationStatus,
   RequiredDocumentKind,
 } from "./standards.enums";
+import { Clause } from "./entities/clause.entity";
+import { ClauseService } from "./clause.service";
 import {
   computeImplementationStatus,
   countImplemented,
-  getStandard,
-  listStandards,
-  snapshotRequiredDocuments,
+  countTowardProgress,
 } from "./standards.catalog";
+import { StandardsCatalogService } from "./standards-catalog.service";
 import { standardHttpError } from "./standards.errors";
 
 type LinkedDocumentSummary = {
@@ -48,6 +49,7 @@ type ImplementationDocumentView = {
   linkedDocument: LinkedDocumentSummary | null;
   linkedDocuments: LinkedDocumentSummary[];
   updatedAt: number;
+  clauseNotApplicable: boolean;
 };
 
 type ImplementationView = {
@@ -72,17 +74,29 @@ export class StandardsService {
     private readonly implementationDocumentRepository: Repository<StandardImplementationDocument>,
     @InjectRepository(Document)
     private readonly documentRepository: Repository<Document>,
+    @InjectRepository(Clause)
+    private readonly clauseRepository: Repository<Clause>,
+    private readonly catalogService: StandardsCatalogService,
+    private readonly clauseService: ClauseService,
   ) {}
 
-  listCatalog() {
-    return listStandards().map((standard) => ({
+  async listCatalog() {
+    const standards = await this.catalogService.listStandards();
+    return standards.map((standard) => ({
       key: standard.key,
+      versionId: standard.versionId,
       name: standard.name,
       shortName: standard.shortName,
       year: standard.year,
       family: standard.family,
       description: standard.description,
-      requiredDocuments: standard.requiredDocuments,
+      requiredDocuments: standard.requiredDocuments.map((document) => ({
+        key: document.key,
+        title: document.title,
+        clause: document.clause,
+        kind: document.kind,
+        description: document.description,
+      })),
     }));
   }
 
@@ -97,27 +111,31 @@ export class StandardsService {
       ]),
     );
 
-    const standards = this.listCatalog();
+    const standards = await this.listCatalog();
     await Promise.all(
       [...byKey.values()].map((implementation) =>
         this.syncMissingDocuments(implementation),
       ),
     );
 
-    return standards.map((standard) => {
-      const implementation = byKey.get(standard.key);
-      return {
-        ...standard,
-        implementation: implementation
-          ? {
-              id: implementation.id,
-              status: implementation.status,
-              completedCount: countImplemented(implementation.documents ?? []),
-              totalCount: implementation.documents?.length ?? 0,
-            }
-          : null,
-      };
-    });
+    return Promise.all(
+      standards.map(async (standard) => {
+        const implementation = byKey.get(standard.key);
+        if (!implementation) {
+          return { ...standard, implementation: null };
+        }
+        const progress = await this.documentProgress(implementation);
+        return {
+          ...standard,
+          implementation: {
+            id: implementation.id,
+            status: implementation.status,
+            completedCount: progress.completedCount,
+            totalCount: progress.totalCount,
+          },
+        };
+      }),
+    );
   }
 
   async listImplementations(): Promise<ImplementationView[]> {
@@ -131,8 +149,10 @@ export class StandardsService {
         await this.hydrateLinkedDocuments(implementation.documents ?? []);
       }),
     );
-    return implementations.map((implementation) =>
-      this.toImplementationView(implementation),
+    return Promise.all(
+      implementations.map((implementation) =>
+        this.toImplementationView(implementation),
+      ),
     );
   }
 
@@ -145,7 +165,7 @@ export class StandardsService {
     dto: CreateImplementationDto,
     user: User,
   ): Promise<ImplementationView> {
-    const standard = getStandard(dto.standardKey);
+    const standard = await this.catalogService.getStandard(dto.standardKey);
     if (!standard) {
       throw new NotFoundException(standardHttpError("STANDARD_001"));
     }
@@ -163,11 +183,28 @@ export class StandardsService {
         this.implementationRepository.create({
           standardKey: standard.key,
           standardName: standard.name,
+          standardVersionId: standard.versionId,
           status: ImplementationStatus.IN_PROGRESS,
           createdById: user.id,
           createdAt: now,
           updatedAt: now,
-          documents: snapshotRequiredDocuments(standard, now) as StandardImplementationDocument[],
+          documents: standard.requiredDocuments.map((document, index) =>
+            this.implementationDocumentRepository.create({
+              documentKey: document.key,
+              title: document.title,
+              clause: document.clause,
+              description: document.description,
+              kind: document.kind,
+              status: ImplementationDocumentStatus.NOT_STARTED,
+              custom: false,
+              sortOrder: index,
+              updatedAt: now,
+              documentedInformationId: document.documentedInformationId,
+              linkedDocumentId: null,
+              linkedDocument: null,
+              linkedDocumentIds: [],
+            }),
+          ),
         }),
       );
       return this.getImplementation(saved.id);
@@ -260,9 +297,8 @@ export class StandardsService {
 
     try {
       await this.implementationDocumentRepository.save(document);
-      implementation.status = computeImplementationStatus(
-        implementation.documents,
-      );
+      const progressDocs = await this.progressDocuments(implementation);
+      implementation.status = computeImplementationStatus(progressDocs);
       implementation.updatedAt = now;
       await this.implementationRepository.save(implementation);
     } catch (error) {
@@ -341,7 +377,9 @@ export class StandardsService {
   private async syncMissingDocuments(
     implementation: StandardImplementation,
   ): Promise<void> {
-    const standard = getStandard(implementation.standardKey);
+    const standard = await this.catalogService.getStandard(
+      implementation.standardKey,
+    );
     if (!standard) return;
 
     const documents = implementation.documents ?? [];
@@ -364,6 +402,7 @@ export class StandardsService {
         status: ImplementationDocumentStatus.NOT_STARTED,
         custom: false,
         sortOrder: index,
+        documentedInformationId: document.documentedInformationId,
         updatedAt: now,
         linkedDocumentId: null,
         linkedDocument: null,
@@ -374,7 +413,14 @@ export class StandardsService {
     documents.push(...(Array.isArray(saved) ? saved : [saved]));
     implementation.documents = documents;
 
-    const status = computeImplementationStatus(documents);
+    const status = computeImplementationStatus(
+      (await this.progressDocuments(implementation)).map(
+        ({ status: docStatus, countsTowardProgress }) => ({
+          status: docStatus,
+          countsTowardProgress,
+        }),
+      ),
+    );
     if (status === implementation.status) return;
     implementation.status = status;
     implementation.updatedAt = now;
@@ -384,11 +430,15 @@ export class StandardsService {
     });
   }
 
-  private toImplementationView(
+  private async toImplementationView(
     implementation: StandardImplementation,
-  ): ImplementationView {
+  ): Promise<ImplementationView> {
     const documents = [...(implementation.documents ?? [])].sort(
       (left, right) => left.sortOrder - right.sortOrder,
+    );
+    const progressDocs = await this.progressDocuments(implementation);
+    const progressById = new Map(
+      progressDocs.map((row) => [row.documentId, row] as const),
     );
     return {
       id: implementation.id,
@@ -404,8 +454,8 @@ export class StandardsService {
             lname: implementation.createdBy.lname,
           }
         : null,
-      completedCount: countImplemented(documents),
-      totalCount: documents.length,
+      completedCount: countImplemented(progressDocs),
+      totalCount: countTowardProgress(progressDocs),
       documents: documents.map((document) => ({
         id: document.id,
         documentKey: document.documentKey,
@@ -421,6 +471,7 @@ export class StandardsService {
           .map((item) => this.linkedSummary(item))
           .filter((item): item is LinkedDocumentSummary => item !== null),
         updatedAt: Number(document.updatedAt),
+        clauseNotApplicable: Boolean(progressById.get(document.id)?.notApplicable),
       })),
     };
   }
@@ -495,5 +546,98 @@ export class StandardsService {
       return document.linkedDocumentIds.filter(Boolean);
     }
     return document.linkedDocumentId ? [document.linkedDocumentId] : [];
+  }
+
+  private async progressDocuments(
+    implementation: StandardImplementation,
+  ): Promise<
+    {
+      documentId: number;
+      status: ImplementationDocumentStatus;
+      countsTowardProgress: boolean;
+      notApplicable: boolean;
+    }[]
+  > {
+    const documents = implementation.documents ?? [];
+    const versionId =
+      implementation.standardVersionId ??
+      (await this.catalogService.getStandard(implementation.standardKey))
+        ?.versionId;
+    if (!versionId) {
+      return documents.map((document) => ({
+        documentId: document.id,
+        status: document.status,
+        countsTowardProgress: true,
+        notApplicable: false,
+      }));
+    }
+    const applicable = await this.clauseService.applicableClauseIds(versionId);
+    const clauses = await this.clauseRepository.find({
+      where: { standardVersionId: versionId, deleted: false },
+      relations: ["applicability", "documentedInformation"],
+    });
+    const byDocInfo = new Map<string, Clause>();
+    const byNumber = new Map<string, Clause>();
+    for (const clause of clauses) {
+      byNumber.set(clause.number, clause);
+    }
+    for (const clause of clauses) {
+      for (const info of clause.documentedInformation ?? []) {
+        byDocInfo.set(info.id, clause);
+      }
+    }
+    return documents.map((document) => {
+      const countsTowardProgress = this.documentCountsTowardProgress(
+        document,
+        applicable,
+        byDocInfo,
+        byNumber,
+      );
+      let clauseId: string | undefined;
+      if (document.documentedInformationId) {
+        clauseId = byDocInfo.get(document.documentedInformationId)?.id;
+      }
+      if (!clauseId) {
+        clauseId = byNumber.get(document.clause)?.id;
+      }
+      const notApplicable =
+        Boolean(clauseId) &&
+        !document.custom &&
+        !countsTowardProgress;
+      return {
+        documentId: document.id,
+        status: document.status,
+        countsTowardProgress,
+        notApplicable,
+      };
+    });
+  }
+
+  private documentCountsTowardProgress(
+    document: StandardImplementationDocument,
+    applicable: Set<string>,
+    byDocInfo: Map<string, Clause>,
+    byNumber: Map<string, Clause>,
+  ): boolean {
+    if (document.custom) return true;
+    let clauseId: string | undefined;
+    if (document.documentedInformationId) {
+      clauseId = byDocInfo.get(document.documentedInformationId)?.id;
+    }
+    if (!clauseId) {
+      clauseId = byNumber.get(document.clause)?.id;
+    }
+    if (!clauseId) return true;
+    return applicable.has(clauseId);
+  }
+
+  async documentProgress(
+    implementation: StandardImplementation,
+  ): Promise<{ completedCount: number; totalCount: number }> {
+    const progressDocs = await this.progressDocuments(implementation);
+    return {
+      completedCount: countImplemented(progressDocs),
+      totalCount: countTowardProgress(progressDocs),
+    };
   }
 }

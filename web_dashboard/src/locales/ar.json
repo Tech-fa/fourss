@@ -2863,6 +2863,51 @@
             "question_file": "ملف"
         }
     },
+    "standardsLibrary": {
+        "library": {
+            "title": "مكتبة المعايير",
+            "import_button": "استيراد ملف معيار",
+            "open_version": "فتح البنود"
+        },
+        "version": {
+            "title": "بنود إصدار المعيار"
+        },
+        "tree": {
+            "search_label": "البحث في البنود",
+            "search_placeholder": "رقم البند أو العنوان",
+            "expand": "توسيع البند {number}",
+            "not_applicable_chip": "غير قابل للتطبيق"
+        },
+        "import": {
+            "title": "استيراد معيار",
+            "help": "ارفع ملف JSON (بحد أقصى 5 ميجابايت). يتم تحديث البنود دون حذف أي صف.",
+            "file_label": "ملف JSON للمعيار",
+            "submit": "استيراد",
+            "success": "تم استيراد الملف"
+        },
+        "applicability": {
+            "title": "قابلية تطبيق البند",
+            "intro": "حدد ما إذا كان البند {number} ينطبق على منظمتك.",
+            "applicable_label": "ينطبق على نطاقنا",
+            "justification_label": "مبرر عدم التطبيق",
+            "justification_placeholder": "اشرح سبب عدم انطباق هذا البند (10 أحرف على الأقل).",
+            "saved": "تم حفظ قابلية التطبيق"
+        },
+        "drawer": {
+            "title": "تفاصيل البند",
+            "documented_information": "المعلومات الموثقة",
+            "scoring": "التقييم",
+            "points": "{count} نقطة ممكنة",
+            "applicability": "تعيين قابلية التطبيق",
+            "licensed_label": "نص البند المرخص",
+            "licensed_private": "خاص: لا يُدرج أبداً في المشاركات أو التصدير.",
+            "save_licensed": "حفظ النص المرخص",
+            "licensed_saved": "تم حفظ النص المرخص"
+        },
+        "implementation": {
+            "not_applicable_chip": "غير قابل للتطبيق"
+        }
+    },
     "userNotifications": {
         "empty": "لا توجد لديك إشعارات.",
         "title": "الإشعارات",

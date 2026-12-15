@@ -6,11 +6,20 @@ import { DocumentChecklist } from "../document/document-checklist.entity";
 import { DocumentChecklistQuestion } from "../document/document-checklist-question.entity";
 import { DocumentVersion } from "../document/document-version.entity";
 import { Document } from "../document/document.entity";
+import { Clause } from "./entities/clause.entity";
+import { ClauseApplicability } from "./entities/clause-applicability.entity";
+import { ClauseDocumentedInformation } from "./entities/clause-documented-information.entity";
+import { ClauseScoring } from "./entities/clause-scoring.entity";
+import { Standard } from "./entities/standard.entity";
+import { StandardVersion } from "./entities/standard-version.entity";
+import { ClauseService } from "./clause.service";
+import { LibraryController } from "./library.controller";
 import { StandardImplementationDocument } from "./standard-implementation-document.entity";
 import { StandardImplementationShare } from "./standard-implementation-share.entity";
 import { StandardImplementation } from "./standard-implementation.entity";
 import { StandardShareController } from "./standard-share.controller";
 import { StandardShareService } from "./standard-share.service";
+import { StandardsCatalogService } from "./standards-catalog.service";
 import { StandardsController } from "./standards.controller";
 import { StandardsService } from "./standards.service";
 
@@ -18,6 +27,12 @@ import { StandardsService } from "./standards.service";
   imports: [
     CommonModule,
     TypeOrmModule.forFeature([
+      Standard,
+      StandardVersion,
+      Clause,
+      ClauseScoring,
+      ClauseDocumentedInformation,
+      ClauseApplicability,
       StandardImplementation,
       StandardImplementationDocument,
       StandardImplementationShare,
@@ -28,8 +43,13 @@ import { StandardsService } from "./standards.service";
       DocumentChecklistQuestion,
     ]),
   ],
-  controllers: [StandardsController, StandardShareController],
-  providers: [StandardsService, StandardShareService],
-  exports: [StandardsService],
+  controllers: [StandardsController, StandardShareController, LibraryController],
+  providers: [
+    StandardsService,
+    StandardsCatalogService,
+    ClauseService,
+    StandardShareService,
+  ],
+  exports: [StandardsService, StandardsCatalogService, ClauseService],
 })
 export class StandardsModule {}

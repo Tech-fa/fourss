@@ -2863,6 +2863,51 @@
             "question_file": "File"
         }
     },
+    "standardsLibrary": {
+        "library": {
+            "title": "Standards library",
+            "import_button": "Import standard file",
+            "open_version": "Open clauses"
+        },
+        "version": {
+            "title": "Standard version clauses"
+        },
+        "tree": {
+            "search_label": "Search clauses",
+            "search_placeholder": "Clause number or title",
+            "expand": "Expand clause {number}",
+            "not_applicable_chip": "Not applicable"
+        },
+        "import": {
+            "title": "Import standard",
+            "help": "Upload a JSON standard file (max 5 MB). Clauses are upserted; nothing is deleted.",
+            "file_label": "Standard JSON file",
+            "submit": "Import",
+            "success": "Standard file imported"
+        },
+        "applicability": {
+            "title": "Clause applicability",
+            "intro": "Set whether clause {number} applies to your organization.",
+            "applicable_label": "Applicable to our scope",
+            "justification_label": "Justification for not applicable",
+            "justification_placeholder": "Explain why this clause does not apply (at least 10 characters).",
+            "saved": "Applicability saved"
+        },
+        "drawer": {
+            "title": "Clause details",
+            "documented_information": "Documented information",
+            "scoring": "Scoring",
+            "points": "{count} points possible",
+            "applicability": "Set applicability",
+            "licensed_label": "Licensed clause text",
+            "licensed_private": "Private: never included in shares or exports.",
+            "save_licensed": "Save licensed text",
+            "licensed_saved": "Licensed text saved"
+        },
+        "implementation": {
+            "not_applicable_chip": "Not applicable"
+        }
+    },
     "userNotifications": {
         "empty": "You have no notifications.",
         "title": "Notifications",
