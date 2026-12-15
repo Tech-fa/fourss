@@ -84,7 +84,7 @@ export class CrosswalkController {
       query.sourceVersionId,
       query.targetVersionId,
     );
-    return formatResponse(res, rows);
+    return formatResponse(this.logger, Promise.resolve(rows), res, "crosswalk");
   }
 
   @Post('crosswalks')
@@ -98,7 +98,7 @@ export class CrosswalkController {
   })
   async createCrosswalk(@Res() res, @Req() req, @Body() body: CreateCrosswalkDto) {
     const row = await this.crosswalkService.create(body, req.user);
-    return formatResponse(res, row);
+    return formatResponse(this.logger, Promise.resolve(row), res, "crosswalk");
   }
 
   @Put('crosswalks/:id')
@@ -116,7 +116,7 @@ export class CrosswalkController {
     @Body() body: UpdateCrosswalkDto,
   ) {
     const row = await this.crosswalkService.update(id, body);
-    return formatResponse(res, row);
+    return formatResponse(this.logger, Promise.resolve(row), res, "crosswalk");
   }
 
   @Delete('crosswalks/:id')
@@ -130,7 +130,7 @@ export class CrosswalkController {
   })
   async deleteCrosswalk(@Res() res, @Param('id') id: string) {
     await this.crosswalkService.remove(id);
-    return formatResponse(res, { deleted: true });
+    return formatResponse(this.logger, Promise.resolve({ deleted: true }), res, "crosswalk");
   }
 
   @Post('crosswalks/import')
@@ -152,7 +152,7 @@ export class CrosswalkController {
   @ApiOkResponse({ type: CrosswalkImportResultDto })
   @ApiBadRequestResponse()
   @ApiUnauthorizedResponse()
-  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits }))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   @hasPermission({
     subject: standardCrosswalksPermission.subject,
     actions: ['create'],
@@ -172,7 +172,7 @@ export class CrosswalkController {
       body.targetVersionId,
       req.user,
     );
-    return formatResponse(res, result);
+    return formatResponse(this.logger, Promise.resolve(result), res, "crosswalk");
   }
 
   @Get('versions/:toVersionId/transition')
@@ -195,7 +195,7 @@ export class CrosswalkController {
       query.fromVersionId,
       toVersionId,
     );
-    return formatResponse(res, report);
+    return formatResponse(this.logger, Promise.resolve(report), res, "crosswalk");
   }
 
   @Get('versions/:toVersionId/transition/export')
@@ -251,7 +251,7 @@ export class CrosswalkController {
     @Body() body: CreateTransitionDto,
   ) {
     const plan = await this.transitionService.createPlan(body, req.user);
-    return formatResponse(res, plan);
+    return formatResponse(this.logger, Promise.resolve(plan), res, "crosswalk");
   }
 
   @Get('transitions/:id')
@@ -265,7 +265,7 @@ export class CrosswalkController {
   })
   async getTransition(@Res() res, @Param('id') id: string) {
     const plan = await this.transitionService.getTransition(id);
-    return formatResponse(res, plan);
+    return formatResponse(this.logger, Promise.resolve(plan), res, "crosswalk");
   }
 
   @Post('transitions/:id/items/:itemId/remap')
@@ -290,7 +290,7 @@ export class CrosswalkController {
       body.newClauseId,
       req.user,
     );
-    return formatResponse(res, item);
+    return formatResponse(this.logger, Promise.resolve(item), res, "crosswalk");
   }
 
   @Post('transitions/:id/items/:itemId/dismiss')
@@ -315,7 +315,7 @@ export class CrosswalkController {
       body.note,
       req.user,
     );
-    return formatResponse(res, item);
+    return formatResponse(this.logger, Promise.resolve(item), res, "crosswalk");
   }
 
   @Post('transitions/:id/bulk-remap')
@@ -333,7 +333,7 @@ export class CrosswalkController {
       transitionId,
       req.user,
     );
-    return formatResponse(res, result);
+    return formatResponse(this.logger, Promise.resolve(result), res, "crosswalk");
   }
 
   @Get('cor-equivalency')
@@ -348,7 +348,7 @@ export class CrosswalkController {
   })
   async corEquivalency(@Res() res) {
     const overview = await this.corEquivalencyService.overview();
-    return formatResponse(res, overview);
+    return formatResponse(this.logger, Promise.resolve(overview), res, "crosswalk");
   }
 
   @Post('cor-equivalency/documents')
@@ -366,7 +366,7 @@ export class CrosswalkController {
     @Body() body: CreateCorEquivalencyDocumentDto,
   ) {
     const doc = await this.corEquivalencyService.create(body, req.user);
-    return formatResponse(res, doc);
+    return formatResponse(this.logger, Promise.resolve(doc), res, "crosswalk");
   }
 
   @Put('cor-equivalency/documents/:id')
@@ -384,7 +384,7 @@ export class CrosswalkController {
     @Body() body: UpdateCorEquivalencyDocumentDto,
   ) {
     const doc = await this.corEquivalencyService.update(id, body);
-    return formatResponse(res, doc);
+    return formatResponse(this.logger, Promise.resolve(doc), res, "crosswalk");
   }
 
   @Delete('cor-equivalency/documents/:id')
@@ -398,6 +398,6 @@ export class CrosswalkController {
   })
   async deleteCorDocument(@Res() res, @Param('id') id: string) {
     await this.corEquivalencyService.remove(id);
-    return formatResponse(res, { deleted: true });
+    return formatResponse(this.logger, Promise.resolve({ deleted: true }), res, "crosswalk");
   }
 }

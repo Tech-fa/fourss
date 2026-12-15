@@ -1829,6 +1829,9 @@ export class RCAResponseDTO {
 
   @ApiProperty()
   becauseAnswer: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  causeCategoryId?: string | null;
 }
 
 export class BulkCreateRCAFiveWhyStepDto {

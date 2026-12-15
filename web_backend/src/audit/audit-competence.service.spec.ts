@@ -23,6 +23,7 @@ describe('AuditCompetenceService', () => {
   const roleRepository = { find: jest.fn() };
   const orgTeamMemberRepository = { find: jest.fn() };
   const fileService = { uploadFile: jest.fn() };
+  const fileRepository = { findOne: jest.fn() };
 
   const service = new AuditCompetenceService(
     recordRepository as any,
@@ -32,6 +33,7 @@ describe('AuditCompetenceService', () => {
     roleRepository as any,
     orgTeamMemberRepository as any,
     fileService as any,
+    fileRepository as any,
   );
 
   beforeEach(() => {
@@ -141,7 +143,8 @@ describe('AuditCompetenceService', () => {
   it('creates competence record with file upload', async () => {
     personnelRepository.findOne.mockResolvedValue({ id: 'p1', deleted: false });
     jest.spyOn(UploadPolicy, 'check').mockResolvedValue(undefined);
-    fileService.uploadFile.mockResolvedValue({ id: 'f1' });
+    fileService.uploadFile.mockResolvedValue('stored-file-key');
+    fileRepository.findOne.mockResolvedValue({ id: 'f1', fileUrl: 'stored-file-key' });
     recordRepository.findOneOrFail = jest.fn().mockResolvedValue({
       id: 'rec1',
       kind: 'training',

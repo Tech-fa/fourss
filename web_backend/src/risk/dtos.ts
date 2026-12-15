@@ -17,7 +17,7 @@ import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IdReferenceDTO } from '../common/pagination';
 import { ExposedGroup, RiskActivityType, RiskStatus } from './entities/risk.entity';
-import { HierarchyLevel } from '../common/actions/hierarchy';
+import { HIERARCHY_LEVELS, type HierarchyLevel } from '../common/actions/hierarchy';
 import { ReviewPeriod } from './entities/risk-setting.entity';
 import { ImmediateActionStatus } from '../common/immediate-action.entity';
 
@@ -424,6 +424,6 @@ export class RiskDetailDto extends RiskDto {
   residualRpn?: RpnViewDto | null;
   scoreWarnings?: string[];
   controls?: RiskControlViewDto[];
-  jobRoleIds?: string[];
-  legalRequirementIds?: string[];
+  declare jobRoleIds?: string[];
+  declare legalRequirementIds?: string[];
 }

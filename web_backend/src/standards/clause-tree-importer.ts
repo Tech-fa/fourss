@@ -110,7 +110,7 @@ export class ClauseTreeImporter {
         name: file.standard.name,
         shortName: file.standard.short_name ?? null,
         family: file.standard.family ?? null,
-        description: file.standard.description ?? null,
+        description: file.standard.description ?? "",
         builtIn: false,
         deleted: false,
         isDefault: false,

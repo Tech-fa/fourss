@@ -35,7 +35,7 @@ export class HistoryService {
       entityId,
       changes,
       action,
-      user: user ? { id: user.id } : null,
+      user: user ? { id: user.id } : undefined,
       createdAt: Date.now(),
     });
 

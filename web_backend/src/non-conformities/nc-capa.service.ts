@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In } from 'typeorm';
+import { EntityManager, Repository, In } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
 import { Clause } from '../standards/entities/clause.entity';
 import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
@@ -138,7 +138,7 @@ export class NcCapaService {
       }
     }
     const em = manager ?? this.ncClauseRepository.manager;
-    await em.delete(NcClause, { nonConformityId: ncId });
+    await (em as EntityManager).delete(NcClause, { nonConformityId: ncId });
     if (unique.length === 0) return;
     const now = Date.now();
     const rows = unique.map((clauseId) =>

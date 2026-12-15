@@ -39,6 +39,7 @@ import { NonConformityModule } from "./non-conformities/non-conformity.module";
 import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
+import { InboxModule } from "./inbox/inbox.module";
 import { PsychosocialSurveyModule } from "./psychosocial-survey/psychosocial-survey.module";
 import { ExportModule } from "./export/export.module";
 import { SignaturesModule } from "./signatures/signatures.module";
@@ -107,6 +108,7 @@ import { ResidencyModule } from "./residency/residency.module";
     IntegrationModule,
     RiskModule,
     HazardModule,
+    InboxModule,
     PsychosocialSurveyModule,
     LegalModule,
     SignaturesModule,

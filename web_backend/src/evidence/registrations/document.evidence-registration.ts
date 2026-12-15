@@ -1,9 +1,8 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { aiException } from '../../ai/ai.errors';
 import { DocumentAiIndexService } from '../../document/document-ai-index.service';
-import { In, Repository } from 'typeorm';
 import { Document } from '../../document/document.entity';
 import { DocumentVersion } from '../../document/document-version.entity';
 import { DocumentStatus } from '../../document/document.enums';

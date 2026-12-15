@@ -287,7 +287,7 @@ export class EvidenceBinderService {
       });
     }
     await this.ownerRepository.save(row);
-    const name = `${target.firstName ?? ''} ${target.lastName ?? ''}`.trim();
+    const name = `${target.fname ?? ''} ${target.lname ?? ''}`.trim();
     return { userId, name: name || userId };
   }
 

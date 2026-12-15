@@ -11,7 +11,12 @@ import { LocalFileService } from '../common/local-file.service';
 import { UserRequest } from '../permissions/dto';
 import { TeamMember } from '../teams/team-member.entity';
 import { auditHttpError } from './audit.errors';
-import { isCompetentLead } from './competence';
+import {
+  isCompetentLead,
+  type CompetenceRecordKind,
+  type EvaluationResult,
+} from './competence';
+import { File } from '../common/file.entity';
 import { AuditSettings } from './entities/audit-settings.entity';
 import { AuditorCompetenceRecord } from './entities/auditor-competence-record.entity';
 import { AuditPersonnel } from './entities/audit-personnel.entity';
@@ -47,6 +52,8 @@ export class AuditCompetenceService {
     @InjectRepository(TeamMember)
     private readonly orgTeamMemberRepository: Repository<TeamMember>,
     private readonly fileService: LocalFileService,
+    @InjectRepository(File)
+    private readonly fileRepository: Repository<File>,
   ) {}
 
   async ensureSettingsRow(): Promise<AuditSettings> {
@@ -211,12 +218,15 @@ export class AuditCompetenceService {
     const record = this.recordRepository.create({
       id: uuidv4(),
       auditPersonnelId: personnelId,
-      kind: dto.kind,
+      kind: dto.kind as CompetenceRecordKind,
       title: dto.title.trim(),
       provider: dto.provider?.trim() || null,
       issuedOn: dto.issuedOn ?? null,
       expiresOn: dto.expiresOn ?? null,
-      result: dto.kind === 'evaluation' ? dto.result! : null,
+      result:
+        dto.kind === 'evaluation'
+          ? (dto.result as EvaluationResult)
+          : null,
       evaluatorUserId: dto.evaluatorUserId ?? null,
       auditInstanceId: dto.auditInstanceId ?? null,
       notes: dto.notes ?? null,
@@ -254,7 +264,7 @@ export class AuditCompetenceService {
       }
       record.title = dto.title.trim();
     }
-    if (dto.kind !== undefined) record.kind = dto.kind;
+    if (dto.kind !== undefined) record.kind = dto.kind as CompetenceRecordKind;
     if (dto.provider !== undefined) record.provider = dto.provider?.trim() || null;
     if (dto.issuedOn !== undefined) record.issuedOn = dto.issuedOn;
     if (dto.expiresOn !== undefined) record.expiresOn = dto.expiresOn;
@@ -265,7 +275,9 @@ export class AuditCompetenceService {
     if (dto.auditInstanceId !== undefined) {
       record.auditInstanceId = dto.auditInstanceId;
     }
-    if (dto.result !== undefined) record.result = dto.result;
+    if (dto.result !== undefined) {
+      record.result = dto.result as EvaluationResult;
+    }
     if (record.kind === 'evaluation' && !record.result) {
       throw new BadRequestException(auditHttpError('AUDIT_125'));
     }
@@ -341,7 +353,11 @@ export class AuditCompetenceService {
     } catch {
       throw new BadRequestException(auditHttpError('AUDIT_127'));
     }
-    const stored = await this.fileService.uploadFile(file, userId);
+    const fileUrl = await this.fileService.uploadFile(file);
+    const stored = await this.fileRepository.findOne({ where: { fileUrl } });
+    if (!stored) {
+      throw new BadRequestException(auditHttpError('AUDIT_127'));
+    }
     return stored.id;
   }
 
@@ -361,7 +377,7 @@ export class AuditCompetenceService {
       file: record.file
         ? {
             id: record.file.id,
-            originalName: record.file.originalName,
+            originalName: record.file.fileName,
           }
         : null,
       createdAt: record.createdAt,

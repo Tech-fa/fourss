@@ -74,4 +74,6 @@ export interface UserRequest {
   username: string;
   teamIds: number[];
   clientId?: string;
+  fname?: string;
+  lname?: string;
 }

@@ -360,7 +360,10 @@ export class ReadinessScanService {
       const reviewer = await this.userRepository.findOne({
         where: { id: user.id },
       });
-      const name = reviewer?.name ?? user.id;
+      const name =
+        reviewer != null
+          ? `${reviewer.fname ?? ''} ${reviewer.lname ?? ''}`.trim() || user.id
+          : user.id;
       const citations = await this.citationRepository.find({
         where: {
           ownerType: FINDING_OWNER,

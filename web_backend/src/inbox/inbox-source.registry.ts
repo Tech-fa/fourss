@@ -1,12 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-export type InboxItemKind =
+export type InboxKind =
   | 'action'
   | 'approval'
   | 'acknowledgement'
   | 'review'
   | 'training'
   | 'other';
+
+export type InboxSourceContext = {
+  now: number;
+  daysSoon: number;
+};
 
 export type InboxItem = {
   type: string;
@@ -22,11 +27,8 @@ export type InboxItem = {
 export type InboxSourceDefinition = {
   type: string;
   labelKey: string;
-  kind: InboxItemKind;
-  itemsFor: (
-    userId: string,
-    ctx: { now: number; daysSoon: number },
-  ) => Promise<InboxItem[]>;
+  kind: InboxKind;
+  itemsFor: (userId: string, ctx: InboxSourceContext) => Promise<InboxItem[]>;
 };
 
 @Injectable()
@@ -34,11 +36,12 @@ export class InboxSourceRegistry {
   private readonly logger = new Logger(InboxSourceRegistry.name);
   private readonly sources = new Map<string, InboxSourceDefinition>();
 
-  register(definition: InboxSourceDefinition): void {
-    if (this.sources.has(definition.type)) {
-      this.logger.warn(`Inbox source ${definition.type} replaced`);
+  register(def: InboxSourceDefinition): void {
+    if (this.sources.has(def.type)) {
+      throw new Error(`Inbox source "${def.type}" is already registered`);
     }
-    this.sources.set(definition.type, definition);
+    this.sources.set(def.type, def);
+    this.logger.log(`Registered inbox source "${def.type}"`);
   }
 
   list(): InboxSourceDefinition[] {

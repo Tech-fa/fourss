@@ -461,6 +461,9 @@ export class AiService {
       if (used >= ATTACHMENT_TEXT_CAP) break;
       try {
         const buffer = await this.files.getFileBuffer(fileId);
+        if (!buffer) {
+          continue;
+        }
         const name = await this.files.getStoredFileName(fileId);
         const extracted = await extractStoredFileText(
           buffer,

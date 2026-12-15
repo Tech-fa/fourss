@@ -1328,7 +1328,12 @@ export class AuditController {
   ) {
     return formatResponse(
       this.logger,
-      this.auditService.createFindingGrade(body),
+      this.auditService.createFindingGrade({
+        ...body,
+        category: body.category as Parameters<
+          AuditService['createFindingGrade']
+        >[0]['category'],
+      }),
       res,
       'Finding grade created successfully',
     );
@@ -1671,7 +1676,7 @@ export class AuditController {
     subject: auditFindingPermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(FilesInterceptor('files', { limits: uploadLimits() }))
+  @UseInterceptors(FilesInterceptor('files', 20, { limits: uploadLimits() }))
   async createAuditFinding(
     @Body() createAuditFindingDto: CreateAuditFindingDto,
     @Res() res,
@@ -1786,7 +1791,7 @@ export class AuditController {
     subject: auditFindingPermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(FilesInterceptor('files', { limits: uploadLimits() }))
+  @UseInterceptors(FilesInterceptor('files', 20, { limits: uploadLimits() }))
   async updateAuditFinding(
     @Res() res: Response,
     @Req() req,
@@ -2105,7 +2110,7 @@ export class AuditController {
     subject: auditChecklistResponsePermission.subject,
     actions: ['create', 'update'],
   })
-  @UseInterceptors(FilesInterceptor('files', { limits: uploadLimits() }))
+  @UseInterceptors(FilesInterceptor('files', 20, { limits: uploadLimits() }))
   async bulkCreateUpdateAuditChecklistResponses(
     @Body() bulkDto: BulkCreateUpdateAuditChecklistResponseDto,
     @Res() res: Response,

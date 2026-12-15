@@ -88,7 +88,8 @@ export class BinderQuery {
     const map = new Map<string, { userId: string; name: string }>();
     for (const row of rows) {
       const name = row.user
-        ? `${row.user.firstName ?? ''} ${row.user.lastName ?? ''}`.trim()
+        ? `${row.user.fname ?? ''} ${row.user.lname ?? ''}`.trim() ||
+          row.userId
         : row.userId;
       map.set(row.clauseId, { userId: row.userId, name });
     }

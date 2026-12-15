@@ -91,7 +91,8 @@
                               class="h-4 w-4 shrink-0"
                               aria-hidden="true"
                             />
-                            {{ item.name }}
+                            <span class="min-w-0 flex-1">{{ item.name }}</span>
+                            <InboxBadge v-if="item.path === '/inbox'" />
                           </span>
                           <Disclosure
                             as="div"
@@ -293,7 +294,8 @@
                           class="h-4 w-4 shrink-0 text-primary"
                           aria-hidden="true"
                         />
-                        {{ item.name }}
+                        <span class="min-w-0 flex-1">{{ item.name }}</span>
+                        <InboxBadge v-if="item.path === '/inbox'" />
                       </span>
                       <Disclosure
                         as="div"
@@ -491,6 +493,7 @@ import { useToast } from '@/stores/notification'
 import { useNotificationCountStore } from '@/stores/notification-count'
 import { useDialog } from '@/stores/dialog'
 import { useI18n } from 'vue-i18n'
+import InboxBadge from '@/components/inbox/InboxBadge.vue'
 import { LOCALE_OPTIONS, type AppLocale } from '@/i18n'
 import Select2 from './Select2.vue'
 import { TEAMS_FEATURE_ENABLED } from '@/util/teams-feature'
@@ -856,10 +859,10 @@ const navigations = computed<NavItem[]>(() => [
         icon: h('i', { class: 'fa-solid fa-triangle-exclamation text-neutral-700 ' })
     },
     {
-        name: t('nav.tasks'),
-        path: '/tasks',
-        subject: 'immediate_actions',
-        icon: h('i', { class: 'fa-solid fa-list-check text-neutral-700 ' })
+        name: t('nav.inbox'),
+        path: '/inbox',
+        subject: 'inbox',
+        icon: h('i', { class: 'fa-solid fa-inbox text-neutral-700 ' })
     },
     {
         name: t('nav.standards'),

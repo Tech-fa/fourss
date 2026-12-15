@@ -38,7 +38,11 @@ import {
   suggestedIntervalMonths,
   totalScoreFromSignals,
 } from './planning/frequency';
-import { RecordAuditFrequencyDecisionDto } from './dtos';
+import {
+  AuditFrequencySuggestionDto,
+  AuditPlanningSignalViewDto,
+  RecordAuditFrequencyDecisionDto,
+} from './dtos';
 
 @Injectable()
 export class AuditCoverageService {
@@ -289,7 +293,7 @@ export class AuditCoverageService {
     const processNames = await this.loadDistinctProcesses(programId);
     const latestDecisions = await this.loadLatestDecisions(programId);
 
-    const siteSuggestions = [];
+    const siteSuggestions: AuditFrequencySuggestionDto[] = [];
     for (const site of sites) {
       const subject = {
         type: 'site' as const,
@@ -313,7 +317,7 @@ export class AuditCoverageService {
       });
     }
 
-    const processSuggestions = [];
+    const processSuggestions: AuditFrequencySuggestionDto[] = [];
     for (const processName of processNames) {
       const subject = {
         type: 'process' as const,
@@ -347,7 +351,7 @@ export class AuditCoverageService {
       | { type: 'process'; processName: string; auditProgramId: string },
     since: Date,
   ) {
-    const results = [];
+    const results: AuditPlanningSignalViewDto[] = [];
     for (const signal of this.signalRegistry.forSubject(subject)) {
       const outcome = await signal.points(subject, since);
       results.push({
@@ -460,7 +464,7 @@ export class AuditCoverageService {
         dto.subjectType === 'process' ? dto.processName!.trim() : null,
       score,
       suggestedIntervalMonths: suggested,
-      signals: signalsSnapshot,
+      signals: signalsSnapshot as unknown as Record<string, unknown>,
       decision: kind,
       intervalMonths,
       reason,

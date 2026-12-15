@@ -376,7 +376,7 @@ export class DocumentController {
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @ApiConflictResponse({ type: CatalogErrorResponseDto })
   @hasPermission({ subject: DocumentPermission.subject, actions: ["create"] })
-  @UseInterceptors(FilesInterceptor("file", { limits: uploadLimits() }))
+  @UseInterceptors(FilesInterceptor("file", 1, { limits: uploadLimits() }))
   async create(
     @Req() req,
     @Res() res,
@@ -1216,7 +1216,7 @@ export class DocumentController {
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @hasPermission({ subject: DocumentPermission.subject, actions: ["update"] })
-  @UseInterceptors(FilesInterceptor("file", { limits: uploadLimits() }))
+  @UseInterceptors(FilesInterceptor("file", 1, { limits: uploadLimits() }))
   async uploadVersionFile(
     @Param("id") id: string,
     @Param("versionId") versionId: string,

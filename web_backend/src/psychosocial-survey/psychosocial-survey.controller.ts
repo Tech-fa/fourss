@@ -20,7 +20,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Response } from 'express';
+import type { Response } from 'express';
 import { UnauthorizedResponseDto } from '../authentication/auth.dto';
 import { hasPermission } from '../authentication/permission.decorator';
 import { psychosocialSurveysPermission } from '../permissions/permissions';

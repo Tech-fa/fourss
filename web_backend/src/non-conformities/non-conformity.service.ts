@@ -124,6 +124,7 @@ import {
   CreateImmediateActionRequest,
   ImmediateActionResponse,
 } from '../common/immediate-action-common.service';
+import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 import { immediateActionHttpError } from '../common/immediate-action.errors';
 import { NotificationInfo } from '../notification/notification-handler/notification.interface';
 import {
@@ -137,7 +138,6 @@ import {
   type NonConformityErrorCode,
 } from './non-conformity.errors';
 import { CorrectiveActionQueryDto } from './non-conformity.responses';
-import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 import { EvidenceLinkService } from '../evidence/evidence-link.service';
 import { EVIDENCE_RECORD_NON_CONFORMITY } from '../evidence/evidence-record-types';
 import { NcCapaService } from './nc-capa.service';
@@ -262,9 +262,10 @@ export class NonConformityService implements NotificationInfo, OnModuleInit {
       },
       title: async (parentId) => {
         const nc = await this.nonConformityRepository.findOne({
-          where: { id: parentId },
+          where: { id: parentId, deleted: false },
         });
-        const text = (nc?.problemStatement ?? '').replace(/\s+/g, ' ').trim();
+        if (!nc) return null;
+        const text = (nc.problemStatement ?? '').replace(/\s+/g, ' ').trim();
         if (!text) return null;
         return text.length > 120 ? `${text.slice(0, 119)}…` : text;
       },
@@ -1221,8 +1222,9 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_015'));
         assigneeUserId: immediateActionDto.assigned_to_id,
         verifierUserId: immediateActionDto.verifier_id,
         dueDate: immediateActionDto.due_date,
-        priority: immediateActionDto.priority,
-        hierarchyLevel: immediateActionDto.hierarchy_level,
+        priority: immediateActionDto.priority as CreateImmediateActionRequest['priority'],
+        hierarchyLevel:
+          immediateActionDto.hierarchy_level as CreateImmediateActionRequest['hierarchyLevel'],
         hierarchyJustification: immediateActionDto.hierarchy_justification,
       };
 
@@ -2859,7 +2861,11 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
       }
 
       const closeInvestigation =
-        investigations.length > 0 ? investigations[0] : null;
+        investigations.length > 0
+          ? await this.investigationRepository.findOne({
+              where: { id: investigations[0].id },
+            })
+          : null;
       await this.ncCapaService.assertCloseRules(
         nonConformity,
         closeInvestigation,

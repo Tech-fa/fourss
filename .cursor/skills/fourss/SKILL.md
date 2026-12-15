@@ -78,6 +78,7 @@ Required build command: `cd web_dashboard && npm run build`
 |------|---------|
 | Agent helper gate | `php tests/run.php` (needs `npm ci` in both apps first) |
 | Backend tests | `cd web_backend && npm test` |
+| Migration metadata (no DB) | `cd web_backend && npm run migration:validate-metadata` |
 | Backend coverage | `cd web_backend && npm run test:cov` |
 | Dashboard unit tests | `cd web_dashboard && npm run test:unit run` |
 | Dashboard build | `cd web_dashboard && npm run build` |
@@ -97,13 +98,17 @@ Required build command: `cd web_dashboard && npm run build`
 
 After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
+## Inbox (WI-2016)
+
+- **Backend:** `web_backend/src/inbox/` — `InboxSourceRegistry.register({ type, labelKey, kind, itemsFor })`; `InboxService.list` / `summary`; `GET /inbox` and `GET /inbox/summary`. Built-in sources register in `inbox.module.ts` `onModuleInit`. Permission subject `inbox` (`inbox:read`); migration `1795000000010-inbox-permission.ts` grants read on every existing role.
+- **Later modules:** inject `InboxSourceRegistry` or call `InboxService.registerSource` from your module's `onModuleInit` and return up to 200 `InboxItem` rows per user (sorting and urgency are centralized).
+- **Dashboard:** `/inbox` — `web_dashboard/src/components/inbox/`; nav badge via `InboxBadge.vue` (`GET /inbox/summary`); `/tasks` redirects to `/inbox`; detail routes under `/tasks/immediate-actions/:id` and `/tasks/corrective-actions/:id` unchanged. `GET /users/myTasks` unchanged.
+
 ## Standards library seeds (WI-2004)
 
 - ISO full tree: `web_backend/src/standards/seed/iso-45001-2018.tree.json` loaded by migration `1795000000002-seed-iso-45001-cor-2020.ts`.
 - COR element skeleton: `web_backend/src/standards/seed/cor-2020.tree.json`; customer questions via `cor-question-import.ts` and dashboard `cor-import-dialog.vue` on `cor-2020` version page.
 - COR validation rolls up sub-element question points for elements 1, 8, and 14; grand total must be 554.
-
-After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
 ## Action engine (WI-2005)
 
@@ -227,11 +232,13 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Gotchas
 
+- `nest build` type-checks the whole backend; Jest does not. Run `cd web_backend && npm run build` on every ticket (see build-check skill). Decorated constructor parameters need `import type` (or a namespace import) for interface types — TS1272.
 - `helper-broker.spec.ts` resolves `web_backend` via `webBackendRoot()` (supports `fourss/`, `WI-2001/`, or repo root layouts).
 - `tests/run.php` runs scoped agent-helper Vitest and Jest suites only.
 - `RiskService` uses `ImmediateActionCommonService`; register it in `risk.module.ts` with `TypeOrmModule.forFeature` for `ImmediateAction`, `ImmediateActionEvidence`, and `ImmediateActionComment` (same pattern as `non-conformity.module.ts`).
 - Risk assessment list filters: dashboard uses `getOrgUnits` → `POST permissions/teams/user` (not 4es `permissions/org-unit/user`) and passes `team=` for org-unit filtering (`web_dashboard/src/components/risks/main.vue`).
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
+- Nullable UUID FK columns typed as `string | null` need `@Column({ type: 'varchar', length: 36, nullable: true })` or `migration:run` fails with `DataTypeNotSupportedError` (reflect-metadata emits `Object` for unions). `npm run migration:validate-metadata` checks all entities the same way as the CLI without a live DB.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
 ## Psychosocial surveys (WI-2100)
@@ -336,6 +343,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2016: Unified inbox API (`InboxSource` registry, six built-in sources, `inbox:read` migration), dashboard `/inbox` with overdue nav badge, and `/tasks` redirect.
 - WI-2099: Canadian data residency report, SMTP/minimal email, AI cross-border acknowledgement, admin residency page, and deployment guide.
 - WI-2093: AI readiness scan drafts gap assessments with verified citations, human review UI, and agent procedure.
 - WI-2092: AI settings/call log admin UI, per-user feature status, clause suggestion review panel, agent helper gated on `agent_helper`, and dashboard AI i18n/errors.
@@ -368,6 +376,8 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-4: Risk assessment list uses fourss team filter API and `team` query param; list API joins `createdBy` and accepts `organizationUnit` as a team alias.
 - FS-5: Risk assessment and risk list queries order by `createdAt` property paths so TypeORM list pagination does not crash.
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
+- FS-7: Repaired ~138 `nest build` TypeScript errors accumulated on `main` (import type for decorators, merged duplicate symbols, updated callers to current service signatures); backend `npm test` uses `--forceExit` so Jest closes after suites; no runtime or OpenAPI behaviour change.
+- FS-8: Explicit `varchar(36)` on RCA `cause_category_id` columns fixes `migration:run` `DataTypeNotSupportedError`; added `migration:validate-metadata` script for CI without MySQL.
 - WI-2027: Evidence binder API and `/check/evidence-binder` UI with crosswalk candidates, stale months setting, and `EVIDENCE_BINDER_GUIDE` for the agent helper.
 - WI-2004: ISO 45001 + Amd 1:2024 and COR 2020 seed trees, COR question import API/template, dashboard COR import dialog and clause tree scoring badges.
 - WI-2040: Legal register backend module, migrations and topic seed, dashboard `/plan/legal-register`, link registry and panels, permissions `legal_register`, agent helper guide.

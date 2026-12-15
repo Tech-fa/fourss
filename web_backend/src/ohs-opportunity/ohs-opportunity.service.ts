@@ -16,11 +16,11 @@ import {
 import { EvidenceLinkService } from '../evidence/evidence-link.service';
 import { EVIDENCE_RECORD_OHS_OPPORTUNITY } from '../evidence/evidence-record-types';
 import {
-  NotificationInfo,
   NotificationInfoParam,
   NotificationInfoResponse,
   NotificationRecipient,
 } from '../notification/notification-handler/dto';
+import { NotificationInfo } from '../notification/notification-handler/notification.interface';
 import { UserRequest } from '../permissions/dto';
 import { PermissionService } from '../permissions/permission.service';
 import {

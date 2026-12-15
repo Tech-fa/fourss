@@ -10,7 +10,12 @@ import {
   IsString,
   Max,
   Min,
+  IsIn,
 } from 'class-validator';
+import {
+  ESCALATION_RECIPIENT_KEYS,
+  type EscalationRecipientKey,
+} from './reminder.logic';
 
 export enum ReminderDirectionDto {
   BEFORE = 'before',
@@ -77,11 +82,11 @@ export class SaveReminderEscalationDto {
   @Min(1)
   overdueDays: number;
 
-  @ApiProperty({ type: [String] })
+  @ApiProperty({ type: [String], enum: ESCALATION_RECIPIENT_KEYS })
   @IsArray()
   @ArrayNotEmpty()
-  @IsString({ each: true })
-  recipientKeys: string[];
+  @IsIn(ESCALATION_RECIPIENT_KEYS, { each: true })
+  recipientKeys: EscalationRecipientKey[];
 
   @ApiProperty({ type: [String] })
   @IsArray()

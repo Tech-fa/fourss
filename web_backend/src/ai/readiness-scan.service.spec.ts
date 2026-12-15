@@ -191,7 +191,11 @@ describe('ReadinessScanService', () => {
     findOne: jest.fn(async () => ({ number: '4.1', title: 'Context' })),
   };
   const userRepo = {
-    findOne: jest.fn(async () => ({ id: 'user-1', name: 'Pat Reviewer' })),
+    findOne: jest.fn(async () => ({
+      id: 'user-1',
+      fname: 'Pat',
+      lname: 'Reviewer',
+    })),
   };
   const gapService = {
     createAssessmentFromTemplate: jest.fn(async () => ({

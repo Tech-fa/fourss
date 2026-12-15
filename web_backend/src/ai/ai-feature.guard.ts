@@ -75,7 +75,7 @@ export class AiFeatureGuard implements CanActivate {
     if (!modelHeader) {
       await refuse(aiException('AI_002'));
     }
-    request.aiCallLog = { model: modelHeader };
+    request.aiCallLog = { model: modelHeader! };
     return true;
   }
 }
