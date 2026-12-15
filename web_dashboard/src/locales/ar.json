@@ -21,7 +21,9 @@
         "hazards": "الأخطار",
         "sites": "المواقع",
         "jobRoles": "الأدوار الوظيفية",
-        "evidenceRules": "قواعد الأدلة"
+        "evidenceRules": "قواعد الأدلة",
+        "submitConcern": "الإبلاغ عن مخاوف",
+        "workerConcerns": "اقتراحات ومخاوف"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -3438,6 +3440,20 @@
             "UPLOAD_004": "محتوى الملف لا يطابق الامتداد.",
             "UPLOAD_005": "الملفات التنفيذية غير مسموحة.",
             "UPLOAD_006": "مستندات Office التي تحتوي على ماكرو غير مسموحة."
+        },
+        "concern": {
+            "CONCERN_001": "Worker concern not found",
+            "CONCERN_002": "Invalid status transition",
+            "CONCERN_003": "Response text is required",
+            "CONCERN_004": "Cannot close before responding",
+            "CONCERN_005": "Invalid tracking code",
+            "CONCERN_006": "Too many tracking attempts",
+            "CONCERN_007": "Handling team is not configured",
+            "CONCERN_008": "Invalid site or area",
+            "CONCERN_009": "File not found",
+            "CONCERN_010": "Failed to create worker concern",
+            "CONCERN_011": "Settings not found",
+            "CONCERN_012": "Invalid concern kind"
         }
     },
     "legal": {
@@ -4236,6 +4252,68 @@
             "hazards": "المخاطر",
             "risk_assessments": "تقييمات المخاطر",
             "reminder_rules": "قواعد التذكير"
+        }
+    },
+    "workerConcerns": {
+        "new": {
+            "title": "Suggestion or concern",
+            "kind_label": "Type",
+            "kind_suggestion": "Suggestion",
+            "kind_concern": "Concern",
+            "title_label": "Title",
+            "description_label": "Description",
+            "site_label": "Site (optional)",
+            "anonymous_label": "Submit anonymously",
+            "anonymous_warning": "Save the tracking code shown after submit. It cannot be recovered.",
+            "tracking_label": "Your tracking code",
+            "copy_code": "Copy code",
+            "photos_label": "Photos (optional)",
+            "submit": "Submit",
+            "success_named": "Submitted. You can follow it under My suggestions and concerns.",
+            "success_anonymous": "Submitted anonymously. Use Track with your code to see the response."
+        },
+        "my": {
+            "title": "My suggestions and concerns",
+            "empty": "You have not submitted any named items yet.",
+            "col_reference": "Reference",
+            "col_kind": "Type",
+            "col_status": "Status",
+            "col_response": "Response"
+        },
+        "track": {
+            "title": "Track anonymously",
+            "code_label": "Tracking code",
+            "submit": "Look up",
+            "status_label": "Status",
+            "response_label": "Response"
+        },
+        "list": {
+            "title": "Worker suggestions and concerns",
+            "settings": "Settings",
+            "col_reference": "Reference",
+            "col_kind": "Type",
+            "col_title": "Title",
+            "col_status": "Status",
+            "col_created": "Submitted"
+        },
+        "detail": {
+            "title": "Concern detail",
+            "response_label": "Response to submitter",
+            "save_response": "Save response",
+            "status_label": "Status",
+            "assignee_label": "Assignee",
+            "actions_title": "Immediate actions"
+        },
+        "settings": {
+            "title": "Handling team",
+            "team_label": "Team",
+            "save": "Save"
+        },
+        "status": {
+            "submitted": "Submitted",
+            "under_review": "Under review",
+            "responded": "Responded",
+            "closed": "Closed"
         }
     }
 }

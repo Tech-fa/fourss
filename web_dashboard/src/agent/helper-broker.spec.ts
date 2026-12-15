@@ -7,6 +7,7 @@ import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import {
     AGENT_SERVER_NAME,
@@ -97,5 +98,10 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(serverEvidence).toContain(EVIDENCE_LINKS_GUIDE)
+        const serverConcerns = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/worker-concerns.ts'),
+            'utf8'
+        )
+        expect(serverConcerns).toContain(WORKER_CONCERNS_GUIDE)
     })
 })

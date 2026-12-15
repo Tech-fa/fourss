@@ -4,6 +4,7 @@ import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { DOCUMENT_EDITOR_RULE, HELPER_OFF_MESSAGE, LEAVE_CONFIRMATION_TO_THE_USER, PLATFORM_CONTEXT, STAY_ON_PAGE_RULE, SUBMIT_FORM_REFUSAL, TASK_GUIDE_DESCRIPTION, TASK_GUIDE_RULE } from './instructions'
 import { NO_PROCEDURE } from './task-guide'
+import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 import { AgentHelperBroker, type HelperHttpRequest, type HelperHttpResponse } from './helper-broker'
 
 function signal() {
@@ -149,6 +150,12 @@ describe('agent helper broker', () => {
         expect(resultBody(both).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
         expect(resultBody(both).content[0].text).toContain(NON_CONFORMITY_GUIDE)
         expect(resultBody(both).content[0].text).not.toContain('A connection is one row')
+
+        const concern = await broker.handle(
+            mcp('task_guide', { intent: 'I want to raise a concern anonymously.' })
+        )
+        expect(resultBody(concern).content[0].text).toContain(WORKER_CONCERNS_GUIDE)
+        expect(resultBody(concern).content[0].text).not.toContain('Creating an audit program')
 
         const missing = await broker.handle(mcp('task_guide', {}))
         expect(resultBody(missing).isError).toBe(true)

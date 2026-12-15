@@ -43,7 +43,8 @@ export class HistorySubscriber implements EntitySubscriberInterface {
     }
 
     const user = this.requestContextService.getUser();
-    if (!user) {
+    const suppressed = this.requestContextService.isHistoryActorSuppressed();
+    if (!user && !suppressed) {
       return;
     }
 
@@ -54,7 +55,7 @@ export class HistorySubscriber implements EntitySubscriberInterface {
       null,
       event.entity,
       'CREATE',
-      user,
+      suppressed ? null : user!,
     );
   }
 

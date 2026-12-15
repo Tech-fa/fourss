@@ -5,6 +5,7 @@ import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -92,6 +93,14 @@ const procedures: Procedure[] = [
             /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
             /evidence\s+rules?/.test(intent) ||
             /mapping\s+rules?/.test(intent)
+    },
+    {
+        guide: WORKER_CONCERNS_GUIDE,
+        matches: (intent) =>
+            /suggestions?/.test(intent) ||
+            /concerns?/.test(intent) ||
+            /raise a concern/.test(intent) ||
+            /anonymous report/.test(intent)
     }
 ]
 

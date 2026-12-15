@@ -5,3 +5,4 @@ export const EVIDENCE_RECORD_AUDIT_INSTANCE = 'audit_instance';
 export const EVIDENCE_RECORD_AUDIT_FINDING = 'audit_finding';
 export const EVIDENCE_RECORD_RISK_ASSESSMENT = 'risk_assessment';
 export const EVIDENCE_RECORD_NON_CONFORMITY = 'non_conformity';
+export const EVIDENCE_RECORD_WORKER_CONCERN = 'worker_concern';

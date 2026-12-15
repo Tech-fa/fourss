@@ -38,6 +38,8 @@
   "risks": "Risque",
   "risk_management": "Gestion des risques",
   "hazards": "Dangers",
+  "worker_concerns": "Suggestions et préoccupations des travailleurs",
+  "worker_concern_settings": "Paramètres des préoccupations",
   "hazard_types": "Type de danger",
   "audit_personnels": "Personnel d'audit",
   "audit_roles": "Rôle d'audit",

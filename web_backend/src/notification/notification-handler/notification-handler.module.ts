@@ -10,6 +10,8 @@ import { DocumentModule } from "../../document/document.module";
 import { DocumentService } from "../../document/document.service";
 import { RiskModule } from "../../risk/risk.module";
 import { RiskService } from "../../risk/risk.service";
+import { WorkerConcernsModule } from "../../worker-concerns/worker-concerns.module";
+import { WorkerConcernsService } from "../../worker-concerns/worker-concerns.service";
 import { UsersService } from "../../user/user.service";
 import { PermissionService } from "../../permissions/permission.service";
 import { TeamService } from "../../teams/team.service";
@@ -25,6 +27,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
     TeamModule,
     DocumentModule,
     RiskModule,
+    WorkerConcernsModule,
   ],
   providers: [
     NotificationHandlerService,
@@ -36,12 +39,14 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         permissionService: PermissionService,
         teamService: TeamService,
         riskService: RiskService,
+        workerConcernsService: WorkerConcernsService,
       ) => ({
         documents: documentService,
         user: usersService,
         permission: permissionService,
         teams: teamService,
         risk: riskService,
+        worker_concerns: workerConcernsService,
       }),
       inject: [
         DocumentService,
@@ -49,6 +54,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         PermissionService,
         TeamService,
         RiskService,
+        WorkerConcernsService,
       ],
     },
   ],
