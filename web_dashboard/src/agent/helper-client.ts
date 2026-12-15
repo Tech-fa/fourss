@@ -263,13 +263,9 @@ async function pump(current: number, signal: AbortSignal, token: string) {
         }
         if (current !== generation || signal.aborted) return
         if (response.status === 409) {
-            const payload = await readJson(response)
-            fail(
-                typeof payload.error === 'string'
-                    ? payload.error
-                    : 'The agent helper is already on in another tab.'
-            )
-            return
+            pageId = ''
+            currentPageId = ''
+            continue
         }
         if (response.status === 401) {
             fail(signInMessage())

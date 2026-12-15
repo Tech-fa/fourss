@@ -219,14 +219,16 @@ describe('agent helper broker', () => {
         expect(resultBody(filled).structuredContent).toEqual({ set: ['Title'] })
     })
 
-    it('rejects another tab and a request from outside this computer', async () => {
+    it('lets a new dashboard tab take over from another open tab', async () => {
         const broker = new AgentHelperBroker('secret', { waitMs: 40 })
         const controller = new AbortController()
         const first = broker.handle(
             request({ path: '/__agent-helper/wait', body: {}, signal: controller.signal })
         )
         const second = await broker.handle(request({ path: '/__agent-helper/wait', body: {} }))
-        expect(second.status).toBe(409)
+        expect(second.status).toBe(200)
+        expect((second.body as { pageId: string }).pageId).toBeTruthy()
+        expect((second.body as { pageId: string }).pageId).not.toBe((await first).body)
         controller.abort()
         expect((await first).status).toBe(499)
 
