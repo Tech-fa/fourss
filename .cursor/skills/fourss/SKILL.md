@@ -139,6 +139,15 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Permissions:** subject `consultation_records` (`consultation` service tag).
 
 
+## Annual OH&S meetings (WI-2076)
+
+- **Backend:** `web_backend/src/ohs-meetings/` — API `/ohs-meetings`, `GET /ohs-meetings/annual-status`, agenda, bulk invite, sign-in, worker inputs, held/approve with signatures and PDF minutes; migration `1795400000000-ohs-meetings.ts`.
+- **Registrations:** evidence type `ohs_meeting` (`cor:8.2`, `iso-45001:5.4`, `iso-45001:7.4.1`); reminder source `ohs_meeting` (anchor `meeting_date`); signature record type `ohs_meeting` (`attended`, `approved`); action parent `ohs_meeting_input`; notifications `service_tag` `ohs_meetings`.
+- **Dashboard:** `/plan/ohs-meetings` (+ `/add`, `/:id`, `/:id/sign-in`) — `web_dashboard/src/components/ohs-meetings/`; annual list warning; `ClauseLinksPanel` on detail.
+- **Permissions:** subject `ohs_meetings` (create, read, update, delete, approve).
+- **Agent helper:** `OHS_MEETING_GUIDE` in `web_backend/src/agent-helper/ohs-meetings.ts` and `web_dashboard/src/agent/ohs-meetings.ts`.
+- **Verification:** `docs/verification/WI-2076.md`.
+
 ## OH&S opportunities (WI-2060)
 
 - **Backend:** `web_backend/src/ohs-opportunity/` — API `/ohs-opportunities`; status via `PUT .../:id/status`; action parent `ohs_opportunity`; evidence type `ohs_opportunity` default clause `iso-45001:6.1.2.3`; reminder source `ohs_opportunity` anchor `target_date`.
@@ -286,6 +295,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2076: Annual all-employee OH&S meetings module (API, migration, dashboard, reminders, evidence, signatures, actions, PDF minutes, agent guide).
 - WI-2055: ISO 45001 hazard categories, existing controls by hierarchy, inherent/current/residual scoring, assessment site and participants, risk exposure and legal links, and `RISK_ASSESSMENT_GUIDE`.
 - WI-2041: Ontario starter pack data file, on-demand sector load, pending/review workflow, pack settings and pack-review UI, migration for pack/review columns.
 - WI-2034: Gap assessment register with templates, built-in ISO 45001 seed, conformity/maturity scales, clause-reference providers, dashboard under Check, and agent `GAP_ASSESSMENT_GUIDE`.

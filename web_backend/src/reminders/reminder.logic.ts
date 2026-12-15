@@ -15,6 +15,7 @@ export const REMINDER_SOURCE = {
   contractorCertificate: 'contractor_certificate',
   auditorCertificate: 'auditor_certificate',
   ohsOpportunity: 'ohs_opportunity',
+  ohsMeeting: 'ohs_meeting',
 } as const;
 
 export type ReminderDirection = 'before' | 'after';

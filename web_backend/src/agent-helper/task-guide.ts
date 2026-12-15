@@ -14,6 +14,7 @@ import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 import { RISK_ASSESSMENT_GUIDE } from './risk-assessment'
+import { OHS_MEETING_GUIDE } from './ohs-meetings'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -198,6 +199,13 @@ const procedures: Procedure[] = [
             /concerns?/.test(intent) ||
             /raise a concern/.test(intent) ||
             /anonymous report/.test(intent)
+    },
+    {
+        guide: OHS_MEETING_GUIDE,
+        matches: (intent) =>
+            /annual safety meeting/.test(intent) ||
+            /all-employee meeting/.test(intent) ||
+            /annual oh&s meeting/.test(intent)
     }
 ]
 

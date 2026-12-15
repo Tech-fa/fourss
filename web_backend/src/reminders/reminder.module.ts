@@ -35,6 +35,10 @@ import { AuditorCertificateReminderSource } from './sources/auditor-certificate.
 import { AuditorCompetenceRecord } from '../audit/entities/auditor-competence-record.entity';
 import { OhsOpportunity } from '../ohs-opportunity/entities/ohs-opportunity.entity';
 import { OhsOpportunityReminderSource } from './sources/ohs-opportunity.source';
+import { OhsMeeting } from '../ohs-meetings/entities/ohs-meeting.entity';
+import { OhsMeetingReminderSource } from '../ohs-meetings/sources/ohs-meeting.source';
+import { OhsMeeting } from '../ohs-meetings/entities/ohs-meeting.entity';
+import { OhsMeetingReminderSource } from '../ohs-meetings/sources/ohs-meeting.source';
 
 @Module({
   imports: [
@@ -56,6 +60,7 @@ import { OhsOpportunityReminderSource } from './sources/ohs-opportunity.source';
       Contractor,
       AuditorCompetenceRecord,
       OhsOpportunity,
+      OhsMeeting,
     ]),
     QueueModule,
     NotificationModule,
@@ -74,6 +79,7 @@ import { OhsOpportunityReminderSource } from './sources/ohs-opportunity.source';
     ContractorCertificateReminderSource,
     AuditorCertificateReminderSource,
     OhsOpportunityReminderSource,
+    OhsMeetingReminderSource,
     EscalationService,
     {
       provide: REMINDER_SOURCES,
@@ -89,6 +95,7 @@ import { OhsOpportunityReminderSource } from './sources/ohs-opportunity.source';
         contractorCertificates: ContractorCertificateReminderSource,
         auditorCertificates: AuditorCertificateReminderSource,
         ohsOpportunities: OhsOpportunityReminderSource,
+        ohsMeetings: OhsMeetingReminderSource,
       ) => [
         audits,
         nonConformities,
@@ -101,6 +108,7 @@ import { OhsOpportunityReminderSource } from './sources/ohs-opportunity.source';
         contractorCertificates,
         auditorCertificates,
         ohsOpportunities,
+        ohsMeetings,
       ],
       inject: [
         AuditInstanceReminderSource,
@@ -114,6 +122,7 @@ import { OhsOpportunityReminderSource } from './sources/ohs-opportunity.source';
         ContractorCertificateReminderSource,
         AuditorCertificateReminderSource,
         OhsOpportunityReminderSource,
+        OhsMeetingReminderSource,
       ],
     },
     ReminderService,

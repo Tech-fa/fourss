@@ -29,6 +29,7 @@ import { hoursWorkedRoutes } from "@/components/hours-worked/routes";
 import { contractorsRoutes } from "@/components/contractors/routes";
 import { gapRoutes } from "@/components/gap/routes";
 import { ohsOpportunitiesRoutes } from "@/components/ohs-opportunities/routes";
+import { ohsMeetingsRoutes } from "@/components/ohs-meetings/routes";
 
 export const isRouteChanging = ref(false);
 
@@ -73,6 +74,7 @@ const router = createRouter({
         ...riskRoutes,
         ...hazardsRoutes,
         ...ohsOpportunitiesRoutes,
+        ...ohsMeetingsRoutes,
         ...workerConcernsRoutes,
         ...consultationRoutes,
         ...legalRegisterRoutes,
