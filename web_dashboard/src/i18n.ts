@@ -11,7 +11,10 @@ export const LOCALE_OPTIONS: { value: AppLocale; label: string }[] = [
   { value: 'fr', label: 'Français' },
 ]
 
-const savedLocale = (localStorage.getItem('locale') as AppLocale) || 'en'
+const savedLocale =
+    (typeof localStorage !== 'undefined'
+        ? (localStorage.getItem('locale') as AppLocale)
+        : null) || 'en'
 
 const i18n = createI18n({
   locale: savedLocale,
@@ -20,6 +23,8 @@ const i18n = createI18n({
   messages: { en, ar, fr },
 })
 
-document.documentElement.dir = savedLocale === 'ar' ? 'rtl' : 'ltr'
+if (typeof document !== 'undefined') {
+    document.documentElement.dir = savedLocale === 'ar' ? 'rtl' : 'ltr'
+}
 
 export default i18n

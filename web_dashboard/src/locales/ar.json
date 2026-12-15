@@ -17,6 +17,7 @@
         "evidenceBinder": "ملف الأدلة",
         "nonConformities": "عدم المطابقة",
         "tasks": "المهام",
+        "inbox": "صندوق الوارد",
         "reminders": "التذكيرات",
         "riskManagement": "إدارة المخاطر",
         "hazards": "الأخطار",
@@ -3475,6 +3476,47 @@
             "back": "رجوع",
             "delete": "حذف",
             "deleteConfirm": "حذف ساحة التجربة؟"
+        }
+    },
+    "inbox": {
+        "title": "صندوق الوارد",
+        "subtitle": "كل ما ينتظرك، المتأخر أولاً",
+        "loadError": "تعذر تحميل صندوق الوارد",
+        "empty": "لا شيء بانتظارك.",
+        "noDueDate": "بدون موعد استحقاق",
+        "badge": {
+            "overdue": "{count} عناصر متأخرة"
+        },
+        "filters": {
+            "kindLabel": "تصفية حسب النوع",
+            "dueLabel": "تصفية حسب الاستحقاق",
+            "kind": {
+                "all": "الكل",
+                "actions": "إجراءات",
+                "approvals": "موافقات",
+                "acknowledgements": "إقرارات",
+                "reviews": "مراجعات",
+                "training": "تدريب",
+                "other": "أخرى"
+            },
+            "due": {
+                "all": "الكل",
+                "overdue": "متأخر",
+                "dueSoon": "قريب الاستحقاق"
+            }
+        },
+        "urgency": {
+            "overdue": "متأخر",
+            "dueSoon": "قريب الاستحقاق",
+            "scheduled": "في الموعد"
+        },
+        "sources": {
+            "action": "إجراء فوري",
+            "action_verification": "تحقق من الإجراء",
+            "action_change_request": "طلب تغيير الإجراء",
+            "corrective_action": "إجراء تصحيحي",
+            "document_approval": "اعتماد مستند",
+            "document_review": "مراجعة مستند"
         }
     },
     "tasks": {

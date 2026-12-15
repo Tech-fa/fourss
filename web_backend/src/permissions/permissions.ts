@@ -50,6 +50,14 @@ export const remindersPermission = {
   base_route: "admin/reminders",
 };
 
+export const inboxPermission = {
+  subject: "inbox",
+  label: "Inbox",
+  actions: ["read"],
+  service_tag: "inbox",
+  base_route: "inbox",
+};
+
 export const purgePermission = {
   subject: "purge",
   label: "Purge",
@@ -862,6 +870,7 @@ export const permissions: {
   userPermission,
   dataResidencyPermission,
   remindersPermission,
+  inboxPermission,
   purgePermission,
   importsPermission,
   DocumentTypePermission,

@@ -86,13 +86,17 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 
 After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
+## Inbox (WI-2016)
+
+- **Backend:** `web_backend/src/inbox/` — `InboxSourceRegistry.register({ type, labelKey, kind, itemsFor })`; `InboxService.list` / `summary`; `GET /inbox` and `GET /inbox/summary`. Built-in sources register in `inbox.module.ts` `onModuleInit`. Permission subject `inbox` (`inbox:read`); migration `1795000000010-inbox-permission.ts` grants read on every existing role.
+- **Later modules:** inject `InboxSourceRegistry` or call `InboxService.registerSource` from your module's `onModuleInit` and return up to 200 `InboxItem` rows per user (sorting and urgency are centralized).
+- **Dashboard:** `/inbox` — `web_dashboard/src/components/inbox/`; nav badge via `InboxBadge.vue` (`GET /inbox/summary`); `/tasks` redirects to `/inbox`; detail routes under `/tasks/immediate-actions/:id` and `/tasks/corrective-actions/:id` unchanged. `GET /users/myTasks` unchanged.
+
 ## Standards library seeds (WI-2004)
 
 - ISO full tree: `web_backend/src/standards/seed/iso-45001-2018.tree.json` loaded by migration `1795000000002-seed-iso-45001-cor-2020.ts`.
 - COR element skeleton: `web_backend/src/standards/seed/cor-2020.tree.json`; customer questions via `cor-question-import.ts` and dashboard `cor-import-dialog.vue` on `cor-2020` version page.
 - COR validation rolls up sub-element question points for elements 1, 8, and 14; grand total must be 554.
-
-After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
 ## Action engine (WI-2005)
 
@@ -325,6 +329,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2016: Unified inbox API (`InboxSource` registry, six built-in sources, `inbox:read` migration), dashboard `/inbox` with overdue nav badge, and `/tasks` redirect.
 - WI-2099: Canadian data residency report, SMTP/minimal email, AI cross-border acknowledgement, admin residency page, and deployment guide.
 - WI-2093: AI readiness scan drafts gap assessments with verified citations, human review UI, and agent procedure.
 - WI-2092: AI settings/call log admin UI, per-user feature status, clause suggestion review panel, agent helper gated on `agent_helper`, and dashboard AI i18n/errors.
