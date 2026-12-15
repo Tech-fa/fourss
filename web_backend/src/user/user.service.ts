@@ -27,6 +27,9 @@ import {
   type FetchUserLinkedRecordsOptions,
 } from "./user-linked-records";
 import { ActionParentRegistry } from "../common/actions/action-parent.registry";
+import { SitesService } from "../sites/sites.service";
+import { JobRolesService } from "../job-roles/job-roles.service";
+import { UpdateUserOrganizationDto } from "./user.dto";
 @Injectable()
 export class UsersService {
   constructor(
@@ -45,7 +48,93 @@ export class UsersService {
     private readonly cacheService: CacheService,
     private readonly dataSource: DataSource,
     private readonly actionParentRegistry: ActionParentRegistry,
+    private readonly sitesService: SitesService,
+    private readonly jobRolesService: JobRolesService,
   ) {}
+
+  formatJobRoles(user: User) {
+    return (user.userJobRoles ?? [])
+      .filter((link) => link.jobRole && !link.jobRole.deleted)
+      .map((link) => ({
+        id: link.jobRole.id,
+        name: link.jobRole.name,
+        category: link.jobRole.category,
+      }));
+  }
+
+  private async assertManagerChain(userId: string, managerId: string | null) {
+    if (!managerId) {
+      return;
+    }
+    if (managerId === userId) {
+      throw new BadRequestException(userHttpError("USER_030"));
+    }
+    const visited = new Set<string>([userId]);
+    let currentId: string | null = managerId;
+    for (let depth = 0; depth < 50 && currentId; depth++) {
+      if (visited.has(currentId)) {
+        throw new BadRequestException(userHttpError("USER_031"));
+      }
+      visited.add(currentId);
+      const manager = await this.userRepository.findOne({
+        where: { id: currentId, deleted: false },
+        select: ["id", "managerId"],
+      });
+      if (!manager) {
+        throw new NotFoundException(userHttpError("USER_001"));
+      }
+      currentId = manager.managerId ?? null;
+    }
+    if (currentId) {
+      throw new BadRequestException(userHttpError("USER_031"));
+    }
+  }
+
+  async updateOrganization(
+    userId: string,
+    dto: UpdateUserOrganizationDto,
+  ): Promise<User> {
+    const user = await this.userRepository.findOne({
+      where: { id: userId, deleted: false },
+      relations: [
+        "primarySite",
+        "manager",
+        "userJobRoles",
+        "userJobRoles.jobRole",
+      ],
+    });
+    if (!user) {
+      throw new NotFoundException(userHttpError("USER_001"));
+    }
+    if (dto.primarySiteId !== undefined) {
+      if (dto.primarySiteId) {
+        await this.sitesService.assertSiteLink(dto.primarySiteId, null);
+      }
+      user.primarySiteId = dto.primarySiteId ?? null;
+    }
+    if (dto.managerId !== undefined) {
+      await this.assertManagerChain(userId, dto.managerId ?? null);
+      user.managerId = dto.managerId ?? null;
+    }
+    if (dto.jobRoleIds !== undefined) {
+      await this.jobRolesService.syncUserJobRoles(userId, dto.jobRoleIds);
+    }
+    await this.userRepository.save(user);
+    await this.cacheService.evictData(`${CACHE_PREFIX}_user_${userId}`);
+    return this.userRepository.findOne({
+      where: { id: userId, deleted: false },
+      relations: [
+        "primarySite",
+        "manager",
+        "userJobRoles",
+        "userJobRoles.jobRole",
+        "createdBy",
+        "teamMemberships",
+        "teamMemberships.role",
+        "teamMemberships.team",
+      ],
+    }) as Promise<User>;
+  }
 
   async findLocalesByIds(ids: string[]): Promise<Record<string, string>> {
     if (!ids.length) return {};

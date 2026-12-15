@@ -173,6 +173,14 @@ export class RiskAssessmentDto {
   @IsOptional()
   @IsUUID('4', { each: true })
   hazardIds?: string[];
+
+  @IsUUID('4')
+  @IsOptional()
+  siteId?: string | null;
+
+  @IsUUID('4')
+  @IsOptional()
+  siteAreaId?: string | null;
 }
 
 export class RiskDto {

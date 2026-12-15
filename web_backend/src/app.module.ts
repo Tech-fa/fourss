@@ -40,6 +40,8 @@ import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
 import { ActionsModule } from "./common/actions/actions.module";
+import { SitesModule } from "./sites/sites.module";
+import { JobRolesModule } from "./job-roles/job-roles.module";
 
 @Module({
   imports: [
@@ -85,6 +87,8 @@ import { ActionsModule } from "./common/actions/actions.module";
     IntegrationModule,
     RiskModule,
     HazardModule,
+    SitesModule,
+    JobRolesModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),
