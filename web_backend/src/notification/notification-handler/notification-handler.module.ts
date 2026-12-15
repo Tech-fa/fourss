@@ -16,6 +16,8 @@ import { LegalModule } from "../../legal/legal.module";
 import { LegalService } from "../../legal/legal.service";
 import { GapModule } from "../../gap/gap.module";
 import { GapService } from "../../gap/gap.service";
+import { OhsOpportunityModule } from "../../ohs-opportunity/ohs-opportunity.module";
+import { OhsOpportunityService } from "../../ohs-opportunity/ohs-opportunity.service";
 import { ActionsModule } from "../../common/actions/actions.module";
 import { ActionChangeRequestService } from "../../common/actions/action-change-request.service";
 import { UsersService } from "../../user/user.service";
@@ -36,6 +38,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
     WorkerConcernsModule,
     LegalModule,
     GapModule,
+    OhsOpportunityModule,
     ActionsModule,
   ],
   providers: [
@@ -51,6 +54,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         workerConcernsService: WorkerConcernsService,
         legalService: LegalService,
         gapService: GapService,
+        ohsOpportunityService: OhsOpportunityService,
         actionChangeRequestService: ActionChangeRequestService,
       ) => ({
         documents: documentService,
@@ -61,6 +65,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         worker_concerns: workerConcernsService,
         legal: legalService,
         gap_assessments: gapService,
+        ohs_opportunity: ohsOpportunityService,
         actions: actionChangeRequestService,
       }),
       inject: [
@@ -72,6 +77,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         WorkerConcernsService,
         LegalService,
         GapService,
+        OhsOpportunityService,
         ActionChangeRequestService,
       ],
     },

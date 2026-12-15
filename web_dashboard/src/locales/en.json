@@ -36,7 +36,8 @@
         "legalRegister": "Legal Register",
         "consultation": "Consultation",
         "submitConcern": "Report a concern",
-        "workerConcerns": "Suggestions and concerns"
+        "workerConcerns": "Suggestions and concerns",
+        "ohsOpportunities": "OH&S opportunities"
     },
     "reminders": {
         "title": "Reminders",
@@ -4260,6 +4261,15 @@
             "CONCERN_010": "Failed to create worker concern",
             "CONCERN_011": "Settings not found",
             "CONCERN_012": "Invalid concern kind"
+        },
+        "ohs_opportunity": {
+            "OPP_001": "OH&S opportunity not found",
+            "OPP_002": "Title is required and benefit level must be low, medium, or high",
+            "OPP_003": "Owner must be a member of the owning team",
+            "OPP_004": "Source risk assessment is not accessible",
+            "OPP_005": "All actions must be verified before marking realized",
+            "OPP_006": "A reason is required when status is not pursued",
+            "OPP_007": "Team not found"
         }
     },
     "legal": {
@@ -6055,6 +6065,62 @@
             "under_review": "Under review",
             "responded": "Responded",
             "closed": "Closed"
+        }
+    },
+    "ohsOpportunities": {
+        "list": {
+            "breadcrumb": "OH&S opportunities",
+            "add_button": "Add opportunity",
+            "search_placeholder": "Search opportunities",
+            "team_filter": "Team",
+            "status_filter": "Status",
+            "benefit_filter": "Benefit level",
+            "all_statuses": "All statuses",
+            "all_benefits": "All benefit levels",
+            "entity_name": "opportunity",
+            "col_title": "Title",
+            "col_benefit_level": "Benefit level",
+            "col_owner": "Owner",
+            "col_status": "Status",
+            "col_target_date": "Target date"
+        },
+        "form": {
+            "title_new": "New OH&S opportunity",
+            "title_edit": "Edit OH&S opportunity",
+            "team": "Team",
+            "team_placeholder": "Select team",
+            "title": "Title",
+            "description": "Description",
+            "benefit": "Expected benefit",
+            "benefit_level": "Benefit level",
+            "owner": "Owner",
+            "owner_placeholder": "Select owner",
+            "risk_assessment": "Source risk assessment",
+            "risk_assessment_placeholder": "Optional risk assessment",
+            "target_date": "Target date",
+            "validation_required": "Fill in required fields",
+            "team_required": "Select a team"
+        },
+        "detail": {
+            "title": "Opportunity",
+            "status": "Status",
+            "change_status": "Change status",
+            "status_reason": "Reason",
+            "apply_status": "Apply status",
+            "status_updated": "Status updated",
+            "tab_actions": "Actions"
+        },
+        "statuses": {
+            "identified": "Identified",
+            "approved": "Approved",
+            "in_progress": "In progress",
+            "realized": "Realized",
+            "not_pursued": "Not pursued"
+        },
+        "benefit_levels": {
+            "low": "Low",
+            "medium": "Medium",
+            "high": "High"
         }
     }
 }

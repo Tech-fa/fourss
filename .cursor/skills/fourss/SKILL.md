@@ -139,6 +139,13 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Permissions:** subject `consultation_records` (`consultation` service tag).
 
 
+## OH&S opportunities (WI-2060)
+
+- **Backend:** `web_backend/src/ohs-opportunity/` — API `/ohs-opportunities`; status via `PUT .../:id/status`; action parent `ohs_opportunity`; evidence type `ohs_opportunity` default clause `iso-45001:6.1.2.3`; reminder source `ohs_opportunity` anchor `target_date`.
+- **Dashboard:** `/plan/ohs-opportunities` — `web_dashboard/src/components/ohs-opportunities/` (list, form, detail with Actions + `ClauseLinksPanel`).
+- **Permissions:** subject `ohs_opportunities` under `risk_management`; `service_tag` `ohs_opportunity`.
+- **Migration:** `web_backend/src/migrations/1795300000000-ohs-opportunities.ts` table `ohs_opportunities`.
+
 ## Risk and hazards (WI-2001)
 
 - **Backend:** `web_backend/src/risk/`, `web_backend/src/hazard/`. API base paths `/risks` and `/hazards`.
@@ -299,6 +306,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.
 - WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.
 - WI-2019: Document version reason, change summary, revision kind, and compare-page redline for legacy HTML versions.
+- WI-2060: OH&S opportunities register (API, evidence 6.1.2.3, actions, reminders, dashboard under Plan).
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.
 - FS-3: Registered `ImmediateActionCommonService` in `RiskModule`; skill documents post-ticket backend/dashboard verification.

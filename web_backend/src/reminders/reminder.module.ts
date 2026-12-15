@@ -33,6 +33,8 @@ import { Contractor } from '../contractors/entities/contractor.entity';
 import { ContractorCertificateReminderSource } from './sources/contractor-certificate.source';
 import { AuditorCertificateReminderSource } from './sources/auditor-certificate.source';
 import { AuditorCompetenceRecord } from '../audit/entities/auditor-competence-record.entity';
+import { OhsOpportunity } from '../ohs-opportunity/entities/ohs-opportunity.entity';
+import { OhsOpportunityReminderSource } from './sources/ohs-opportunity.source';
 
 @Module({
   imports: [
@@ -53,6 +55,7 @@ import { AuditorCompetenceRecord } from '../audit/entities/auditor-competence-re
       InterestedParty,
       Contractor,
       AuditorCompetenceRecord,
+      OhsOpportunity,
     ]),
     QueueModule,
     NotificationModule,
@@ -70,6 +73,7 @@ import { AuditorCompetenceRecord } from '../audit/entities/auditor-competence-re
     InterestedPartyReminderSource,
     ContractorCertificateReminderSource,
     AuditorCertificateReminderSource,
+    OhsOpportunityReminderSource,
     EscalationService,
     {
       provide: REMINDER_SOURCES,
@@ -84,6 +88,7 @@ import { AuditorCompetenceRecord } from '../audit/entities/auditor-competence-re
         interestedParties: InterestedPartyReminderSource,
         contractorCertificates: ContractorCertificateReminderSource,
         auditorCertificates: AuditorCertificateReminderSource,
+        ohsOpportunities: OhsOpportunityReminderSource,
       ) => [
         audits,
         nonConformities,
@@ -95,6 +100,7 @@ import { AuditorCompetenceRecord } from '../audit/entities/auditor-competence-re
         interestedParties,
         contractorCertificates,
         auditorCertificates,
+        ohsOpportunities,
       ],
       inject: [
         AuditInstanceReminderSource,
@@ -107,6 +113,7 @@ import { AuditorCompetenceRecord } from '../audit/entities/auditor-competence-re
         InterestedPartyReminderSource,
         ContractorCertificateReminderSource,
         AuditorCertificateReminderSource,
+        OhsOpportunityReminderSource,
       ],
     },
     ReminderService,
