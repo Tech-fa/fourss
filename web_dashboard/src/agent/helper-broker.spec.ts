@@ -17,6 +17,7 @@ import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
 import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { PSYCHOSOCIAL_SURVEY_GUIDE } from './psychosocial-survey'
 import { CONSULTATION_GUIDE } from './consultation'
 import {
     AGENT_SERVER_NAME,
@@ -113,6 +114,17 @@ describe('agent helper confirmation', () => {
         expect(serverNonConformity).toContain(NON_CONFORMITY_GUIDE)
         const serverIntegrations = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/integrations.ts'), 'utf8')
         expect(serverIntegrations).toContain(INTEGRATIONS_GUIDE)
+        const serverPsych = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/psychosocial-survey.ts'),
+            'utf8',
+        )
+        const dashboardPsych = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'psychosocial-survey.ts'),
+            'utf8',
+        )
+        expect(serverPsych).toContain(PSYCHOSOCIAL_SURVEY_GUIDE)
+        expect(dashboardPsych).toContain(PSYCHOSOCIAL_SURVEY_GUIDE)
+        expect(serverPsych).toBe(dashboardPsych)
         const serverConsultation = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/consultation.ts'),
             'utf8'

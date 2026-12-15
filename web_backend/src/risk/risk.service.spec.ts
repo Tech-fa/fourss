@@ -123,6 +123,7 @@ function buildService(overrides: Partial<Record<string, unknown>> = {}) {
     { register: jest.fn(), get: jest.fn() } as any,
     legalService as any,
     contextService as any,
+    { listAssessmentInputSignals: jest.fn(async () => []) } as any,
   );
   return {
     service,

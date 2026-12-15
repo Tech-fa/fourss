@@ -21,6 +21,7 @@ import { ImmediateActionComment } from '../common/immediate-action-comment.entit
 import { CommonModule } from '../common/common.module';
 import { HazardModule } from '../hazard/hazard.module';
 import { PermissionModule } from '../permissions/permission.module';
+import { PsychosocialSurveyModule } from '../psychosocial-survey/psychosocial-survey.module';
 import { SitesModule } from '../sites/sites.module';
 import { OrganizationModule } from '../organization/organization.module';
 import { RiskControl } from './entities/risk-control.entity';
@@ -61,6 +62,7 @@ import { RiskAssessmentConsultationRegistration } from './consultation-risk-asse
     CommonModule,
     HazardModule,
     PermissionModule,
+    PsychosocialSurveyModule,
     SitesModule,
     OrganizationModule,
     LegalModule,

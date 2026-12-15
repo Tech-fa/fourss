@@ -102,6 +102,7 @@ function repos() {
       assertIssueReadable: jest.fn(),
       assertPartyReadable: jest.fn(),
     },
+    { listAssessmentInputSignals: jest.fn(async () => []) },
   );
   return {
     service,

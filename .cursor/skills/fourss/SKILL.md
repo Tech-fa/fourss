@@ -223,6 +223,14 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
+## Psychosocial surveys (WI-2100)
+
+- **Backend:** `web_backend/src/psychosocial-survey/` — anonymous pulse surveys, dimension indices (min group size 5), signals on hazards and risk assessments. API paths `/psychosocial-surveys`, `/me/surveys`, `/surveys/:id/questions|responses`; link signals on `risks/assessments/:id/survey-signals`. Daily close cron 01:00 America/Toronto.
+- **Dashboard:** `web_dashboard/src/components/psychosocial-surveys/` — routes under `/plan/psychosocial-surveys`, worker respond `/surveys/:id/respond`, **My surveys** at `/surveys`. Panels: survey signals on hazard view, survey inputs on risk assessment view.
+- **Migrations:** `1795000001000-psychosocial-surveys.ts`, `1795000001001-psychosocial-starter-template.ts` (psy tables only; `sites` and `users.primary_site_id` come from WI-2002 migrations).
+- **Permissions:** submodule `psychosocial_surveys` under `risk_management`.
+- **Agent helper:** `PSYCHOSOCIAL_SURVEY_GUIDE` in `psychosocial-survey.ts` (backend and dashboard copies must match).
+
 ## Worker concerns (WI-2054)
 
 - **Backend:** `web_backend/src/worker-concerns/` — `POST/GET /worker-concerns` (handlers), self-service `POST /worker-concerns`, `GET /worker-concerns/my`, `POST /worker-concerns/track`; settings `GET/PUT /worker-concerns/settings`. Anonymous create suppresses history actor (`RequestContextService.setHistoryActorSuppressed`); tracking code SHA-256 only in DB.
@@ -342,6 +350,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.
 - WI-2019: Document version reason, change summary, revision kind, and compare-page redline for legacy HTML versions.
 - WI-2060: OH&S opportunities register (API, evidence 6.1.2.3, actions, reminders, dashboard under Plan).
+- WI-2100: Psychosocial survey module, starter pulse template, dashboard routes and hazard/assessment signal panels, FR-FUT-03 inputs.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.
 - FS-3: Registered `ImmediateActionCommonService` in `RiskModule`; skill documents post-ticket backend/dashboard verification.

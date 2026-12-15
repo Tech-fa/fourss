@@ -16,7 +16,11 @@ describe('RiskController handlers', () => {
       get: () => jest.fn().mockResolvedValue({ id: 'ok' }),
     },
   );
-  const controller = new RiskController(service as any);
+  const controller = new RiskController(service as any, {
+    listAssessmentSurveySignals: jest.fn(),
+    linkSignalToAssessment: jest.fn(),
+    unlinkSignalFromAssessment: jest.fn(),
+  } as any);
   const req = {
     user: { id: 'u1', teamIds: [1] },
     params: { id: 'ra-1', riskId: 'risk-1', actionId: 'act-1' },

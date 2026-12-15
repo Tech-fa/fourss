@@ -214,6 +214,7 @@
                         </div>
                     </section>
 
+                    <SurveyInputsPanel v-if="assessment?.id" :assessment-id="assessment.id" />
                     <ClauseLinksPanel
                         v-if="assessment?.id"
                         record-type="risk_assessment"
@@ -320,6 +321,7 @@ import Can from '../Can.vue'
 import Spinner from '../Spinner.vue'
 import Tabs from '../Tabs.vue'
 import ProcessLinksPanel from '../processes/process-links-panel.vue'
+import SurveyInputsPanel from '@/components/psychosocial-surveys/survey-inputs-panel.vue'
 import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
 import LegalRequirementsPanel from '../legal-register/LegalRequirementsPanel.vue'
 import ProcessLinkModal, { type ProcessLinkOption } from '../processes/process-link-modal.vue'

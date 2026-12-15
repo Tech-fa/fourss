@@ -1,6 +1,7 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { PSYCHOSOCIAL_SURVEY_GUIDE } from './psychosocial-survey'
 import { CONSULTATION_GUIDE } from './consultation'
 import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
@@ -71,6 +72,13 @@ const procedures: Procedure[] = [
             /five whys?/.test(intent) ||
             /\b5 whys?/.test(intent) ||
             /\bcapa\b/.test(intent)
+    },
+    {
+        guide: PSYCHOSOCIAL_SURVEY_GUIDE,
+        matches: (intent) =>
+            /psychosocial/.test(intent) ||
+            /well[- ]being/.test(intent) ||
+            /run a psychosocial survey/.test(intent)
     },
     {
         guide: ACTIONS_GUIDE,

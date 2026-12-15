@@ -289,6 +289,7 @@ function buildHappyService() {
     { register: jest.fn(), get: jest.fn() },
     legalService,
     contextService,
+    { listAssessmentInputSignals: jest.fn(async () => []) },
   );
 
   return {

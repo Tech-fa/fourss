@@ -51,6 +51,11 @@
                     </div>
                 </div>
 
+                <SurveySignalsPanel
+                    v-if="hazard.hazardType?.id"
+                    :hazard-type-id="hazard.hazardType.id"
+                    :team-id="hazard.teamId"
+                />
                 <LegalRequirementsPanel
                     v-if="hazard.id"
                     record-type="hazard"
@@ -87,6 +92,7 @@ import { formatApiErrorMessage } from '@/util/util'
 import type { OrganizationUnit } from '@/util/interfaces'
 import LegalRequirementsPanel from '../legal-register/LegalRequirementsPanel.vue'
 import { getHazard, HAZARDS_ERROR_I18N_PREFIX, type Hazard } from './endpoints'
+import SurveySignalsPanel from '@/components/psychosocial-surveys/survey-signals-panel.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()

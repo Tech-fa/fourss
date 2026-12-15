@@ -22,6 +22,7 @@ import { tasksRoutes } from "@/components/tasks/routes";
 import { riskRoutes } from "@/components/risks/routes";
 import { consultationRoutes } from "@/components/consultation/routes";
 import { hazardsRoutes } from "@/components/hazards/routes";
+import { psychosocialSurveyRoutes } from "@/components/psychosocial-surveys/routes";
 import { legalRegisterRoutes } from "@/components/legal-register/routes";
 import { sitesRoutes } from "@/components/sites/routes";
 import { jobRolesRoutes } from "@/components/job-roles/routes";
@@ -77,6 +78,7 @@ const router = createRouter({
         ...tasksRoutes,
         ...riskRoutes,
         ...hazardsRoutes,
+        ...psychosocialSurveyRoutes,
         ...ohsOpportunitiesRoutes,
         ...ohsMeetingsRoutes,
         ...workerConcernsRoutes,

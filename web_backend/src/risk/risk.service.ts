@@ -105,6 +105,7 @@ import {
   LEGAL_LINK_RISK_ASSESSMENT,
   LegalLinkRegistry,
 } from '../legal/legal-link.registry';
+import { PsychosocialSurveyService } from '../psychosocial-survey/psychosocial-survey.service';
 
 @Injectable()
 export class RiskService implements NotificationInfo, OnModuleInit {
@@ -160,6 +161,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
     private readonly legalLinkRegistry: LegalLinkRegistry,
     private readonly legalService: LegalService,
     private readonly contextService: ContextService,
+    private readonly psychosocialSurveys: PsychosocialSurveyService,
   ) {
     this.riskActionConfig = {
       parentType: 'risk',
@@ -2283,5 +2285,20 @@ export class RiskService implements NotificationInfo, OnModuleInit {
       this.logger.error(`Error in getNotificationInfo: ${(error as Error).message}`);
       return none();
     }
+  }
+
+  async listAssessmentSurveyInputs(assessmentId: string) {
+    const assessment = await this.riskAssessmentRepository.findOne({
+      where: { id: assessmentId, deleted: false },
+      relations: [
+        'hazardLinks',
+        'hazardLinks.hazard',
+        'hazardLinks.hazard.hazardType',
+      ],
+    });
+    if (!assessment) {
+      throw new NotFoundException(riskHttpError('RISK_001'));
+    }
+    return this.psychosocialSurveys.listAssessmentInputSignals(assessment);
   }
 }

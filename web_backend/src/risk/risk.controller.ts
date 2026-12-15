@@ -51,13 +51,17 @@ import {
   CreateImmediateActionCommentDto,
   UpdateImmediateActionStatusDto,
 } from '../common/immediate-action.dto';
+import { PsychosocialSurveyService } from '../psychosocial-survey/psychosocial-survey.service';
 
 @ApiTags('Risks')
 @ApiBearerAuth()
 @Controller('risks')
 export class RiskController {
   private readonly logger = new Logger(RiskController.name);
-  constructor(private readonly riskService: RiskService) {}
+  constructor(
+    private readonly riskService: RiskService,
+    private readonly psychosocialSurveys: PsychosocialSurveyService,
+  ) {}
 
   @Get('settings')
   @hasPermission({ subject: riskSettingPermission.subject, actions: ['read'] })
@@ -858,6 +862,76 @@ export class RiskController {
         .then(() => ({ success: true })),
       res,
       'Action item comment deleted successfully',
+    );
+  }
+
+  @Get('assessments/:id/survey-signals')
+  @hasPermission({
+    subject: riskAssessmentPermission.subject,
+    actions: ['read'],
+  })
+  async listLinkedSurveySignals(@Param('id') id: string, @Res() res, @Req() req) {
+    return formatResponse(
+      this.logger,
+      this.psychosocialSurveys.listAssessmentSurveySignals(id),
+      res,
+      'Linked survey signals',
+    );
+  }
+
+  @Get('assessments/:id/survey-inputs')
+  @hasPermission({
+    subject: riskAssessmentPermission.subject,
+    actions: ['read'],
+  })
+  async listSurveyInputSignals(@Param('id') id: string, @Res() res) {
+    return formatResponse(
+      this.logger,
+      this.riskService.listAssessmentSurveyInputs(id),
+      res,
+      'Survey input signals',
+    );
+  }
+
+  @Post('assessments/:id/survey-signals/:signalId')
+  @hasPermission({
+    subject: riskAssessmentPermission.subject,
+    actions: ['update'],
+  })
+  async linkSurveySignal(
+    @Param('id') id: string,
+    @Param('signalId') signalId: string,
+    @Req() req,
+    @Res() res,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.psychosocialSurveys.linkSignalToAssessment(id, signalId, req.user),
+      res,
+      'Survey signal linked',
+    );
+  }
+
+  @Delete('assessments/:id/survey-signals/:signalId')
+  @hasPermission({
+    subject: riskAssessmentPermission.subject,
+    actions: ['update'],
+  })
+  async unlinkSurveySignal(
+    @Param('id') id: string,
+    @Param('signalId') signalId: string,
+    @Req() req,
+    @Res() res,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.psychosocialSurveys.unlinkSignalFromAssessment(
+        id,
+        signalId,
+        req.user,
+      ),
+      res,
+      'Survey signal unlinked',
     );
   }
 
