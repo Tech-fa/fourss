@@ -190,4 +190,187 @@ describe('InspectionTemplateService harness', () => {
     const rows = await service.listEquipmentTypes();
     expect(rows).toHaveLength(1);
   });
+
+  it('list applies search, kind and status filters and maps versions', async () => {
+    const qb = {
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      getMany: jest.fn(async () => [
+        {
+          id: 't1',
+          name: 'Test',
+          description: null,
+          kind: 'general',
+          isStarter: false,
+          seedKey: null,
+          updatedAt: 1,
+        },
+      ]),
+    };
+    const templateRepository = { createQueryBuilder: jest.fn(() => qb) };
+    const versionRepository = {
+      find: jest.fn(async () => [
+        {
+          templateId: 't1',
+          versionNumber: 1,
+          status: InspectionTemplateVersionStatus.PUBLISHED,
+        },
+      ]),
+    };
+    const service = buildService({ templateRepository, versionRepository });
+    const rows = await service.list({} as never, {
+      search: 'Te',
+      kind: 'general' as never,
+      status: InspectionTemplateVersionStatus.PUBLISHED,
+    });
+    expect(rows[0].publishedVersionNumber).toBe(1);
+    expect(qb.andWhere).toHaveBeenCalled();
+  });
+
+  it('create persists template and draft version', async () => {
+    const manager = {
+      save: jest.fn(async (row: unknown) => row),
+      create: jest.fn((_cls, row: unknown) => row),
+    };
+    const dataSource = {
+      transaction: jest.fn(async (fn: (m: typeof manager) => Promise<void>) => fn(manager)),
+    } as unknown as DataSource;
+    const templateRepository = {
+      findOne: jest.fn(async () => ({
+        id: 'new',
+        deleted: false,
+        name: 'N',
+        kind: 'general',
+        isStarter: false,
+        seedKey: null,
+        createdById: 'u1',
+        createdAt: 1,
+        updatedAt: 1,
+        description: null,
+      })),
+    };
+    const versionRepository = {
+      find: jest.fn(async () => []),
+      findOne: jest.fn(async () => null),
+    };
+    const sectionRepository = { find: jest.fn(async () => []) };
+    const templateSiteRepository = { find: jest.fn(async () => []) };
+    const templateEquipmentRepository = { find: jest.fn(async () => []) };
+    const templateClauseRepository = { find: jest.fn(async () => []) };
+    const service = buildService({
+      dataSource,
+      templateRepository,
+      versionRepository,
+      sectionRepository,
+      templateSiteRepository,
+      templateEquipmentRepository,
+      templateClauseRepository,
+    });
+    const detail = await service.create(
+      { name: 'N', kind: 'general' } as never,
+      { id: 'u1' } as never,
+    );
+    expect(detail.id).toBe('new');
+    expect(manager.save).toHaveBeenCalled();
+  });
+
+  it('updateLinks replaces site, equipment and clause rows', async () => {
+    const manager = {
+      delete: jest.fn(),
+      save: jest.fn(async (row: unknown) => row),
+      create: jest.fn((_cls, row: unknown) => row),
+      update: jest.fn(),
+    };
+    const dataSource = {
+      transaction: jest.fn(async (fn: (m: typeof manager) => Promise<void>) => fn(manager)),
+    } as unknown as DataSource;
+    const templateRepository = {
+      findOne: jest.fn(async () => ({ id: 'tpl-1', deleted: false })),
+    };
+    const sitesService = {
+      assertSiteLink: jest.fn(async () => undefined),
+    };
+    const versionRepository = { find: jest.fn(async () => []) };
+    const sectionRepository = { find: jest.fn(async () => []) };
+    const templateSiteRepository = { find: jest.fn(async () => []) };
+    const templateEquipmentRepository = { find: jest.fn(async () => []) };
+    const templateClauseRepository = { find: jest.fn(async () => []) };
+    const equipmentTypeRepository = {
+      count: jest.fn(async () => 1),
+    };
+    const clauseRepository = {
+      count: jest.fn(async () => 1),
+    };
+    const service = buildService({
+      dataSource,
+      templateRepository,
+      sitesService,
+      versionRepository,
+      sectionRepository,
+      templateSiteRepository,
+      templateEquipmentRepository,
+      templateClauseRepository,
+      equipmentTypeRepository,
+      clauseRepository,
+    });
+    jest.spyOn(service, 'getDetail').mockResolvedValue({ id: 'tpl-1' } as never);
+    await service.updateLinks('tpl-1', {
+      sites: [{ siteId: 's1', siteAreaId: null }],
+      equipmentTypeIds: ['e1'],
+      clauseIds: ['c1'],
+    });
+    expect(manager.delete).toHaveBeenCalled();
+    expect(manager.save).toHaveBeenCalled();
+  });
+
+  it('getEquipmentType returns mapped row', async () => {
+    const row = {
+      id: 'e1',
+      name: 'Ladder',
+      description: null,
+      seedKey: 'ladder',
+      createdAt: 1,
+      updatedAt: 1,
+      deleted: false,
+    };
+    const equipmentTypeRepository = {
+      findOne: jest.fn(async () => row),
+    };
+    const service = buildService({ equipmentTypeRepository });
+    const out = await service.getEquipmentType('e1');
+    expect(out.name).toBe('Ladder');
+  });
+
+  it('retirePublished retires the current published version', async () => {
+    const published = {
+      id: 'v1',
+      templateId: 'tpl-1',
+      status: InspectionTemplateVersionStatus.PUBLISHED,
+      updatedAt: 0,
+    };
+    const templateRepository = {
+      findOne: jest.fn(async () => ({ id: 'tpl-1', deleted: false })),
+      update: jest.fn(),
+    };
+    const versionRepository = {
+      findOne: jest.fn(async () => published),
+      find: jest.fn(async () => [published]),
+      save: jest.fn(async (row: typeof published) => row),
+    };
+    const sectionRepository = { find: jest.fn(async () => []) };
+    const templateSiteRepository = { find: jest.fn(async () => []) };
+    const templateEquipmentRepository = { find: jest.fn(async () => []) };
+    const templateClauseRepository = { find: jest.fn(async () => []) };
+    const service = buildService({
+      templateRepository,
+      versionRepository,
+      sectionRepository,
+      templateSiteRepository,
+      templateEquipmentRepository,
+      templateClauseRepository,
+    });
+    await service.retirePublished('tpl-1');
+    expect(published.status).toBe(InspectionTemplateVersionStatus.RETIRED);
+  });
 });
