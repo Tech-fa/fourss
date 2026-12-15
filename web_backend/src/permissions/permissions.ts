@@ -251,6 +251,16 @@ export const riskPermission = {
   entityName: "Risk",
 };
 
+export const ohsOpportunitiesPermission = {
+  subject: "ohs_opportunities",
+  label: "OH&S Opportunity",
+  actions: actions,
+  service_tag: "ohs_opportunity",
+  base_route: "plan/ohs-opportunities",
+  entity_route: "plan/ohs-opportunities/@@id@@",
+  entityName: "OhsOpportunity",
+};
+
 export const riskTypesPermission = {
   subject: "risk_types",
   label: "Risk Type",
@@ -275,6 +285,7 @@ export const riskManagementPermission = {
     riskFactorPermission,
     riskRangePermission,
     riskTypesPermission,
+    ohsOpportunitiesPermission,
   ],
   module_included: true,
 };
@@ -868,6 +879,7 @@ export const permissionTree: {
   issuesPermission,
   interestedPartiesPermission,
   nonConformityPermission,
+  ohsOpportunitiesPermission,
 };
 
 export const processOwnerModules: PermissionTree[] = [

@@ -56,6 +56,7 @@ import { CrosswalkModule } from "./crosswalk/crosswalk.module";
 import { GapModule } from "./gap/gap.module";
 import { ConsultationModule } from "./consultation/consultation.module";
 import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
+import { OhsOpportunityModule } from "./ohs-opportunity/ohs-opportunity.module";
 
 @Module({
   imports: [
@@ -117,6 +118,7 @@ import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
     CrosswalkModule,
     GapModule,
     EvidenceBinderModule,
+    OhsOpportunityModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

@@ -139,6 +139,13 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Permissions:** subject `consultation_records` (`consultation` service tag).
 
 
+## OH&S opportunities (WI-2060)
+
+- **Backend:** `web_backend/src/ohs-opportunity/` — API `/ohs-opportunities`; status via `PUT .../:id/status`; action parent `ohs_opportunity`; evidence type `ohs_opportunity` default clause `iso-45001:6.1.2.3`; reminder source `ohs_opportunity` anchor `target_date`.
+- **Dashboard:** `/plan/ohs-opportunities` — `web_dashboard/src/components/ohs-opportunities/` (list, form, detail with Actions + `ClauseLinksPanel`).
+- **Permissions:** subject `ohs_opportunities` under `risk_management`; `service_tag` `ohs_opportunity`.
+- **Migration:** `web_backend/src/migrations/1795300000000-ohs-opportunities.ts` table `ohs_opportunities`.
+
 ## Risk and hazards (WI-2001)
 
 - **Backend:** `web_backend/src/risk/`, `web_backend/src/hazard/`. API base paths `/risks` and `/hazards`.

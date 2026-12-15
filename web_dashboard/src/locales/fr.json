@@ -36,7 +36,8 @@
         "legalRegister": "Registre légal",
         "consultation": "Consultation",
         "submitConcern": "Signaler une préoccupation",
-        "workerConcerns": "Suggestions et préoccupations"
+        "workerConcerns": "Suggestions et préoccupations",
+        "ohsOpportunities": "Opportunités SST"
     },
     "reminders": {
         "title": "Rappels",
@@ -4252,6 +4253,15 @@
             "CONCERN_010": "Failed to create worker concern",
             "CONCERN_011": "Settings not found",
             "CONCERN_012": "Invalid concern kind"
+        },
+        "ohs_opportunity": {
+            "OPP_001": "Opportunité SST introuvable",
+            "OPP_002": "Le titre est obligatoire et le niveau de bénéfice doit être faible, moyen ou élevé",
+            "OPP_003": "Le responsable doit être membre de l’équipe",
+            "OPP_004": "L’évaluation des risques source n’est pas accessible",
+            "OPP_005": "Toutes les actions doivent être vérifiées avant de marquer réalisée",
+            "OPP_006": "Un motif est requis pour non poursuivie",
+            "OPP_007": "Équipe introuvable"
         }
     },
     "externalProvider": {
@@ -6055,6 +6065,62 @@
             "under_review": "Under review",
             "responded": "Responded",
             "closed": "Closed"
+        }
+    },
+    "ohsOpportunities": {
+        "list": {
+            "breadcrumb": "Opportunités SST",
+            "add_button": "Ajouter une opportunité",
+            "search_placeholder": "Rechercher des opportunités",
+            "team_filter": "Équipe",
+            "status_filter": "Statut",
+            "benefit_filter": "Niveau de bénéfice",
+            "all_statuses": "Tous les statuts",
+            "all_benefits": "Tous les niveaux",
+            "entity_name": "opportunité",
+            "col_title": "Titre",
+            "col_benefit_level": "Niveau de bénéfice",
+            "col_owner": "Responsable",
+            "col_status": "Statut",
+            "col_target_date": "Date cible"
+        },
+        "form": {
+            "title_new": "Nouvelle opportunité SST",
+            "title_edit": "Modifier l’opportunité SST",
+            "team": "Équipe",
+            "team_placeholder": "Choisir une équipe",
+            "title": "Titre",
+            "description": "Description",
+            "benefit": "Bénéfice attendu",
+            "benefit_level": "Niveau de bénéfice",
+            "owner": "Responsable",
+            "owner_placeholder": "Choisir le responsable",
+            "risk_assessment": "Évaluation des risques source",
+            "risk_assessment_placeholder": "Évaluation optionnelle",
+            "target_date": "Date cible",
+            "validation_required": "Remplissez les champs obligatoires",
+            "team_required": "Choisissez une équipe"
+        },
+        "detail": {
+            "title": "Opportunité",
+            "status": "Statut",
+            "change_status": "Changer le statut",
+            "status_reason": "Motif",
+            "apply_status": "Appliquer le statut",
+            "status_updated": "Statut mis à jour",
+            "tab_actions": "Actions"
+        },
+        "statuses": {
+            "identified": "Identifiée",
+            "approved": "Approuvée",
+            "in_progress": "En cours",
+            "realized": "Réalisée",
+            "not_pursued": "Non poursuivie"
+        },
+        "benefit_levels": {
+            "low": "Faible",
+            "medium": "Moyen",
+            "high": "Élevé"
         }
     }
 }

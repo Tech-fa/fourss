@@ -14,3 +14,4 @@ export const EVIDENCE_RECORD_CONTRACTOR = 'contractor';
 export const EVIDENCE_RECORD_AUDIT_REPORT = 'audit_report';
 export const EVIDENCE_RECORD_GAP_ASSESSMENT = 'gap_assessment';
 export const EVIDENCE_RECORD_CONSULTATION = 'consultation_record';
+export const EVIDENCE_RECORD_OHS_OPPORTUNITY = 'ohs_opportunity';

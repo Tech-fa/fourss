@@ -36,7 +36,8 @@
         "legalRegister": "السجل القانوني",
         "consultation": "التشاور",
         "submitConcern": "الإبلاغ عن مخاوف",
-        "workerConcerns": "اقتراحات ومخاوف"
+        "workerConcerns": "اقتراحات ومخاوف",
+        "ohsOpportunities": "فرص السلامة والصحة المهنية"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -4260,6 +4261,15 @@
             "CONCERN_010": "Failed to create worker concern",
             "CONCERN_011": "Settings not found",
             "CONCERN_012": "Invalid concern kind"
+        },
+        "ohs_opportunity": {
+            "OPP_001": "فرصة السلامة غير موجودة",
+            "OPP_002": "العنوان مطلوب ومستوى المنفعة يجب أن يكون منخفضاً أو متوسطاً أو مرتفعاً",
+            "OPP_003": "يجب أن يكون المسؤول عضواً في الفريق",
+            "OPP_004": "تقييم المخاطر المصدر غير متاح",
+            "OPP_005": "يجب التحقق من جميع الإجراءات قبل التحديد كمحققة",
+            "OPP_006": "السبب مطلوب عند عدم المتابعة",
+            "OPP_007": "الفريق غير موجود"
         }
     },
     "legal": {
@@ -6055,6 +6065,62 @@
             "under_review": "Under review",
             "responded": "Responded",
             "closed": "Closed"
+        }
+    },
+    "ohsOpportunities": {
+        "list": {
+            "breadcrumb": "فرص السلامة والصحة المهنية",
+            "add_button": "إضافة فرصة",
+            "search_placeholder": "بحث في الفرص",
+            "team_filter": "الفريق",
+            "status_filter": "الحالة",
+            "benefit_filter": "مستوى المنفعة",
+            "all_statuses": "كل الحالات",
+            "all_benefits": "كل المستويات",
+            "entity_name": "فرصة",
+            "col_title": "العنوان",
+            "col_benefit_level": "مستوى المنفعة",
+            "col_owner": "المسؤول",
+            "col_status": "الحالة",
+            "col_target_date": "التاريخ المستهدف"
+        },
+        "form": {
+            "title_new": "فرصة سلامة جديدة",
+            "title_edit": "تعديل فرصة السلامة",
+            "team": "الفريق",
+            "team_placeholder": "اختر الفريق",
+            "title": "العنوان",
+            "description": "الوصف",
+            "benefit": "المنفعة المتوقعة",
+            "benefit_level": "مستوى المنفعة",
+            "owner": "المسؤول",
+            "owner_placeholder": "اختر المسؤول",
+            "risk_assessment": "تقييم المخاطر المصدر",
+            "risk_assessment_placeholder": "تقييم اختياري",
+            "target_date": "التاريخ المستهدف",
+            "validation_required": "أكمل الحقول المطلوبة",
+            "team_required": "اختر فريقاً"
+        },
+        "detail": {
+            "title": "فرصة",
+            "status": "الحالة",
+            "change_status": "تغيير الحالة",
+            "status_reason": "السبب",
+            "apply_status": "تطبيق الحالة",
+            "status_updated": "تم تحديث الحالة",
+            "tab_actions": "الإجراءات"
+        },
+        "statuses": {
+            "identified": "محددة",
+            "approved": "معتمدة",
+            "in_progress": "قيد التنفيذ",
+            "realized": "محققة",
+            "not_pursued": "غير متبوعة"
+        },
+        "benefit_levels": {
+            "low": "منخفض",
+            "medium": "متوسط",
+            "high": "مرتفع"
         }
     }
 }
