@@ -118,6 +118,14 @@ export const standardsPermission = {
   module_included: true,
 };
 
+export const standardLibraryPermission = {
+  subject: "standard_library",
+  label: "Standards Library",
+  actions: actions,
+  service_tag: "standards",
+  base_route: "plan/standards/library",
+};
+
 export const playgroundsPermission = {
   subject: "playgrounds",
   label: "Playground",
@@ -517,6 +525,7 @@ export const permissions: {
   documentAcknowledgementPermission,
   changeRequestPermission,
   standardsPermission,
+  standardLibraryPermission,
   playgroundsPermission,
   integrationsPermission,
   auditProgramPermission,
@@ -556,6 +565,7 @@ export const permissionTree: {
   DocumentPermission,
   teamsPermission,
   standardsPermission,
+  standardLibraryPermission,
   playgroundsPermission,
   integrationsPermission,
   auditProgramPermission,

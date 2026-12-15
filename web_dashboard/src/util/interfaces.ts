@@ -3632,6 +3632,7 @@ export interface StandardImplementationDocument {
     kind: RequiredDocumentKind
     status: ImplementationDocumentStatus
     sortOrder: number
+    clauseNotApplicable?: boolean
     linkedDocument: {
         id: string
         title: string

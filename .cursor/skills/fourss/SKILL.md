@@ -17,6 +17,14 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 | Locales | `web_dashboard/src/locales/{en,fr,ar}.json` |
 | OH&S spec | `docs/ohs-spec.md` |
 
+## Standards library (WI-2003)
+
+- **Data model:** `standards` (extended), `standard_versions`, `clauses`, `clause_scoring`, `clause_documented_information`, `clause_applicability`; implementations link via `standard_version_id` and `documented_information_id`.
+- **Backend:** `web_backend/src/standards/` — `ClauseService`, `ClauseTreeImporter`, `LibraryController`, `StandardsCatalogService`. Import JSON format in `clause-tree.schema.ts`. Public clause output must use `ClauseService.toPublicClause` (strips `licensedText`).
+- **Dashboard:** `/plan/standards/library` and `/plan/standards/library/:versionId` — `ClauseTree.vue`, clause drawer, import and applicability dialogs. Permission subject `standard_library` for import/applicability/licensed text; `standards:read` for trees.
+- **Legacy migration:** frozen JSON `web_backend/src/migrations/data/1795000000001-legacy-standards.json`; titles helper `web_backend/src/standards/seed/legacy-clause-titles.ts`.
+- **Agent helper:** `STANDARDS_LIBRARY_GUIDE` in `web_backend/src/agent-helper/standards-library.ts` and `web_dashboard/src/agent/standards-library.ts`.
+
 ## Agent helper (MCP)
 
 - Dashboard boot always starts the helper session (`web_dashboard/src/agent/helper-client.ts` → `bootAgentHelper`). There is no nav toggle and no `sessionStorage` opt-in.
@@ -73,6 +81,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.
 - FS-3: Registered `ImmediateActionCommonService` in `RiskModule`; skill documents post-ticket backend/dashboard verification.

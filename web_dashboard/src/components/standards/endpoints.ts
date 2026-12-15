@@ -1,0 +1,96 @@
+import { apiGet, apiPost, apiPut } from '@/util/api'
+
+interface AuthStore {
+    logout: Function
+    setLoginState: Function
+    renewToken: Function
+    state: { token: string | null; expiryDate: number }
+    hasPermissions: Function
+}
+
+export type LibraryStandard = {
+    id: string
+    key: string | null
+    name: string
+    shortName: string | null
+    family: string | null
+    versions: {
+        id: string
+        key: string
+        label: string
+        year: number
+        status: string
+    }[]
+}
+
+export type PublicClause = {
+    id: string
+    parentId: string | null
+    number: string
+    title: string
+    kind: string
+    sortOrder: number
+    depth: number
+    guidance: string | null
+    applicable: boolean
+    children?: PublicClause[]
+    documentedInformation?: {
+        id: string
+        key: string
+        title: string
+        kind: string
+        description: string
+        sortOrder: number
+    }[]
+    scoring?: {
+        pointsPossible: number
+        scoringType: string | null
+        verificationTechniques: string[] | null
+        splitCells: boolean
+        legislated: boolean
+    } | null
+    licensedText?: string | null
+}
+
+export type ImportStandardResult = {
+    added: number
+    updated: number
+    unchanged: number
+    missingInFile: string[]
+}
+
+export function fetchStandardsLibrary(auth: AuthStore) {
+    return apiGet<LibraryStandard[]>('/standards/library', auth)
+}
+
+export function fetchVersionClauses(versionId: string, auth: AuthStore) {
+    return apiGet<PublicClause[]>(`/standards/versions/${versionId}/clauses`, auth)
+}
+
+export function fetchClause(clauseId: string, auth: AuthStore) {
+    return apiGet<PublicClause>(`/standards/clauses/${clauseId}`, auth)
+}
+
+export function importStandardFile(body: Record<string, unknown>, auth: AuthStore) {
+    return apiPost<ImportStandardResult>('/standards/import', body, auth)
+}
+
+export function setClauseApplicability(
+    clauseId: string,
+    body: { applicable: boolean; justification?: string },
+    auth: AuthStore
+) {
+    return apiPut(`/standards/clauses/${clauseId}/applicability`, body, auth)
+}
+
+export function setClauseLicensedText(
+    clauseId: string,
+    body: { licensedText: string | null },
+    auth: AuthStore
+) {
+    return apiPut(`/standards/clauses/${clauseId}/licensed-text`, body, auth)
+}
+
+export function setVersionCurrent(versionId: string, auth: AuthStore) {
+    return apiPut(`/standards/versions/${versionId}/current`, {}, auth)
+}

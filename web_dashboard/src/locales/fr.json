@@ -464,6 +464,51 @@
             "question_file": "Fichier"
         }
     },
+    "standardsLibrary": {
+        "library": {
+            "title": "Bibliothèque des référentiels",
+            "import_button": "Importer un fichier référentiel",
+            "open_version": "Ouvrir les clauses"
+        },
+        "version": {
+            "title": "Clauses de la version"
+        },
+        "tree": {
+            "search_label": "Rechercher des clauses",
+            "search_placeholder": "Numéro ou titre de clause",
+            "expand": "Développer la clause {number}",
+            "not_applicable_chip": "Non applicable"
+        },
+        "import": {
+            "title": "Importer un référentiel",
+            "help": "Téléversez un fichier JSON (max 5 Mo). Les clauses sont mises à jour; rien n'est supprimé.",
+            "file_label": "Fichier JSON du référentiel",
+            "submit": "Importer",
+            "success": "Fichier importé"
+        },
+        "applicability": {
+            "title": "Applicabilité de la clause",
+            "intro": "Indiquez si la clause {number} s'applique à votre organisation.",
+            "applicable_label": "Applicable à notre périmètre",
+            "justification_label": "Justification si non applicable",
+            "justification_placeholder": "Expliquez pourquoi cette clause ne s'applique pas (au moins 10 caractères).",
+            "saved": "Applicabilité enregistrée"
+        },
+        "drawer": {
+            "title": "Détails de la clause",
+            "documented_information": "Informations documentées",
+            "scoring": "Notation",
+            "points": "{count} points possibles",
+            "applicability": "Définir l'applicabilité",
+            "licensed_label": "Texte sous licence de la clause",
+            "licensed_private": "Privé : jamais inclus dans les partages ou exports.",
+            "save_licensed": "Enregistrer le texte sous licence",
+            "licensed_saved": "Texte sous licence enregistré"
+        },
+        "implementation": {
+            "not_applicable_chip": "Non applicable"
+        }
+    },
     "userNotifications": {
         "empty": "Vous n'avez aucune notification.",
         "title": "Notifications",
