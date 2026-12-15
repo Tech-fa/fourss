@@ -148,6 +148,11 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
+## Documents (WI-2019)
+
+- `document_versions.revision_kind` (`major` \| `minor`, default `major`). From v2 onward, `reason_for_change` and `changes` (change summary) are required before a version enters review (POST `/documents/:id/versions` and first content upload on pending versions). Errors `DOC_150`–`DOC_154`.
+- Dashboard: reason, change summary, and revision kind on new-version flows; version list revision chip and **Compare with previous**; compare page supports `?a=` / `?b=` query params, version metadata, and legacy HTML paragraph diff (`web_dashboard/src/components/document/version-paragraphs.ts`).
+
 ## Context of organization (WI-2013)
 
 - **Backend:** `web_backend/src/organization/` — singleton `organization_profile` and `ohs_scopes` (+ `ohs_scope_sites`), team registers `context_issues` and `interested_parties`, routes `/organization/profile`, `/organization/scope`, `/context/issues`, `/context/interested-parties` with XLSX exports. Evidence types `context_issue` (4.1), `interested_party` (4.2), `ohs_scope` (4.3); scope document gets rule link to 4.3. Reminder sources `context_issue` and `interested_party` on `review_date`. Risk assessments accept `issueId` and `interestedPartyId`.
@@ -185,6 +190,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.
 - WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.
+- WI-2019: Document version reason, change summary, revision kind, and compare-page redline for legacy HTML versions.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.
 - FS-3: Registered `ImmediateActionCommonService` in `RiskModule`; skill documents post-ticket backend/dashboard verification.

@@ -122,6 +122,11 @@ describe('agent helper broker', () => {
         const review = await broker.handle(mcp('task_guide', { intent: 'Please audit this document for completeness.' }))
         expect(resultBody(review).content[0].text).toBe(NO_PROCEDURE)
 
+        const compareVersions = await broker.handle(
+            mcp('task_guide', { intent: 'compare version 2 and version 5 of the fire procedure' })
+        )
+        expect(resultBody(compareVersions).content[0].text).toBe(NO_PROCEDURE)
+
         const audit = await broker.handle(
             mcp('task_guide', { intent: 'Create an internal audit program for ISO 9001.' })
         )

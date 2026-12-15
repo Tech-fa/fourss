@@ -25,6 +25,7 @@ import { ChangeRequestStatus } from "./change-request.entity";
 import { DocumentChecklistQuestionType } from "./document-checklist-question.entity";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ContentType, DocumentStatus } from "./document.enums";
+import { RevisionKind } from "./document-version.enums";
 
 export { ContentType, DocumentStatus } from "./document.enums";
 
@@ -260,10 +261,28 @@ export class CreateDocumentDto {
 }
 
 export class CreateDocumentVersionDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    description: "Why this version was created (required from version 2 onward).",
+    minLength: 3,
+    maxLength: 2000,
+  })
+  @IsString()
+  @IsOptional()
+  reasonForChange?: string;
+
+  @ApiPropertyOptional({
+    description: "Change summary (required from version 2 onward).",
+    minLength: 3,
+    maxLength: 4000,
+  })
   @IsString()
   @IsOptional()
   changes?: string;
+
+  @ApiPropertyOptional({ enum: RevisionKind, default: RevisionKind.MAJOR })
+  @IsEnum(RevisionKind)
+  @IsOptional()
+  revisionKind?: RevisionKind;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -308,10 +327,28 @@ export class CreateDocumentVersionDto {
 
 /** Body for adding/replacing editor content on a pending version. Docx is sent as multipart field `file`. */
 export class UploadVersionEditorContentDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    description: "Why this version was created (when not already set on the version).",
+    minLength: 3,
+    maxLength: 2000,
+  })
+  @IsString()
+  @IsOptional()
+  reasonForChange?: string;
+
+  @ApiPropertyOptional({
+    description: "Change summary (required on first content upload from version 2 onward).",
+    minLength: 3,
+    maxLength: 4000,
+  })
   @IsString()
   @IsOptional()
   changes?: string;
+
+  @ApiPropertyOptional({ enum: RevisionKind, default: RevisionKind.MAJOR })
+  @IsEnum(RevisionKind)
+  @IsOptional()
+  revisionKind?: RevisionKind;
 
   @ApiPropertyOptional({ format: "uuid" })
   @IsUUID()
@@ -344,10 +381,28 @@ export class UploadVersionChecklistDto {
   })
   checklist: CreateDocumentChecklistDto;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    description: "Why this version was created (when not already set on the version).",
+    minLength: 3,
+    maxLength: 2000,
+  })
+  @IsString()
+  @IsOptional()
+  reasonForChange?: string;
+
+  @ApiPropertyOptional({
+    description: "Change summary (required on first content upload from version 2 onward).",
+    minLength: 3,
+    maxLength: 4000,
+  })
   @IsString()
   @IsOptional()
   changes?: string;
+
+  @ApiPropertyOptional({ enum: RevisionKind, default: RevisionKind.MAJOR })
+  @IsEnum(RevisionKind)
+  @IsOptional()
+  revisionKind?: RevisionKind;
 
   @ApiPropertyOptional({ format: "uuid" })
   @IsUUID()
