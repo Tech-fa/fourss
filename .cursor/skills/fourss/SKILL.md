@@ -386,4 +386,4 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2008: UploadPolicy on all uploads, multer limits on interceptors, dashboard upload pre-check, and administrator purge (`/purge`, `/admin/purge`, hazards/risk assessments/reminder rules).
 - WI-2012: Generic CSV import framework (`import_batches`, four organization kinds), `/admin/imports` preview-and-commit UI, and `IMPORT_GUIDE` for the agent helper.
 - WI-2053: Worker consultation records, participation report, ConsultationPanel, and consultation_records permissions.
-- WI-2017: Document review cycle (next review date, periodic reviews, review report, OHSA policy flags); removed document expiry crons; dashboard review dialog and report page.
+- WI-2017: Document review cycle (next review date, periodic reviews, review report, OHSA policy flags); removed document expiry crons; dashboard review dialog and report page; merged `main` inbox module with periodic `document_review` items in `DocumentReviewInboxSource`.
