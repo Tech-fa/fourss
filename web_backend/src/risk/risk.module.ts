@@ -30,6 +30,7 @@ import { Hazard } from '../hazard/entities/hazard.entity';
 import { JobRole } from '../job-roles/entities/job-role.entity';
 import { User } from '../user/user.entity';
 import { LegalModule } from '../legal/legal.module';
+import { RiskAssessmentConsultationRegistration } from './consultation-risk-assessment.registration';
 
 @Module({
   imports: [
@@ -65,7 +66,7 @@ import { LegalModule } from '../legal/legal.module';
     LegalModule,
   ],
   controllers: [RiskController],
-  providers: [RiskService],
+  providers: [RiskService, RiskAssessmentConsultationRegistration],
   exports: [RiskService],
 })
 export class RiskModule {}

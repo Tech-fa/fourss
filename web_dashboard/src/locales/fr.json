@@ -33,7 +33,10 @@
         "operations": "Opérations",
         "contractors": "Entrepreneurs",
         "gapAssessments": "Évaluations d'écarts",
-        "legalRegister": "Registre légal"
+        "legalRegister": "Registre légal",
+        "consultation": "Consultation",
+        "submitConcern": "Signaler une préoccupation",
+        "workerConcerns": "Suggestions et préoccupations"
     },
     "reminders": {
         "title": "Rappels",
@@ -4222,6 +4225,33 @@
             "LEGAL_020": "Summary is required",
             "LEGAL_021": "Job role not found",
             "LEGAL_022": "Site not found"
+        },
+        "consultation": {
+            "CONSULT_001": "This record type cannot accept consultation records.",
+            "CONSULT_002": "The parent record was not found.",
+            "CONSULT_003": "You cannot access the parent record.",
+            "CONSULT_004": "Add at least one participant.",
+            "CONSULT_005": "Choose a valid consultation item.",
+            "CONSULT_006": "Choose a valid consultation method.",
+            "CONSULT_007": "Each participant needs a user or a name.",
+            "CONSULT_008": "Consultation record was not found.",
+            "CONSULT_009": "Could not save the consultation record.",
+            "CONSULT_010": "Could not update the consultation record.",
+            "CONSULT_011": "Could not delete the consultation record."
+        },
+        "concern": {
+            "CONCERN_001": "Worker concern not found",
+            "CONCERN_002": "Invalid status transition",
+            "CONCERN_003": "Response text is required",
+            "CONCERN_004": "Cannot close before responding",
+            "CONCERN_005": "Invalid tracking code",
+            "CONCERN_006": "Too many tracking attempts",
+            "CONCERN_007": "Handling team is not configured",
+            "CONCERN_008": "Invalid site or area",
+            "CONCERN_009": "File not found",
+            "CONCERN_010": "Failed to create worker concern",
+            "CONCERN_011": "Settings not found",
+            "CONCERN_012": "Invalid concern kind"
         }
     },
     "externalProvider": {
@@ -5804,33 +5834,227 @@
             "risk_assessment": "Risk assessment",
             "risk": "Risk"
         },
+        "pack": {
+            "pending_badge": "{count} en attente de révision du paquet",
+            "settings": {
+                "intro": "Les paquets de départ ajoutent des résumés en langage clair à réviser. Rien ne s'applique tant que vous n'acceptez pas chaque ligne.",
+                "ontario_title": "Paquet de départ Ontario",
+                "version": "Version du paquet {version}",
+                "load_button": "Charger le paquet Ontario",
+                "loaded": "Chargées",
+                "pending": "En attente",
+                "accepted": "Acceptées",
+                "rejected": "Refusées",
+                "review_link": "Ouvrir la révision du paquet"
+            },
+            "load": {
+                "title": "Charger le paquet Ontario",
+                "description": "Choisissez les secteurs concernés. Les lignes pour tous les milieux de travail sont toujours chargées.",
+                "sectors": "Secteurs",
+                "sector_industrial": "Établissements industriels (Règl. 851)",
+                "sector_construction": "Projets de construction (Règl. O. 213/91)",
+                "sector_required": "Sélectionnez au moins un secteur.",
+                "confirm": "Charger le paquet"
+            },
+            "review": {
+                "title": "Révision du paquet",
+                "progress": "Ligne {current} sur {total}",
+                "empty": "Aucune ligne en attente. Chargez le paquet Ontario dans les paramètres ou terminez la révision.",
+                "previous": "Précédent",
+                "next": "Suivant",
+                "accept": "Accepter dans le registre",
+                "reject": "Refuser",
+                "reject_reason": "Motif du refus",
+                "reject_confirm": "Refuser la ligne",
+                "accepted": "Exigence acceptée dans le registre.",
+                "rejected": "Exigence refusée.",
+                "save_failed": "Impossible d'enregistrer cette action de révision."
+            }
+        },
         "settings": {
-            "title": "Legal topics",
-            "subtitle": "Topics group requirements in the register.",
-            "topic_name": "Topic name",
-            "add_topic": "Add topic",
-            "topic_added": "Topic added.",
-            "topic_deleted": "Topic deleted.",
-            "save_failed": "Could not save the topic.",
-            "delete_failed": "Could not delete the topic.",
+            "page_title": "Paramètres du registre juridique",
+            "page_subtitle": "Thèmes et paquets de départ pour le registre.",
+            "tab_topics": "Thèmes",
+            "tab_packs": "Paquets",
+            "title": "Thèmes juridiques",
+            "subtitle": "Les thèmes regroupent les exigences dans le registre.",
+            "topic_name": "Nom du thème",
+            "add_topic": "Ajouter un thème",
+            "topic_added": "Thème ajouté.",
+            "topic_deleted": "Thème supprimé.",
+            "save_failed": "Impossible d'enregistrer le thème.",
+            "delete_failed": "Impossible de supprimer le thème.",
             "delete_topic": "Supprimer"
         },
         "panel": {
-            "title": "Legal requirements",
-            "loading": "Loading legal requirements…",
-            "empty": "No legal requirements linked.",
-            "link": "Link requirement",
-            "unlink": "Unlink",
-            "link_dialog_title": "Link a requirement",
-            "link_dialog_hint": "Search for a requirement to link to this record.",
-            "pick_requirement": "Requirement",
-            "search_placeholder": "Search requirements…",
-            "link_confirm": "Link",
-            "linked": "Requirement linked.",
-            "unlinked": "Requirement unlinked.",
-            "load_failed": "Could not load linked requirements.",
-            "link_failed": "Could not link the requirement.",
-            "unlink_failed": "Could not unlink the requirement."
+            "title": "Exigences juridiques",
+            "loading": "Chargement des exigences juridiques…",
+            "empty": "Aucune exigence juridique liée.",
+            "link": "Lier une exigence",
+            "unlink": "Retirer le lien",
+            "link_dialog_title": "Lier une exigence",
+            "link_dialog_hint": "Recherchez une exigence à lier à cet enregistrement.",
+            "pick_requirement": "Exigence",
+            "search_placeholder": "Rechercher des exigences…",
+            "link_confirm": "Lier",
+            "linked": "Exigence liée.",
+            "unlinked": "Lien retiré.",
+            "load_failed": "Impossible de charger les exigences liées.",
+            "link_failed": "Impossible de lier l'exigence.",
+            "unlink_failed": "Impossible de retirer le lien."
+        }
+    },
+    "consultation": {
+        "panel": {
+            "title": "Consultation des travailleurs",
+            "subtitle": "Record who was consulted, how, and what changed.",
+            "add": "Add consultation",
+            "entity": "consultation record",
+            "created": "Consultation saved.",
+            "updated": "Consultation updated.",
+            "deleteTitle": "Delete consultation?",
+            "deleteMessage": "This removes the consultation record permanently."
+        },
+        "columns": {
+            "topic": "Topic",
+            "heldAt": "Held",
+            "method": "Method",
+            "participants": "Participants"
+        },
+        "fields": {
+            "topic": "Topic",
+            "isoItem": "ISO 45001 5.4 item",
+            "isoItemPlaceholder": "Choose item",
+            "method": "Method",
+            "methodPlaceholder": "Choose method",
+            "heldAt": "Date held",
+            "inputReceived": "Input received",
+            "response": "Response"
+        },
+        "participants": {
+            "title": "Participants",
+            "add": "Add participant",
+            "userOrName": "Participant",
+            "userPlaceholder": "Search user",
+            "namePlaceholder": "Or enter name",
+            "nonManagerial": "Non-managerial worker",
+            "workerRepresentative": "Worker representative (JHSC / H&S rep)",
+            "roleNotePlaceholder": "Role note"
+        },
+        "validation": {
+            "required": "Fill in all required fields.",
+            "participants": "Add at least one participant.",
+            "participantIdentity": "Each participant needs a user or a name."
+        },
+        "report": {
+            "title": "Rapport de participation des travailleurs",
+            "subtitle": "Share of tracked records with non-managerial worker participation.",
+            "from": "From",
+            "to": "To",
+            "site": "Site",
+            "allSites": "All sites",
+            "run": "Run report",
+            "colType": "Record type",
+            "colTotal": "In period",
+            "colWithParticipation": "With participation",
+            "colPercent": "Participation %",
+            "colMissing": "Without participation",
+            "noneMissing": "None"
+        },
+        "recordTypes": {
+            "document": "Documents",
+            "risk_assessment": "Risk assessments",
+            "hazard": "Hazards",
+            "audit_programme": "Audit programmes",
+            "nc_investigation": "NC investigations"
+        },
+        "isoItems": {
+            "consult_interested_parties": "Interested parties and their needs",
+            "consult_policy": "OH&S policy",
+            "consult_roles": "Roles and responsibilities",
+            "consult_legal_requirements": "Legal and other requirements",
+            "consult_objectives": "OH&S objectives",
+            "consult_outsourcing_contractors": "Outsourcing and contractors",
+            "consult_monitoring": "Performance monitoring",
+            "consult_audit_programme": "Audit programme",
+            "consult_improvement": "Improvement opportunities",
+            "participate_mechanisms": "Participation mechanisms",
+            "participate_hazard_identification": "Hazard identification",
+            "participate_hazard_actions": "Actions on hazards and risks",
+            "participate_competence_training": "Competence and training",
+            "participate_communication": "OH&S communication",
+            "participate_controls": "Operational controls",
+            "participate_investigations": "Incident and NC investigations"
+        },
+        "methods": {
+            "meeting": "Meeting",
+            "survey": "Survey",
+            "toolbox_talk": "Toolbox talk",
+            "committee": "Committee",
+            "interview": "Interview",
+            "other": "Other"
+        }
+    },
+    "workerConcerns": {
+        "new": {
+            "title": "Suggestion or concern",
+            "kind_label": "Type",
+            "kind_suggestion": "Suggestion",
+            "kind_concern": "Concern",
+            "title_label": "Title",
+            "description_label": "Description",
+            "site_label": "Site (optional)",
+            "anonymous_label": "Submit anonymously",
+            "anonymous_warning": "Save the tracking code shown after submit. It cannot be recovered.",
+            "tracking_label": "Your tracking code",
+            "copy_code": "Copy code",
+            "photos_label": "Photos (optional)",
+            "submit": "Submit",
+            "success_named": "Submitted. You can follow it under My suggestions and concerns.",
+            "success_anonymous": "Submitted anonymously. Use Track with your code to see the response."
+        },
+        "my": {
+            "title": "My suggestions and concerns",
+            "empty": "You have not submitted any named items yet.",
+            "col_reference": "Reference",
+            "col_kind": "Type",
+            "col_status": "Status",
+            "col_response": "Response"
+        },
+        "track": {
+            "title": "Track anonymously",
+            "code_label": "Tracking code",
+            "submit": "Look up",
+            "status_label": "Status",
+            "response_label": "Response"
+        },
+        "list": {
+            "title": "Worker suggestions and concerns",
+            "settings": "Settings",
+            "col_reference": "Reference",
+            "col_kind": "Type",
+            "col_title": "Title",
+            "col_status": "Status",
+            "col_created": "Submitted"
+        },
+        "detail": {
+            "title": "Concern detail",
+            "response_label": "Response to submitter",
+            "save_response": "Save response",
+            "status_label": "Status",
+            "assignee_label": "Assignee",
+            "actions_title": "Immediate actions"
+        },
+        "settings": {
+            "title": "Handling team",
+            "team_label": "Team",
+            "save": "Save"
+        },
+        "status": {
+            "submitted": "Submitted",
+            "under_review": "Under review",
+            "responded": "Responded",
+            "closed": "Closed"
         }
     }
 }

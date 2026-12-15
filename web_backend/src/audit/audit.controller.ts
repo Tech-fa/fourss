@@ -122,7 +122,6 @@ import {
   auditFindingPermission,
   auditFindingGradesPermission,
   auditChecklistDefinitionPermission,
-  auditorCompetencePermission,
 } from '../permissions/permissions';
 import type { PaginationParams } from '../common/pagination';
 import { FilesInterceptor } from '@nestjs/platform-express';

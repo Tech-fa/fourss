@@ -10,6 +10,8 @@ import { DocumentModule } from "../../document/document.module";
 import { DocumentService } from "../../document/document.service";
 import { RiskModule } from "../../risk/risk.module";
 import { RiskService } from "../../risk/risk.service";
+import { WorkerConcernsModule } from "../../worker-concerns/worker-concerns.module";
+import { WorkerConcernsService } from "../../worker-concerns/worker-concerns.service";
 import { LegalModule } from "../../legal/legal.module";
 import { LegalService } from "../../legal/legal.service";
 import { GapModule } from "../../gap/gap.module";
@@ -31,6 +33,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
     TeamModule,
     DocumentModule,
     RiskModule,
+    WorkerConcernsModule,
     LegalModule,
     GapModule,
     ActionsModule,
@@ -45,6 +48,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         permissionService: PermissionService,
         teamService: TeamService,
         riskService: RiskService,
+        workerConcernsService: WorkerConcernsService,
         legalService: LegalService,
         gapService: GapService,
         actionChangeRequestService: ActionChangeRequestService,
@@ -54,6 +58,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         permission: permissionService,
         teams: teamService,
         risk: riskService,
+        worker_concerns: workerConcernsService,
         legal: legalService,
         gap_assessments: gapService,
         actions: actionChangeRequestService,
@@ -64,6 +69,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         PermissionService,
         TeamService,
         RiskService,
+        WorkerConcernsService,
         LegalService,
         GapService,
         ActionChangeRequestService,

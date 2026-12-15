@@ -298,6 +298,10 @@
                     @unlink="(itemId) => unlinkItem('hazards', itemId)"
                 />
             </div>
+            <ConsultationPanel
+                record-type="risk_assessment"
+                :record-id="String(assessment.id)"
+            />
         </template>
     </main>
 </template>
@@ -319,6 +323,7 @@ import ProcessLinksPanel from '../processes/process-links-panel.vue'
 import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
 import LegalRequirementsPanel from '../legal-register/LegalRequirementsPanel.vue'
 import ProcessLinkModal, { type ProcessLinkOption } from '../processes/process-link-modal.vue'
+import ConsultationPanel from '../consultation/ConsultationPanel.vue'
 import { useRouter } from 'vue-router'
 import type { Risk, RiskAssessment, RiskRangeSetting, RiskStatus } from '@/util/interfaces'
 import { useDialog } from '@/stores/dialog'

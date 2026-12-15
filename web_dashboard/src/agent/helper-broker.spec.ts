@@ -11,9 +11,11 @@ import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
 import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { CONSULTATION_GUIDE } from './consultation'
 import {
     AGENT_SERVER_NAME,
     LEAVE_CONFIRMATION_TO_THE_USER,
@@ -109,6 +111,11 @@ describe('agent helper confirmation', () => {
         expect(serverNonConformity).toContain(NON_CONFORMITY_GUIDE)
         const serverIntegrations = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/integrations.ts'), 'utf8')
         expect(serverIntegrations).toContain(INTEGRATIONS_GUIDE)
+        const serverConsultation = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/consultation.ts'),
+            'utf8'
+        )
+        expect(serverConsultation).toContain(CONSULTATION_GUIDE)
         const serverOrganization = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/organization.ts'),
             'utf8'
@@ -123,6 +130,11 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(serverEvidence).toContain(EVIDENCE_LINKS_GUIDE)
+        const serverConcerns = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/worker-concerns.ts'),
+            'utf8'
+        )
+        expect(serverConcerns).toContain(WORKER_CONCERNS_GUIDE)
         const serverLegal = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/legal-register.ts'),
             'utf8'

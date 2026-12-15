@@ -5,6 +5,7 @@ import * as ar from '../i18n/ar/module-labels.json';
 import { LegalController } from './legal.controller';
 import {
   legalInstrumentsPermission,
+  legalPacksPermission,
   legalRegisterPermission,
   legalRequirementsPermission,
   legalTopicsPermission,
@@ -14,6 +15,7 @@ import {
 const LEGAL_SUBJECTS = new Set([
   legalInstrumentsPermission.subject,
   legalRequirementsPermission.subject,
+  legalPacksPermission.subject,
   legalTopicsPermission.subject,
 ]);
 
@@ -58,6 +60,7 @@ describe('LegalController (AC-8)', () => {
     expect(subjects).toEqual([
       legalInstrumentsPermission.subject,
       legalRequirementsPermission.subject,
+      legalPacksPermission.subject,
       legalTopicsPermission.subject,
     ]);
   });
@@ -68,6 +71,7 @@ describe('LegalController (AC-8)', () => {
       'legal_instruments',
       'legal_requirements',
       'legal_topics',
+      'legal_packs',
     ]) {
       expect((en as Record<string, string>)[subject]).toBeTruthy();
       expect((fr as Record<string, string>)[subject]).toBeTruthy();

@@ -6,11 +6,21 @@ export const legalRegisterRoutes = [
     {
         path: LEGAL_SETTINGS_PATH,
         name: 'Legal Register Settings',
-        component: () => import('./settings-topics.vue'),
+        component: () => import('./settings.vue'),
         meta: {
-            subject: 'legal_topics',
+            subjects: ['legal_topics', 'legal_packs'],
             actions: ['read'],
-            purpose: 'Maintain legal requirement topics used on the register.',
+            purpose: 'Maintain legal topics and load Ontario starter packs.',
+        },
+    },
+    {
+        path: '/plan/legal-register/pack-review',
+        name: 'Legal Pack Review',
+        component: () => import('./pack-review.vue'),
+        meta: {
+            subject: 'legal_requirements',
+            actions: ['accept'],
+            purpose: 'Review pending Ontario pack rows and accept or reject each one.',
         },
     },
     {

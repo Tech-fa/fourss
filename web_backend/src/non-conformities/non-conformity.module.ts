@@ -35,6 +35,7 @@ import { RCAFishbone } from './entities/rca-fishbone.entity';
 import { NCCorrectiveActionCauses } from './entities/nc-corrective-action-causes.entity';
 import { RootCauseAnalysisPerformer } from './entities/root-cause-analysis-performer.entity';
 import { User } from '../user/user.entity';
+import { NcInvestigationConsultationRegistration } from './consultation-nc-investigation.registration';
 import { NonConformityExportService } from './non-conformity-export.service';
 import { ImmediateActionCommonService } from '../common/immediate-action-common.service';
 import { NcClause } from './entities/nc-clause.entity';
@@ -99,6 +100,7 @@ import { NcClauseFindingsRegistration } from './nc-clause-findings.provider';
     NonConformityExportService,
     NcCapaService,
     NcClauseFindingsRegistration,
+    NcInvestigationConsultationRegistration,
   ],
   exports: [NonConformityService],
 })

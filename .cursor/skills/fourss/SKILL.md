@@ -107,12 +107,13 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** shared `web_dashboard/src/components/common/immediate-actions.vue` with `parent-type` and `parent-id`; tasks stay `/tasks/immediate-actions/:id`.
 - **Verification:** designated verifier, note required; owner cannot verify.
 
-## Legal register (WI-2040)
+## Legal register (WI-2040, WI-2041)
 
 - **Backend:** `web_backend/src/legal/` — instruments (org-wide), team-scoped requirements, topics, `LegalLinkRegistry` (hazard, document, risk_assessment, risk), evidence type `legal_requirement` with default clauses `iso-45001:6.1.3` and `cor:13`. API prefix `/legal`. Errors `LEGAL_001`+.
-- **Migrations:** `1795000000010-legal-register.ts`, `1795000000011-legal-topics-seed.ts`.
-- **Dashboard:** `web_dashboard/src/components/legal-register/` at `/plan/legal-register` (locale `legalRegister.*`; do not use `legal.*` — that is Terms/Privacy). `LegalRequirementsPanel.vue` on hazard, risk assessment, and document detail pages.
-- **Agent helper:** `LEGAL_REGISTER_GUIDE` in `web_backend/src/agent-helper/legal-register.ts` and `web_dashboard/src/agent/legal-register.ts`; `task-guide.ts` matches legal register intents.
+- **Ontario pack (WI-2041):** `web_backend/src/legal/packs/ontario.pack.json` loaded by `LegalPackService` (not migration). `GET /legal/packs`, `POST /legal/packs/ontario/load`, pending review endpoints; register queries filter `review_status=accepted`. Permissions `legal_packs` (read, create), `legal_requirements` action `accept`.
+- **Migrations:** `1795000000010-legal-register.ts`, `1795000000011-legal-topics-seed.ts`, `1795100000002-legal-pack-review.ts`.
+- **Dashboard:** `web_dashboard/src/components/legal-register/` at `/plan/legal-register` (locale `legalRegister.*`; do not use `legal.*` — that is Terms/Privacy). Settings tabs Topics/Packs; `/plan/legal-register/pack-review`; pending badge on register. `LegalRequirementsPanel.vue` on hazard, risk assessment, and document detail pages.
+- **Agent helper:** `LEGAL_REGISTER_GUIDE` in `web_backend/src/agent-helper/legal-register.ts` and `web_dashboard/src/agent/legal-register.ts`; `task-guide.ts` matches legal register and Ontario starter pack intents.
 
 ## Sites, job roles and deadlines (WI-2002)
 
@@ -129,6 +130,14 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** `/check/evidence-binder` — `web_dashboard/src/components/evidence/evidence-binder.vue` (+ drawer, settings).
 - **Permission:** `evidence_binder` (`read`, `update`), module_included.
 - **Perf:** `web_backend/scripts/perf/evidence-binder.perf.ts` (requires local MySQL 8.4 for full 100k-link run).
+
+## Consultation (WI-2053)
+
+- **Backend:** `web_backend/src/consultation/` — API `/consultation`, `ConsultationRecordRegistry`, evidence type `consultation_record`.
+- **Report:** `GET /consultation/participation-report`; dashboard `/do/consultation/report`.
+- **Panel:** `web_dashboard/src/components/consultation/ConsultationPanel.vue` on risk assessment, document, hazard, audit programme, and NC investigation views.
+- **Permissions:** subject `consultation_records` (`consultation` service tag).
+
 
 ## Risk and hazards (WI-2001)
 
@@ -191,6 +200,13 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - Risk assessment list filters: dashboard uses `getOrgUnits` → `POST permissions/teams/user` (not 4es `permissions/org-unit/user`) and passes `team=` for org-unit filtering (`web_dashboard/src/components/risks/main.vue`).
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
+
+## Worker concerns (WI-2054)
+
+- **Backend:** `web_backend/src/worker-concerns/` — `POST/GET /worker-concerns` (handlers), self-service `POST /worker-concerns`, `GET /worker-concerns/my`, `POST /worker-concerns/track`; settings `GET/PUT /worker-concerns/settings`. Anonymous create suppresses history actor (`RequestContextService.setHistoryActorSuppressed`); tracking code SHA-256 only in DB.
+- **Action / evidence:** parent type `worker_concern`; evidence type `worker_concern` with default clause `iso-45001:5.4`.
+- **Dashboard:** `/do/concerns/new`, `/my`, `/track`, `/do/concerns`, `/do/concerns/:id`, `/settings` under `web_dashboard/src/components/worker-concerns/`. Home nav entry for submit has no permission subject; handler list uses `worker_concerns`.
+- **Agent helper:** `WORKER_CONCERNS_GUIDE` in `web_backend/src/agent-helper/worker-concerns.ts` and `web_dashboard/src/agent/worker-concerns.ts`; intents include suggestion(s), concern(s), raise a concern, anonymous report.
 
 ## Documents (WI-2019)
 
@@ -264,6 +280,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 ## Changelog
 
 - WI-2055: ISO 45001 hazard categories, existing controls by hierarchy, inherent/current/residual scoring, assessment site and participants, risk exposure and legal links, and `RISK_ASSESSMENT_GUIDE`.
+- WI-2041: Ontario starter pack data file, on-demand sector load, pending/review workflow, pack settings and pack-review UI, migration for pack/review columns.
 - WI-2034: Gap assessment register with templates, built-in ISO 45001 seed, conformity/maturity scales, clause-reference providers, dashboard under Check, and agent `GAP_ASSESSMENT_GUIDE`.
 - WI-2030: Non-conformity source, breached clauses, site, extent and risk reviews, investigation/RCA participants, configurable cause categories, close rules, evidence and clause-findings registration, and dashboard CAPA UI.
 - WI-2025: Auditor impartiality reasons on team members, competence records, configurable lead competence rule, certificate expiry reminders, and dashboard/API surfaces.
@@ -276,6 +293,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2013: Organization profile, OH&S scope, context and interested-party registers (API, exports, reminders, evidence), dashboard `/context-of-organization`, and risk assessment issue/party links.
 - WI-2011: Action due date and owner change requests (`action_change_requests`), decider workflow on action detail, notifications via `actions` service tag.
 - WI-2010: Reminder in-app and email delivery, daily digest preference, escalation rules, sent log, and admin UI tabs.
+- WI-2054: Worker suggestions and concerns module (anonymous tracking, handler triage, actions, evidence, dashboard routes, agent guide).
 - WI-2009: Clause evidence links API, mapping rules admin UI, `ClauseLinksPanel`/`ClausePicker` on five record screens, clause drawer linked records, dashboard `EVIDENCE_LINKS_GUIDE`.
 - WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.
@@ -294,3 +312,4 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2006: Append-only `signatures` table and module; immutable sign-offs for document actions and action verification; dashboard SignaturePad and SignatureList.
 - WI-2008: UploadPolicy on all uploads, multer limits on interceptors, dashboard upload pre-check, and administrator purge (`/purge`, `/admin/purge`, hazards/risk assessments/reminder rules).
 - WI-2012: Generic CSV import framework (`import_batches`, four organization kinds), `/admin/imports` preview-and-commit UI, and `IMPORT_GUIDE` for the agent helper.
+- WI-2053: Worker consultation records, participation report, ConsultationPanel, and consultation_records permissions.

@@ -15,6 +15,7 @@ import {
 import {
   LegalApplicability,
   LegalRequirement,
+  LegalRequirementReviewStatus,
 } from './entities/legal-requirement.entity';
 import { LegalRequirementSite } from './entities/legal-requirement-site.entity';
 import { LegalRequirementJobRole } from './entities/legal-requirement-job-role.entity';
@@ -33,6 +34,8 @@ import {
   RequirementSiteInputDto,
   ResolvedLegalLinkDto,
   UpdateLegalInstrumentDto,
+  PendingLegalRequirementsByInstrumentDto,
+  RejectLegalRequirementDto,
   UpdateLegalRequirementDto,
   UpdateLegalTopicDto,
 } from './dtos';
@@ -95,6 +98,15 @@ export class LegalService implements NotificationInfo {
 
   private now = () => Date.now();
   private newId = () => uuidv4();
+
+  private applyAcceptedRegisterFilter(
+    qb: ReturnType<Repository<LegalRequirement>['createQueryBuilder']>,
+    alias = 'r',
+  ): void {
+    qb.andWhere(`${alias}.review_status = :acceptedRegister`, {
+      acceptedRegister: LegalRequirementReviewStatus.ACCEPTED,
+    });
+  }
 
   private validateSourceUrl(url?: string | null): void {
     if (url === undefined || url === null || url === '') return;
@@ -217,15 +229,21 @@ export class LegalService implements NotificationInfo {
     const teamIds = this.accessibleTeamIds(user);
     const data = await Promise.all(
       rows.map(async (row) => {
-        const requirementCount = await this.requirementRepository.count({
-          where: { instrumentId: row.id, deleted: false },
-        });
-        const visibleRequirementCount = await this.requirementRepository
+        const requirementCount = await this.requirementRepository
           .createQueryBuilder('r')
           .where('r.instrument_id = :instrumentId', { instrumentId: row.id })
           .andWhere('r.deleted = :deleted', { deleted: false })
-          .andWhere('r.team_id IN (:...teamIds)', { teamIds })
+          .andWhere('r.review_status = :accepted', {
+            accepted: LegalRequirementReviewStatus.ACCEPTED,
+          })
           .getCount();
+        const visibleQb = this.requirementRepository
+          .createQueryBuilder('r')
+          .where('r.instrument_id = :instrumentId', { instrumentId: row.id })
+          .andWhere('r.deleted = :deleted', { deleted: false })
+          .andWhere('r.team_id IN (:...teamIds)', { teamIds });
+        this.applyAcceptedRegisterFilter(visibleQb);
+        const visibleRequirementCount = await visibleQb.getCount();
         return this.mapInstrument(row, {
           requirementCount,
           visibleRequirementCount,
@@ -245,13 +263,22 @@ export class LegalService implements NotificationInfo {
     if (!row) {
       throw new NotFoundException(legalHttpError('LEGAL_006'));
     }
-    const requirementCount = await this.requirementRepository.count({
-      where: { instrumentId: id, deleted: false },
-    });
+    const requirementCount = await this.requirementRepository
+      .createQueryBuilder('r')
+      .where('r.instrument_id = :instrumentId', { instrumentId: id })
+      .andWhere('r.deleted = :deleted', { deleted: false })
+      .andWhere('r.review_status = :accepted', {
+        accepted: LegalRequirementReviewStatus.ACCEPTED,
+      })
+      .getCount();
     const teamIds = this.accessibleTeamIds(user);
-    const visibleRequirementCount = await this.requirementRepository.count({
-      where: { instrumentId: id, deleted: false, teamId: In(teamIds) },
-    });
+    const visibleQb = this.requirementRepository
+      .createQueryBuilder('r')
+      .where('r.instrument_id = :instrumentId', { instrumentId: id })
+      .andWhere('r.deleted = :deleted', { deleted: false })
+      .andWhere('r.team_id IN (:...teamIds)', { teamIds });
+    this.applyAcceptedRegisterFilter(visibleQb);
+    const visibleRequirementCount = await visibleQb.getCount();
     return this.mapInstrument(row, {
       requirementCount,
       visibleRequirementCount,
@@ -457,6 +484,7 @@ export class LegalService implements NotificationInfo {
       complianceMethod: dto.complianceMethod ?? null,
       evidenceExpected: dto.evidenceExpected ?? null,
       createdById: user.id,
+      reviewStatus: LegalRequirementReviewStatus.ACCEPTED,
       createdAt: now,
       updatedAt: now,
       deleted: false,
@@ -475,6 +503,7 @@ export class LegalService implements NotificationInfo {
     qb.innerJoin('r.instrument', 'instrument')
       .where('r.deleted = :deleted', { deleted: false })
       .andWhere('r.team_id IN (:...teamIds)', { teamIds });
+    this.applyAcceptedRegisterFilter(qb);
     if (query.instrumentId) {
       qb.andWhere('r.instrument_id = :instrumentId', {
         instrumentId: query.instrumentId,
@@ -574,13 +603,24 @@ export class LegalService implements NotificationInfo {
   }
 
   async getRequirement(id: string, user: UserRequest) {
-    const teamIds = this.accessibleTeamIds(user);
     const row = await this.requirementRepository.findOne({
-      where: { id, deleted: false, teamId: In(teamIds) },
+      where: { id, deleted: false },
       relations: ['instrument', 'topic', 'owner', 'sites', 'jobRoles'],
     });
     if (!row) {
       throw new NotFoundException(legalHttpError('LEGAL_013'));
+    }
+    if (row.reviewStatus === LegalRequirementReviewStatus.ACCEPTED) {
+      const teamIds = this.accessibleTeamIds(user);
+      if (row.teamId === null || !teamIds.includes(row.teamId)) {
+        throw new NotFoundException(legalHttpError('LEGAL_013'));
+      }
+    } else {
+      await this.permissionService.hasPermissions(
+        user,
+        legalRequirementsPermission.subject,
+        ['read'],
+      );
     }
     return row;
   }
@@ -593,7 +633,12 @@ export class LegalService implements NotificationInfo {
     const row = await this.requirementRepository.findOne({
       where: { id, deleted: false },
     });
-    if (!row || !this.accessibleTeamIds(user).includes(row.teamId)) {
+    if (
+      !row ||
+      row.reviewStatus !== LegalRequirementReviewStatus.ACCEPTED ||
+      row.teamId === null ||
+      !this.accessibleTeamIds(user).includes(row.teamId)
+    ) {
       throw new NotFoundException(legalHttpError('LEGAL_013'));
     }
     await this.assertRequirementTeam(user, dto.teamId ?? row.teamId, 'update');
@@ -649,7 +694,12 @@ export class LegalService implements NotificationInfo {
     const row = await this.requirementRepository.findOne({
       where: { id, deleted: false },
     });
-    if (!row || !this.accessibleTeamIds(user).includes(row.teamId)) {
+    if (
+      !row ||
+      row.reviewStatus !== LegalRequirementReviewStatus.ACCEPTED ||
+      row.teamId === null ||
+      !this.accessibleTeamIds(user).includes(row.teamId)
+    ) {
       throw new NotFoundException(legalHttpError('LEGAL_013'));
     }
     row.deleted = true;
@@ -834,6 +884,9 @@ export class LegalService implements NotificationInfo {
       .andWhere('link.record_id = :recordId', { recordId })
       .andWhere('r.deleted = :deleted', { deleted: false })
       .andWhere('r.team_id IN (:...teamIds)', { teamIds })
+      .andWhere('r.review_status = :accepted', {
+        accepted: LegalRequirementReviewStatus.ACCEPTED,
+      })
       .getMany();
     return rows.map((link) => ({
       id: link.legalRequirement.id,
@@ -843,6 +896,133 @@ export class LegalService implements NotificationInfo {
       instrumentTitle: link.legalRequirement.instrument.title,
       instrumentCitation: link.legalRequirement.instrument.citation,
     }));
+  }
+
+  async listPendingRequirements(
+    user: UserRequest,
+  ): Promise<PendingLegalRequirementsByInstrumentDto[]> {
+    await this.permissionService.hasPermissions(
+      user,
+      legalRequirementsPermission.subject,
+      ['read'],
+    );
+    const rows = await this.requirementRepository.find({
+      where: {
+        deleted: false,
+        reviewStatus: LegalRequirementReviewStatus.PENDING,
+      },
+      relations: ['instrument', 'topic'],
+      order: { section: 'ASC' },
+    });
+    const byInstrument = new Map<string, PendingLegalRequirementsByInstrumentDto>();
+    for (const row of rows) {
+      const instrument = row.instrument;
+      if (!instrument) continue;
+      if (!byInstrument.has(instrument.id)) {
+        byInstrument.set(instrument.id, {
+          instrument: this.mapInstrument(instrument),
+          requirements: [],
+        });
+      }
+      byInstrument.get(instrument.id)!.requirements.push({
+        id: row.id,
+        section: row.section,
+        summary: row.summary,
+        sector: row.sector,
+        reviewNote: row.reviewNote,
+        topicId: row.topicId,
+        topicName: row.topic?.name ?? '',
+      });
+    }
+    return [...byInstrument.values()].sort((a, b) =>
+      a.instrument.title.localeCompare(b.instrument.title),
+    );
+  }
+
+  async acceptPackRequirement(
+    id: string,
+    dto: UpdateLegalRequirementDto,
+    user: UserRequest,
+  ): Promise<{ id: string }> {
+    const row = await this.requirementRepository.findOne({
+      where: { id, deleted: false },
+    });
+    if (!row || row.reviewStatus !== LegalRequirementReviewStatus.PENDING) {
+      throw new BadRequestException(legalHttpError('LEGAL_026'));
+    }
+    if (!dto.applicability || !dto.ownerId || dto.teamId === undefined) {
+      throw new BadRequestException(legalHttpError('LEGAL_028'));
+    }
+    this.validateApplicability(dto.applicability, dto.applicabilityRationale);
+    await this.loadActiveOwner(dto.ownerId);
+    if (dto.topicId) await this.loadActiveTopic(dto.topicId);
+    await this.assertRequirementTeam(user, dto.teamId, 'accept');
+    const allSites = dto.allSites !== false;
+    const sites = await this.validateSitesList(dto.sites, allSites);
+    if (!dto.section?.trim() || !dto.summary?.trim()) {
+      throw new BadRequestException(legalHttpError('LEGAL_019'));
+    }
+    row.section = dto.section.trim();
+    row.summary = dto.summary.trim();
+    row.topicId = dto.topicId ?? row.topicId;
+    row.applicability = dto.applicability;
+    row.applicabilityRationale = dto.applicabilityRationale?.trim() ?? null;
+    row.allSites = allSites;
+    row.ownerId = dto.ownerId;
+    row.teamId = dto.teamId;
+    row.complianceMethod = dto.complianceMethod ?? null;
+    row.evidenceExpected = dto.evidenceExpected ?? null;
+    row.reviewStatus = LegalRequirementReviewStatus.ACCEPTED;
+    row.reviewedById = user.id;
+    row.reviewedAt = this.now();
+    row.rejectionReason = null;
+    row.updatedAt = this.now();
+    await this.requirementRepository.save(row);
+    await this.syncRequirementSites(id, sites);
+    await this.syncJobRoles(id, dto.jobRoleIds);
+    return { id };
+  }
+
+  async rejectPackRequirement(
+    id: string,
+    dto: RejectLegalRequirementDto,
+    user: UserRequest,
+  ): Promise<{ id: string }> {
+    if (!dto.reason?.trim()) {
+      throw new BadRequestException(legalHttpError('LEGAL_025'));
+    }
+    const row = await this.requirementRepository.findOne({
+      where: { id, deleted: false },
+    });
+    if (!row || row.reviewStatus !== LegalRequirementReviewStatus.PENDING) {
+      throw new BadRequestException(legalHttpError('LEGAL_026'));
+    }
+    row.reviewStatus = LegalRequirementReviewStatus.REJECTED;
+    row.rejectionReason = dto.reason.trim();
+    row.reviewedById = user.id;
+    row.reviewedAt = this.now();
+    row.updatedAt = this.now();
+    await this.requirementRepository.save(row);
+    return { id };
+  }
+
+  async returnPackRequirementToPending(
+    id: string,
+    user: UserRequest,
+  ): Promise<{ id: string }> {
+    const row = await this.requirementRepository.findOne({
+      where: { id, deleted: false },
+    });
+    if (!row || row.reviewStatus !== LegalRequirementReviewStatus.REJECTED) {
+      throw new BadRequestException(legalHttpError('LEGAL_027'));
+    }
+    row.reviewStatus = LegalRequirementReviewStatus.PENDING;
+    row.rejectionReason = null;
+    row.reviewedById = user.id;
+    row.reviewedAt = this.now();
+    row.updatedAt = this.now();
+    await this.requirementRepository.save(row);
+    return { id };
   }
 
   async listTopics(): Promise<LegalTopicResponseDto[]> {

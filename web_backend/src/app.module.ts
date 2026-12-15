@@ -47,12 +47,14 @@ import { JobRolesModule } from "./job-roles/job-roles.module";
 import { PurgeModule } from "./purge/purge.module";
 import { ImportsModule } from "./imports/imports.module";
 import { EvidenceModule } from "./evidence/evidence.module";
+import { WorkerConcernsModule } from "./worker-concerns/worker-concerns.module";
 import { LegalModule } from "./legal/legal.module";
 import { OrganizationModule } from "./organization/organization.module";
 import { HoursWorkedModule } from "./hours-worked/hours-worked.module";
 import { ContractorsModule } from "./contractors/contractors.module";
 import { CrosswalkModule } from "./crosswalk/crosswalk.module";
 import { GapModule } from "./gap/gap.module";
+import { ConsultationModule } from "./consultation/consultation.module";
 import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
 
 @Module({
@@ -107,6 +109,8 @@ import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
     PurgeModule,
     ImportsModule,
     EvidenceModule,
+    WorkerConcernsModule,
+    ConsultationModule,
     OrganizationModule,
     HoursWorkedModule,
     ContractorsModule,

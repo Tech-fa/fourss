@@ -38,11 +38,14 @@
   "risks": "Risque",
   "risk_management": "Gestion des risques",
   "hazards": "Dangers",
+  "worker_concerns": "Suggestions et préoccupations des travailleurs",
+  "worker_concern_settings": "Paramètres des préoccupations",
   "hazard_types": "Type de danger",
   "legal_register": "Registre légal",
   "legal_instruments": "Instrument juridique",
   "legal_requirements": "Exigence juridique",
   "legal_topics": "Thème juridique",
+  "legal_packs": "Paquet juridique",
   "audit_personnels": "Personnel d'audit",
   "auditor_competence": "Compétence des auditeurs",
   "audit_roles": "Rôle d'audit",
@@ -126,5 +129,6 @@
   "purge": "Purge",
   "imports": "Importations",
   "gap_assessments": "Évaluations d'écarts",
-  "gap_templates": "Modèles d'écarts"
+  "gap_templates": "Modèles d'écarts",
+  "consultation_records": "Registre de consultation"
 }

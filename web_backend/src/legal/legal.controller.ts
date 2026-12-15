@@ -16,10 +16,12 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { LegalPackService } from './legal-pack.service';
 import { LegalService } from './legal.service';
 import { hasPermission } from '../authentication/permission.decorator';
 import {
   legalInstrumentsPermission,
+  legalPacksPermission,
   legalRequirementsPermission,
   legalTopicsPermission,
 } from '../permissions/permissions';
@@ -35,6 +37,10 @@ import {
   UpdateLegalInstrumentDto,
   UpdateLegalRequirementDto,
   UpdateLegalTopicDto,
+  LoadOntarioPackDto,
+  LegalPackStatusDto,
+  PendingLegalRequirementsByInstrumentDto,
+  RejectLegalRequirementDto,
 } from './dtos';
 
 @ApiTags('Legal register')
@@ -43,7 +49,10 @@ import {
 export class LegalController {
   private readonly logger = new Logger(LegalController.name);
 
-  constructor(private readonly legalService: LegalService) {}
+  constructor(
+    private readonly legalService: LegalService,
+    private readonly legalPackService: LegalPackService,
+  ) {}
 
   @Post('instruments')
   @ApiOperation({ summary: 'Create a legal instrument' })
@@ -187,6 +196,21 @@ export class LegalController {
       ),
       res,
       'Requirements by record',
+    );
+  }
+
+  @Get('requirements/pending')
+  @ApiOperation({ summary: 'List pending pack requirements grouped by instrument' })
+  @hasPermission({
+    subject: legalRequirementsPermission.subject,
+    actions: ['read'],
+  })
+  async listPendingRequirements(@Res() res, @Req() req) {
+    return formatResponse(
+      this.logger,
+      this.legalService.listPendingRequirements(req.user),
+      res,
+      'Pending requirements listed',
     );
   }
 
@@ -351,6 +375,99 @@ export class LegalController {
       Promise.resolve(this.legalService.listLinkTypes()),
       res,
       'Link types',
+    );
+  }
+
+  @Get('packs')
+  @ApiOperation({ summary: 'List available legal starter packs and load status' })
+  @hasPermission({
+    subject: legalPacksPermission.subject,
+    actions: ['read'],
+  })
+  async listPacks(@Res() res) {
+    return formatResponse(
+      this.logger,
+      this.legalPackService.listPacks(),
+      res,
+      'Legal packs listed',
+    );
+  }
+
+  @Post('packs/ontario/load')
+  @ApiOperation({ summary: 'Load the Ontario starter pack for selected sectors' })
+  @hasPermission({
+    subject: legalPacksPermission.subject,
+    actions: ['create'],
+  })
+  async loadOntarioPack(
+    @Body() dto: LoadOntarioPackDto,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.legalPackService.loadOntarioPack(dto.sectors, req.user.id),
+      res,
+      'Ontario pack loaded',
+    );
+  }
+
+  @Post('requirements/:id/accept')
+  @ApiOperation({ summary: 'Accept a pending pack requirement into the register' })
+  @hasPermission({
+    subject: legalRequirementsPermission.subject,
+    actions: ['accept'],
+  })
+  async acceptPackRequirement(
+    @Param('id') id: string,
+    @Body() dto: UpdateLegalRequirementDto,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.legalService.acceptPackRequirement(id, dto, req.user),
+      res,
+      'Requirement accepted',
+    );
+  }
+
+  @Post('requirements/:id/reject')
+  @ApiOperation({ summary: 'Reject a pending pack requirement with a reason' })
+  @hasPermission({
+    subject: legalRequirementsPermission.subject,
+    actions: ['accept'],
+  })
+  async rejectPackRequirement(
+    @Param('id') id: string,
+    @Body() dto: RejectLegalRequirementDto,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.legalService.rejectPackRequirement(id, dto, req.user),
+      res,
+      'Requirement rejected',
+    );
+  }
+
+  @Post('requirements/:id/return-to-pending')
+  @ApiOperation({ summary: 'Return a rejected pack requirement to pending review' })
+  @hasPermission({
+    subject: legalRequirementsPermission.subject,
+    actions: ['accept'],
+  })
+  async returnPackRequirementToPending(
+    @Param('id') id: string,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.legalService.returnPackRequirementToPending(id, req.user),
+      res,
+      'Requirement returned to pending',
     );
   }
 }

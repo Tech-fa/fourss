@@ -38,11 +38,14 @@
   "risks": "مخاطرة",
   "risk_management": "إدارة المخاطر",
   "hazards": "المخاطر",
+  "worker_concerns": "اقتراحات ومخاوف العمال",
+  "worker_concern_settings": "إعدادات مخاوف العمال",
   "hazard_types": "نوع خطر",
   "legal_register": "السجل القانوني",
   "legal_instruments": "أداة قانونية",
   "legal_requirements": "متطلب قانوني",
   "legal_topics": "موضوع قانوني",
+  "legal_packs": "حزمة قانونية",
   "audit_personnels": "أفراد تدقيق",
   "auditor_competence": "كفاءة المدقق",
   "audit_roles": "دور تدقيق",
@@ -126,5 +129,6 @@
   "purge": "التطهير",
   "imports": "الاستيراد",
   "gap_assessments": "تقييمات الفجوات",
-  "gap_templates": "قوالب الفجوات"
+  "gap_templates": "قوالب الفجوات",
+  "consultation_records": "سجل التشاور"
 }

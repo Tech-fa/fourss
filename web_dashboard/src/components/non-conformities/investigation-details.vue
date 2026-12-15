@@ -109,6 +109,11 @@
                 <p class="text-sm text-neutral-500">{{ $t('nc.investigation.emptySubtitle') }}</p>
             </div>
         </div>
+        <ConsultationPanel
+            v-if="investigations.length > 0"
+            record-type="nc_investigation"
+            :record-id="investigations[0].id"
+        />
     </div>
     <div v-else class="flex items-center justify-center py-12">
         <Spinner width="5" />
@@ -125,6 +130,7 @@ import { formatDate, formatApiErrorMessage, canMutateNonConformity } from '@/uti
 import AppButton from '../AppButton.vue'
 import { type InvestigationResponseDTO, type CreateInvestigationDto, type NonConformityResponseDTO } from '@/util/interfaces'
 import Spinner from '../Spinner.vue'
+import ConsultationPanel from '../consultation/ConsultationPanel.vue'
 import NcParticipantsPanel from './NcParticipantsPanel.vue'
 
 const props = defineProps<{

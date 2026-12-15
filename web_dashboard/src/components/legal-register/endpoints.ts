@@ -248,3 +248,60 @@ export const listLinkTypes = (auth: AuthStore) => apiGet<string[]>('/legal/link-
 
 export const getLegalRequirementTeams = (auth: AuthStore) =>
     getOrgUnits('legal_requirements', auth)
+
+export type LegalPackStatus = {
+    packId: string
+    packVersion: string
+    sectors: string[]
+    loaded: number
+    pending: number
+    accepted: number
+    rejected: number
+}
+
+export type PendingPackRow = {
+    id: string
+    section: string
+    summary: string
+    sector: string | null
+    reviewNote: string | null
+    topicId: string
+    topicName: string
+    instrumentTitle?: string
+    instrumentCitation?: string
+}
+
+export const listLegalPacks = (auth: AuthStore) =>
+    apiGet<LegalPackStatus[]>('/legal/packs', auth)
+
+export const loadOntarioPack = (
+    sectors: Array<'industrial' | 'construction'>,
+    auth: AuthStore,
+) => apiPost<{ instrumentsInserted: number; requirementsInserted: number }>(
+    '/legal/packs/ontario/load',
+    { sectors },
+    auth,
+)
+
+export const listPendingRequirements = (auth: AuthStore) =>
+    apiGet<
+        Array<{
+            instrument: LegalInstrument
+            requirements: PendingPackRow[]
+        }>
+    >('/legal/requirements/pending', auth)
+
+export const acceptPackRequirement = (
+    id: string,
+    data: UpdateRequirementPayload,
+    auth: AuthStore,
+) => apiPost<{ id: string }>(`/legal/requirements/${id}/accept`, data, auth)
+
+export const rejectPackRequirement = (
+    id: string,
+    data: { reason: string },
+    auth: AuthStore,
+) => apiPost<{ id: string }>(`/legal/requirements/${id}/reject`, data, auth)
+
+export const returnPackRequirementToPending = (id: string, auth: AuthStore) =>
+    apiPost<{ id: string }>(`/legal/requirements/${id}/return-to-pending`, {}, auth)
