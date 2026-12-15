@@ -68,6 +68,23 @@
       "totalHours": "إجمالي الساعات",
       "source": "المصدر",
       "note": "ملاحظة"
+    },
+    "contractor": {
+      "name": "اسم الشركة",
+      "trade": "المهنة",
+      "status": "الحالة",
+      "sites": "المواقع",
+      "wsibClearanceNumber": "رقم تصريح WSIB",
+      "wsibExpiry": "انتهاء WSIB",
+      "wsibStatus": "حالة WSIB",
+      "insurer": "شركة التأمين",
+      "insuranceExpiry": "انتهاء التأمين",
+      "insuranceStatus": "حالة التأمين",
+      "corStatus": "حالة COR",
+      "corExpiry": "انتهاء COR",
+      "prequalificationResult": "نتيجة التأهيل المسبق",
+      "owner": "المسؤول",
+      "primaryContact": "جهة الاتصال الرئيسية"
     }
   },
   "enums": {
@@ -87,6 +104,26 @@
       "APPLIED": "مُطبَّق",
       "VERIFIED": "مُتحقق",
       "CLOSED": "مغلق"
+    },
+    "certificateStatus": {
+      "valid": "ساري",
+      "expiring": "ينتهي قريباً",
+      "expired": "منتهٍ",
+      "missing": "مفقود"
+    },
+    "cor_status": {
+      "cor_certified": "معتمد COR",
+      "iso_45001_certified": "معتمد ISO 45001",
+      "other_equivalent": "مكافئ آخر",
+      "in_progress": "قيد التنفيذ",
+      "none": "لا يوجد",
+      "unknown": "غير معروف"
+    },
+    "prequalification_result": {
+      "not_assessed": "لم يُقيَّم",
+      "approved": "معتمد",
+      "approved_with_conditions": "معتمد بشروط",
+      "not_approved": "غير معتمد"
     }
   },
   "sheet": {
@@ -94,7 +131,8 @@
     "hazards": "المخاطر",
     "contextIssues": "قضايا السياق",
     "interestedParties": "الأطراف المعنية",
-    "hoursWorked": "ساعات العمل"
+    "hoursWorked": "ساعات العمل",
+    "contractors": "المقاولون"
   },
   "report": {
     "nc": {

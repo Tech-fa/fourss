@@ -29,6 +29,8 @@ import { ContextIssueReminderSource } from './sources/context-issue.source';
 import { InterestedPartyReminderSource } from './sources/interested-party.source';
 import { ContextIssue } from '../organization/entities/context-issue.entity';
 import { InterestedParty } from '../organization/entities/interested-party.entity';
+import { Contractor } from '../contractors/entities/contractor.entity';
+import { ContractorCertificateReminderSource } from './sources/contractor-certificate.source';
 
 @Module({
   imports: [
@@ -47,6 +49,7 @@ import { InterestedParty } from '../organization/entities/interested-party.entit
       RiskAssessment,
       ContextIssue,
       InterestedParty,
+      Contractor,
     ]),
     QueueModule,
     NotificationModule,
@@ -62,6 +65,7 @@ import { InterestedParty } from '../organization/entities/interested-party.entit
     RiskAssessmentReminderSource,
     ContextIssueReminderSource,
     InterestedPartyReminderSource,
+    ContractorCertificateReminderSource,
     EscalationService,
     {
       provide: REMINDER_SOURCES,
@@ -74,6 +78,7 @@ import { InterestedParty } from '../organization/entities/interested-party.entit
         riskAssessments: RiskAssessmentReminderSource,
         contextIssues: ContextIssueReminderSource,
         interestedParties: InterestedPartyReminderSource,
+        contractorCertificates: ContractorCertificateReminderSource,
       ) => [
         audits,
         nonConformities,
@@ -83,6 +88,7 @@ import { InterestedParty } from '../organization/entities/interested-party.entit
         riskAssessments,
         contextIssues,
         interestedParties,
+        contractorCertificates,
       ],
       inject: [
         AuditInstanceReminderSource,
@@ -93,6 +99,7 @@ import { InterestedParty } from '../organization/entities/interested-party.entit
         RiskAssessmentReminderSource,
         ContextIssueReminderSource,
         InterestedPartyReminderSource,
+        ContractorCertificateReminderSource,
       ],
     },
     ReminderService,

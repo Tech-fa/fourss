@@ -8,3 +8,4 @@ export const EVIDENCE_RECORD_NON_CONFORMITY = 'non_conformity';
 export const EVIDENCE_RECORD_OHS_SCOPE = 'ohs_scope';
 export const EVIDENCE_RECORD_CONTEXT_ISSUE = 'context_issue';
 export const EVIDENCE_RECORD_INTERESTED_PARTY = 'interested_party';
+export const EVIDENCE_RECORD_CONTRACTOR = 'contractor';

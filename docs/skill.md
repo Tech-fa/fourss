@@ -99,3 +99,13 @@ this.registry.register({
 ```
 
 Add the registration class to `evidence.module.ts` providers. After creating a record, call `EvidenceLinkService.applyRules(type, recordId, actorId)`. Default rules are seeded on boot from `defaultClauses` (never re-created if an admin deleted or disabled them). API: `/evidence` (`evidence_links`, `evidence_rules` permissions). Agent guide: `EVIDENCE_LINKS_GUIDE` in `web_backend/src/agent-helper/evidence-links.ts` and dashboard copy.
+
+---
+
+# WI-2015 — Contractor register
+
+- Backend: `web_backend/src/contractors/`; migration `1795000000008-contractors.ts`; permission `contractors`.
+- Certificate status: `certificate-status.ts` + Ontario calendar in `util/deadline.ts`.
+- Evidence type `contractor` (`ContractorEvidenceRegistration`); `applyRules` on create.
+- Reminder source `contractor_certificate`.
+- Dashboard: `web_dashboard/src/components/contractors/` → `/operations/contractors`.

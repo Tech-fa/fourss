@@ -155,6 +155,12 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** `web_dashboard/src/components/context/` under `/context-of-organization/*`; `issues/endpoints.ts` and `interested-parties/endpoints.ts` re-export list helpers for risk assessment tabs.
 - **Agent helper:** `CONTEXT_REGISTER_GUIDE` in `web_backend/src/agent-helper/context-register.ts` and `web_dashboard/src/agent/context-register.ts`.
 
+## Contractors register (WI-2015)
+
+- **Backend:** `web_backend/src/contractors/` — tables `contractors`, `contractor_contacts`, `contractor_sites` (migration `1795000000008-contractors.ts`). API `/contractors` with certificate file uploads (`UploadPolicy`), computed certificate status via `certificate-status.ts` and `util/deadline.ts` (America/Toronto, 30-day expiring window). XLSX export `GET /contractors/export?format=xlsx`. Evidence record type `contractor` with default clauses `iso-45001:8.1.4.2`, `cor:4`. Reminder source `contractor_certificate` (anchors `wsib_clearance_expiry`, `insurance_expiry`, `cor_expiry`).
+- **Dashboard:** `web_dashboard/src/components/contractors/` at `/operations/contractors` — list with filters, add/edit form, detail tabs (contacts, certificates, sites, clauses).
+- **Permission:** `contractors` (`operations/contractors`).
+
 ## Hours worked (WI-2014)
 
 - **Backend:** `web_backend/src/hours-worked/` — table `hours_worked`, API `/hours-worked` (list, summary, CRUD, XLSX export), `HoursWorkedService.totals()` for KPI rates (WI-2082). Import kind `hours_worked` via `HoursWorkedImportKind`. Period validation uses `util/deadline.ts` `currentYearMonth` (America/Toronto).
@@ -170,6 +176,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2015: Contractor companies register (API, certificates, reminders, evidence type `contractor`, XLSX export, dashboard `/operations/contractors`).
 - WI-2014: Monthly hours worked per site (`hours_worked`, CRUD/summary/totals, CSV import kind, XLSX export, and `/organization/hours-worked` grid).
 - WI-2013: Organization profile, OH&S scope, context and interested-party registers (API, exports, reminders, evidence), dashboard `/context-of-organization`, and risk assessment issue/party links.
 - WI-2011: Action due date and owner change requests (`action_change_requests`), decider workflow on action detail, notifications via `actions` service tag.

@@ -68,6 +68,23 @@
       "totalHours": "Heures totales",
       "source": "Source",
       "note": "Note"
+    },
+    "contractor": {
+      "name": "Nom de l'entreprise",
+      "trade": "Métier",
+      "status": "Statut",
+      "sites": "Sites",
+      "wsibClearanceNumber": "Numéro de clearance CNESST",
+      "wsibExpiry": "Expiration CNESST",
+      "wsibStatus": "Statut CNESST",
+      "insurer": "Assureur",
+      "insuranceExpiry": "Expiration assurance",
+      "insuranceStatus": "Statut assurance",
+      "corStatus": "Statut REC",
+      "corExpiry": "Expiration REC",
+      "prequalificationResult": "Résultat de préqualification",
+      "owner": "Responsable",
+      "primaryContact": "Contact principal"
     }
   },
   "enums": {
@@ -87,6 +104,26 @@
       "APPLIED": "Appliqué",
       "VERIFIED": "Vérifié",
       "CLOSED": "Fermé"
+    },
+    "certificateStatus": {
+      "valid": "Valide",
+      "expiring": "Expire bientôt",
+      "expired": "Expiré",
+      "missing": "Manquant"
+    },
+    "cor_status": {
+      "cor_certified": "REC certifié",
+      "iso_45001_certified": "ISO 45001 certifié",
+      "other_equivalent": "Autre équivalent",
+      "in_progress": "En cours",
+      "none": "Aucun",
+      "unknown": "Inconnu"
+    },
+    "prequalification_result": {
+      "not_assessed": "Non évalué",
+      "approved": "Approuvé",
+      "approved_with_conditions": "Approuvé avec conditions",
+      "not_approved": "Non approuvé"
     }
   },
   "sheet": {
@@ -94,7 +131,8 @@
     "hazards": "Dangers",
     "contextIssues": "Enjeux du contexte",
     "interestedParties": "Parties intéressées",
-    "hoursWorked": "Heures travaillées"
+    "hoursWorked": "Heures travaillées",
+    "contractors": "Entrepreneurs"
   },
   "report": {
     "nc": {
