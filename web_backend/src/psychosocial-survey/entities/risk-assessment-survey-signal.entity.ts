@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn, Unique } from 'ty
 import { RiskAssessment } from '../../risk/entities/risk-assessment.entity';
 import { User } from '../../user/user.entity';
 import { PsySurveySignal } from './psy-survey-signal.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('risk_assessment_survey_signals')
 @Unique('UQ_ra_signal', ['riskAssessmentId', 'signalId'])
@@ -27,6 +28,6 @@ export class RiskAssessmentSurveySignal {
   @Column({ name: 'linked_by_id', type: 'varchar', length: 36 })
   linkedById: string;
 
-  @Column({ name: 'linked_at', type: 'bigint' })
+  @Column({ name: 'linked_at', type: 'bigint', transformer: epochMillisTransformer })
   linkedAt: number;
 }

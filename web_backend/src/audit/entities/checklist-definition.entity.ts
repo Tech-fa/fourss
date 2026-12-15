@@ -3,6 +3,7 @@ import { User } from '../../user/user.entity';
 import { AuditActivityType } from './audit-activity-type.entity';
 import { ChecklistDefinitionVersion } from './checklist-definition-version.entity';
 import { ChecklistDefinitionTeam } from './checklist-definition-team.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -39,10 +40,10 @@ export class ChecklistDefinition {
   @JoinColumn({ name: 'user_id' })
   createdBy: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ name: 'deleted', type: 'boolean', default: false })

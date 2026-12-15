@@ -6,6 +6,7 @@ import {
 } from 'typeorm';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { GapScaleLevel } from './gap-scale-level.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('gap_scales')
 @TrackChanges()
@@ -25,10 +26,10 @@ export class GapScale {
   @Column({ name: 'created_by', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

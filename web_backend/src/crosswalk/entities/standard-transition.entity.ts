@@ -9,6 +9,7 @@ import {
 import { User } from '../../user/user.entity';
 import { StandardVersion } from '../../standards/entities/standard-version.entity';
 import { StandardTransitionItem } from './standard-transition-item.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum StandardTransitionStatus {
   OPEN = 'open',
@@ -48,10 +49,10 @@ export class StandardTransition {
   @Column({ name: 'created_by', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @OneToMany(() => StandardTransitionItem, (item) => item.transition)

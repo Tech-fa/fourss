@@ -1,4 +1,5 @@
 import { Column, Entity, PrimaryColumn } from "typeorm";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("integration_leases")
 export class IntegrationLease {
@@ -8,6 +9,6 @@ export class IntegrationLease {
   @Column({ type: "varchar", length: 64 })
   owner: string;
 
-  @Column({ name: "expires_at", type: "bigint" })
+  @Column({ name: "expires_at", type: "bigint", transformer: epochMillisTransformer })
   expiresAt: string;
 }

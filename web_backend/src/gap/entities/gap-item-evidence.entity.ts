@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { File } from '../../common/file.entity';
 import { User } from '../../user/user.entity';
 import { GapItem } from './gap-item.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('gap_item_evidence')
 export class GapItemEvidence {
@@ -46,7 +47,7 @@ export class GapItemEvidence {
   @Column({ name: 'created_by', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
   @Column({ type: 'boolean', default: false })

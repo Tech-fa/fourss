@@ -9,6 +9,7 @@ import {
 import { User } from '../../user/user.entity';
 import { TrackChanges, ExcludeField } from '../../history/track-changes.decorator';
 import { LegalRequirement } from './legal-requirement.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum LegalJurisdiction {
   FEDERAL = 'federal',
@@ -62,7 +63,7 @@ export class LegalInstrument {
   @Column({ name: 'version_label', type: 'varchar', length: 100, nullable: true })
   versionLabel: string | null;
 
-  @Column({ name: 'effective_date', type: 'bigint', nullable: true })
+  @Column({ name: 'effective_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   effectiveDate: number | null;
 
   @Column({ type: 'text', nullable: true })
@@ -75,10 +76,10 @@ export class LegalInstrument {
   @Column({ name: 'created_by_id', type: 'varchar', length: 255, nullable: true })
   createdById: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

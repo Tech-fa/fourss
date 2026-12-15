@@ -14,6 +14,7 @@ import { User } from '../../user/user.entity';
 import { OhsMeetingAgendaItem } from './ohs-meeting-agenda-item.entity';
 import { OhsMeetingAttendee } from './ohs-meeting-attendee.entity';
 import { OhsMeetingInput } from './ohs-meeting-input.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum OhsMeetingFormat {
   IN_PERSON = 'in_person',
@@ -39,7 +40,7 @@ export class OhsMeeting {
   @Column({ type: 'int' })
   year: number;
 
-  @Column({ name: 'meeting_date', type: 'bigint' })
+  @Column({ name: 'meeting_date', type: 'bigint', transformer: epochMillisTransformer })
   meetingDate: number;
 
   @Column({ type: 'varchar', length: 255 })
@@ -93,7 +94,7 @@ export class OhsMeeting {
   @JoinColumn({ name: 'approved_by_id' })
   approvedBy?: User | null;
 
-  @Column({ name: 'approved_at', type: 'bigint', nullable: true })
+  @Column({ name: 'approved_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   approvedAt?: number | null;
 
   @Column({ name: 'created_by_id', type: 'varchar', length: 255 })
@@ -103,10 +104,10 @@ export class OhsMeeting {
   @JoinColumn({ name: 'created_by_id' })
   createdBy?: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

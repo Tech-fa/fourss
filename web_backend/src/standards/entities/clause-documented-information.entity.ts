@@ -8,6 +8,7 @@ import {
 } from "typeorm";
 import { DocumentedInformationKind } from "../standards.enums";
 import { Clause } from "./clause.entity";
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity("clause_documented_information")
 @Unique("UQ_clause_documented_key", ["clauseId", "key"])
@@ -39,10 +40,10 @@ export class ClauseDocumentedInformation {
   @Column({ name: "sort_order", type: "int" })
   sortOrder: number;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: "boolean", default: false })

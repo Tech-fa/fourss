@@ -10,6 +10,7 @@ import { User } from '../user/user.entity';
 import { Document } from './document.entity';
 import { DocumentVersion } from './document-version.entity';
 import { ChangeRequest } from './change-request.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 export enum DocumentReviewOutcome {
   NO_CHANGE = 'no_change',
@@ -46,7 +47,7 @@ export class DocumentReview {
   @Column({ name: 'reviewer_id' })
   reviewerId: string;
 
-  @Column({ name: 'reviewed_at', type: 'bigint' })
+  @Column({ name: 'reviewed_at', type: 'bigint', transformer: epochMillisTransformer })
   reviewedAt: number;
 
   @Column({ type: 'text' })
@@ -55,10 +56,10 @@ export class DocumentReview {
   @Column({ type: 'text', nullable: true })
   reason: string | null;
 
-  @Column({ name: 'next_review_before', type: 'bigint', nullable: true })
+  @Column({ name: 'next_review_before', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   nextReviewBefore: number | null;
 
-  @Column({ name: 'next_review_after', type: 'bigint', nullable: true })
+  @Column({ name: 'next_review_after', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   nextReviewAfter: number | null;
 
   @ManyToOne(() => ChangeRequest, { nullable: true })
@@ -68,10 +69,10 @@ export class DocumentReview {
   @Column({ name: 'change_request_id', type: 'int', nullable: true })
   changeRequestId: number | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'tinyint', default: 0 })

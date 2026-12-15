@@ -8,6 +8,7 @@ import {
 } from "typeorm";
 import { User } from "../user/user.entity";
 import { StandardImplementation } from "./standard-implementation.entity";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("standard_implementation_shares")
 export class StandardImplementationShare {
@@ -35,12 +36,12 @@ export class StandardImplementationShare {
   @Column({ name: "created_by" })
   createdById: string;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "expires_at", type: "bigint" })
+  @Column({ name: "expires_at", type: "bigint", transformer: epochMillisTransformer })
   expiresAt: number;
 
-  @Column({ name: "revoked_at", type: "bigint", nullable: true })
+  @Column({ name: "revoked_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   revokedAt: number | null;
 }

@@ -10,6 +10,7 @@ import {
 import { TrackChanges } from "../../history/track-changes.decorator";
 import { User } from "../../user/user.entity";
 import { Clause } from "./clause.entity";
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity("clause_applicability")
 @Unique(["clauseId"])
@@ -40,9 +41,9 @@ export class ClauseApplicability {
   @Column({ name: "decided_by", type: "varchar", length: 255, nullable: true })
   decidedById: string | null;
 
-  @Column({ name: "decided_at", type: "bigint", nullable: true })
+  @Column({ name: "decided_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   decidedAt: number | null;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: number;
 }

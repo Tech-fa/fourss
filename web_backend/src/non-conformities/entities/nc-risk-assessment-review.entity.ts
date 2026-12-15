@@ -1,4 +1,5 @@
 import { TrackChanges } from '../../history/track-changes.decorator';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Column,
   Entity,
@@ -52,7 +53,7 @@ export class NcRiskAssessmentReview {
   @Column({ name: 'reviewed_by_id' })
   reviewedById: string;
 
-  @Column({ name: 'reviewed_at', type: 'bigint' })
+  @Column({ name: 'reviewed_at', type: 'bigint', transformer: epochMillisTransformer })
   reviewedAt: number;
 
   @Column({ default: false })

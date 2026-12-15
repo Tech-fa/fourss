@@ -2,6 +2,7 @@ import { TrackChanges } from '../../history/track-changes.decorator';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { NonConformity } from './non-conformity.entity';
 import { RootCauseAnalysis } from './root-cause-analysis.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum InvestigationAction {
   CLOSE = 'close',
@@ -38,10 +39,10 @@ export class Investigation {
   @Column({ name: 'root_ca_id', nullable: true })
   rootCAId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ name: 'no_worker_participation_reason', type: 'text', nullable: true })

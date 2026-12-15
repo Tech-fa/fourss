@@ -1,4 +1,5 @@
 import { TrackChanges } from '../../history/track-changes.decorator';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Column,
   Entity,
@@ -82,7 +83,7 @@ export class NcParticipant {
   @Column({ name: 'created_by_id' })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
   @Column({ default: false })

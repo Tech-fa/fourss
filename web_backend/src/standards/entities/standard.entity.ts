@@ -6,6 +6,7 @@ import {
   Unique,
 } from "typeorm";
 import { StandardVersion } from "./standard-version.entity";
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity("standards")
 @Unique(["name"])
@@ -37,10 +38,10 @@ export class Standard {
   @Column({ name: "is_default", type: "boolean", default: false })
   isDefault: boolean;
 
-  @Column({ name: "created_at", type: "bigint", nullable: true })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   createdAt: number | null;
 
-  @Column({ name: "updated_at", type: "bigint", nullable: true })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   updatedAt: number | null;
 
   @OneToMany(() => StandardVersion, (version) => version.standard)

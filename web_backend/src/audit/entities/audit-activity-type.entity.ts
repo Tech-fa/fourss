@@ -1,4 +1,5 @@
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Entity,
   PrimaryColumn,
@@ -25,7 +26,7 @@ export class AuditActivityType  {
   @JoinColumn({ name: 'created_by' })
   createdBy: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
   @Column({ type: 'boolean', name: 'deleted' })

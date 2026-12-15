@@ -4,6 +4,7 @@ import { Site } from '../../sites/entities/site.entity';
 import { Team } from '../../teams/team.entity';
 import { PsyDimension } from './psy-dimension.entity';
 import { PsySurvey } from './psy-survey.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export type PsySignalGroupKind = 'site' | 'team';
 
@@ -56,6 +57,6 @@ export class PsySurveySignal {
   @Column({ name: 'response_count', type: 'int' })
   responseCount: number;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

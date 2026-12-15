@@ -8,6 +8,7 @@ import {
 import { User } from '../../user/user.entity';
 import { Clause } from '../../standards/entities/clause.entity';
 import { NonConformity } from './non-conformity.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('nc_clauses')
 export class NcClause {
@@ -35,6 +36,6 @@ export class NcClause {
   @Column({ name: 'created_by_id', nullable: true })
   createdById: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

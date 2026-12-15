@@ -7,6 +7,7 @@ import {
 } from "typeorm";
 import { Team } from "../teams/team.entity";
 import { User } from "../user/user.entity";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("playgrounds")
 export class Playground {
@@ -46,13 +47,13 @@ export class Playground {
   @Column({ type: "tinyint", default: 0 })
   enabled: boolean;
 
-  @Column({ name: "last_published_at", type: "bigint", nullable: true })
+  @Column({ name: "last_published_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   lastPublishedAt: number | null;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: "tinyint", default: 0 })

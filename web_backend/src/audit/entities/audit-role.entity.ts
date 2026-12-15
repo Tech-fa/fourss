@@ -1,5 +1,6 @@
 import { Entity, Column, PrimaryGeneratedColumn, ManyToOne, JoinColumn, Unique, PrimaryColumn } from 'typeorm';
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('audit_roles')
 @Unique(['name'])
@@ -17,10 +18,10 @@ export class AuditRole {
   @JoinColumn({ name: 'created_by' })
   createdBy: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ name: 'deleted', type: 'boolean', default: false })

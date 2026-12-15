@@ -12,6 +12,7 @@ import { DocumentStatus } from "./document.enums";
 import { User } from "../user/user.entity";
 import { DocumentChecklist } from "./document-checklist.entity";
 import { RevisionKind } from "./document-version.enums";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("document_versions")
 export class DocumentVersion {
@@ -24,10 +25,10 @@ export class DocumentVersion {
   @Column({ type: "text" })
   content: string;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "published_at", type: "bigint", nullable: true })
+  @Column({ name: "published_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   publishedAt: number | null;
 
   @ManyToOne(() => User)

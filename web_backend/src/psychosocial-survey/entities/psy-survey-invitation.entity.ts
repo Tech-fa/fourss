@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn, Unique } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { PsySurvey } from './psy-survey.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('psy_survey_invitations')
 @Unique('UQ_psy_invitation_survey_user', ['surveyId', 'userId'])
@@ -25,6 +26,6 @@ export class PsySurveyInvitation {
   @Column({ type: 'boolean', default: false })
   responded: boolean;
 
-  @Column({ name: 'responded_at', type: 'bigint', nullable: true })
+  @Column({ name: 'responded_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   respondedAt: number | null;
 }

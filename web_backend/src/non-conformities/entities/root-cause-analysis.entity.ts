@@ -6,6 +6,7 @@ import { RCAFiveWhyStep } from './rca-fivewhy-step.entity';
 import { RCACeCategory } from './rca-ce-category.entity';
 import { RCAFishbone } from './rca-fishbone.entity';
 import { RootCauseAnalysisPerformer } from './root-cause-analysis-performer.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum RCAMethod {
   FISHBONE = 'Fishbone',
@@ -43,7 +44,7 @@ export class RootCauseAnalysis {
   @OneToMany(() => RootCauseAnalysisPerformer, (rootCauseAnalysisPerformer) => rootCauseAnalysisPerformer.rootCauseAnalysis, { cascade: true })
   rootCauseAnalysisPerformers: RootCauseAnalysisPerformer[];
 
-  @Column({ name: 'performed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'performed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   performedAt: number | null;
 
   @Column({ name: 'problem_statement', type: 'text', nullable: true })
@@ -52,10 +53,10 @@ export class RootCauseAnalysis {
   @Column({ name: 'description', type: 'text', nullable: true })
   description: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @OneToMany(() => RCAFiveWhyStep, (rcaFiveWhyStep) => rcaFiveWhyStep.rca, { cascade: true })

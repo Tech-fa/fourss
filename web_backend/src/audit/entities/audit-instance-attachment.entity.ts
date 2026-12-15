@@ -1,4 +1,5 @@
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Column,
   Entity,
@@ -49,7 +50,7 @@ export class AuditInstanceAttachment {
   @ExcludeField()
   createdByUserId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   @ExcludeField()
   createdAt: number;
 }

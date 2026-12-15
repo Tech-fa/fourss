@@ -14,6 +14,7 @@ import { GapQuestion } from './gap-question.entity';
 import { GapScaleLevel } from './gap-scale-level.entity';
 import { GapItemEvidence } from './gap-item-evidence.entity';
 import { GapItemInterviewee } from './gap-item-interviewee.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum GapItemPriority {
   HIGH = 'high',
@@ -85,7 +86,7 @@ export class GapItem {
   })
   priority: GapItemPriority | null;
 
-  @Column({ name: 'target_date', type: 'bigint', nullable: true })
+  @Column({ name: 'target_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   targetDate: number | null;
 
   @Column({
@@ -107,10 +108,10 @@ export class GapItem {
   @Column({ name: 'assessed_by_id', type: 'varchar', length: 255, nullable: true })
   assessedById: string | null;
 
-  @Column({ name: 'assessed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'assessed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   assessedAt: number | null;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @OneToMany(() => GapItemEvidence, (e) => e.item)

@@ -9,6 +9,7 @@ import {
 import { DocumentVersion } from "./document-version.entity";
 import { DocumentChecklistQuestion } from "./document-checklist-question.entity";
 import type { CreateDocumentChecklistDto } from "./dtos";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("document_checklists")
 export class DocumentChecklist {
@@ -43,9 +44,9 @@ export class DocumentChecklist {
   )
   questions: DocumentChecklistQuestion[];
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: number;
 }

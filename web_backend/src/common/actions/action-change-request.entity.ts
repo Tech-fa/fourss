@@ -10,6 +10,7 @@ import {
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { User } from '../../user/user.entity';
 import { ImmediateAction } from '../immediate-action.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum ActionChangeRequestType {
   DUE_DATE = 'due_date',
@@ -46,7 +47,7 @@ export class ActionChangeRequest {
   @Column({ name: 'requested_by_id', type: 'varchar', length: 255 })
   requestedById: string;
 
-  @Column({ name: 'proposed_due_date', type: 'bigint', nullable: true })
+  @Column({ name: 'proposed_due_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   proposedDueDate: number | null;
 
   @ManyToOne(() => User, { nullable: true })
@@ -56,7 +57,7 @@ export class ActionChangeRequest {
   @Column({ name: 'proposed_owner_id', type: 'varchar', length: 255, nullable: true })
   proposedOwnerId: string | null;
 
-  @Column({ name: 'previous_due_date', type: 'bigint', nullable: true })
+  @Column({ name: 'previous_due_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   previousDueDate: number | null;
 
   @Column({ name: 'previous_owner_id', type: 'varchar', length: 255, nullable: true })
@@ -79,16 +80,16 @@ export class ActionChangeRequest {
   @Column({ name: 'decided_by_id', type: 'varchar', length: 255, nullable: true })
   decidedById: string | null;
 
-  @Column({ name: 'decided_at', type: 'bigint', nullable: true })
+  @Column({ name: 'decided_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   decidedAt: number | null;
 
   @Column({ name: 'decision_note', type: 'text', nullable: true })
   decisionNote: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint', nullable: true })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   updatedAt: number | null;
 
   @Column({ name: 'deleted', type: 'boolean', default: false })

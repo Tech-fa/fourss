@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { Site } from './site.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('site_areas')
 @TrackChanges()
@@ -30,10 +31,10 @@ export class SiteArea {
   @Column({ type: 'boolean', default: true })
   active: boolean;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

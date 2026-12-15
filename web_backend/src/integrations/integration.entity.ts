@@ -1,4 +1,5 @@
 import { Column, Entity, Index, PrimaryColumn } from "typeorm";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("integrations")
 export class Integration {
@@ -19,16 +20,16 @@ export class Integration {
   inboundPath: string | null;
 
   @Index()
-  @Column({ name: "next_run_at", type: "bigint", nullable: true })
+  @Column({ name: "next_run_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   nextRunAt: string | null;
 
   @Column({ name: "created_by", type: "varchar", length: 255 })
   createdById: string;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: string;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: string;
 
   @Column({ type: "boolean", default: false })

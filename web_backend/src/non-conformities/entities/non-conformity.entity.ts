@@ -23,6 +23,7 @@ import { SiteArea } from '../../sites/entities/site-area.entity';
 import { NcClause } from './nc-clause.entity';
 import { NcRiskAssessmentReview } from './nc-risk-assessment-review.entity';
 import { NcParticipant } from './nc-participant.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export const NC_SOURCES = [
   'internal_audit',
@@ -125,10 +126,10 @@ export class NonConformity {
   )
   customFieldValues: NCCustomFieldValue[];
 
-  @Column({ name: 'date_reported', type: 'bigint' })
+  @Column({ name: 'date_reported', type: 'bigint', transformer: epochMillisTransformer })
   dateReported: number;
 
-  @Column({ name: 'due_date', type: 'bigint' })
+  @Column({ name: 'due_date', type: 'bigint', transformer: epochMillisTransformer })
   dueDate: number;
 
   @Column({ name: 'problem_statement', type: 'text' })
@@ -159,7 +160,7 @@ export class NonConformity {
   @OneToMany(() => NcDueDateAmendment, (amendment) => amendment.nonConformity)
   dueDateAmendments: NcDueDateAmendment[];
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
   @ManyToOne(() => User, { nullable: true })
@@ -263,7 +264,7 @@ export class NonConformity {
   @Column({ name: 'extent_description', type: 'text', nullable: true })
   extentDescription: string | null;
 
-  @Column({ name: 'closed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'closed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   closedAt: number | null;
 
   @OneToMany(() => NcClause, (row) => row.nonConformity)

@@ -16,6 +16,7 @@ import { RiskAssessment } from './risk-assessment.entity';
 import { Rpn } from './rpn.entity';
 import { RiskControl } from './risk-control.entity';
 import { RiskExposedJobRole } from './risk-exposed-job-role.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum RiskStatus {
   OPEN = 'open',
@@ -120,10 +121,10 @@ export class Risk {
   @Column({ name: 'created_by_id', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

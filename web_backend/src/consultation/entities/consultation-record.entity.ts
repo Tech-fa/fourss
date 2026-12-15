@@ -11,6 +11,7 @@ import { Team } from '../../teams/team.entity';
 import { User } from '../../user/user.entity';
 import { ConsultationIsoItem, ConsultationMethod } from '../consultation.enums';
 import { ConsultationParticipant } from './consultation-participant.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('consultation_records')
 @TrackChanges()
@@ -40,7 +41,7 @@ export class ConsultationRecord {
   })
   method: ConsultationMethod;
 
-  @Column({ name: 'held_at', type: 'bigint' })
+  @Column({ name: 'held_at', type: 'bigint', transformer: epochMillisTransformer })
   heldAt: number;
 
   @Column({ name: 'site_id', type: 'varchar', length: 36, nullable: true })
@@ -71,10 +72,10 @@ export class ConsultationRecord {
   })
   participants: ConsultationParticipant[];
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

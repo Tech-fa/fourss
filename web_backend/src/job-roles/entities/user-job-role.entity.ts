@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { JobRole } from './job-role.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('user_job_roles')
 export class UserJobRole {
@@ -27,6 +28,6 @@ export class UserJobRole {
   @Column({ name: 'job_role_id', type: 'varchar', length: 36 })
   jobRoleId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

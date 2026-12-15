@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { Team } from '../../teams/team.entity';
 import { User } from '../../user/user.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum ContextIssueKind {
   ISSUE = 'issue',
@@ -94,7 +95,7 @@ export class ContextIssue {
   @Column({ name: 'owner_id', type: 'varchar', length: 255 })
   ownerId: string;
 
-  @Column({ name: 'review_date', type: 'bigint' })
+  @Column({ name: 'review_date', type: 'bigint', transformer: epochMillisTransformer })
   reviewDate: number;
 
   @Column({
@@ -111,10 +112,10 @@ export class ContextIssue {
   @Column({ name: 'created_by', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

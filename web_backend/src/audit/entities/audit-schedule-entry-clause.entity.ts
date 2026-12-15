@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { Clause } from '../../standards/entities/clause.entity';
 import { AuditProgramScheduleEntry } from './audit-program-schedule-entry.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('audit_schedule_entry_clauses')
 @Unique(['scheduleEntryId', 'clauseId'])
@@ -29,6 +30,6 @@ export class AuditScheduleEntryClause {
   @Column({ name: 'clause_id', type: 'varchar', length: 36 })
   clauseId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

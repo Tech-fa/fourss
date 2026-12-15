@@ -9,6 +9,7 @@ import { ContractorStatus } from './entities/contractor.entity';
 import { ContractorsService } from './contractors.service';
 import { UploadPolicy } from '../common/upload-policy';
 import { CONTRACTOR_EXPORT_COLUMNS } from './contractors-export.columns';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 describe('ContractorsService', () => {
   const tz = DEFAULT_TIME_ZONE;
@@ -108,6 +109,25 @@ describe('ContractorsService', () => {
       fileService,
       evidenceLinkService,
     );
+  });
+
+  it('computes expired and expiring WSIB after bigint string values from MySQL are coerced', async () => {
+    const expiredWsib = epochMillisTransformer.from!(
+      String(addCalendarDays(today, -1, tz)),
+    )!;
+    const expiringWsib = epochMillisTransformer.from!(
+      String(addCalendarDays(today, 12, tz)),
+    )!;
+    contractorRepository.findOne.mockResolvedValue({
+      ...baseContractor,
+      wsibClearanceExpiresOn: expiredWsib,
+      insuranceExpiresOn: expiringWsib,
+      contacts: [],
+      siteLinks: [],
+    });
+    const proSeal = await service.findOne('c1');
+    expect(proSeal.wsibCertificateStatus).toBe('expired');
+    expect(proSeal.insuranceCertificateStatus).toBe('expiring');
   });
 
   it('computes expiring, expired and missing certificate statuses (AC-2)', async () => {

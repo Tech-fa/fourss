@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { Site } from '../../sites/entities/site.entity';
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum HoursWorkedSource {
   MANUAL = 'manual',
@@ -66,10 +67,10 @@ export class HoursWorked {
   @Column({ name: 'updated_by', type: 'varchar', length: 255, nullable: true })
   updatedById: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

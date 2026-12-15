@@ -15,6 +15,7 @@ import { ImmediateActionEvidence } from "./evidence.entity";
 import { ImmediateActionComment } from "./immediate-action-comment.entity";
 import { ImmediateActionEvidenceType } from "./immediate-action-evidence-type";
 import { TrackChanges, ExcludeField } from "../history/track-changes.decorator";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 export { ImmediateActionEvidenceType } from "./immediate-action-evidence-type";
 
@@ -69,7 +70,7 @@ export class ImmediateAction {
   @JoinColumn({ name: "assigned_to_id" })
   assignedTo: User;
 
-  @Column({ name: "due_date", type: "bigint", nullable: true })
+  @Column({ name: "due_date", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   dueDate: number;
 
   @Column({ name: "site_id", type: "varchar", length: 36, nullable: true })
@@ -120,13 +121,13 @@ export class ImmediateAction {
   @JoinColumn({ name: "created_by_id" })
   createdBy: User;
 
-  @Column({ name: "verified_at", type: "bigint", nullable: true })
+  @Column({ name: "verified_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   verifiedAt: number;
 
-  @Column({ name: "closed_at", type: "bigint", nullable: true })
+  @Column({ name: "closed_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   closedAt: number;
 
-  @Column({ name: "applied_at", type: "bigint", nullable: true })
+  @Column({ name: "applied_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   appliedAt: number;
 
   @Column({
@@ -140,11 +141,11 @@ export class ImmediateAction {
   @Column({ name: "rejection_explanation", type: "text", nullable: true })
   rejectionExplanation: string;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
   @ExcludeField()
-  @Column({ name: "updated_at", type: "bigint", nullable: true })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   updatedAt?: number;
 
   @BeforeInsert()

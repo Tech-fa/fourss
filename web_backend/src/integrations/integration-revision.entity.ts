@@ -1,5 +1,6 @@
 import { Column, Entity, Index, PrimaryColumn } from "typeorm";
 import type { Capabilities, ConfigField, SetupStep } from "./integration.model";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("integration_revisions")
 @Index(["integrationId", "number"], { unique: true })
@@ -35,6 +36,6 @@ export class IntegrationRevision {
   @Column({ type: "varchar", length: 16 })
   status: string;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: string;
 }

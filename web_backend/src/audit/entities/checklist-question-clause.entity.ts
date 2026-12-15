@@ -8,6 +8,7 @@ import {
 } from "typeorm";
 import { Clause } from "../../standards/entities/clause.entity";
 import { ChecklistQuestionDefinition } from "./checklist-question-definition.entity";
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity("checklist_question_clauses")
 @Unique(["questionDefinitionId", "clauseId"])
@@ -29,6 +30,6 @@ export class ChecklistQuestionClause {
   @JoinColumn({ name: "clause_id" })
   clause: Clause;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 }

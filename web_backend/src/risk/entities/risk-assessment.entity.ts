@@ -20,6 +20,7 @@ import { Site } from '../../sites/entities/site.entity';
 import { SiteArea } from '../../sites/entities/site-area.entity';
 import { ContextIssue } from '../../organization/entities/context-issue.entity';
 import { InterestedParty } from '../../organization/entities/interested-party.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('risk_assessments')
 @TrackChanges()
@@ -79,10 +80,10 @@ export class RiskAssessment {
   @Column({ name: 'interested_party_id', type: 'varchar', length: 36, nullable: true })
   interestedPartyId: string | null;
 
-  @Column({ name: 'assessment_date', type: 'bigint' })
+  @Column({ name: 'assessment_date', type: 'bigint', transformer: epochMillisTransformer })
   assessmentDate: number;
 
-  @Column({ name: 'next_review_date', type: 'bigint' })
+  @Column({ name: 'next_review_date', type: 'bigint', transformer: epochMillisTransformer })
   nextReviewDate: number;
 
   @ManyToOne(() => RiskType, { nullable: true })
@@ -114,10 +115,10 @@ export class RiskAssessment {
   @ExcludeField()
   participants: RiskAssessmentParticipant[];
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

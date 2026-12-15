@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { Investigation } from './investigation.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('investigation_evidence')
 export class InvestigationEvidence {
@@ -24,9 +25,9 @@ export class InvestigationEvidence {
   @Column({ name: 'uploaded_by_id' })
   uploadedById: string;
 
-  @Column({ name: 'uploaded_at', type: 'bigint' })
+  @Column({ name: 'uploaded_at', type: 'bigint', transformer: epochMillisTransformer })
   uploadedAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 } 

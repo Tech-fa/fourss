@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { RiskAssessment } from '../../risk/entities/risk-assessment.entity';
 import { Hazard } from './hazard.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('hazard_risk_assessment_links')
 export class HazardRiskAssessmentLink {
@@ -27,6 +28,6 @@ export class HazardRiskAssessmentLink {
   @Column({ name: 'risk_assessment_id', type: 'varchar', length: 36 })
   riskAssessmentId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

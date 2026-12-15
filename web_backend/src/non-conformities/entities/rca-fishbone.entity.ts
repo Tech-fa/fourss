@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, JoinColumn, OneToOne } from 'typeorm';
 import { RootCauseAnalysis } from './root-cause-analysis.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export interface FishboneCause {
     text: string;
@@ -30,9 +31,9 @@ export class RCAFishbone {
     @Column({ type: 'json', name: 'categories', nullable: true })
     categories: FishboneCategory[];
 
-    @Column({ name: 'created_at', type: 'bigint'   })
+    @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer   })
     createdAt: number;
 
-    @Column({ name: 'updated_at', type: 'bigint' })
+    @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
     updatedAt: number;
 } 

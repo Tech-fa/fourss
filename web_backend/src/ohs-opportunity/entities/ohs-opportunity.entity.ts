@@ -9,6 +9,7 @@ import { User } from '../../user/user.entity';
 import { Team } from '../../teams/team.entity';
 import { RiskAssessment } from '../../risk/entities/risk-assessment.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum OhsOpportunityBenefitLevel {
   LOW = 'low',
@@ -67,7 +68,7 @@ export class OhsOpportunity {
   @Column({ name: 'risk_assessment_id', type: 'varchar', length: 36, nullable: true })
   riskAssessmentId: string | null;
 
-  @Column({ name: 'target_date', type: 'bigint', nullable: true })
+  @Column({ name: 'target_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   targetDate: number | null;
 
   @Column({
@@ -80,7 +81,7 @@ export class OhsOpportunity {
   @Column({ name: 'status_reason', type: 'text', nullable: true })
   statusReason: string | null;
 
-  @Column({ name: 'closed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'closed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   closedAt: number | null;
 
   @ManyToOne(() => User, { nullable: false })
@@ -90,10 +91,10 @@ export class OhsOpportunity {
   @Column({ name: 'created_by_id', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

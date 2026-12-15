@@ -8,6 +8,7 @@ import {
   } from 'typeorm';
   import { DocumentContributor } from './document-contributor.entity';
     import { Comment } from '../common/comment.entity';
+  import { epochMillisTransformer } from '../util/epoch-millis.transformer';
   
   export enum DocumentActionType {
     APPROVED = 'approved',
@@ -36,7 +37,7 @@ import {
     @JoinColumn({ name: 'document_contributor_id' })
     documentContributor: DocumentContributor;
   
-    @Column({ name: 'created_date', type: 'bigint' })
+    @Column({ name: 'created_date', type: 'bigint', transformer: epochMillisTransformer })
     createdDate: number;
   
     @OneToOne(() => Comment, { cascade: true })

@@ -4,6 +4,7 @@ import { User } from '../../user/user.entity';
 import { File } from '../../common/file.entity';
 import { AuditPersonnel } from './audit-personnel.entity';
 import { AuditInstance } from './audit-instance.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import type {
   CompetenceRecordKind,
   EvaluationResult,
@@ -39,10 +40,10 @@ export class AuditorCompetenceRecord {
   @Column({ type: 'varchar', length: 255, nullable: true })
   provider: string | null;
 
-  @Column({ name: 'issued_on', type: 'bigint', nullable: true })
+  @Column({ name: 'issued_on', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   issuedOn: number | null;
 
-  @Column({ name: 'expires_on', type: 'bigint', nullable: true })
+  @Column({ name: 'expires_on', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   expiresOn: number | null;
 
   @Column({
@@ -83,10 +84,10 @@ export class AuditorCompetenceRecord {
   @JoinColumn({ name: 'created_by' })
   createdBy: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

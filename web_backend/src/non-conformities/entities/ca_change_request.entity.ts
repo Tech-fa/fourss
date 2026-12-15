@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
 import { NCCorrectiveAction } from './nc-corrective-action.entity';
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum CaChangeRequestType {
     DUE_DATE_CHANGE = 'DUE_DATE_CHANGE',
@@ -38,7 +39,7 @@ export class CaChangeRequest {
     @Column({ name: 'requested_by_id' })
     requestedById: string;
 
-    @Column({ name: 'new_due_date', type: 'bigint', nullable: true })
+    @Column({ name: 'new_due_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
     newDueDate: number | null;
 
     @ManyToOne(() => User, { nullable: true })
@@ -61,7 +62,7 @@ export class CaChangeRequest {
     @Column({ name: 'reviewed_by_id', nullable: true })
     reviewedById: string;
 
-    @Column({ name: 'reviewed_at', type: 'bigint', nullable: true })
+    @Column({ name: 'reviewed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
     reviewedAt: number;
 
     @Column({ name: 'deleted', default: false })

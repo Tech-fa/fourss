@@ -1,4 +1,5 @@
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Column,
   Entity,
@@ -32,7 +33,7 @@ export class AuditProgram {
   @Column({ name: 'objective', type: 'text', nullable: true })
   objective: string;
 
-  @Column({ name: 'start_date', type: 'bigint', nullable: true })
+  @Column({ name: 'start_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   startDate?: number;
 
   @Column({ name: 'duration', type: 'int', nullable: true })
@@ -63,13 +64,13 @@ export class AuditProgram {
   @JoinColumn({ name: 'created_by' })
   createdBy: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
-  @Column({ name: 'worker_consultation_at', type: 'bigint', nullable: true })
+  @Column({ name: 'worker_consultation_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   workerConsultationAt?: number | null;
 
   @Column({ name: 'worker_consultation_notes', type: 'text', nullable: true })

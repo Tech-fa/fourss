@@ -8,6 +8,7 @@ import {
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { Document } from '../../document/document.entity';
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum CorEquivalencyDocumentKind {
   ISO_CERTIFICATE = 'iso_certificate',
@@ -36,10 +37,10 @@ export class CorEquivalencyDocument {
   @Column({ name: 'covers_ontario', type: 'boolean', default: false })
   coversOntario: boolean;
 
-  @Column({ name: 'issued_on', type: 'bigint', nullable: true })
+  @Column({ name: 'issued_on', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   issuedOn: number | null;
 
-  @Column({ name: 'expires_on', type: 'bigint', nullable: true })
+  @Column({ name: 'expires_on', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   expiresOn: number | null;
 
   @Column({ type: 'text', nullable: true })
@@ -52,10 +53,10 @@ export class CorEquivalencyDocument {
   @Column({ name: 'created_by', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

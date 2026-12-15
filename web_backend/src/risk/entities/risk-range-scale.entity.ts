@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { RiskRange } from './risk-range.entity';
 import { RiskSetting } from './risk-setting.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('risk_range_scales')
 export class RiskRangeScale {
@@ -33,9 +34,9 @@ export class RiskRangeScale {
   @Column({ type: 'decimal', precision: 12, scale: 2 })
   max: number;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 }

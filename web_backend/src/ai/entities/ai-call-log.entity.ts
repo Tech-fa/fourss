@@ -1,5 +1,6 @@
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 import { AiFeatureKey } from '../ai-features';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum AiCallLogOutcome {
   SUCCESS = 'success',
@@ -49,11 +50,11 @@ export class AiCallLog {
   @Column({ name: 'duration_ms', type: 'int' })
   durationMs: number;
 
-  @Column({ name: 'called_at', type: 'bigint' })
+  @Column({ name: 'called_at', type: 'bigint', transformer: epochMillisTransformer })
   @Index('IDX_ai_call_logs_called_at')
   @Index('IDX_ai_call_logs_feature_called', ['feature', 'calledAt'])
   calledAt: number;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

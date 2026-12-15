@@ -11,6 +11,7 @@ import { TrackChanges } from "../../history/track-changes.decorator";
 import { Standard } from "./standard.entity";
 import { Clause } from "./clause.entity";
 import { StandardVersionStatus } from "../standards.enums";
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity("standard_versions")
 @Unique(["key"])
@@ -50,10 +51,10 @@ export class StandardVersion {
   @Column({ name: "source_note", type: "text", nullable: true })
   sourceNote: string | null;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: "boolean", default: false })

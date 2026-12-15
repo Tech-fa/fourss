@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { Team } from '../../teams/team.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('worker_concern_settings')
 export class WorkerConcernSettings {
@@ -13,6 +14,6 @@ export class WorkerConcernSettings {
   @Column({ name: 'handling_team_id', type: 'int' })
   handlingTeamId: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 }

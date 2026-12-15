@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { NonConformity } from './non-conformity.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('nc_due_date_amendments')
 export class NcDueDateAmendment {
@@ -22,10 +23,10 @@ export class NcDueDateAmendment {
   @Column({ name: 'non_conformity_id' })
   nonConformityId: string;
 
-  @Column({ name: 'previous_due_date', type: 'bigint' })
+  @Column({ name: 'previous_due_date', type: 'bigint', transformer: epochMillisTransformer })
   previousDueDate: number;
 
-  @Column({ name: 'new_due_date', type: 'bigint' })
+  @Column({ name: 'new_due_date', type: 'bigint', transformer: epochMillisTransformer })
   newDueDate: number;
 
   @ManyToOne(() => User, { nullable: false })
@@ -35,6 +36,6 @@ export class NcDueDateAmendment {
   @Column({ name: 'amended_by_id' })
   amendedById: string;
 
-  @Column({ name: 'amended_at', type: 'bigint' })
+  @Column({ name: 'amended_at', type: 'bigint', transformer: epochMillisTransformer })
   amendedAt: number;
 }

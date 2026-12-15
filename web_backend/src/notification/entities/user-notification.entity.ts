@@ -6,6 +6,7 @@ import {
   Column,
 } from "typeorm";
 import { User } from "../../user/user.entity";
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity("user_notifications")
 export class UserNotification {
@@ -22,6 +23,6 @@ export class UserNotification {
   @Column({ type: "json" })
   data: { [key: string]: any };
 
-  @Column({ type: "bigint" })
+  @Column({ type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 }

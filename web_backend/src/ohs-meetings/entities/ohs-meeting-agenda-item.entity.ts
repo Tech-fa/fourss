@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { OhsMeeting } from './ohs-meeting.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('ohs_meeting_agenda_items')
 @TrackChanges()
@@ -27,10 +28,10 @@ export class OhsMeetingAgendaItem {
   @Column({ name: 'minutes_allotted', type: 'int', nullable: true })
   minutesAllotted?: number | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

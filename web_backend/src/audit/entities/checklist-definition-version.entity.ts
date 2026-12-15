@@ -1,6 +1,7 @@
 import { User } from '../../user/user.entity';
 import { ChecklistDefinition } from './checklist-definition.entity';
 import { ChecklistSectionDefinition } from './checklist-section-definition.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -46,10 +47,10 @@ export class ChecklistDefinitionVersion {
   @Column({ name: 'created_by_id', type: 'varchar' })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @OneToMany(

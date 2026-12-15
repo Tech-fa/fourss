@@ -69,6 +69,11 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 - **Agent helper:** `DOCUMENT_REVIEW_GUIDE` in `agent-helper/document-review.ts` and `agent/document-review.ts`.
 - **Verification:** `docs/verification/WI-2017.md`.
 
+## Epoch millisecond columns (FS-14)
+
+- MySQL returns `BIGINT` epoch-ms fields as strings; TypeORM entities use `epochMillisTransformer` from `web_backend/src/util/epoch-millis.transformer.ts` on every `type: 'bigint'` column so comparisons and JSON responses stay numeric.
+- Evidence binder controlling documents use `Document.nextReviewDate` (not legacy `approvalDueDate`) for `nextReviewDate` in clause detail.
+
 ## Commands (ticket runner `--test-cmd`)
 
 Required build command: `cd web_backend && npm run build`

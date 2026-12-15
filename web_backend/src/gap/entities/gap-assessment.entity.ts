@@ -13,6 +13,7 @@ import { Team } from '../../teams/team.entity';
 import { User } from '../../user/user.entity';
 import { GapTemplate } from './gap-template.entity';
 import { GapItem } from './gap-item.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum GapAssessmentStatus {
   DRAFT = 'draft',
@@ -71,10 +72,10 @@ export class GapAssessment {
   })
   status: GapAssessmentStatus;
 
-  @Column({ name: 'started_at', type: 'bigint', nullable: true })
+  @Column({ name: 'started_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   startedAt: number | null;
 
-  @Column({ name: 'completed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'completed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   completedAt: number | null;
 
   @Column({ name: 'completed_by', type: 'varchar', length: 255, nullable: true })
@@ -83,10 +84,10 @@ export class GapAssessment {
   @Column({ name: 'created_by', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })
