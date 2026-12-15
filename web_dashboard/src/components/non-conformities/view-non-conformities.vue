@@ -126,6 +126,22 @@
                         <InvestigationTimeline ref="timelineRef" :nonConformity="nonConformity" />
                     </div>
 
+                    <!-- Clauses Tab -->
+                    <div v-if="currentTab === 4" class="space-y-6">
+                        <ClauseLinksPanel
+                            record-type="non_conformity"
+                            :record-id="nonConformity.id"
+                            :can-edit="
+                                canMutate &&
+                                authStore.hasPermissions({
+                                    subject: 'evidence_links',
+                                    actions: ['create', 'delete'],
+                                })
+                            "
+                            test-id="nc-clause-links"
+                        />
+                    </div>
+
                     <!-- Investigation & Root Cause Analysis Tab -->
                     <div v-if="currentTab === 3" class="space-y-6">
                         <!-- Investigation Details -->
@@ -194,6 +210,7 @@ import {
 import AppTextareaForm from '@/components/AppTextareaForm.vue'
 import AppInputForm from '@/components/AppInputForm.vue'
 import NcImmediateActions from './nc-immediate-actions.vue'
+import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
 
 const CommonModal = defineComponent({
     name: 'CommonModal',
@@ -227,13 +244,15 @@ const tabs = computed(() => [
     t('nc.detail.tabDetails'),
     t('nc.detail.tabImmediateActions'),
     t('nc.detail.tabTimeline'),
-    t('nc.detail.tabInvestigation')
+    t('nc.detail.tabInvestigation'),
+    t('evidence.panel.tab_clauses'),
 ])
 const tabTestIds = [
     'nc-details-tab',
     'nc-immediate-actions-tab',
     'nc-timeline-tab',
-    'nc-investigation-rca-tab'
+    'nc-investigation-rca-tab',
+    'nc-clauses-tab',
 ]
 
 // Non-conformity data
@@ -293,7 +312,7 @@ const fetchNonConformity = async () => {
 const tabParam = route.query.tab
 if (tabParam && !isNaN(Number(tabParam))) {
     const tabIndex = Number(tabParam)
-    if (tabIndex >= 0 && tabIndex < 4) {
+    if (tabIndex >= 0 && tabIndex < 5) {
         currentTab.value = tabIndex
     }
 }

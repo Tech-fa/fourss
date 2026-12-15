@@ -20,7 +20,8 @@
         "riskManagement": "إدارة المخاطر",
         "hazards": "الأخطار",
         "sites": "المواقع",
-        "jobRoles": "الأدوار الوظيفية"
+        "jobRoles": "الأدوار الوظيفية",
+        "evidenceRules": "قواعد الأدلة"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -3121,6 +3122,18 @@
             "EXPORT_002": "فشل إنشاء ملف التصدير.",
             "EXPORT_003": "صيغة التصدير هذه غير متاحة هنا."
         },
+        "evidence": {
+            "EVIDENCE_001": "نوع سجل الدليل غير معروف",
+            "EVIDENCE_002": "السجل غير موجود",
+            "EVIDENCE_003": "البند غير موجود",
+            "EVIDENCE_004": "هذا البند مرتبط بالفعل بالسجل",
+            "EVIDENCE_005": "رابط الدليل غير موجود",
+            "EVIDENCE_006": "يجب ألا تتجاوز الملاحظة 2000 حرف",
+            "EVIDENCE_007": "قاعدة الربط غير موجودة",
+            "EVIDENCE_008": "توجد قاعدة لهذا النوع والبند بالفعل",
+            "EVIDENCE_009": "تثبيت الإصدار غير مدعوم لهذا النوع",
+            "EVIDENCE_010": "إصدار السجل غير موجود"
+        },
         "signatures": {
             "SIGNATURE_001": "لا يمكن تغيير التوقيعات أو حذفها",
             "SIGNATURE_002": "التوقيع غير موجود",
@@ -4107,6 +4120,88 @@
         },
         "view": {
             "title": "تفاصيل الخطر"
+        }
+    },
+    "evidence": {
+        "panel": {
+            "title": "البنود",
+            "tab_clauses": "البنود",
+            "add": "ربط بنود",
+            "remove": "إزالة الرابط",
+            "remove_confirm": "إزالة رابط هذا البند؟",
+            "empty": "لا توجد روابط للبنود بعد.",
+            "loading": "جاري تحميل روابط البنود…",
+            "load_error": "تعذر تحميل روابط البنود.",
+            "added": "تمت إضافة روابط البنود.",
+            "add_failed": "تعذر إضافة روابط البنود.",
+            "removed": "تمت إزالة رابط البند.",
+            "remove_failed": "تعذر إزالة رابط البند.",
+            "pin_version": "تثبيت على هذا الإصدار",
+            "unpin_version": "متابعة الإصدار الحالي",
+            "pin_failed": "تعذر تحديث تثبيت الإصدار.",
+            "version_pinned": "مثبت: {label}",
+            "version_current": "الحالي: {label}",
+            "not_applicable": "غير قابل للتطبيق",
+            "source_manual": "يدوي",
+            "source_rule": "قاعدة",
+            "source_ai": "ذكاء اصطناعي"
+        },
+        "picker": {
+            "version_label": "إصدار المعيار",
+            "version_placeholder": "اختر إصداراً",
+            "loading_clauses": "جاري تحميل البنود…",
+            "no_clauses": "لا توجد بنود في هذا الإصدار.",
+            "selected_count": "{count} بند/بنود محددة",
+            "note_label": "ملاحظة (اختياري)",
+            "note_placeholder": "ما الذي تثبته هذه الأدلة",
+            "add_links": "إضافة الروابط",
+            "load_versions_failed": "تعذر تحميل إصدارات المعايير.",
+            "load_clauses_failed": "تعذر تحميل البنود."
+        },
+        "drawer": {
+            "linked_records": "السجلات المرتبطة",
+            "loading": "جاري تحميل السجلات…",
+            "empty": "لا سجلات مرتبطة بهذا البند.",
+            "untitled_record": "سجل بدون عنوان",
+            "load_error": "تعذر تحميل السجلات المرتبطة."
+        },
+        "rules": {
+            "nav": "قواعد الأدلة",
+            "title": "قواعد الأدلة",
+            "subtitle": "تربط القواعد الافتراضية السجلات الجديدة بالبنود تلقائياً. عطّل أو احذف أو طبّق قاعدة على السجلات الحالية.",
+            "record_type_label": "نوع السجل",
+            "record_type_placeholder": "اختر نوعاً",
+            "add_rule": "إضافة قاعدة",
+            "col_record_type": "النوع",
+            "col_clause": "البند",
+            "col_standard": "المعيار",
+            "col_enabled": "مفعّلة",
+            "col_actions": "إجراءات",
+            "enabled": "نعم",
+            "disabled": "لا",
+            "toggle_enabled": "تفعيل القاعدة للبند {clause}",
+            "seeded_badge": "افتراضية",
+            "apply": "تطبيق على الحالية",
+            "delete": "حذف",
+            "delete_confirm": "حذف قاعدة الربط هذه؟",
+            "empty": "لا توجد قواعد بعد.",
+            "load_failed": "تعذر تحميل قواعد الأدلة.",
+            "added": "تمت إضافة القاعدة.",
+            "add_failed": "تعذر إضافة القاعدة.",
+            "update_failed": "تعذر تحديث القاعدة.",
+            "apply_result": "تم إنشاء {count} رابط/روابط جديدة.",
+            "apply_failed": "تعذر تطبيق القاعدة.",
+            "deleted": "تم حذف القاعدة.",
+            "delete_failed": "تعذر حذف القاعدة."
+        },
+        "recordTypes": {
+            "document": "مستند",
+            "document_version": "إصدار المستند",
+            "file": "ملف",
+            "audit_instance": "تدقيق",
+            "audit_finding": "نتيجة تدقيق",
+            "risk_assessment": "تقييم مخاطر",
+            "non_conformity": "عدم مطابقة"
         }
     },
     "purge": {

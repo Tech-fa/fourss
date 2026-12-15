@@ -20,7 +20,8 @@
         "riskManagement": "Gestion des risques",
         "hazards": "Dangers",
         "sites": "Sites",
-        "jobRoles": "Rôles"
+        "jobRoles": "Rôles",
+        "evidenceRules": "Règles de preuve"
     },
     "reminders": {
         "title": "Rappels",
@@ -3113,6 +3114,18 @@
             "EXPORT_002": "Échec du rendu de l'export.",
             "EXPORT_003": "Ce format d'export n'est pas disponible ici."
         },
+        "evidence": {
+            "EVIDENCE_001": "Type d'enregistrement de preuve inconnu",
+            "EVIDENCE_002": "Enregistrement introuvable",
+            "EVIDENCE_003": "Clause introuvable",
+            "EVIDENCE_004": "Cette clause est déjà liée à l'enregistrement",
+            "EVIDENCE_005": "Lien de preuve introuvable",
+            "EVIDENCE_006": "La note doit comporter au plus 2000 caractères",
+            "EVIDENCE_007": "Règle de correspondance introuvable",
+            "EVIDENCE_008": "Une règle existe déjà pour ce type et cette clause",
+            "EVIDENCE_009": "L'épinglage de version n'est pas pris en charge pour ce type",
+            "EVIDENCE_010": "Version d'enregistrement introuvable"
+        },
         "signatures": {
             "SIGNATURE_001": "Les signatures ne peuvent pas être modifiées ni supprimées",
             "SIGNATURE_002": "Signature introuvable",
@@ -4107,6 +4120,88 @@
         },
         "view": {
             "title": "Détails du danger"
+        }
+    },
+    "evidence": {
+        "panel": {
+            "title": "Clauses",
+            "tab_clauses": "Clauses",
+            "add": "Lier des clauses",
+            "remove": "Retirer le lien",
+            "remove_confirm": "Retirer ce lien de clause ?",
+            "empty": "Aucun lien de clause.",
+            "loading": "Chargement des liens…",
+            "load_error": "Impossible de charger les liens de clauses.",
+            "added": "Liens de clauses ajoutés.",
+            "add_failed": "Impossible d'ajouter les liens.",
+            "removed": "Lien retiré.",
+            "remove_failed": "Impossible de retirer le lien.",
+            "pin_version": "Épingler à cette version",
+            "unpin_version": "Suivre la version actuelle",
+            "pin_failed": "Impossible de mettre à jour l'épinglage.",
+            "version_pinned": "Épinglé : {label}",
+            "version_current": "Actuelle : {label}",
+            "not_applicable": "Non applicable",
+            "source_manual": "Manuel",
+            "source_rule": "Règle",
+            "source_ai": "IA"
+        },
+        "picker": {
+            "version_label": "Version de norme",
+            "version_placeholder": "Choisir une version",
+            "loading_clauses": "Chargement des clauses…",
+            "no_clauses": "Aucune clause dans cette version.",
+            "selected_count": "{count} clause(s) sélectionnée(s)",
+            "note_label": "Note (facultatif)",
+            "note_placeholder": "Ce que prouve cette preuve",
+            "add_links": "Ajouter les liens",
+            "load_versions_failed": "Impossible de charger les versions.",
+            "load_clauses_failed": "Impossible de charger les clauses."
+        },
+        "drawer": {
+            "linked_records": "Enregistrements liés",
+            "loading": "Chargement des enregistrements…",
+            "empty": "Aucun enregistrement lié à cette clause.",
+            "untitled_record": "Enregistrement sans titre",
+            "load_error": "Impossible de charger les enregistrements."
+        },
+        "rules": {
+            "nav": "Règles de preuve",
+            "title": "Règles de preuve",
+            "subtitle": "Les règles par défaut lient automatiquement les nouveaux enregistrements aux clauses. Désactivez, supprimez ou appliquez une règle aux enregistrements existants.",
+            "record_type_label": "Type d'enregistrement",
+            "record_type_placeholder": "Choisir un type",
+            "add_rule": "Ajouter une règle",
+            "col_record_type": "Type",
+            "col_clause": "Clause",
+            "col_standard": "Norme",
+            "col_enabled": "Activée",
+            "col_actions": "Actions",
+            "enabled": "Oui",
+            "disabled": "Non",
+            "toggle_enabled": "Activer la règle pour la clause {clause}",
+            "seeded_badge": "Par défaut",
+            "apply": "Appliquer aux existants",
+            "delete": "Supprimer",
+            "delete_confirm": "Supprimer cette règle ?",
+            "empty": "Aucune règle.",
+            "load_failed": "Impossible de charger les règles.",
+            "added": "Règle ajoutée.",
+            "add_failed": "Impossible d'ajouter la règle.",
+            "update_failed": "Impossible de mettre à jour la règle.",
+            "apply_result": "{count} nouveau(x) lien(s).",
+            "apply_failed": "Impossible d'appliquer la règle.",
+            "deleted": "Règle supprimée.",
+            "delete_failed": "Impossible de supprimer la règle."
+        },
+        "recordTypes": {
+            "document": "Document",
+            "document_version": "Version de document",
+            "file": "Fichier",
+            "audit_instance": "Audit",
+            "audit_finding": "Constat d'audit",
+            "risk_assessment": "Évaluation des risques",
+            "non_conformity": "Non-conformité"
         }
     },
     "purge": {

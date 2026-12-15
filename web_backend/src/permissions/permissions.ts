@@ -347,6 +347,22 @@ export const signaturesPermission = {
   base_route: "tasks",
 };
 
+export const evidenceLinksPermission = {
+  subject: "evidence_links",
+  label: "Evidence Link",
+  actions: actions,
+  service_tag: "evidence",
+  base_route: "plan/documents",
+};
+
+export const evidenceRulesPermission = {
+  subject: "evidence_rules",
+  label: "Evidence Rules",
+  actions: actions,
+  service_tag: "evidence",
+  base_route: "admin/evidence-rules",
+};
+
 export const immediateActionEvidencePermission = {
   subject: "immediate_action_evidence",
   label: "Immediate Action Evidence",
@@ -566,6 +582,8 @@ export const permissions: {
   caChangeRequestPermission,
   immediateActionPermission,
   signaturesPermission,
+  evidenceLinksPermission,
+  evidenceRulesPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
@@ -600,6 +618,7 @@ export const processOwnerModules: PermissionTree[] = [
   standardsPermission,
   playgroundsPermission,
   signaturesPermission,
+  evidenceLinksPermission,
 ];
 
 export const defaultRoles = [

@@ -4,6 +4,7 @@ import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
+import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -82,6 +83,15 @@ const procedures: Procedure[] = [
             /not\s+applicable/.test(intent) ||
             /licensed\s+text/.test(intent) ||
             /standard_library/.test(intent)
+    },
+    {
+        guide: EVIDENCE_LINKS_GUIDE,
+        matches: (intent) =>
+            /evidence\s+links?/.test(intent) ||
+            /clause\s+links?/.test(intent) ||
+            /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
+            /evidence\s+rules?/.test(intent) ||
+            /mapping\s+rules?/.test(intent)
     }
 ]
 

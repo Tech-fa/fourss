@@ -48,3 +48,26 @@ JSON file (max 5 MB): `standard`, `version`, `clauses[]` with optional `document
 - No `clause_applicability` row means applicable.
 - Not applicable requires justification (≥ 10 characters).
 - Implementation progress counts only documents on applicable clauses (custom documents always count).
+
+---
+
+# WI-2009 — Register an evidence record type
+
+In your module `onModuleInit`, register with `EvidenceRecordRegistry` (global `EvidenceModule`):
+
+```typescript
+// web_backend/src/evidence/registrations/<type>.evidence-registration.ts
+this.registry.register({
+  type: 'your_record', // snake_case, unique
+  permissionSubject: 'your_permission_subject',
+  defaultClauses: ['iso-45001:9.3'], // refs for ClauseService.resolveRef; may be []
+  title: async (recordId) => null,
+  date: async (recordId) => null,
+  teamOf: async (recordId) => null, // null if missing/deleted; file uses null + documents:read gate
+  link: (recordId) => `/path/${recordId}`,
+  versions: { current, get }, // optional; documents only in WI-2009
+  listRecordIds: async () => [], // optional; for POST /evidence/rules/:id/apply backfill
+});
+```
+
+Add the registration class to `evidence.module.ts` providers. After creating a record, call `EvidenceLinkService.applyRules(type, recordId, actorId)`. Default rules are seeded on boot from `defaultClauses` (never re-created if an admin deleted or disabled them). API: `/evidence` (`evidence_links`, `evidence_rules` permissions). Agent guide: `EVIDENCE_LINKS_GUIDE` in `web_backend/src/agent-helper/evidence-links.ts` and dashboard copy.

@@ -106,5 +106,7 @@
   "standards": "Norme",
   "standard_library": "Bibliothèque des normes",
   "signatures": "Signature",
+  "evidence_links": "Lien de preuve",
+  "evidence_rules": "Règles de preuve",
   "purge": "Purge"
 }
