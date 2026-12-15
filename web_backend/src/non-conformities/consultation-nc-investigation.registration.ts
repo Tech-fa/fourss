@@ -31,7 +31,7 @@ export class NcInvestigationConsultationRegistration implements OnModuleInit {
           relations: ['nc'],
         });
         if (!inv?.nc) return null;
-        return `Investigation for ${inv.nc.code ?? inv.ncId}`;
+        return `Investigation for ${inv.nc.name ?? inv.ncId}`;
       },
       link: (recordId) => `/act/non-conformities/investigation/${recordId}`,
       listInPeriod: async ({ from, to, teamIds }) => {
@@ -46,7 +46,7 @@ export class NcInvestigationConsultationRegistration implements OnModuleInit {
           id: inv.id,
           createdAt: Number(inv.createdAt),
           title: inv.nc
-            ? `Investigation for ${inv.nc.code ?? inv.ncId}`
+            ? `Investigation for ${inv.nc.name ?? inv.ncId}`
             : null,
           link: inv.nc
             ? `/act/non-conformities/${inv.ncId}`
