@@ -24,6 +24,14 @@ export const permissionPermission = {
   base_route: "admin/permissions/roles",
   entity_route: "admin/permissions/roles/@@id@@",
 };
+export const dataResidencyPermission = {
+  subject: "data_residency",
+  label: "Data residency",
+  actions: ["read"],
+  service_tag: "residency",
+  base_route: "admin/data-residency",
+};
+
 export const userPermission = {
   subject: "users",
   label: "User",
@@ -31,6 +39,7 @@ export const userPermission = {
   service_tag: "user",
   base_route: "admin/users",
   entity_route: "admin/users/@@id@@",
+  submodules: [dataResidencyPermission],
 };
 
 export const remindersPermission = {
@@ -840,6 +849,7 @@ export const permissions: {
   teamsPermission,
   permissionPermission,
   userPermission,
+  dataResidencyPermission,
   remindersPermission,
   purgePermission,
   importsPermission,
@@ -907,6 +917,7 @@ export const permissionTree: {
   [key: string]: PermissionTree;
 } = {
   userPermission,
+  dataResidencyPermission,
   permissionPermission,
   remindersPermission,
   purgePermission,

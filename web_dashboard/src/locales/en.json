@@ -3677,6 +3677,9 @@
             "EXPORT_002": "Export rendering failed.",
             "EXPORT_003": "That export format is not available here."
         },
+        "residency": {
+            "RESIDENCY_001": "The data residency report is not available."
+        },
         "ai": {
             "AI_001": "This AI feature is switched off.",
             "AI_002": "Send the X-AI-Model header with your model id.",
@@ -5180,7 +5183,8 @@
             "saved": "AI settings saved.",
             "enabled_label": "AI enabled for this installation",
             "features_heading": "Features",
-            "env_locked": "AI features are locked by server environment variables. Contact your administrator to change them."
+            "env_locked": "AI features are locked by server environment variables. Contact your administrator to change them.",
+            "cross_border_label": "AI requests send the data your agent reads to the agent's model provider, which may be outside Canada."
         },
         "call_log": {
             "filter_feature": "Feature",
@@ -5259,6 +5263,39 @@
             "dismiss_candidate": "Dismiss",
             "none": "None"
         }
+    },
+    "dataResidency": {
+        "title": "Data residency",
+        "subtitle": "Whether this installation keeps OH&S data in Canada and which flows leave the server.",
+        "loading": "Loading residency report…",
+        "home_banner": "Canadian data residency is not compliant. Review the report for details.",
+        "home_banner_link": "Open data residency report",
+        "status_heading": "Status",
+        "status": {
+            "not_required": "Not required",
+            "compliant": "Compliant — data stays in Canada",
+            "not_compliant": "Not compliant"
+        },
+        "reasons": {
+            "hosting_country": "The server is not in Canada (or the region is unknown).",
+            "storage_location": "A database, cache, queue, or file store is not on this server in Canada.",
+            "email_full_bodies": "Email may send full record content outside Canada.",
+            "ai_acknowledgement": "AI is enabled without cross-border acknowledgement."
+        },
+        "hosting_heading": "Hosting",
+        "hosting_region": "Region",
+        "hosting_country": "Country",
+        "storage_heading": "Storage on this server",
+        "db": "Database host: {host}",
+        "redis": "Redis host: {host}",
+        "rabbit": "RabbitMQ host: {host}",
+        "files": "File storage: {dir}",
+        "flows_heading": "Outbound flows",
+        "email_transport": "Email transport: {transport} ({country})",
+        "email_minimal": "Minimal email bodies: {value}",
+        "integrations_flow": "{count} integration(s) with outbound HTTP: {hosts}",
+        "playground_flow": "Playground outbound fetch hosts: {hosts}",
+        "ai_ack": "AI cross-border acknowledged: {value}"
     },
     "purge": {
         "title": "Purge",

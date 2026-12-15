@@ -13,6 +13,8 @@ Run each app on its own with [web_dashboard/README.md](web_dashboard/README.md) 
 
 A push to `main` builds a Docker image and publishes it to Docker Hub. Buho Deploy pulls those images onto a server and starts them with MySQL, Redis, and RabbitMQ.
 
+For Canadian public-sector data residency (host in Toronto, email and AI choices), see [docs/deployment/data-residency.md](docs/deployment/data-residency.md).
+
 Images can also be built with **Run workflow** on either workflow, without a push.
 
 The Docker Hub account is `techfa22`. Actions signs in with the `DOCKERHUB_TOKEN` secret.

@@ -87,17 +87,25 @@ export class AiService {
       enabled: snapshot.enabled,
       disabledFeatures: snapshot.disabledFeatures,
       envLocked: snapshot.envLocked,
+      crossBorderAcknowledged: snapshot.crossBorderAcknowledged,
+      crossBorderAcknowledgedBy: snapshot.crossBorderAcknowledgedBy,
+      crossBorderAcknowledgedAt: snapshot.crossBorderAcknowledgedAt,
     };
   }
 
   async updateSettings(
     user: UserRequest,
-    input: { enabled: boolean; disabledFeatures: AiFeatureKey[] },
+    input: {
+      enabled: boolean;
+      disabledFeatures: AiFeatureKey[];
+      crossBorderAcknowledged?: boolean;
+    },
   ): Promise<AiSettingsResponseDto> {
     await this.settings.updateSettings({
       enabled: input.enabled,
       disabledFeatures: input.disabledFeatures,
       userId: user.id,
+      crossBorderAcknowledged: input.crossBorderAcknowledged,
     });
     return this.getSettings();
   }

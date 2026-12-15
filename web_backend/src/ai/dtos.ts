@@ -41,6 +41,15 @@ export class AiSettingsResponseDto {
 
   @ApiProperty()
   envLocked: boolean;
+
+  @ApiProperty()
+  crossBorderAcknowledged: boolean;
+
+  @ApiPropertyOptional()
+  crossBorderAcknowledgedBy: string | null;
+
+  @ApiPropertyOptional()
+  crossBorderAcknowledgedAt: number | null;
 }
 
 export class UpdateAiSettingsDto {
@@ -51,6 +60,14 @@ export class UpdateAiSettingsDto {
   @ApiProperty({ type: [String], enum: AiFeatureKey })
   @IsArray()
   disabledFeatures: AiFeatureKey[];
+
+  @ApiPropertyOptional({
+    description:
+      'Record or clear cross-border AI acknowledgement when Canadian residency applies.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  crossBorderAcknowledged?: boolean;
 }
 
 export class AiCallLogsQueryDto {

@@ -3661,6 +3661,9 @@
             "EXPORT_002": "Échec du rendu de l'export.",
             "EXPORT_003": "Ce format d'export n'est pas disponible ici."
         },
+        "residency": {
+            "RESIDENCY_001": "Le rapport de résidence des données n'est pas disponible."
+        },
         "ai": {
             "AI_001": "Cette fonctionnalité IA est désactivée.",
             "AI_002": "Envoyez l'en-tête X-AI-Model avec l'identifiant de votre modèle.",
@@ -5180,7 +5183,8 @@
             "saved": "Paramètres IA enregistrés.",
             "enabled_label": "IA activée pour cette installation",
             "features_heading": "Fonctionnalités",
-            "env_locked": "Les fonctionnalités IA sont verrouillées par les variables d'environnement du serveur. Contactez votre administrateur pour les modifier."
+            "env_locked": "Les fonctionnalités IA sont verrouillées par les variables d'environnement du serveur. Contactez votre administrateur pour les modifier.",
+            "cross_border_label": "Les requêtes IA envoient les données lues par l'agent au fournisseur de modèle, qui peut être hors du Canada."
         },
         "call_log": {
             "filter_feature": "Fonctionnalité",
@@ -5259,6 +5263,39 @@
             "dismiss_candidate": "Rejeter",
             "none": "Aucun"
         }
+    },
+    "dataResidency": {
+        "title": "Résidence des données",
+        "subtitle": "Savoir si cette installation conserve les données OH&S au Canada et quels flux quittent le serveur.",
+        "loading": "Chargement du rapport…",
+        "home_banner": "La résidence des données au Canada n'est pas conforme. Consultez le rapport.",
+        "home_banner_link": "Ouvrir le rapport",
+        "status_heading": "Statut",
+        "status": {
+            "not_required": "Non requis",
+            "compliant": "Conforme — les données restent au Canada",
+            "not_compliant": "Non conforme"
+        },
+        "reasons": {
+            "hosting_country": "Le serveur n'est pas au Canada (ou la région est inconnue).",
+            "storage_location": "Une base, un cache, une file ou des fichiers ne sont pas sur ce serveur au Canada.",
+            "email_full_bodies": "Le courriel peut envoyer le contenu complet des dossiers hors du Canada.",
+            "ai_acknowledgement": "L'IA est activée sans reconnaissance transfrontalière."
+        },
+        "hosting_heading": "Hébergement",
+        "hosting_region": "Région",
+        "hosting_country": "Pays",
+        "storage_heading": "Stockage sur ce serveur",
+        "db": "Hôte base de données : {host}",
+        "redis": "Hôte Redis : {host}",
+        "rabbit": "Hôte RabbitMQ : {host}",
+        "files": "Fichiers : {dir}",
+        "flows_heading": "Flux sortants",
+        "email_transport": "Transport courriel : {transport} ({country})",
+        "email_minimal": "Courriels minimaux : {value}",
+        "integrations_flow": "{count} intégration(s) HTTP sortante(s) : {hosts}",
+        "playground_flow": "Hôtes fetch du playground : {hosts}",
+        "ai_ack": "Reconnaissance IA transfrontalière : {value}"
     },
     "purge": {
         "title": "Purge",

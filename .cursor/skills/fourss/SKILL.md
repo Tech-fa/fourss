@@ -299,8 +299,18 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Agent helper:** `GAP_ASSESSMENT_GUIDE` in `gap-assessment.ts` (backend + dashboard), matched by `task_guide`.
 - **Verification:** `docs/verification/WI-2034.md`.
 
+## Data residency (WI-2099)
+
+- API: `web_backend/src/residency/` — `GET /system/data-residency`, startup warn logs, `region-country.ts` DigitalOcean map.
+- Env: `DATA_RESIDENCY` (default `CA`), `HOSTING_REGION`, `EMAIL_TRANSPORT` / `SMTP_*`, `EMAIL_MINIMAL=auto|false`.
+- Email: nodemailer SMTP transport; minimal notification/reminder bodies when mail leaves Canada (Resend counts as outside).
+- AI: migration `1795000000007-ai-cross-border-ack.ts`; acknowledgement on `/admin/ai` gates `AiFeatureGuard` and agent helper.
+- Dashboard: `/admin/data-residency`, home banner when status is `not_compliant`; permission `data_residency:read`.
+- Docs: `docs/deployment/data-residency.md`, manual checklist `docs/verification/WI-2099.md`.
+
 ## Changelog
 
+- WI-2099: Canadian data residency report, SMTP/minimal email, AI cross-border acknowledgement, admin residency page, and deployment guide.
 - WI-2092: AI settings/call log admin UI, per-user feature status, clause suggestion review panel, agent helper gated on `agent_helper`, and dashboard AI i18n/errors.
 - WI-2076: Annual all-employee OH&S meetings module (API, migration, dashboard, reminders, evidence, signatures, actions, PDF minutes, agent guide).
 - WI-2055: ISO 45001 hazard categories, existing controls by hierarchy, inherent/current/residual scoring, assessment site and participants, risk exposure and legal links, and `RISK_ASSESSMENT_GUIDE`.
