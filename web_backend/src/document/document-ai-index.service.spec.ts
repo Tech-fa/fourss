@@ -24,6 +24,17 @@ jest.mock('./document-ai-source.entity', () => ({
 jest.mock('../common/local-file.service', () => ({
   LocalFileService: class LocalFileService {},
 }));
+jest.mock('./document-ai-file-extractors', () => {
+  const actual = jest.requireActual('./document-ai-file-extractors');
+  return {
+    ...actual,
+    extractPdfDetails: jest.fn().mockResolvedValue({
+      text: 'Quality policy text',
+      pages: 1,
+      pageTexts: ['Quality policy text'],
+    }),
+  };
+});
 
 import { ContentType } from './document.entity';
 import { DocumentAiIndexService } from './document-ai-index.service';
@@ -163,12 +174,6 @@ describe('DocumentAiIndexService', () => {
       },
     });
     s3Service.getFileBuffer.mockResolvedValue(Buffer.from('%PDF'));
-    service.useExtractors({
-      extractDocx: jest.fn(),
-      extractPdf: jest.fn().mockResolvedValue('Quality policy text'),
-      extractImage: jest.fn(),
-    });
-
     await service.indexDocumentVersion({
       documentId: 'doc-1',
       versionId: 44,
@@ -227,7 +232,11 @@ describe('DocumentAiIndexService', () => {
       isAiAccessible: true,
       currentVersion: 1,
     });
-    expect(result).toEqual({ versionId: 44, text: 'Cached policy' });
+    expect(result).toEqual({
+      versionId: 44,
+      text: 'Cached policy',
+      pageOffsets: null,
+    });
     expect(s3Service.getFileBuffer).not.toHaveBeenCalled();
   });
 
@@ -253,7 +262,11 @@ describe('DocumentAiIndexService', () => {
         isAiAccessible: false,
         currentVersion: 1,
       }),
-    ).resolves.toEqual({ versionId: 44, text: 'Cached policy' });
+    ).resolves.toEqual({
+      versionId: 44,
+      text: 'Cached policy',
+      pageOffsets: null,
+    });
     expect(stored.s3Service.getFileBuffer).not.toHaveBeenCalled();
   });
 

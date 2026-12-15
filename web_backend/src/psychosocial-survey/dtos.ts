@@ -93,7 +93,7 @@ export class PsyAudienceDto {
   @ApiPropertyOptional({ description: 'Site id; omit for team-only row.' })
   @IsOptional()
   @IsInt()
-  siteId?: number;
+  siteId?: string;
 }
 
 export class CreatePsySurveyDto {
@@ -175,7 +175,7 @@ export class PsySignalsQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsInt()
-  siteId?: number;
+  siteId?: string;
 }
 
 export class IdResponseDto {

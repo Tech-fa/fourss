@@ -212,6 +212,15 @@ export class UserProfileResponseDto {
 
   @ApiPropertyOptional()
   phone?: string;
+
+  @ApiProperty({ enum: ["immediate", "daily_digest"] })
+  reminderDelivery: "immediate" | "daily_digest";
+}
+
+export class UpdateReminderDeliveryRequestDto {
+  @ApiProperty({ enum: ["immediate", "daily_digest"] })
+  @IsIn(["immediate", "daily_digest"])
+  reminderDelivery: "immediate" | "daily_digest";
 }
 
 export class UserCreatedByResponseDto {
@@ -225,9 +234,66 @@ export class UserCreatedByResponseDto {
   lname: string;
 }
 
+export class UserOrganizationRefDto {
+  @ApiProperty({ format: "uuid" })
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiPropertyOptional()
+  code?: string | null;
+}
+
+export class UserManagerRefDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  fname: string;
+
+  @ApiProperty()
+  lname: string;
+}
+
+export class UserJobRoleRefDto {
+  @ApiProperty({ format: "uuid" })
+  id: string;
+
+  @ApiProperty()
+  name: string;
+}
+
 export class UserDetailResponseDto extends UserSearchResponseDto {
   @ApiPropertyOptional({ type: UserCreatedByResponseDto })
   createdBy?: UserCreatedByResponseDto;
+
+  @ApiPropertyOptional({ type: UserOrganizationRefDto })
+  primarySite?: UserOrganizationRefDto | null;
+
+  @ApiPropertyOptional({ type: UserManagerRefDto })
+  manager?: UserManagerRefDto | null;
+
+  @ApiPropertyOptional({ type: UserJobRoleRefDto, isArray: true })
+  jobRoles?: UserJobRoleRefDto[];
+}
+
+export class UpdateUserOrganizationDto {
+  @ApiPropertyOptional({ format: "uuid", nullable: true })
+  @IsOptional()
+  @IsUUID("4")
+  primarySiteId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsString()
+  managerId?: string | null;
+
+  @ApiPropertyOptional({ type: String, isArray: true })
+  @IsOptional()
+  @IsArray()
+  @IsUUID("4", { each: true })
+  jobRoleIds?: string[];
 }
 
 export class UpdateUserDTO extends UserDTO {

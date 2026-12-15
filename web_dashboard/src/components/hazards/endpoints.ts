@@ -7,7 +7,12 @@ export const HAZARDS_ERROR_I18N_PREFIX = 'errors.hazard'
 export type HazardType = {
     id: string
     name: string
+    code?: string | null
+    parentId?: string | null
+    isSystem?: boolean
+    /** @deprecated use isSystem */
     isDefault?: boolean
+    children?: HazardType[]
 }
 
 export type Hazard = {
@@ -35,11 +40,13 @@ export type HazardTypeListResponse = {
 
 export type CreateHazardTypePayload = {
     name: string
+    parentId?: string
 }
 
 export type UpdateHazardTypePayload = {
     id?: string
     name?: string
+    parentId?: string | null
 }
 
 export type CreateHazardPayload = {
@@ -67,15 +74,20 @@ export const getHazardTypes = (
         page?: number
         perPage?: number
         search?: string
+        tree?: boolean
     }
 ) => {
     const params = new URLSearchParams()
     if (filters?.page) params.set('page', String(filters.page))
     if (filters?.perPage) params.set('perPage', String(filters.perPage))
     if (filters?.search) params.set('search', filters.search)
+    if (filters?.tree) params.set('tree', 'true')
     const query = params.toString()
     return apiGet<HazardTypeListResponse>(`/hazards/types${query ? `?${query}` : ''}`, authStore)
 }
+
+export const getHazardTypeTree = (authStore: AuthStore) =>
+    getHazardTypes(authStore, { tree: true })
 
 export const createHazardType = (data: CreateHazardTypePayload, authStore: AuthStore) =>
     apiPost('/hazards/types', data, authStore)

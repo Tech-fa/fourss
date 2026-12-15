@@ -1,0 +1,1 @@
+export const LEGAL_LINK_RISK_CONTROL = 'risk_control';

@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryColumn } from 'typeorm';
 import { Team } from '../../teams/team.entity';
-import { Site } from '../../site/site.entity';
+import { Site } from '../../sites/entities/site.entity';
 import { PsySurveyAnswer } from './psy-survey-answer.entity';
 import { PsySurvey } from './psy-survey.entity';
 
@@ -20,8 +20,8 @@ export class PsySurveyResponse {
   @JoinColumn({ name: 'site_id' })
   site: Site | null;
 
-  @Column({ name: 'site_id', type: 'int', nullable: true })
-  siteId: number | null;
+  @Column({ name: 'site_id', type: 'varchar', length: 36, nullable: true })
+  siteId: string | null;
 
   @ManyToOne(() => Team, { nullable: true })
   @JoinColumn({ name: 'team_id' })

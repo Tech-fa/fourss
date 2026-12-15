@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -11,7 +12,25 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import type { Response } from 'express';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiOperation,
+  ApiProduces,
+  ApiQuery,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { HazardService } from './hazard.service';
+import { HazardExportService } from './hazard-export.service';
+import { ExportFormatQueryDto } from '../export/export-format-query.dto';
+import {
+  exportFilename,
+  exportResponse,
+} from '../export/export-response';
+import { exportHttpError } from '../export/export.errors';
+import { resolveLocale } from '../common/resolvers/header-locale.resolver';
 import { hasPermission } from '../authentication/permission.decorator';
 import {
   hazardTypePermission,
@@ -27,13 +46,19 @@ import {
   UpdateHazardTypeDto,
 } from './dtos';
 
+@ApiTags('Hazards')
+@ApiBearerAuth()
 @Controller('hazards')
 export class HazardController {
   private readonly logger = new Logger(HazardController.name);
 
-  constructor(private readonly hazardService: HazardService) {}
+  constructor(
+    private readonly hazardService: HazardService,
+    private readonly hazardExportService: HazardExportService,
+  ) {}
 
   @Post('types')
+  @ApiOperation({ summary: 'Create a custom hazard type' })
   @hasPermission({
     subject: hazardTypePermission.subject,
     actions: ['create'],
@@ -56,14 +81,19 @@ export class HazardController {
     subject: hazardTypePermission.subject,
     actions: ['read'],
   })
+  @ApiOperation({ summary: 'List hazard types (optional nested tree)' })
+  @ApiQuery({ name: 'tree', required: false, type: Boolean })
   async findAllHazardTypes(
     @Res() res,
     @Req() req,
     @Query() paginationDto: PaginationDto,
+    @Query('tree') tree?: string,
   ) {
     return formatResponse(
       this.logger,
-      this.hazardService.findAllHazardTypes(req.user, paginationDto),
+      this.hazardService.findAllHazardTypes(req.user, paginationDto, {
+        tree: tree === 'true' || tree === '1',
+      }),
       res,
       'Hazard types fetched successfully',
     );
@@ -142,7 +172,37 @@ export class HazardController {
     );
   }
 
+  @Get('export')
+  @ApiOperation({ summary: 'Export the hazard register to Excel.' })
+  @ApiProduces(
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
+  @ApiQuery({ name: 'format', enum: ['xlsx'], required: true })
+  @ApiUnauthorizedResponse()
+  @ApiBadRequestResponse()
+  @hasPermission({
+    subject: hazardsPermission.subject,
+    actions: ['read'],
+  })
+  async exportHazards(
+    @Res() res: Response,
+    @Req() req,
+    @Query() filter: HazardFilterDto,
+    @Query() formatQuery: ExportFormatQueryDto,
+  ) {
+    if (formatQuery.format !== 'xlsx') {
+      throw new BadRequestException(exportHttpError('EXPORT_003'));
+    }
+    const buffer = await this.hazardExportService.exportRegisterXlsx(
+      req.user,
+      filter,
+      resolveLocale(req.headers?.['x-locale']),
+    );
+    exportResponse(res, buffer, exportFilename('hazards', 'xlsx'), 'xlsx');
+  }
+
   @Get()
+  @ApiOperation({ summary: 'List hazards.' })
   @hasPermission({
     subject: hazardsPermission.subject,
     actions: ['read'],

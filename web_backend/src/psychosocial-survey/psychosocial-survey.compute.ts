@@ -4,7 +4,7 @@ import { PsyQuestion } from './entities/psy-question.entity';
 import { PsySurveyResponse } from './entities/psy-survey-response.entity';
 import { PsySurveyAnswer } from './entities/psy-survey-answer.entity';
 
-export type GroupKey = { kind: 'site' | 'team'; siteId: number | null; teamId: number | null };
+export type GroupKey = { kind: 'site' | 'team'; siteId: string | null; teamId: number | null };
 
 export function groupKeyForResponse(
   response: PsySurveyResponse,
@@ -19,7 +19,7 @@ export function groupKeyForResponse(
 export function parseGroupKey(key: string, groupBy: 'site' | 'team'): GroupKey {
   const [, id] = key.split(':');
   if (groupBy === 'site') {
-    return { kind: 'site', siteId: id === 'none' ? null : Number(id), teamId: null };
+    return { kind: 'site', siteId: id === 'none' ? null : id, teamId: null };
   }
   return { kind: 'team', teamId: id === 'none' ? null : Number(id), siteId: null };
 }
@@ -144,7 +144,7 @@ export function signalsFromResults(params: {
   dimensionId: string;
   hazardTypeId: string;
   groupKind: 'site' | 'team';
-  siteId: number | null;
+  siteId: string | null;
   teamId: number | null;
   indexValue: string;
   responseCount: number;

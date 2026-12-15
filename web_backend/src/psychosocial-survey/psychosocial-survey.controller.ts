@@ -159,7 +159,7 @@ export class PsychosocialSurveyController {
   @ApiOperation({ summary: 'List survey signals for hazards and assessments.' })
   @ApiQuery({ name: 'hazardTypeId', required: false })
   @ApiQuery({ name: 'teamId', required: false, type: Number })
-  @ApiQuery({ name: 'siteId', required: false, type: Number })
+  @ApiQuery({ name: 'siteId', required: false })
   @hasPermission({
     subject: psychosocialSurveysPermission.subject,
     actions: ['read'],
@@ -175,7 +175,7 @@ export class PsychosocialSurveyController {
       this.service.listSignals({
         hazardTypeId,
         teamId: teamId ? +teamId : undefined,
-        siteId: siteId ? +siteId : undefined,
+        siteId: siteId || undefined,
       }),
       res,
       'Signals',

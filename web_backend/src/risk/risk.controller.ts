@@ -12,6 +12,7 @@ import {
   UseInterceptors,
   UploadedFile,
 } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   RiskSettingDto,
   RiskFactorDto,
@@ -26,6 +27,8 @@ import {
   CreateRiskTypeDto,
   UpdateRiskTypeDto,
   AssignRpnDto,
+  CreateRiskControlDto,
+  UpdateRiskControlDto,
 } from './dtos';
 import { formatResponse } from '../util/helper-util';
 import { Logger } from '@nestjs/common';
@@ -33,6 +36,7 @@ import { RiskService } from './risk.service';
 import { PaginationDto } from '../common/pagination';
 import { hasPermission } from '../authentication/permission.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { uploadLimits } from '../common/upload-limits';
 import {
   riskActivityPermission,
   riskAssessmentPermission,
@@ -49,6 +53,8 @@ import {
 } from '../common/immediate-action.dto';
 import { PsychosocialSurveyService } from '../psychosocial-survey/psychosocial-survey.service';
 
+@ApiTags('Risks')
+@ApiBearerAuth()
 @Controller('risks')
 export class RiskController {
   private readonly logger = new Logger(RiskController.name);
@@ -527,6 +533,7 @@ export class RiskController {
   }
 
   @Put('assessments/:id/risks/:riskId/rpn')
+  @ApiOperation({ summary: 'Assign inherent, current or residual score' })
   @hasPermission({ subject: riskPermission.subject, actions: ['assign_rpn'] })
   async assignRpn(
     @Param('riskId') riskId: string,
@@ -539,7 +546,90 @@ export class RiskController {
       this.logger,
       this.riskService.assignRpn(req.params.id, riskId, rpnData, req.user),
       res,
-      `${rpnData.type === 'initial' ? 'Initial' : 'Residual'} risk score saved`,
+      'Risk score saved',
+    );
+  }
+
+  @Get('assessments/:id/risks/:riskId/controls')
+  @ApiOperation({ summary: 'List existing controls for a risk' })
+  @hasPermission({ subject: riskPermission.subject, actions: ['read'] })
+  async listRiskControls(
+    @Param('id') assessmentId: string,
+    @Param('riskId') riskId: string,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.riskService.listRiskControls(assessmentId, riskId, req.user),
+      res,
+      'Risk controls fetched successfully',
+    );
+  }
+
+  @Post('assessments/:id/risks/:riskId/controls')
+  @ApiOperation({ summary: 'Create an existing control on a risk' })
+  @hasPermission({ subject: riskPermission.subject, actions: ['update'] })
+  async createRiskControl(
+    @Param('id') assessmentId: string,
+    @Param('riskId') riskId: string,
+    @Body() dto: CreateRiskControlDto,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.riskService.createRiskControl(assessmentId, riskId, dto, req.user),
+      res,
+      'Risk control created successfully',
+    );
+  }
+
+  @Put('assessments/:id/risks/:riskId/controls/:controlId')
+  @ApiOperation({ summary: 'Update an existing control' })
+  @hasPermission({ subject: riskPermission.subject, actions: ['update'] })
+  async updateRiskControl(
+    @Param('id') assessmentId: string,
+    @Param('riskId') riskId: string,
+    @Param('controlId') controlId: string,
+    @Body() dto: UpdateRiskControlDto,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.riskService.updateRiskControl(
+        assessmentId,
+        riskId,
+        controlId,
+        dto,
+        req.user,
+      ),
+      res,
+      'Risk control updated successfully',
+    );
+  }
+
+  @Delete('assessments/:id/risks/:riskId/controls/:controlId')
+  @ApiOperation({ summary: 'Delete an existing control' })
+  @hasPermission({ subject: riskPermission.subject, actions: ['update'] })
+  async deleteRiskControl(
+    @Param('id') assessmentId: string,
+    @Param('riskId') riskId: string,
+    @Param('controlId') controlId: string,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.riskService.deleteRiskControl(
+        assessmentId,
+        riskId,
+        controlId,
+        req.user,
+      ),
+      res,
+      'Risk control deleted successfully',
     );
   }
 
@@ -689,7 +779,7 @@ export class RiskController {
     subject: riskOperationalControlPermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createRiskImmediateActionEvidence(
     @Param('actionId') actionId: string,
     @UploadedFile() file: any,

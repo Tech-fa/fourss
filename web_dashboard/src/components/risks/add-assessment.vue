@@ -146,27 +146,16 @@
                                 {{ t('risks.assessment_form.process_hint') }}
                             </p>
                         </div>
-                        <!-- <div v-if="sitesModuleEnabled" class="space-y-2 md:col-span-2">
-                            <label class="block text-sm">
-                                {{ t('risks.assessment_form.label_site') }}
-                            </label>
-                            <Select2
-                                v-if="selectedOrganizationUnit"
-                                test-id="site-select"
-                                v-model="selectedSite"
-                                :values="sites"
-                                :placeholder="t('risks.assessment_form.placeholder_site')"
-                                :display="displaySite"
-                                optional
+                        <div v-if="sitesModuleEnabled" class="md:col-span-2">
+                            <SiteAreaSelect
+                                v-model:site-id="selectedSiteId"
+                                v-model:site-area-id="selectedSiteAreaId"
+                                :optional-site="false"
                             />
-                            <div
-                                v-else
-                                class="flex min-h-[42px] items-center text-sm text-gray-500"
-                                test-id="site-select-hint"
-                            >
-                                {{ t('risks.assessment_form.hint_select_org_first') }}
-                            </div>
-                        </div> -->
+                        </div>
+                        <div class="md:col-span-2">
+                            <RiskAssessmentParticipants v-model="participants" />
+                        </div>
                     </div>
 
                     <p class="text-xs text-neutral-500">
@@ -215,12 +204,13 @@ import AddAndReload from '../AddAndReload.vue'
 import Notice from '../Notice.vue'
 import type { RiskAssessment, RiskSetting, RiskType } from '../../util/interfaces'
 import { formatDateToInput, formatApiErrorMessage } from '@/util/util'
-import { getSiteOptions, type SiteSummary, SITES_ERROR_I18N_PREFIX } from '@/components/sites/endpoints'
-import { getProcess, getProcessOptions, type ProcessSummary } from '@/components/processes/endpoints'
+import { SITES_ERROR_I18N_PREFIX } from '@/components/sites/endpoints'
+import SiteAreaSelect from '@/components/sites/SiteAreaSelect.vue'
+import RiskAssessmentParticipants from './risk-assessment-participants.vue'
+import type { RiskAssessmentParticipantRow } from '@/util/interfaces'
+import { getProcessOptions, type ProcessSummary } from '@/components/processes/endpoints'
 import { PROCESS_ROOT, resolveProcessId } from '@/components/processes/process-paths'
 import { riskCrumbs, riskPaths } from './paths'
-import { firstInheritedTeamId } from './inherited-teams'
-
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -303,37 +293,15 @@ const riskSettings = ref<RiskSetting[]>([])
 const selectedRiskSetting = ref<any>(null)
 const riskTypes = ref<RiskType[]>([])
 const selectedRiskType = ref<RiskType | null>(null)
-const sites = ref<SiteSummary[]>([])
-const selectedSite = ref<SiteSummary | null>(null)
+const selectedSiteId = ref<string | null>(null)
+const selectedSiteAreaId = ref<string | null>(null)
+const participants = ref<RiskAssessmentParticipantRow[]>([])
 const processOptions = ref<ProcessSummary[]>([])
 const selectedProcess = ref<ProcessSummary | null>(null)
 
 const assessment = ref<RiskAssessment>()
 const suppressActivityReset = ref(false)
 const suppressMatrixReset = ref(false)
-const suppressSiteReset = ref(false)
-
-const loadSitesForProcess = async (processId: string | null | undefined) => {
-    if (!sitesModuleEnabled.value || !processId) {
-        sites.value = []
-        return
-    }
-    try {
-        const process = await getProcess(processId, authStore)
-        const orgUnitId = firstInheritedTeamId({ process })
-        if (orgUnitId == null) {
-            sites.value = []
-            return
-        }
-        sites.value = (await getSiteOptions(authStore, {
-            organizationUnitId: orgUnitId,
-        })) || []
-    } catch (error) {
-        console.error('Error fetching sites:', error)
-        sites.value = []
-    }
-}
-
 const fetchRiskTypes = async () => {
     try {
         const response = await apiGet<RiskType[]>('/risks/types', authStore)
@@ -356,16 +324,6 @@ const fetchRiskSettings = async () => {
         loadingRiskSettings.value = false
     }
 }
-
-watch(
-    () => lockedProcessId.value || selectedProcess.value?.id,
-    async (processId) => {
-        if (!suppressSiteReset.value) {
-            selectedSite.value = null
-        }
-        await loadSitesForProcess(processId)
-    }
-)
 
 const fetchActivities = async () => {
     loadingActivities.value = true
@@ -405,7 +363,6 @@ const fetchAssessment = async () => {
             assessment.value = response
             suppressActivityReset.value = true
             suppressMatrixReset.value = true
-            suppressSiteReset.value = true
             selectedActivity.value = response.activity
             selectedRiskSetting.value = response.riskSetting
             selectedRiskType.value = response.riskType ?? null
@@ -416,25 +373,13 @@ const fetchAssessment = async () => {
                       code: response.process.code ?? null
                   }
                 : null
-            await Promise.all([
-                fetchActivities(),
-                fetchRiskSettings(),
-                loadSitesForProcess(response.process?.id || lockedProcessId.value)
-            ])
-            selectedSite.value =
-                (response.siteId &&
-                    sites.value.find((site) => site.id === response.siteId)) ||
-                (response.site
-                    ? {
-                          id: response.site.id,
-                          name: response.site.name,
-                          code: response.site.code,
-                          status: response.site.status as any
-                      }
-                    : null)
+            await Promise.all([fetchActivities(), fetchRiskSettings()])
+            selectedSiteId.value = response.siteId ?? response.site?.id ?? null
+            selectedSiteAreaId.value =
+                response.siteAreaId ?? response.siteArea?.id ?? null
+            participants.value = response.participants ?? []
             suppressActivityReset.value = false
             suppressMatrixReset.value = false
-            suppressSiteReset.value = false
         }
         loadingEntity.value = false
     } catch (error) {
@@ -450,6 +395,10 @@ const saveAssessment = async (values: any) => {
         toast.showToast(t('common.error'), t('risks.assessment_form.toast_selection_required'), 'error')
         return
     }
+    if (sitesModuleEnabled.value && !selectedSiteId.value) {
+        toast.showToast(t('common.error'), t('risks.assessment_form.toast_site_required'), 'error')
+        return
+    }
 
     isSaving.value = true
     try {
@@ -462,7 +411,11 @@ const saveAssessment = async (values: any) => {
             processId
         }
         if (sitesModuleEnabled.value) {
-            payload.siteId = selectedSite.value?.id ?? null
+            payload.siteId = selectedSiteId.value ?? null
+            payload.siteAreaId = selectedSiteAreaId.value ?? null
+        }
+        if (participants.value.length) {
+            payload.participants = participants.value
         }
 
         if (isEdit) {
@@ -519,7 +472,6 @@ onMounted(async () => {
         if (queryProcessId) {
             selectedProcess.value =
                 processOptions.value.find((process) => process.id === queryProcessId) || null
-            await loadSitesForProcess(queryProcessId)
         }
     }
 })

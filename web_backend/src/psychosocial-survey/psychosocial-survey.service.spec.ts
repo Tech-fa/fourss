@@ -10,7 +10,7 @@ function buildService(overrides: Partial<Record<string, any>> = {}) {
     responses: [],
     answers: [],
     invitations: [],
-    audiences: [{ surveyId: 's1', teamId: 1, siteId: 0 }],
+    audiences: [{ surveyId: 's1', teamId: 1, siteId: '00000000-0000-0000-0000-000000000000' }],
     signals: [],
     links: [],
     templates: [],
@@ -27,7 +27,7 @@ function buildService(overrides: Partial<Record<string, any>> = {}) {
       },
     ],
     teamMembers: [{ userId: 'u1', teamId: 1, user: { id: 'u1', isActive: true, deleted: false } }],
-    users: [{ id: 'u1', isActive: true, deleted: false, primarySiteId: 1 }],
+    users: [{ id: 'u1', isActive: true, deleted: false, primarySiteId: 's1' }],
   };
 
   const repo = (name: string) => ({
@@ -147,7 +147,13 @@ function buildService(overrides: Partial<Record<string, any>> = {}) {
         stores.links.push(v);
         return v;
       }),
-      delete: jest.fn(),
+      delete: jest.fn(async (where) => {
+        stores.links = stores.links.filter(
+          (l) =>
+            l.riskAssessmentId !== where.riskAssessmentId ||
+            l.signalId !== where.signalId,
+        );
+      }),
       find: jest.fn(async () => stores.links),
     } as any,
     {
@@ -166,7 +172,7 @@ function buildService(overrides: Partial<Record<string, any>> = {}) {
       findOne: jest.fn(async () => ({
         id: 'ra1',
         teamId: 1,
-        siteId: 1,
+        siteId: 's1',
         deleted: false,
       })),
     } as any,
@@ -200,14 +206,14 @@ describe('PsychosocialSurveyService', () => {
       ...Array.from({ length: 7 }).map((_, i) => ({
         id: `r-s1-${i}`,
         surveyId: 's1',
-        siteId: 1,
+        siteId: 's1',
         teamId: 1,
         submittedOn: '2026-01-01',
       })),
       ...Array.from({ length: 4 }).map((_, i) => ({
         id: `r-s2-${i}`,
         surveyId: 's1',
-        siteId: 2,
+        siteId: 's2',
         teamId: 1,
         submittedOn: '2026-01-01',
       })),
@@ -224,8 +230,8 @@ describe('PsychosocialSurveyService', () => {
       groupBy: 'site',
       minGroupSize: 5,
     });
-    const s1 = bySite.groups.find((g) => g.group.siteId === 1);
-    const s2 = bySite.groups.find((g) => g.group.siteId === 2);
+    const s1 = bySite.groups.find((g) => g.group.siteId === 's1');
+    const s2 = bySite.groups.find((g) => g.group.siteId === 's2');
     expect(s1?.suppressed).toBe(false);
     expect(s1?.dimensions?.[0]?.index).toBeDefined();
     expect(s2?.suppressed).toBe(true);
@@ -273,7 +279,7 @@ describe('PsychosocialSurveyService', () => {
     ] as any[];
     const groups = [
       {
-        group: { kind: 'site' as const, siteId: 1, teamId: null },
+        group: { kind: 'site' as const, siteId: 's1', teamId: null },
         suppressed: false,
         responseCount: 7,
         dimensions: [
@@ -385,14 +391,14 @@ describe('PsychosocialSurveyService', () => {
       deleted: false,
     });
     stores.audiences.push(
-      { surveyId: 's-draft', teamId: 1, siteId: 0 },
-      { surveyId: 's-draft', teamId: 0, siteId: 2 },
+      { surveyId: 's-draft', teamId: 1, siteId: '00000000-0000-0000-0000-000000000000' },
+      { surveyId: 's-draft', teamId: 0, siteId: 's2' },
     );
     stores.users.push({
       id: 'u2',
       isActive: true,
       deleted: false,
-      primarySiteId: 2,
+      primarySiteId: 's2',
     });
     const notify = jest.spyOn((service as any).userNotificationService, 'create');
     await service.openSurvey('s-draft', user);
@@ -419,46 +425,6 @@ describe('PsychosocialSurveyService', () => {
     );
     await service.copyTemplate('t-new', user);
     expect(stores.templates.length).toBeGreaterThan(0);
-  });
-
-  it('finalizeClose persists signals for a closed survey', async () => {
-    const { service } = buildService();
-    const signalRepo = (service as any).signalRepo as { save: jest.Mock };
-    jest.spyOn(service, 'getSurvey').mockResolvedValue({
-      id: 's1',
-      templateId: 't1',
-      minGroupSize: 5,
-    } as any);
-    jest.spyOn(service, 'getTemplate').mockResolvedValue({
-      dimensions: [
-        {
-          id: 'd1',
-          adverseThreshold: '60',
-          hazardTypeId: 'h1',
-          questions: [{ id: 'q1', reverse: false }],
-        },
-      ],
-    } as any);
-    jest.spyOn(service as any, 'responseRepo', 'get').mockReturnValue({
-      find: jest.fn(async () => [
-        { id: 'r1', surveyId: 's1', siteId: 1, teamId: 1 },
-        { id: 'r2', surveyId: 's1', siteId: 1, teamId: 1 },
-        { id: 'r3', surveyId: 's1', siteId: 1, teamId: 1 },
-        { id: 'r4', surveyId: 's1', siteId: 1, teamId: 1 },
-        { id: 'r5', surveyId: 's1', siteId: 1, teamId: 1 },
-      ]),
-    });
-    jest.spyOn(service as any, 'answerRepo', 'get').mockReturnValue({
-      find: jest.fn(async () =>
-        ['r1', 'r2', 'r3', 'r4', 'r5'].map((id) => ({
-          responseId: id,
-          questionId: 'q1',
-          value: 5,
-        })),
-      ),
-    });
-    await (service as any).finalizeClose('s1');
-    expect(signalRepo.save).toHaveBeenCalled();
   });
 
   it('closes due surveys in batch', async () => {
@@ -520,7 +486,7 @@ describe('PsychosocialSurveyService', () => {
       templateId: 't1',
       deleted: false,
     });
-    stores.audiences.push({ surveyId: 's-resp', teamId: 1, siteId: 0 });
+    stores.audiences.push({ surveyId: 's-resp', teamId: 1, siteId: '00000000-0000-0000-0000-000000000000' });
     stores.invitations.push({
       id: 'inv1',
       surveyId: 's-resp',
@@ -574,5 +540,112 @@ describe('PsychosocialSurveyService', () => {
     ).rejects.toMatchObject({
       response: { message: 'psychosocial_survey.not_invited' },
     });
+  });
+
+  it('finalizeClose writes signals and marks survey closed', async () => {
+    const { service, stores } = buildService();
+    stores.surveys.push({
+      id: 's-close',
+      templateId: 't1',
+      status: 'open',
+      minGroupSize: 5,
+      deleted: false,
+    });
+    jest.spyOn(service, 'getSurvey').mockImplementation(
+      async (id: string) =>
+        ({
+          id,
+          templateId: 't1',
+          status: 'open',
+          minGroupSize: 5,
+          deleted: false,
+        }) as any,
+    );
+    jest.spyOn(service, 'getTemplate').mockResolvedValue({
+      dimensions: [
+        {
+          id: 'd1',
+          code: 'workload',
+          hazardTypeId: 'ht1',
+          adverseThreshold: '60',
+          questions: [{ id: 'q1', dimensionId: 'd1', reverse: false }],
+        },
+      ],
+    } as any);
+    for (let i = 0; i < 5; i++) {
+      stores.responses.push({
+        id: `r${i}`,
+        surveyId: 's-close',
+        siteId: 's1',
+        teamId: 1,
+        submittedOn: '2026-01-01',
+      });
+      stores.answers.push({ responseId: `r${i}`, questionId: 'q1', value: 5 });
+    }
+    await (service as any).finalizeClose('s-close');
+    expect(stores.signals.length).toBeGreaterThan(0);
+    const survey = stores.surveys.find((s) => s.id === 's-close');
+    expect(survey?.status).toBe('closed');
+  });
+
+  it('AC-5 links and unlinks signals on assessments', async () => {
+    const { service, stores } = buildService();
+    stores.signals.push({ id: 'sig1', surveyId: 's1' });
+    const linked = await service.linkSignalToAssessment('ra1', 'sig1', user);
+    expect(linked.signalId).toBe('sig1');
+    expect(stores.links.length).toBe(1);
+    await service.unlinkSignalFromAssessment('ra1', 'sig1', user);
+    expect(stores.links.length).toBe(0);
+  });
+
+  it('returns closed survey results and rejects without audience read', async () => {
+    const { service, permissionService } = buildService();
+    jest.spyOn(service, 'getSurvey').mockResolvedValue({
+      id: 's1',
+      status: 'closed',
+      templateId: 't1',
+      minGroupSize: 5,
+    } as any);
+    jest.spyOn(service, 'getTemplate').mockResolvedValue({
+      dimensions: [
+        {
+          id: 'd1',
+          code: 'c',
+          hazardTypeId: 'ht',
+          adverseThreshold: '60',
+          questions: [{ id: 'q1', dimensionId: 'd1', reverse: false }],
+        },
+      ],
+    } as any);
+    const results = await service.getResults('s1', 'site', user);
+    expect(results.suppressed).toBe(true);
+    permissionService.hasPermissions.mockResolvedValueOnce({
+      hasPermission: true,
+      teamIds: [99],
+    });
+    await expect(service.getResults('s1', 'site', user)).rejects.toMatchObject({
+      response: { message: 'psychosocial_survey.results_forbidden' },
+    });
+  });
+
+  it('lists assessment input signals for matching hazard types', async () => {
+    const { service, stores } = buildService();
+    stores.signals.push({
+      id: 'sig-w',
+      hazardTypeId: 'ht-workload',
+      siteId: 's1',
+      teamId: 1,
+      groupKind: 'site',
+    });
+    const assessment = {
+      id: 'ra1',
+      teamId: 1,
+      siteId: 's1',
+      hazardLinks: [
+        { hazard: { hazardTypeId: 'ht-workload' } },
+      ],
+    } as any;
+    const inputs = await service.listAssessmentInputSignals(assessment);
+    expect(inputs.length).toBe(1);
   });
 });

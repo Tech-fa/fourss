@@ -27,7 +27,7 @@
                         button-style="primary"
                         @click="changeAuditStatus(AuditInstanceStatus.IN_PROGRESS)"
                         :loading="isLoading"
-                        v-if="instance?.status === AuditInstanceStatus.SCHEDULED"
+                        v-if="instance?.status === AuditInstanceStatus.SCHEDULED || instance?.status === AuditInstanceStatus.POSTPONED"
                         test-id="start-audit-button"
                     >
                         {{ t('audit.instance_page.start_audit') }}
@@ -64,17 +64,54 @@
                         {{ t('audit.instance_page.resume_audit') }}
                     </AppButton>
                     <AppButton
-                        :warn-before="t('audit.instance_page.warn_cancel')"
-                        button-style="warning"
-                        @click="changeAuditStatus(AuditInstanceStatus.CANCELLED)"
+                        button-style="secondary"
+                        type="button"
+                        @click="openStatusDialog('postpone')"
                         :loading="isLoading"
-                        v-if="
-                            instance?.status !== AuditInstanceStatus.CANCELLED &&
-                            instance?.status !== AuditInstanceStatus.COMPLETED
-                        "
+                        v-if="instance?.status === AuditInstanceStatus.SCHEDULED"
+                        test-id="postpone-audit-button"
+                    >
+                        {{ t('audit.instance_page.postpone_audit') }}
+                    </AppButton>
+                    <AppButton
+                        button-style="warning"
+                        type="button"
+                        @click="openStatusDialog('cancel')"
+                        :loading="isLoading"
+                        v-if="canCancel(instance?.status)"
                         test-id="cancel-audit-button"
                     >
                         {{ t('audit.instance_page.cancel_audit') }}
+                    </AppButton>
+                    <AppButton
+                        button-style="secondary"
+                        type="button"
+                        @click="openStatusDialog('reopen')"
+                        :loading="isLoading"
+                        v-if="instance?.status === AuditInstanceStatus.COMPLETED"
+                        test-id="reopen-fieldwork-button"
+                    >
+                        {{ t('audit.instance_page.reopen_fieldwork') }}
+                    </AppButton>
+                    <AppButton
+                        :warn-before="t('audit.instance_page.warn_follow_up')"
+                        button-style="primary"
+                        @click="changeAuditStatus(AuditInstanceStatus.FOLLOW_UP)"
+                        :loading="isLoading"
+                        v-if="instance?.status === AuditInstanceStatus.REPORT_ISSUED"
+                        test-id="follow-up-audit-button"
+                    >
+                        {{ t('audit.instance_page.start_follow_up') }}
+                    </AppButton>
+                    <AppButton
+                        :warn-before="t('audit.instance_page.warn_close')"
+                        button-style="primary"
+                        @click="changeAuditStatus(AuditInstanceStatus.CLOSED)"
+                        :loading="isLoading"
+                        v-if="instance?.status === AuditInstanceStatus.REPORT_ISSUED || instance?.status === AuditInstanceStatus.FOLLOW_UP"
+                        test-id="close-audit-button"
+                    >
+                        {{ t('audit.instance_page.close_audit') }}
                     </AppButton>
                 </div>
             </Can>
@@ -134,6 +171,10 @@
                         <div class="text-xs text-neutral-500 mb-1">{{ t('audit.main.col_location') }}</div>
                         <div>{{ instance?.location || t('audit.main.location_not_specified') }}</div>
                     </div>
+                    <div v-if="instance?.statusReason">
+                        <div class="text-xs text-neutral-500 mb-1">{{ t('audit.instance_page.col_status_reason') }}</div>
+                        <div class="whitespace-pre-wrap">{{ instance.statusReason }}</div>
+                    </div>
                 </div>
                 <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
@@ -185,6 +226,18 @@
                         skip-padding
                     />
                 </div>
+            </section>
+
+            <section class="mb-8" test-id="audit-instance-clause-links">
+                <ClauseLinksPanel
+                    v-if="instanceId"
+                    record-type="audit_instance"
+                    :record-id="String(instanceId)"
+                    :can-edit="
+                        !isReadOnlyStatus &&
+                        authStore.hasPermissions({ subject: 'evidence_links', actions: ['create', 'delete'] })
+                    "
+                />
             </section>
 
             <section id="tab-section" class="mb-10">
@@ -287,8 +340,14 @@ import AppButton from '../AppButton.vue'
 import { apiPut } from '@/util/api'
 import { useToast } from '@/stores/notification'
 import AuditAllFindings from './audit-all-findings.vue'
+import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
+import { useDialog } from '@/stores/dialog'
+import AuditStatusReasonDialog, {
+    type AuditStatusDialogMode
+} from './audit-status-reason-dialog.vue'
 
 const { t } = useI18n()
+const dialog = useDialog()
 const route = useRoute()
 const programId = route.params.id
 const instanceId = route.params.instanceId
@@ -383,10 +442,28 @@ const isScheduled = computed(() => instance.value?.status === AuditInstanceStatu
 
 const isReadOnlyStatus = computed(() => {
     const status = instance.value?.status
-    return status === AuditInstanceStatus.ON_HOLD || 
-           status === AuditInstanceStatus.CANCELLED || 
-           status === AuditInstanceStatus.COMPLETED
+    return (
+        status === AuditInstanceStatus.ON_HOLD ||
+        status === AuditInstanceStatus.CANCELLED ||
+        status === AuditInstanceStatus.COMPLETED ||
+        status === AuditInstanceStatus.REPORT_ISSUED ||
+        status === AuditInstanceStatus.FOLLOW_UP ||
+        status === AuditInstanceStatus.CLOSED ||
+        status === AuditInstanceStatus.POSTPONED
+    )
 })
+
+const canCancel = (status?: string) => {
+    if (!status) return false
+  return (
+        [
+            AuditInstanceStatus.SCHEDULED,
+            AuditInstanceStatus.IN_PROGRESS,
+            AuditInstanceStatus.ON_HOLD,
+            AuditInstanceStatus.POSTPONED
+        ] as string[]
+    ).includes(status)
+}
 
 const attachmentsReadOnly = computed(() => {
     const status = instance.value?.status
@@ -455,16 +532,56 @@ const getStatusClass = (status: string | undefined) => {
         case 'pending':
             return 'bg-yellow-100 text-yellow-800'
         case 'on_hold':
+        case 'postponed':
             return 'bg-orange-100 text-orange-800'
+        case 'report_issued':
+        case 'follow_up':
+            return 'bg-indigo-100 text-indigo-800'
+        case 'closed':
+            return 'bg-neutral-200 text-neutral-800'
         default:
             return 'bg-gray-100 text-gray-800'
     }
 }
 
-const changeAuditStatus = async (newStatus: string) => {
+const openStatusDialog = (mode: AuditStatusDialogMode) => {
+    const targetStatus =
+        mode === 'postpone'
+            ? AuditInstanceStatus.POSTPONED
+            : mode === 'cancel'
+              ? AuditInstanceStatus.CANCELLED
+              : AuditInstanceStatus.IN_PROGRESS
+
+    dialog.openDialog(AuditStatusReasonDialog, {
+        mode,
+        onCancel: () => dialog.closeDialog(),
+        onConfirm: async (payload: { reason: string; newStartDate?: number; newEndDate?: number }) => {
+            await changeAuditStatus(targetStatus, {
+                reason: payload.reason,
+                newStartDate: payload.newStartDate,
+                newEndDate: payload.newEndDate
+            })
+            dialog.closeDialog()
+        }
+    })
+}
+
+const changeAuditStatus = async (
+    newStatus: string,
+    extra?: { reason?: string; newStartDate?: number; newEndDate?: number }
+) => {
     try {
         isLoading.value = true
-        await apiPut(`/audits/instances/${instanceId}/status`, { status: newStatus }, authStore)
+        await apiPut(
+            `/audits/instances/${instanceId}/status`,
+            {
+                status: newStatus,
+                reason: extra?.reason,
+                newStartDate: extra?.newStartDate,
+                newEndDate: extra?.newEndDate
+            },
+            authStore
+        )
 
         // Update the local instance status
         if (instance.value) {

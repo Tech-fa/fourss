@@ -411,9 +411,20 @@ const titleCell = (document: StandardImplementationDocument) =>
         setup() {
             return () =>
                 h('div', { 'test-id': `implementation-document-${document.id}` }, [
-                    h('div', { class: 'font-bold' }, document.title),
-                    h('p', { class: 'mt-1 text-neutral-500' }, document.description),
-                    
+                    h('div', { class: 'font-bold flex flex-wrap items-center gap-2' }, [
+                        document.title,
+                        document.clauseNotApplicable
+                            ? h(
+                                  'span',
+                                  {
+                                      class:
+                                          'rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-normal text-neutral-700'
+                                  },
+                                  t('standardsLibrary.implementation.not_applicable_chip')
+                              )
+                            : null
+                    ]),
+                    h('p', { class: 'mt-1 text-neutral-500' }, document.description)
                 ])
         }
     })
@@ -444,10 +455,30 @@ const statusCell = (document: StandardImplementationDocument) => {
     })
 }
 
+const clauseCell = (document: StandardImplementationDocument) =>
+    markRaw({
+        setup() {
+            return () =>
+                h('div', { class: 'flex flex-wrap items-center gap-2' }, [
+                    h('span', { class: 'font-mono text-sm' }, document.clause),
+                    document.clauseNotApplicable
+                        ? h(
+                              'span',
+                              {
+                                  class: 'inline-flex items-center rounded-full bg-neutral-200 px-2 py-0.5 text-xs text-neutral-700',
+                                  'test-id': `document-not-applicable-${document.id}`
+                              },
+                              t('standardsLibrary.tree.not_applicable_chip')
+                          )
+                        : null
+                ])
+        }
+    })
+
 const rows = computed(() =>
     visibleDocuments.value.map((document) => ({
         id: document.id,
-        clause: document.clause,
+        clause: clauseCell(document),
         title: titleCell(document),
         kind: kindLabel(document.kind),
         status: statusCell(document),

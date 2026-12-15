@@ -20,6 +20,7 @@ import {
   audienceSiteId,
   audienceTeamId,
   PSY_AUDIENCE_NONE,
+  PSY_AUDIENCE_NO_SITE,
   PsySurveyAudience,
 } from './entities/psy-survey-audience.entity';
 import { PsyDimension } from './entities/psy-dimension.entity';
@@ -303,7 +304,7 @@ export class PsychosocialSurveyService {
     for (const a of audiences) {
       const team = audienceTeamId(a.teamId);
       const site = audienceSiteId(a.siteId);
-      if (team === PSY_AUDIENCE_NONE && site === PSY_AUDIENCE_NONE) {
+      if (team === PSY_AUDIENCE_NONE && site === PSY_AUDIENCE_NO_SITE) {
         throw psyError('PSY_005');
       }
     }
@@ -375,7 +376,7 @@ export class PsychosocialSurveyService {
       .filter((t) => t > PSY_AUDIENCE_NONE);
     const siteIds = audiences
       .map((a) => a.siteId)
-      .filter((s) => s > PSY_AUDIENCE_NONE);
+      .filter((s) => s && s !== PSY_AUDIENCE_NO_SITE);
     if (teamIds.length) {
       const members = await this.teamMemberRepo.find({
         where: { teamId: In(teamIds) },
@@ -505,7 +506,7 @@ export class PsychosocialSurveyService {
   async listSignals(query: {
     hazardTypeId?: string;
     teamId?: number;
-    siteId?: number;
+    siteId?: string;
   }) {
     const qb = this.signalRepo
       .createQueryBuilder('s')
@@ -712,7 +713,7 @@ export class PsychosocialSurveyService {
     qb.andWhere(
       '(s.site_id = :siteId OR s.team_id = :teamId OR (s.group_kind = :teamKind AND s.team_id = :teamId))',
       {
-        siteId: assessment.siteId ?? -1,
+        siteId: assessment.siteId ?? '__none__',
         teamId: assessment.teamId,
         teamKind: 'team',
       },

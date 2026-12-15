@@ -1,5 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SUBMIT_FORM_REFUSAL } from './confirmation'
+
+vi.mock('@/components/ai/store/useAiStatus', () => ({
+    fetchAiStatusIfPossible: vi.fn().mockResolvedValue(undefined),
+    isAgentHelperFeatureOn: () => true,
+    useAiStatusStore: () => ({
+        agentHelper: true,
+        loaded: true,
+        fetchStatus: vi.fn(),
+    }),
+}))
 import {
     agentHelperAuthChanged,
     agentHelperState,

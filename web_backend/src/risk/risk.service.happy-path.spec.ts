@@ -136,28 +136,52 @@ function buildHappyService() {
     createQueryBuilder: jest.fn(() => chainQb()),
     update: jest.fn(async () => undefined),
   };
+  let lastSavedRisk: Record<string, unknown> | null = null;
+  const defaultRiskRow = (id: string, overrides: Record<string, unknown> = {}) => ({
+    id,
+    name: 'Slip',
+    status: RiskStatus.OPEN,
+    riskAssessmentId: 'ra-1',
+    riskAssessment: {
+      teamId: 1,
+      id: 'ra-1',
+      riskSetting: {
+        operationThreshold: 10,
+        riskFactorScales: [
+          { riskFactorId: 'f1', weight: 1, riskFactor: { title: 'L' } },
+          { riskFactorId: 'f2', weight: 1.5, riskFactor: { title: 'S' } },
+        ],
+        riskRanges: [
+          { min: 1, max: 100, range: { title: 'Low', colour: '#0f0' } },
+        ],
+      },
+    },
+    inherentRpn: null,
+    currentRpn: null,
+    residualRpn: null,
+    exposedJobRoles: [],
+    deleted: false,
+    causes: ['wet'],
+    effects: ['fall'],
+    createdBy: { id: 'u2', email: 'a@b.com', fname: 'A', lname: 'B' },
+    immediateActions: [],
+    ...overrides,
+  });
   const riskRepository: any = {
     findOne: jest.fn(async (opts: any) => {
       const id = opts?.where?.id;
-      if (id === 'risk-1') {
-        return {
-          id: 'risk-1',
-          name: 'Slip',
-          status: RiskStatus.OPEN,
-          riskAssessmentId: 'ra-1',
-          riskAssessment: { teamId: 1, id: 'ra-1' },
-          initialRpn: null,
-          residualRpn: null,
-          deleted: false,
-          causes: ['wet'],
-          effects: ['fall'],
-          createdBy: { id: 'u2', email: 'a@b.com', fname: 'A', lname: 'B' },
-          immediateActions: [],
-        };
+      if (id && opts?.where?.deleted !== true) {
+        if (lastSavedRisk?.id === id) {
+          return defaultRiskRow(id, lastSavedRisk);
+        }
+        return defaultRiskRow(id);
       }
       return null;
     }),
-    save: jest.fn(async (v) => v),
+    save: jest.fn(async (v) => {
+      lastSavedRisk = v;
+      return v;
+    }),
     create: jest.fn((v) => v),
     createQueryBuilder: jest.fn(() => chainQb({ getCount: 0, getMany: [] })),
     update: jest.fn(async () => undefined),
@@ -206,6 +230,35 @@ function buildHappyService() {
       { id: 'u3', email: 'c@d.com', fname: 'C', lname: 'D' },
     ]),
   };
+  const sitesService: any = {
+    assertSiteLink: jest.fn(),
+    formatSiteRef: jest.fn((site: { id: string; name: string; code?: string | null } | null) =>
+      site ? { id: site.id, name: site.name, code: site.code ?? null } : null,
+    ),
+  };
+
+  const riskControlRepository: any = {
+    find: jest.fn(async () => []),
+    findOne: jest.fn(),
+    create: jest.fn((v) => v),
+    save: jest.fn(async (v) => v),
+  };
+  const legalService: any = {
+    replaceForRecord: jest.fn(),
+    requirementsByRecord: jest.fn(async () => []),
+  };
+  const contextService: any = {
+    assertIssueReadable: jest.fn(async () => ({
+      id: 'issue-1',
+      title: 'Issue',
+      deleted: false,
+    })),
+    assertPartyReadable: jest.fn(async () => ({
+      id: 'party-1',
+      name: 'Workers',
+      deleted: false,
+    })),
+  };
 
   const service = new RiskService(
     riskSettingRepository,
@@ -220,11 +273,23 @@ function buildHappyService() {
     riskRepository,
     riskTypeRepository,
     rpnRepository,
+    riskControlRepository,
+    {},
+    {},
+    {},
+    {},
+    {},
     {},
     immediateActionCommonService,
     hazardRiskAssessmentLinkService,
     permissionService,
-    { listAssessmentInputSignals: jest.fn() } as any,
+    { register: jest.fn(), get: jest.fn(), require: jest.fn() },
+    sitesService,
+    { applyRules: jest.fn() },
+    { register: jest.fn(), get: jest.fn() },
+    legalService,
+    contextService,
+    { listAssessmentInputSignals: jest.fn(async () => []) },
   );
 
   return {
@@ -405,6 +470,7 @@ describe('RiskService happy paths', () => {
         activity: { id: 'act-1' },
         riskSetting: { id: 's1' },
         teamId: 1,
+        siteId: 'site-1',
         assessmentDate: Date.UTC(2027, 0, 15),
         hazardIds: ['h1'],
       } as any,
@@ -420,6 +486,7 @@ describe('RiskService happy paths', () => {
         activity: { id: 'act-1' },
         riskSetting: { id: 's1' },
         teamId: 1,
+        siteId: 'site-1',
         assessmentDate: Date.UTC(2027, 1, 1),
       } as any,
       user,
@@ -428,30 +495,29 @@ describe('RiskService happy paths', () => {
     await service.findAllRisks(user, 'ra-1', { page: 1, perPage: 10 }, {});
     const risk = await service.createRisk(
       'ra-1',
-      { name: 'Fire', causes: ['spark'], effects: ['burn'] },
+      {
+        name: 'Fire',
+        causes: ['spark'],
+        effects: ['burn'],
+        exposedGroups: ['workers'],
+      },
       user,
     );
     expect(risk.name).toBe('Fire');
-    riskRepository.findOne.mockImplementation(async (opts: any) =>
-      opts?.where?.id === 'risk-1'
-        ? {
-            id: 'risk-1',
-            riskAssessmentId: 'ra-1',
-            riskAssessment: { teamId: 1 },
-            status: RiskStatus.OPEN,
-            deleted: false,
-          }
-        : null,
-    );
     await service.updateRisk(
       'ra-1',
-      'risk-1',
-      { name: 'Fire', causes: ['spark'], effects: ['smoke'] },
+      risk.id,
+      {
+        name: 'Fire',
+        causes: ['spark'],
+        effects: ['smoke'],
+        exposedGroups: ['workers'],
+      },
       user,
     );
-    await service.findRisk('risk-1', user);
-    await service.updateRiskStatus('risk-1', RiskStatus.MONITORED, user);
-    await service.removeRisk('risk-1', user);
+    await service.findRisk(risk.id, user);
+    await service.updateRiskStatus(risk.id, RiskStatus.MONITORED, user);
+    await service.removeRisk(risk.id, user);
     await service.removeRiskAssessment('ra-1', user);
     expect(hazardRiskAssessmentLinkService.removeLinksForAssessment).toHaveBeenCalled();
   });
@@ -462,16 +528,23 @@ describe('RiskService happy paths', () => {
       id: 'risk-1',
       status: RiskStatus.OPEN,
       riskAssessmentId: 'ra-1',
+      currentRpn: null,
+      inherentRpn: null,
+      residualRpn: null,
+      exposedJobRoles: [],
       riskAssessment: {
+        teamId: 1,
         riskSetting: {
+          operationThreshold: 10,
           riskFactorScales: [
-            { riskFactorId: 'f1', weight: 1 },
-            { riskFactorId: 'f2', weight: 1.5 },
+            { riskFactorId: 'f1', weight: 1, riskFactor: { title: 'L' } },
+            { riskFactorId: 'f2', weight: 1.5, riskFactor: { title: 'S' } },
+          ],
+          riskRanges: [
+            { min: 1, max: 100, range: { title: 'Low', colour: '#0f0' } },
           ],
         },
       },
-      initialRpn: null,
-      residualRpn: null,
     });
     const scored = await service.assignRpn(
       'ra-1',

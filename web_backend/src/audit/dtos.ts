@@ -8,11 +8,16 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   ValidateIf,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AuditProgramStatus } from './entities/audit-program.entity';
-import { AuditInstanceStatus } from './entities/audit-instance.entity';
+import {
+  AuditInstanceStatus,
+  AuditMethod,
+} from './entities/audit-instance.entity';
+import { AuditSampleMethod } from './entities/audit-checklist-response.entity';
 import { AuditFindingClassification } from './entities/audit-finding.entity';
 import { AuditFindingEvidenceType } from './entities/audit-finding-evidence.entity';
 import { AuditReportType } from './entities/audit-report.entity';
@@ -143,6 +148,11 @@ export class CreateAuditRoleDto {
   @IsString()
   @IsOptional()
   description?: string;
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  isLead?: boolean;
 }
 
 export class UpdateAuditRoleDto {
@@ -155,6 +165,11 @@ export class UpdateAuditRoleDto {
   @IsString()
   @IsOptional()
   description?: string;
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  isLead?: boolean;
 }
 
 export class AuditCreatedByResponseDto {
@@ -316,6 +331,12 @@ export class ChecklistQuestionDefinitionDto {
   @IsNumber()
   @IsNotEmpty()
   orderIndex: number;
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  @IsUUID('4', { each: true })
+  clauseIds?: string[];
 }
 
 export class CreateChecklistDefinitionDto {
@@ -564,6 +585,25 @@ export class ChecklistQuestionDefinitionResponseDto {
 
   @ApiProperty()
   updatedAt: number;
+
+  @ApiPropertyOptional({
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        number: { type: 'string' },
+        title: { type: 'string' },
+        standardVersionId: { type: 'string', format: 'uuid' },
+      },
+    },
+  })
+  clauses?: {
+    id: string;
+    number: string;
+    title: string;
+    standardVersionId: string;
+  }[];
 }
 
 export class AuditProgramInstanceSummaryDto {
@@ -636,6 +676,12 @@ export class AuditProgramDto {
 
   @ApiPropertyOptional({ type: () => [AuditProgramScheduleEntryDto] })
   scheduleEntries?: AuditProgramScheduleEntryDto[];
+
+  @ApiPropertyOptional({ description: 'Worker consultation date as Unix ms.' })
+  workerConsultationAt?: number | null;
+
+  @ApiPropertyOptional()
+  workerConsultationNotes?: string | null;
 }
 
 export class AuditProgramScheduleEntryDto {
@@ -665,6 +711,12 @@ export class AuditProgramScheduleEntryDto {
 
   @ApiPropertyOptional({ type: () => AuditScheduleInstanceRefDto })
   auditInstance?: AuditScheduleInstanceRefDto;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  siteId?: string | null;
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  clauseIds?: string[];
 }
 export class CreateAuditInstanceInProgramDto {
   @ApiPropertyOptional({
@@ -759,15 +811,25 @@ export class CreateAuditProgramDto {
   @IsString({ each: true })
   standardIds?: string[];
 
-  @ApiPropertyOptional({ description: 'Program length in years.' })
+  @ApiPropertyOptional({ description: 'Program length in years.', default: 3 })
   @IsNumber()
   @IsOptional()
-  duration?: number;
+  duration?: number = 3;
 
   @ApiPropertyOptional({ type: () => [AuditProgramScheduleEntryDto] })
   @IsArray()
   @IsOptional()
   scheduleEntries?: AuditProgramScheduleEntryDto[];
+
+  @ApiPropertyOptional({ description: 'Worker consultation date as Unix ms.' })
+  @IsNumber()
+  @IsOptional()
+  workerConsultationAt?: number;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  workerConsultationNotes?: string;
 }
 export class UpdateAuditProgramDto {
   @ApiPropertyOptional()
@@ -821,6 +883,16 @@ export class UpdateAuditProgramDto {
   @IsOptional()
   @IsString({ each: true })
   instanceIdsToDelete?: string[];
+
+  @ApiPropertyOptional({ description: 'Worker consultation date as Unix ms.' })
+  @IsNumber()
+  @IsOptional()
+  workerConsultationAt?: number;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  workerConsultationNotes?: string;
 }
 
 export class CreateAuditProgramScheduleEntryDto {
@@ -860,6 +932,17 @@ export class CreateAuditProgramScheduleEntryDto {
   @IsString()
   @IsOptional()
   auditInstanceId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  siteId?: string;
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  @IsString({ each: true })
+  clauseIds?: string[];
 }
 
 export class AuditTeamMemberPersonnelDto {
@@ -898,6 +981,18 @@ export class AuditTeamMemberDTO {
   auditRole: AuditTeamMemberRoleDto;
 }
 
+export class ImpartialityReasonEntryDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsString()
+  @IsNotEmpty()
+  auditPersonnelId: string;
+
+  @ApiProperty({ minLength: 3, maxLength: 2000 })
+  @IsString()
+  @IsNotEmpty()
+  reason: string;
+}
+
 export class CreateAuditInstanceDto {
   @ApiProperty({ format: 'uuid' })
   @IsString()
@@ -934,6 +1029,11 @@ export class CreateAuditInstanceDto {
   @IsOptional()
   location?: string;
 
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  siteId?: string | null;
+
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
@@ -954,6 +1054,15 @@ export class CreateAuditInstanceDto {
   @IsOptional()
   teamMembers?: AuditTeamMemberDTO[];
 
+  @ApiPropertyOptional({
+    type: [ImpartialityReasonEntryDto],
+    description:
+      'Required reason (3–2000 characters) per team member with an impartiality conflict.',
+  })
+  @IsArray()
+  @IsOptional()
+  impartialityReasons?: ImpartialityReasonEntryDto[];
+
   @ApiPropertyOptional({ format: 'uuid' })
   @IsString()
   @IsOptional()
@@ -973,6 +1082,56 @@ export class CreateAuditInstanceDto {
   @IsString()
   @IsOptional()
   amendmentReason?: string;
+
+  @ApiPropertyOptional({ enum: AuditMethod })
+  @IsEnum(AuditMethod)
+  @IsOptional()
+  auditMethod?: AuditMethod;
+
+  @ApiPropertyOptional({ type: [Number] })
+  @IsArray()
+  @IsOptional()
+  auditeeTeamIds?: number[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  auditeeUserIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  workerRepUserIds?: string[];
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  workerRepInvolvement?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  conclusionConformity?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  conclusionEffectiveness?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  samplingLimitations?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  followUpSummary?: string;
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  distributeToJhsc?: boolean;
 }
 
 export class UpdateAuditInstanceDto {
@@ -1011,6 +1170,11 @@ export class UpdateAuditInstanceDto {
   @IsOptional()
   location?: string;
 
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  siteId?: string | null;
+
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
@@ -1036,6 +1200,15 @@ export class UpdateAuditInstanceDto {
   @IsOptional()
   teamMembers?: AuditTeamMemberDTO[];
 
+  @ApiPropertyOptional({
+    type: [ImpartialityReasonEntryDto],
+    description:
+      'Required reason (3–2000 characters) per team member with an impartiality conflict.',
+  })
+  @IsArray()
+  @IsOptional()
+  impartialityReasons?: ImpartialityReasonEntryDto[];
+
   @ApiPropertyOptional({ format: 'uuid' })
   @IsString()
   @IsOptional()
@@ -1055,6 +1228,56 @@ export class UpdateAuditInstanceDto {
   @IsString()
   @IsOptional()
   amendmentReason?: string;
+
+  @ApiPropertyOptional({ enum: AuditMethod })
+  @IsEnum(AuditMethod)
+  @IsOptional()
+  auditMethod?: AuditMethod;
+
+  @ApiPropertyOptional({ type: [Number] })
+  @IsArray()
+  @IsOptional()
+  auditeeTeamIds?: number[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  auditeeUserIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  workerRepUserIds?: string[];
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  workerRepInvolvement?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  conclusionConformity?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  conclusionEffectiveness?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  samplingLimitations?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  followUpSummary?: string;
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  distributeToJhsc?: boolean;
 }
 
 export class AuditInstanceProgramSummaryDto {
@@ -1278,6 +1501,42 @@ export class AuditInstanceResponseDto {
 
   @ApiPropertyOptional({ type: () => [AuditInstanceChecklistAnswerDto] })
   auditChecklistResponses?: AuditInstanceChecklistAnswerDto[];
+
+  @ApiPropertyOptional({ enum: AuditMethod })
+  auditMethod?: AuditMethod | null;
+
+  @ApiPropertyOptional({ type: [Number] })
+  auditeeTeamIds?: number[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  auditeeUserIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  workerRepUserIds?: string[];
+
+  @ApiPropertyOptional()
+  workerRepInvolvement?: string | null;
+
+  @ApiPropertyOptional()
+  conclusionConformity?: string | null;
+
+  @ApiPropertyOptional()
+  conclusionEffectiveness?: string | null;
+
+  @ApiPropertyOptional()
+  samplingLimitations?: string | null;
+
+  @ApiPropertyOptional()
+  followUpSummary?: string | null;
+
+  @ApiPropertyOptional()
+  distributeToJhsc?: boolean;
+
+  @ApiPropertyOptional()
+  statusReason?: string | null;
+
+  @ApiPropertyOptional()
+  postponedFrom?: number | null;
 }
 
 export class CreateAuditReportDto {
@@ -1361,10 +1620,34 @@ export class UpdateAuditFindingDto {
   @IsOptional()
   description: string;
 
-  @ApiPropertyOptional({ enum: AuditFindingClassification })
+  @ApiPropertyOptional({
+    enum: AuditFindingClassification,
+    deprecated: true,
+    description: 'Set from the finding grade instead.',
+  })
   @IsEnum(AuditFindingClassification)
   @IsOptional()
-  classification: AuditFindingClassification;
+  classification?: AuditFindingClassification;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  gradeId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsString()
+  @IsOptional()
+  clauseId?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsString()
+  @IsOptional()
+  legalReference?: string | null;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  objectiveEvidence?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsString()
@@ -1455,6 +1738,12 @@ export class AuditReportResponseDto {
 
   @ApiProperty()
   updatedAt: number;
+
+  @ApiPropertyOptional()
+  issueNumber?: number | null;
+
+  @ApiPropertyOptional()
+  issuedAt?: number | null;
 }
 
 export class AuditInstanceAttachmentResponseDto {
@@ -1484,6 +1773,50 @@ export class ChangeAuditInstanceStatusDto {
   @IsEnum(AuditInstanceStatus)
   @IsNotEmpty()
   status: AuditInstanceStatus;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  reason?: string;
+
+  @ApiPropertyOptional({ description: 'Required when postponing; Unix ms.' })
+  @IsNumber()
+  @IsOptional()
+  newStartDate?: number;
+
+  @ApiPropertyOptional({ description: 'Optional when postponing; Unix ms.' })
+  @IsNumber()
+  @IsOptional()
+  newEndDate?: number;
+}
+
+export class AuditReportRecipientInputDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  userId?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  email?: string;
+}
+
+export class IssueAuditReportDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  title?: string;
+
+  @ApiProperty({ type: () => [AuditReportRecipientInputDto] })
+  @IsArray()
+  @IsNotEmpty()
+  recipients: AuditReportRecipientInputDto[];
 }
 // Audit Checklist Response DTOs
 export class CreateAuditChecklistResponseDto {
@@ -1691,10 +2024,34 @@ export class CreateAuditFindingDto {
   @IsNotEmpty()
   description: string;
 
-  @ApiProperty({ enum: AuditFindingClassification })
+  @ApiPropertyOptional({
+    enum: AuditFindingClassification,
+    deprecated: true,
+    description: 'Set from the finding grade instead.',
+  })
   @IsEnum(AuditFindingClassification)
+  @IsOptional()
+  classification?: AuditFindingClassification;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsString()
   @IsNotEmpty()
-  classification: AuditFindingClassification;
+  gradeId: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsString()
+  @IsOptional()
+  clauseId?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsString()
+  @IsOptional()
+  legalReference?: string | null;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  objectiveEvidence?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsString()
@@ -1743,6 +2100,31 @@ export class BulkAuditChecklistResponseItemDto {
   @IsArray()
   @IsOptional()
   deletedFindings?: string[];
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  samplePopulation?: string;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  samplePopulationSize?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  sampleSize?: number;
+
+  @ApiPropertyOptional({ enum: AuditSampleMethod })
+  @IsEnum(AuditSampleMethod)
+  @IsOptional()
+  sampleMethod?: AuditSampleMethod;
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsArray()
+  @IsOptional()
+  sampleRecordIds?: string[];
 }
 
 export class AuditFindingTeamMemberDto {
@@ -1782,6 +2164,41 @@ export class AuditFindingResponseDTO {
 
   @ApiProperty({ enum: AuditFindingClassification })
   classification: AuditFindingClassification;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  gradeId?: string;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    properties: {
+      id: { type: 'string', format: 'uuid' },
+      code: { type: 'string' },
+      name: { type: 'string' },
+      category: { type: 'string' },
+      colour: { type: 'string' },
+    },
+  })
+  grade?: {
+    id: string;
+    code: string;
+    name: string;
+    category: string;
+    colour: string;
+  } | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  clauseId?: string | null;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    nullable: true,
+    properties: {
+      id: { type: 'string', format: 'uuid' },
+      number: { type: 'string' },
+      title: { type: 'string' },
+    },
+  })
+  clause?: { id: string; number: string; title: string } | null;
 
   @ApiProperty()
   numberOfEvidences: number;
@@ -1838,6 +2255,47 @@ export class AuditFindingDetailResponseDTO {
   @ApiProperty({ enum: AuditFindingClassification })
   classification: AuditFindingClassification;
 
+  @ApiProperty({ format: 'uuid' })
+  gradeId: string;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    properties: {
+      id: { type: 'string', format: 'uuid' },
+      code: { type: 'string' },
+      name: { type: 'string' },
+      category: { type: 'string' },
+      colour: { type: 'string' },
+    },
+  })
+  grade?: {
+    id: string;
+    code: string;
+    name: string;
+    category: string;
+    colour: string;
+  } | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  clauseId?: string | null;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    nullable: true,
+    properties: {
+      id: { type: 'string', format: 'uuid' },
+      number: { type: 'string' },
+      title: { type: 'string' },
+    },
+  })
+  clause?: { id: string; number: string; title: string } | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  legalReference?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  objectiveEvidence?: string | null;
+
   @ApiPropertyOptional({ format: 'uuid', nullable: true })
   linkedNcId?: string | null;
 
@@ -1869,4 +2327,428 @@ export class AuditFindingDetailResponseDTO {
 
   @ApiProperty({ type: () => [AuditFindingEvidenceDetailDto] })
   evidences: AuditFindingEvidenceDetailDto[];
+}
+
+export class ConvertChecklistReferencesDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsString()
+  standardVersionId?: string;
+}
+
+export class ConvertChecklistReferencesResultDto {
+  @ApiProperty()
+  questionsScanned: number;
+
+  @ApiProperty()
+  linksCreated: number;
+
+  @ApiProperty()
+  tokensUnmatched: number;
+}
+
+export class AuditFindingGradeResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty()
+  code: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  category: string;
+
+  @ApiProperty()
+  colour: string;
+
+  @ApiProperty()
+  sortOrder: number;
+
+  @ApiProperty()
+  isDefault: boolean;
+}
+
+export class CreateAuditFindingGradeDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  category: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  colour: string;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  sortOrder?: number;
+}
+
+export class UpdateAuditFindingGradeDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  colour?: string;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  sortOrder?: number;
+}
+
+export class LeadCompetenceWarningDto {
+  @ApiProperty({ format: 'uuid' })
+  auditPersonnelId: string;
+
+  @ApiProperty({ format: 'uuid' })
+  auditRoleId: string;
+}
+
+export class AuditInstanceSaveResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiPropertyOptional({ type: [LeadCompetenceWarningDto] })
+  leadCompetenceWarnings?: LeadCompetenceWarningDto[];
+}
+
+export class UpdateAuditSettingsDto {
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  leadRequiresCompetence?: boolean;
+}
+
+export class AuditSettingsResponseDto {
+  @ApiProperty()
+  leadRequiresCompetence: boolean;
+
+  @ApiProperty()
+  updatedAt: number;
+}
+
+export class CreateAuditorCompetenceRecordDto {
+  @ApiProperty({
+    enum: [
+      'training',
+      'lead_auditor_certificate',
+      'auditor_certificate',
+      'evaluation',
+    ],
+  })
+  @IsString()
+  @IsNotEmpty()
+  kind: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  title: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  provider?: string;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  issuedOn?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  expiresOn?: number;
+
+  @ApiPropertyOptional({
+    enum: ['satisfactory', 'needs_improvement', 'unsatisfactory'],
+  })
+  @IsString()
+  @IsOptional()
+  result?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  evaluatorUserId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  auditInstanceId?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  fileId?: string;
+}
+
+export class UpdateAuditorCompetenceRecordDto extends CreateAuditorCompetenceRecordDto {}
+
+export class AuditorCompetenceRecordResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty()
+  kind: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  provider?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  issuedOn?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  expiresOn?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  result?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  evaluatorUserId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  auditInstanceId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  notes?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  fileId?: string | null;
+
+  @ApiProperty()
+  createdAt: number;
+
+  @ApiProperty()
+  updatedAt: number;
+}
+
+export class AuditorCompetenceSummaryResponseDto {
+  @ApiProperty({ type: [AuditorCompetenceRecordResponseDto] })
+  records: AuditorCompetenceRecordResponseDto[];
+
+  @ApiProperty({ type: 'array', items: { type: 'object' } })
+  auditsPerformed: Array<{
+    auditInstanceId: string;
+    auditId: string | null;
+    status: string | null;
+    startDate: number | null;
+    roleId: string;
+    roleName: string | null;
+  }>;
+
+  @ApiProperty()
+  competentAsLead: boolean;
+}
+
+export class AuditProgramCoverageQueryDto {
+  @ApiProperty({ format: 'uuid', description: 'Standard version for clause applicability.' })
+  @IsString()
+  @IsNotEmpty()
+  standardVersionId: string;
+}
+
+export class AuditCoverageCellDto {
+  @ApiProperty({ enum: ['audited', 'planned', 'not_covered'] })
+  status: 'audited' | 'planned' | 'not_covered';
+}
+
+export class AuditCoverageRowDto {
+  @ApiProperty()
+  key: string;
+
+  @ApiProperty({ enum: ['clause', 'site', 'process'] })
+  kind: 'clause' | 'site' | 'process';
+
+  @ApiProperty()
+  label: string;
+
+  @ApiPropertyOptional()
+  parentKey?: string | null;
+
+  @ApiProperty({
+    description: 'Year number to cell status.',
+    type: 'object',
+    additionalProperties: { enum: ['audited', 'planned', 'not_covered'] },
+  })
+  cells: Record<number, 'audited' | 'planned' | 'not_covered'>;
+}
+
+export class AuditCoverageSummaryDto {
+  @ApiProperty()
+  applicableLeafClauses: number;
+
+  @ApiProperty()
+  applicableLeafClausesAuditedInCycle: number;
+
+  @ApiProperty()
+  applicableLeafClauseAuditedPercent: number;
+
+  @ApiProperty()
+  activeSites: number;
+
+  @ApiProperty()
+  sitesAuditedAtLeastOnceInCycle: number;
+
+  @ApiProperty()
+  siteAuditedPercent: number;
+}
+
+export class AuditProgramCoverageResponseDto {
+  @ApiProperty({ type: [Number] })
+  years: number[];
+
+  @ApiProperty({ type: [AuditCoverageRowDto] })
+  clauseRows: AuditCoverageRowDto[];
+
+  @ApiProperty({ type: [AuditCoverageRowDto] })
+  siteRows: AuditCoverageRowDto[];
+
+  @ApiProperty({ type: [AuditCoverageRowDto] })
+  processRows: AuditCoverageRowDto[];
+
+  @ApiProperty({ type: AuditCoverageSummaryDto })
+  summary: AuditCoverageSummaryDto;
+}
+
+export class AuditPlanningSignalViewDto {
+  @ApiProperty()
+  key: string;
+
+  @ApiProperty()
+  labelKey: string;
+
+  @ApiProperty()
+  points: number;
+
+  @ApiProperty()
+  detail: string;
+}
+
+export class AuditFrequencyDecisionViewDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ enum: ['site', 'process'] })
+  subjectType: 'site' | 'process';
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  siteId?: string | null;
+
+  @ApiPropertyOptional()
+  processName?: string | null;
+
+  @ApiProperty()
+  score: number;
+
+  @ApiProperty()
+  suggestedIntervalMonths: number;
+
+  @ApiProperty({ type: 'object', additionalProperties: true })
+  signals: Record<string, unknown>;
+
+  @ApiProperty({ enum: ['accepted', 'overridden'] })
+  decision: 'accepted' | 'overridden';
+
+  @ApiProperty()
+  intervalMonths: number;
+
+  @ApiPropertyOptional()
+  reason?: string | null;
+
+  @ApiProperty()
+  decidedBy: string;
+
+  @ApiProperty()
+  decidedAt: number;
+}
+
+export class AuditFrequencySuggestionDto {
+  @ApiProperty({ enum: ['site', 'process'] })
+  subjectType: 'site' | 'process';
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  siteId?: string | null;
+
+  @ApiPropertyOptional()
+  siteName?: string | null;
+
+  @ApiPropertyOptional()
+  processName?: string | null;
+
+  @ApiProperty({ type: [AuditPlanningSignalViewDto] })
+  signals: AuditPlanningSignalViewDto[];
+
+  @ApiProperty()
+  score: number;
+
+  @ApiProperty()
+  suggestedIntervalMonths: number;
+
+  @ApiPropertyOptional({ type: AuditFrequencyDecisionViewDto })
+  currentDecision?: AuditFrequencyDecisionViewDto | null;
+}
+
+export class AuditFrequencySuggestionsResponseDto {
+  @ApiProperty({ type: [AuditFrequencySuggestionDto] })
+  sites: AuditFrequencySuggestionDto[];
+
+  @ApiProperty({ type: [AuditFrequencySuggestionDto] })
+  processes: AuditFrequencySuggestionDto[];
+}
+
+export class RecordAuditFrequencyDecisionDto {
+  @ApiProperty({ enum: ['site', 'process'] })
+  @IsIn(['site', 'process'])
+  subjectType: 'site' | 'process';
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  siteId?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  processName?: string;
+
+  @ApiProperty({ enum: ['accepted', 'overridden'] })
+  @IsIn(['accepted', 'overridden'])
+  decision: 'accepted' | 'overridden';
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 60 })
+  @IsNumber()
+  @IsOptional()
+  intervalMonths?: number;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  reason?: string;
+}
+
+export class RecordAuditFrequencyDecisionResponseDto {
+  @ApiProperty({ type: AuditFrequencyDecisionViewDto })
+  decision: AuditFrequencyDecisionViewDto;
 }

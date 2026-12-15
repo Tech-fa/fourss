@@ -18,6 +18,20 @@ export const HAZARD_ERROR_MAP = {
   HAZARD_015: { message: 'Failed to update hazard' },
   HAZARD_016: { message: 'Failed to delete hazard' },
   HAZARD_017: { message: 'Risk assessment not found' },
+  HAZARD_018: { message: 'System hazard types cannot be renamed' },
+  HAZARD_019: { message: 'System hazard types cannot be re-parented' },
+  HAZARD_020: { message: 'System hazard types cannot be deleted' },
+  HAZARD_021: { message: 'Parent hazard type not found' },
+  HAZARD_022: {
+    message: 'Hazard types support only one level of nesting',
+  },
+  HAZARD_023: { message: 'Parent hazard type must be a system category' },
+  HAZARD_024: { message: 'Cannot change parent of a hazard type' },
+  HAZARD_025: { message: 'Hazard type code is already in use' },
+  HAZARD_026: { message: 'Invalid hazard type tree request' },
+  HAZARD_027: { message: 'Hazard type has child types' },
+  HAZARD_028: { message: 'Custom hazard type name is required' },
+  HAZARD_029: { message: 'Hazard not accessible for this team' },
 } as const;
 
 export type HazardErrorCode = keyof typeof HAZARD_ERROR_MAP;

@@ -40,9 +40,31 @@ import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
 import { PsychosocialSurveyModule } from "./psychosocial-survey/psychosocial-survey.module";
+import { ExportModule } from "./export/export.module";
+import { SignaturesModule } from "./signatures/signatures.module";
+import { ActionsModule } from "./common/actions/actions.module";
+import { SitesModule } from "./sites/sites.module";
+import { JobRolesModule } from "./job-roles/job-roles.module";
+import { PurgeModule } from "./purge/purge.module";
+import { ImportsModule } from "./imports/imports.module";
+import { EvidenceModule } from "./evidence/evidence.module";
+import { AiModule } from "./ai/ai.module";
+import { WorkerConcernsModule } from "./worker-concerns/worker-concerns.module";
+import { LegalModule } from "./legal/legal.module";
+import { OrganizationModule } from "./organization/organization.module";
+import { HoursWorkedModule } from "./hours-worked/hours-worked.module";
+import { ContractorsModule } from "./contractors/contractors.module";
+import { CrosswalkModule } from "./crosswalk/crosswalk.module";
+import { GapModule } from "./gap/gap.module";
+import { ConsultationModule } from "./consultation/consultation.module";
+import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
+import { OhsOpportunityModule } from "./ohs-opportunity/ohs-opportunity.module";
+import { OhsMeetingsModule } from "./ohs-meetings/ohs-meetings.module";
+import { ResidencyModule } from "./residency/residency.module";
 
 @Module({
   imports: [
+    ExportModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: [".env.override", ".env.local", ".env", ".env.aws"],
@@ -73,6 +95,7 @@ import { PsychosocialSurveyModule } from "./psychosocial-survey/psychosocial-sur
     PermissionModule,
     HistoryModule,
     CommonModule,
+    ActionsModule,
     EmailHandlerModule,
     QueueModule,
     NotificationModule,
@@ -85,6 +108,25 @@ import { PsychosocialSurveyModule } from "./psychosocial-survey/psychosocial-sur
     RiskModule,
     HazardModule,
     PsychosocialSurveyModule,
+    LegalModule,
+    SignaturesModule,
+    SitesModule,
+    JobRolesModule,
+    PurgeModule,
+    ImportsModule,
+    EvidenceModule,
+    AiModule,
+    WorkerConcernsModule,
+    ConsultationModule,
+    OrganizationModule,
+    HoursWorkedModule,
+    ContractorsModule,
+    CrosswalkModule,
+    GapModule,
+    EvidenceBinderModule,
+    OhsOpportunityModule,
+    OhsMeetingsModule,
+    ResidencyModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

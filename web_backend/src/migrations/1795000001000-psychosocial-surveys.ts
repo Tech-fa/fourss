@@ -4,27 +4,7 @@ export class PsychosocialSurveys1795000001000 implements MigrationInterface {
   name = 'PsychosocialSurveys1795000001000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      `CREATE TABLE \`sites\` (\`id\` int NOT NULL AUTO_INCREMENT, \`name\` varchar(255) NOT NULL, \`created_at\` bigint NOT NULL, \`updated_at\` bigint NOT NULL, \`deleted\` tinyint NOT NULL DEFAULT 0, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE \`users\` ADD \`primary_site_id\` int NULL`,
-    );
-    await queryRunner.query(
-      `ALTER TABLE \`users\` ADD CONSTRAINT \`FK_users_primary_site\` FOREIGN KEY (\`primary_site_id\`) REFERENCES \`sites\`(\`id\`) ON DELETE SET NULL ON UPDATE NO ACTION`,
-    );
-    const raCols: { Field: string }[] = await queryRunner.query(
-      `SHOW COLUMNS FROM \`risk_assessments\` LIKE 'site_id'`,
-    );
-    if (!raCols.length) {
-      await queryRunner.query(
-        `ALTER TABLE \`risk_assessments\` ADD \`site_id\` int NULL`,
-      );
-      await queryRunner.query(
-        `ALTER TABLE \`risk_assessments\` ADD CONSTRAINT \`FK_ra_site\` FOREIGN KEY (\`site_id\`) REFERENCES \`sites\`(\`id\`) ON DELETE SET NULL ON UPDATE NO ACTION`,
-      );
-    }
-
+    const noSite = '00000000-0000-0000-0000-000000000000';
     await queryRunner.query(
       `CREATE TABLE \`psy_survey_templates\` (\`id\` varchar(36) NOT NULL, \`name\` varchar(255) NOT NULL, \`description\` text NULL, \`created_by_id\` varchar(36) NOT NULL, \`created_at\` bigint NOT NULL, \`updated_at\` bigint NOT NULL, \`deleted\` tinyint NOT NULL DEFAULT 0, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
     );
@@ -38,19 +18,19 @@ export class PsychosocialSurveys1795000001000 implements MigrationInterface {
       `CREATE TABLE \`psy_surveys\` (\`id\` varchar(36) NOT NULL, \`template_id\` varchar(36) NOT NULL, \`title\` varchar(255) NOT NULL, \`opens_at\` bigint NOT NULL, \`closes_at\` bigint NOT NULL, \`status\` enum('draft','open','closed') NOT NULL, \`min_group_size\` int NOT NULL DEFAULT 5, \`created_by_id\` varchar(36) NOT NULL, \`created_at\` bigint NOT NULL, \`updated_at\` bigint NOT NULL, \`deleted\` tinyint NOT NULL DEFAULT 0, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
     );
     await queryRunner.query(
-      `CREATE TABLE \`psy_survey_audiences\` (\`survey_id\` varchar(36) NOT NULL, \`team_id\` int NOT NULL DEFAULT 0, \`site_id\` int NOT NULL DEFAULT 0, PRIMARY KEY (\`survey_id\`, \`team_id\`, \`site_id\`)) ENGINE=InnoDB`,
+      `CREATE TABLE \`psy_survey_audiences\` (\`survey_id\` varchar(36) NOT NULL, \`team_id\` int NOT NULL DEFAULT 0, \`site_id\` varchar(36) NOT NULL DEFAULT '${noSite}', PRIMARY KEY (\`survey_id\`, \`team_id\`, \`site_id\`)) ENGINE=InnoDB`,
     );
     await queryRunner.query(
       `CREATE TABLE \`psy_survey_invitations\` (\`id\` varchar(36) NOT NULL, \`survey_id\` varchar(36) NOT NULL, \`user_id\` varchar(36) NOT NULL, \`responded\` tinyint NOT NULL DEFAULT 0, \`responded_at\` bigint NULL, UNIQUE INDEX \`UQ_psy_invitation_survey_user\` (\`survey_id\`, \`user_id\`), PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
     );
     await queryRunner.query(
-      `CREATE TABLE \`psy_survey_responses\` (\`id\` varchar(36) NOT NULL, \`survey_id\` varchar(36) NOT NULL, \`site_id\` int NULL, \`team_id\` int NULL, \`submitted_on\` date NOT NULL, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
+      `CREATE TABLE \`psy_survey_responses\` (\`id\` varchar(36) NOT NULL, \`survey_id\` varchar(36) NOT NULL, \`site_id\` varchar(36) NULL, \`team_id\` int NULL, \`submitted_on\` date NOT NULL, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
     );
     await queryRunner.query(
       `CREATE TABLE \`psy_survey_answers\` (\`response_id\` varchar(36) NOT NULL, \`question_id\` varchar(36) NOT NULL, \`value\` tinyint NOT NULL, PRIMARY KEY (\`response_id\`, \`question_id\`)) ENGINE=InnoDB`,
     );
     await queryRunner.query(
-      `CREATE TABLE \`psy_survey_signals\` (\`id\` varchar(36) NOT NULL, \`survey_id\` varchar(36) NOT NULL, \`dimension_id\` varchar(36) NOT NULL, \`hazard_type_id\` varchar(36) NOT NULL, \`group_kind\` enum('site','team') NOT NULL, \`site_id\` int NULL, \`team_id\` int NULL, \`index_value\` decimal(5,1) NOT NULL, \`response_count\` int NOT NULL, \`created_at\` bigint NOT NULL, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
+      `CREATE TABLE \`psy_survey_signals\` (\`id\` varchar(36) NOT NULL, \`survey_id\` varchar(36) NOT NULL, \`dimension_id\` varchar(36) NOT NULL, \`hazard_type_id\` varchar(36) NOT NULL, \`group_kind\` enum('site','team') NOT NULL, \`site_id\` varchar(36) NULL, \`team_id\` int NULL, \`index_value\` decimal(5,1) NOT NULL, \`response_count\` int NOT NULL, \`created_at\` bigint NOT NULL, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`,
     );
     await queryRunner.query(
       `CREATE TABLE \`risk_assessment_survey_signals\` (\`risk_assessment_id\` varchar(36) NOT NULL, \`signal_id\` varchar(36) NOT NULL, \`linked_by_id\` varchar(36) NOT NULL, \`linked_at\` bigint NOT NULL, PRIMARY KEY (\`risk_assessment_id\`, \`signal_id\`), UNIQUE INDEX \`UQ_ra_signal\` (\`risk_assessment_id\`, \`signal_id\`)) ENGINE=InnoDB`,
@@ -201,24 +181,5 @@ export class PsychosocialSurveys1795000001000 implements MigrationInterface {
       `ALTER TABLE \`psy_survey_templates\` DROP FOREIGN KEY \`FK_psy_tpl_created_by\``,
     );
     await queryRunner.query(`DROP TABLE \`psy_survey_templates\``);
-
-    const raCols: { Field: string }[] = await queryRunner.query(
-      `SHOW COLUMNS FROM \`risk_assessments\` LIKE 'site_id'`,
-    );
-    if (raCols.length) {
-      await queryRunner.query(
-        `ALTER TABLE \`risk_assessments\` DROP FOREIGN KEY \`FK_ra_site\``,
-      );
-      await queryRunner.query(
-        `ALTER TABLE \`risk_assessments\` DROP COLUMN \`site_id\``,
-      );
-    }
-    await queryRunner.query(
-      `ALTER TABLE \`users\` DROP FOREIGN KEY \`FK_users_primary_site\``,
-    );
-    await queryRunner.query(
-      `ALTER TABLE \`users\` DROP COLUMN \`primary_site_id\``,
-    );
-    await queryRunner.query(`DROP TABLE \`sites\``);
   }
 }

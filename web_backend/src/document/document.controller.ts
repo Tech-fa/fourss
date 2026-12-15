@@ -11,6 +11,7 @@ import {
   Res,
   Query,
   UseInterceptors,
+  UseGuards,
   UploadedFiles,
   UploadedFile,
 } from "@nestjs/common";
@@ -69,8 +70,13 @@ import {
   DocumentTemplatePermission,
 } from "../permissions/permissions";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
+import { uploadLimits } from '../common/upload-limits';
 import { PaginationDto } from "../common/pagination";
 import { HistoryInterceptor } from "../history/history.interceptor";
+import { AiFeature } from "../ai/ai-feature.decorator";
+import { AiFeatureGuard } from "../ai/ai-feature.guard";
+import { AiCallLogInterceptor } from "../ai/ai-call-log.interceptor";
+import { AiFeatureKey } from "../ai/ai-features";
 import {
   CatalogErrorResponseDto,
   UnauthorizedResponseDto,
@@ -370,7 +376,7 @@ export class DocumentController {
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @ApiConflictResponse({ type: CatalogErrorResponseDto })
   @hasPermission({ subject: DocumentPermission.subject, actions: ["create"] })
-  @UseInterceptors(FilesInterceptor("file"))
+  @UseInterceptors(FilesInterceptor("file", { limits: uploadLimits() }))
   async create(
     @Req() req,
     @Res() res,
@@ -434,7 +440,7 @@ export class DocumentController {
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @hasPermission({ subject: DocumentPermission.subject, actions: ["create"] })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FileInterceptor("file", { limits: uploadLimits() }))
   async createDraft(
     @Req() req,
     @Res() res,
@@ -458,7 +464,7 @@ export class DocumentController {
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @hasPermission({ subject: DocumentPermission.subject, actions: ["update"] })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FileInterceptor("file", { limits: uploadLimits() }))
   async updateDraft(
     @Param("id") id: string,
     @Req() req,
@@ -775,7 +781,7 @@ export class DocumentController {
     subject: DocumentTemplatePermission.subject,
     actions: [PermissionEnum.CREATE],
   })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FileInterceptor("file", { limits: uploadLimits() }))
   async createDocumentTemplate(
     @Req() req,
     @Res() res,
@@ -802,7 +808,7 @@ export class DocumentController {
     subject: DocumentTemplatePermission.subject,
     actions: [PermissionEnum.UPDATE],
   })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FileInterceptor("file", { limits: uploadLimits() }))
   async updateDocumentTemplate(
     @Param("id") id: string,
     @Req() req,
@@ -1049,6 +1055,9 @@ export class DocumentController {
   @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @AiFeature(AiFeatureKey.DOCUMENT_TEXT)
+  @UseGuards(AiFeatureGuard)
+  @UseInterceptors(AiCallLogInterceptor)
   @hasPermission({ subject: DocumentPermission.subject, actions: ["read_text"] })
   async getDocumentText(@Param("id") id: string, @Req() req, @Res() res) {
     return formatResponse(
@@ -1148,7 +1157,7 @@ export class DocumentController {
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @hasPermission({ subject: DocumentPermission.subject, actions: ["update"] })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FileInterceptor("file", { limits: uploadLimits() }))
   async createNewVersion(
     @Param("id") id: string,
     @Res() res,
@@ -1207,7 +1216,7 @@ export class DocumentController {
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @hasPermission({ subject: DocumentPermission.subject, actions: ["update"] })
-  @UseInterceptors(FilesInterceptor("file"))
+  @UseInterceptors(FilesInterceptor("file", { limits: uploadLimits() }))
   async uploadVersionFile(
     @Param("id") id: string,
     @Param("versionId") versionId: string,
@@ -1223,7 +1232,7 @@ export class DocumentController {
         Number(versionId),
         req.user,
         files?.[0],
-        dto.changes,
+        dto,
       ),
       res,
       "File uploaded successfully",
@@ -1239,7 +1248,7 @@ export class DocumentController {
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @hasPermission({ subject: DocumentPermission.subject, actions: ["read"] })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FileInterceptor("file", { limits: uploadLimits() }))
   async saveVersionReviewComments(
     @Param("id") id: string,
     @Param("versionId") versionId: string,
@@ -1269,7 +1278,7 @@ export class DocumentController {
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @hasPermission({ subject: DocumentPermission.subject, actions: ["update"] })
-  @UseInterceptors(FileInterceptor("file"))
+  @UseInterceptors(FileInterceptor("file", { limits: uploadLimits() }))
   async uploadVersionEditorContent(
     @Param("id") id: string,
     @Param("versionId") versionId: string,

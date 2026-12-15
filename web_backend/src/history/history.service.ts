@@ -24,10 +24,9 @@ export class HistoryService {
     entityId: string,
     changes: any,
     action: 'CREATE' | 'UPDATE' | 'DELETE',
-    user: UserRequest,
+    user: UserRequest | null,
   ): Promise<History | undefined> {
-    // Format values as strings if they are objects
-    if (!user) {
+    if (!user && action !== 'CREATE') {
       console.log('No user found');
       return;
     }
@@ -36,7 +35,7 @@ export class HistoryService {
       entityId,
       changes,
       action,
-      user: { id: user.id },
+      user: user ? { id: user.id } : null,
       createdAt: Date.now(),
     });
 
@@ -53,7 +52,7 @@ export class HistoryService {
     oldValues: any,
     newValues: any,
     action: 'CREATE' | 'UPDATE' | 'DELETE',
-    user: UserRequest,
+    user: UserRequest | null,
   ): Promise<void> {
     // Skip if entity is not tracked
     if (!shouldTrackEntity(entityClass)) {

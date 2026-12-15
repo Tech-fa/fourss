@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { HazardType } from '../../hazard/entities/hazard-type.entity';
-import { Site } from '../../site/site.entity';
+import { Site } from '../../sites/entities/site.entity';
 import { Team } from '../../teams/team.entity';
 import { PsyDimension } from './psy-dimension.entity';
 import { PsySurvey } from './psy-survey.entity';
@@ -36,8 +36,8 @@ export class PsySurveySignal {
   @Column({ name: 'group_kind', type: 'enum', enum: ['site', 'team'] })
   groupKind: PsySignalGroupKind;
 
-  @Column({ name: 'site_id', type: 'int', nullable: true })
-  siteId: number | null;
+  @Column({ name: 'site_id', type: 'varchar', length: 36, nullable: true })
+  siteId: string | null;
 
   @Column({ name: 'team_id', type: 'int', nullable: true })
   teamId: number | null;

@@ -1,6 +1,6 @@
 /**
  * How the connected agent runs a psychosocial survey.
- * Identical copy: web_dashboard/src/agent/psychosocial-survey.ts
+ * Keep in sync with web_dashboard/src/agent/psychosocial-survey.ts.
  */
 export const PSYCHOSOCIAL_SURVEY_GUIDE = `Run a psychosocial survey for the plant.
 

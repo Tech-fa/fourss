@@ -34,7 +34,9 @@ import { hasPermission } from "../authentication/permission.decorator";
 import {
   UpdateLocaleRequestDto,
   UpdateMyUserRequestDto,
+  UpdateReminderDeliveryRequestDto,
   UpdateUserDTO,
+  UpdateUserOrganizationDto,
   UserActionParamDto,
   UserCompetencyResponseDto,
   UserDetailResponseDto,
@@ -90,13 +92,23 @@ export class UserController {
   async getProfile(@Res() res: Response, @Req() req) {
     return formatResponse(
       this.logger,
-      this.userService.findBy({ id: req.user.id }, [], {
-        id: true,
-        fname: true,
-        lname: true,
-        email: true,
-        phone: true,
-      }),
+      this.userService.findBy(
+        { id: req.user.id },
+        [
+          "primarySite",
+          "manager",
+          "userJobRoles",
+          "userJobRoles.jobRole",
+        ],
+        {
+          id: true,
+          fname: true,
+          lname: true,
+          email: true,
+          phone: true,
+          reminderDelivery: true,
+        },
+      ),
       res,
       "Profile fetched successfully",
     );
@@ -183,6 +195,10 @@ export class UserController {
           "teamMemberships.role",
           "teamMemberships.team",
           "createdBy",
+          "primarySite",
+          "manager",
+          "userJobRoles",
+          "userJobRoles.jobRole",
         ],
         {
           id: true,
@@ -257,6 +273,29 @@ export class UserController {
     );
   }
 
+  @Put(":id/organization")
+  @ApiOperation({
+    summary: "Set a user's primary site, manager, and job roles.",
+  })
+  @ApiBody({ type: UpdateUserOrganizationDto })
+  @ApiOkResponse({ type: UserDetailResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({ subject: userPermission.subject, actions: ["update"] })
+  async updateOrganization(
+    @Res() res: Response,
+    @Param() params: UserIdParamDto,
+    @Body() body: UpdateUserOrganizationDto,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.userService.updateOrganization(params.id, body),
+      res,
+      "User organization updated successfully",
+    );
+  }
+
   @Put(":id")
   @ApiOperation({ summary: "Update a user profile." })
   @ApiBody({ type: UpdateUserDTO })
@@ -278,6 +317,25 @@ export class UserController {
       "User updated successfully",
     );
   }
+  @Patch("me/reminder-delivery")
+  @ApiOperation({ summary: "Update how the signed-in user receives reminder emails." })
+  @ApiBody({ type: UpdateReminderDeliveryRequestDto })
+  @ApiOkResponse({ type: UserProfileResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  async updateReminderDelivery(
+    @Res() res: Response,
+    @Req() req,
+    @Body() body: UpdateReminderDeliveryRequestDto,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.userService.updateReminderDelivery(req.user.id, body.reminderDelivery),
+      res,
+      "Reminder delivery preference updated",
+    );
+  }
+
   @Patch("me/locale")
   @ApiOperation({ summary: "Update the signed-in user locale." })
   @ApiBody({ type: UpdateLocaleRequestDto })
