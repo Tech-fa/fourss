@@ -82,6 +82,11 @@ import { SitesService } from '../sites/sites.service';
 import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 import { EvidenceLinkService } from '../evidence/evidence-link.service';
 import { EVIDENCE_RECORD_RISK_ASSESSMENT } from '../evidence/evidence-record-types';
+import {
+  LEGAL_LINK_RISK,
+  LEGAL_LINK_RISK_ASSESSMENT,
+  LegalLinkRegistry,
+} from '../legal/legal-link.registry';
 
 @Injectable()
 export class RiskService implements NotificationInfo, OnModuleInit {
@@ -122,6 +127,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
     private readonly actionParentRegistry: ActionParentRegistry,
     private readonly sitesService: SitesService,
     private readonly evidenceLinkService: EvidenceLinkService,
+    private readonly legalLinkRegistry: LegalLinkRegistry,
   ) {
     this.riskActionConfig = {
       parentType: 'risk',
@@ -197,6 +203,50 @@ export class RiskService implements NotificationInfo, OnModuleInit {
         if (risk?.status === RiskStatus.MONITORED) {
           throw new BadRequestException(riskHttpError('RISK_036'));
         }
+      },
+    });
+    this.legalLinkRegistry.register({
+      type: LEGAL_LINK_RISK_ASSESSMENT,
+      permissionSubject: riskAssessmentPermission.subject,
+      teamOf: async (recordId) => {
+        const row = await this.riskAssessmentRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return row ? [row.teamId] : null;
+      },
+      title: async (recordId) => {
+        const row = await this.riskAssessmentRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return row?.name ?? null;
+      },
+      link: (recordId) => `/plan/risk-management/assessments/${recordId}`,
+    });
+    this.legalLinkRegistry.register({
+      type: LEGAL_LINK_RISK,
+      permissionSubject: riskPermission.subject,
+      teamOf: async (recordId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: recordId, deleted: false },
+          relations: ['riskAssessment'],
+        });
+        if (!risk?.riskAssessment || risk.riskAssessment.deleted) return null;
+        return [risk.riskAssessment.teamId];
+      },
+      title: async (recordId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return risk?.name ?? null;
+      },
+      link: async (recordId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        if (!risk?.riskAssessmentId) {
+          return '/plan/risk-management';
+        }
+        return `/plan/risk-management/assessments/${risk.riskAssessmentId}/risks/${recordId}`;
       },
     });
   }

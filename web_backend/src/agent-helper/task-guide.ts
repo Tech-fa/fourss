@@ -5,6 +5,7 @@ import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { LEGAL_REGISTER_GUIDE } from './legal-register'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -92,6 +93,17 @@ const procedures: Procedure[] = [
             /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
             /evidence\s+rules?/.test(intent) ||
             /mapping\s+rules?/.test(intent)
+    },
+    {
+        guide: LEGAL_REGISTER_GUIDE,
+        matches: (intent) =>
+            /legal register/.test(intent) ||
+            /legal requirements?/.test(intent) ||
+            /legislation/.test(intent) ||
+            /regulations?/.test(intent) ||
+            /\bohsa\b/.test(intent) ||
+            /instruments?/.test(intent) ||
+            /compliance obligations?/.test(intent)
     }
 ]
 

@@ -5,6 +5,8 @@ import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { DOCUMENT_EDITOR_RULE, HELPER_OFF_MESSAGE, LEAVE_CONFIRMATION_TO_THE_USER, PLATFORM_CONTEXT, STAY_ON_PAGE_RULE, SUBMIT_FORM_REFUSAL, TASK_GUIDE_DESCRIPTION, TASK_GUIDE_RULE } from './instructions'
 import { NO_PROCEDURE } from './task-guide'
 import { AgentHelperBroker, type HelperHttpRequest, type HelperHttpResponse } from './helper-broker'
+import { LEGAL_REGISTER_GUIDE } from './legal-register'
+import { procedureForIntent } from './task-guide'
 
 function signal() {
     return new AbortController().signal
@@ -143,6 +145,11 @@ describe('agent helper broker', () => {
         )
         expect(resultBody(org).content[0].text).toContain(ORGANIZATION_SETUP_GUIDE)
 
+        const legal = await broker.handle(
+            mcp('task_guide', { intent: 'Maintain our legal register and OHSA requirements' })
+        )
+        expect(resultBody(legal).content[0].text).toContain(LEGAL_REGISTER_GUIDE)
+
         const both = await broker.handle(
             mcp('task_guide', { intent: 'Create the audit program and a non-conformity.' })
         )
@@ -158,6 +165,13 @@ describe('agent helper broker', () => {
         expect(page.status).toBe(200)
         expect(page.body).toMatchObject({ idle: true })
         expect(page.body).not.toHaveProperty('call')
+    })
+
+    it('returns LEGAL_REGISTER_GUIDE for legal register intents', () => {
+        expect(procedureForIntent('legal register')).toContain(LEGAL_REGISTER_GUIDE)
+        expect(procedureForIntent('ohsa compliance obligations')).toContain(
+            LEGAL_REGISTER_GUIDE
+        )
     })
 
     it('refuses submit_form without asking the page to click', async () => {

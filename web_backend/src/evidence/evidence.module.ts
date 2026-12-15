@@ -23,6 +23,8 @@ import { DocumentVersionEvidenceRegistration } from './registrations/document-ve
 import { FileEvidenceRegistration } from './registrations/file.evidence-registration';
 import { NonConformityEvidenceRegistration } from './registrations/non-conformity.evidence-registration';
 import { RiskAssessmentEvidenceRegistration } from './registrations/risk-assessment.evidence-registration';
+import { LegalRequirement } from '../legal/entities/legal-requirement.entity';
+import { LegalRequirementEvidenceRegistration } from '../legal/legal-requirement.evidence-registration';
 
 @Global()
 @Module({
@@ -40,6 +42,7 @@ import { RiskAssessmentEvidenceRegistration } from './registrations/risk-assessm
       AuditFinding,
       RiskAssessment,
       NonConformity,
+      LegalRequirement,
     ]),
   ],
   controllers: [EvidenceController],
@@ -54,6 +57,7 @@ import { RiskAssessmentEvidenceRegistration } from './registrations/risk-assessm
     AuditFindingEvidenceRegistration,
     RiskAssessmentEvidenceRegistration,
     NonConformityEvidenceRegistration,
+    LegalRequirementEvidenceRegistration,
   ],
   exports: [EvidenceRecordRegistry, EvidenceLinkService],
 })

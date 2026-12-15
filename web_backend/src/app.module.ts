@@ -46,6 +46,7 @@ import { SitesModule } from "./sites/sites.module";
 import { JobRolesModule } from "./job-roles/job-roles.module";
 import { PurgeModule } from "./purge/purge.module";
 import { EvidenceModule } from "./evidence/evidence.module";
+import { LegalModule } from "./legal/legal.module";
 
 @Module({
   imports: [
@@ -92,6 +93,7 @@ import { EvidenceModule } from "./evidence/evidence.module";
     IntegrationModule,
     RiskModule,
     HazardModule,
+    LegalModule,
     SignaturesModule,
     SitesModule,
     JobRolesModule,

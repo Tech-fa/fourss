@@ -17,6 +17,7 @@ import { nonConformityRoutes } from "@/components/non-conformities/routes";
 import { tasksRoutes } from "@/components/tasks/routes";
 import { riskRoutes } from "@/components/risks/routes";
 import { hazardsRoutes } from "@/components/hazards/routes";
+import { legalRegisterRoutes } from "@/components/legal-register/routes";
 import { sitesRoutes } from "@/components/sites/routes";
 import { jobRolesRoutes } from "@/components/job-roles/routes";
 
@@ -59,6 +60,7 @@ const router = createRouter({
         ...tasksRoutes,
         ...riskRoutes,
         ...hazardsRoutes,
+        ...legalRegisterRoutes,
       ],
     },
     {

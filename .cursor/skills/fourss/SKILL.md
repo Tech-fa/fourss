@@ -73,6 +73,13 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** shared `web_dashboard/src/components/common/immediate-actions.vue` with `parent-type` and `parent-id`; tasks stay `/tasks/immediate-actions/:id`.
 - **Verification:** designated verifier, note required; owner cannot verify.
 
+## Legal register (WI-2040)
+
+- **Backend:** `web_backend/src/legal/` — instruments (org-wide), team-scoped requirements, topics, `LegalLinkRegistry` (hazard, document, risk_assessment, risk), evidence type `legal_requirement` with default clauses `iso-45001:6.1.3` and `cor:13`. API prefix `/legal`. Errors `LEGAL_001`+.
+- **Migrations:** `1795000000010-legal-register.ts`, `1795000000011-legal-topics-seed.ts`.
+- **Dashboard:** `web_dashboard/src/components/legal-register/` at `/plan/legal-register` (locale `legalRegister.*`; do not use `legal.*` — that is Terms/Privacy). `LegalRequirementsPanel.vue` on hazard, risk assessment, and document detail pages.
+- **Agent helper:** `LEGAL_REGISTER_GUIDE` in `web_backend/src/agent-helper/legal-register.ts` and `web_dashboard/src/agent/legal-register.ts`; `task-guide.ts` matches legal register intents.
+
 ## Sites, job roles and deadlines (WI-2002)
 
 - **Backend:** `web_backend/src/sites/` (`SitesService.assertSiteLink`, `timeZoneOf`), `web_backend/src/job-roles/`, migration `1794498890068-sites-and-job-roles.ts`. APIs `/sites`, `/sites/options`, `/sites/:id/areas`, `/job-roles`, `PUT /users/:id/organization`.
@@ -147,6 +154,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-5: Risk assessment and risk list queries order by `createdAt` property paths so TypeORM list pagination does not crash.
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
 - WI-2004: ISO 45001 + Amd 1:2024 and COR 2020 seed trees, COR question import API/template, dashboard COR import dialog and clause tree scoring badges.
+- WI-2040: Legal register backend module, migrations and topic seed, dashboard `/plan/legal-register`, link registry and panels, permissions `legal_register`, agent helper guide.
 - WI-2002: Sites, areas, job roles, user organization fields, risk assessment site/area links, Ontario business-day deadline helper, and admin dashboard modules with site-local date display.
 - WI-2006: Append-only `signatures` table and module; immutable sign-offs for document actions and action verification; dashboard SignaturePad and SignatureList.
 - WI-2008: UploadPolicy on all uploads, multer limits on interceptors, dashboard upload pre-check, and administrator purge (`/purge`, `/admin/purge`, hazards/risk assessments/reminder rules).

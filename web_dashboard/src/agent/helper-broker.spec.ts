@@ -7,6 +7,7 @@ import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { LEGAL_REGISTER_GUIDE } from './legal-register'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import {
     AGENT_SERVER_NAME,
@@ -97,5 +98,16 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(serverEvidence).toContain(EVIDENCE_LINKS_GUIDE)
+        const serverLegal = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/legal-register.ts'),
+            'utf8'
+        )
+        const dashboardLegal = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'legal-register.ts'),
+            'utf8'
+        )
+        expect(serverLegal).toContain(LEGAL_REGISTER_GUIDE)
+        expect(dashboardLegal).toContain(LEGAL_REGISTER_GUIDE)
+        expect(serverLegal).toBe(dashboardLegal)
     })
 })
