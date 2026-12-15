@@ -298,6 +298,16 @@ export const hoursWorkedPermission = {
   module_included: true,
 };
 
+export const contractorsPermission = {
+  subject: "contractors",
+  label: "Contractor",
+  actions: actions,
+  service_tag: "contractors",
+  base_route: "operations/contractors",
+  entity_route: "operations/contractors/@@id@@",
+  module_included: true,
+};
+
 export const jobRolesPermission = {
   subject: "job_roles",
   label: "Job Role",
@@ -640,6 +650,7 @@ export const permissions: {
   hazardsPermission,
   sitesPermission,
   hoursWorkedPermission,
+  contractorsPermission,
   jobRolesPermission,
   organizationProfilePermission,
   ohsScopePermission,
@@ -683,6 +694,7 @@ export const permissionTree: {
   hazardsPermission,
   sitesPermission,
   hoursWorkedPermission,
+  contractorsPermission,
   jobRolesPermission,
   organizationProfilePermission,
   ohsScopePermission,

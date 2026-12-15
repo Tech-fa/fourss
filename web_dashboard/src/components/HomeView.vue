@@ -731,6 +731,19 @@ const navigations = computed<NavItem[]>(() => [
         ]
     },
     {
+        name: t('nav.operations'),
+        path: '/operations/contractors',
+        icon: h('i', { class: 'fa-solid fa-hard-hat text-neutral-700 ' }),
+        menuItems: [
+            {
+                name: t('nav.contractors'),
+                path: '/operations/contractors',
+                subject: 'contractors',
+                icon: h('i', { class: 'fa-solid fa-helmet-safety text-neutral-700 ' })
+            }
+        ]
+    },
+    {
         name: t('nav.contextOfOrganization'),
         path: '/context-of-organization/profile',
         icon: h('i', { class: 'fa-solid fa-compass text-neutral-700 ' }),

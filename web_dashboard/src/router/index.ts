@@ -22,6 +22,7 @@ import { sitesRoutes } from "@/components/sites/routes";
 import { jobRolesRoutes } from "@/components/job-roles/routes";
 import { contextRoutes } from "@/components/context/routes";
 import { hoursWorkedRoutes } from "@/components/hours-worked/routes";
+import { contractorsRoutes } from "@/components/contractors/routes";
 
 export const isRouteChanging = ref(false);
 
@@ -65,6 +66,7 @@ const router = createRouter({
         ...hazardsRoutes,
         ...contextRoutes,
         ...hoursWorkedRoutes,
+        ...contractorsRoutes,
       ],
     },
     {

@@ -28,7 +28,9 @@
         "contextIssues": "Enjeux du contexte",
         "contextInterestedParties": "Parties intéressées",
         "organization": "Organisation",
-        "hoursWorked": "Heures travaillées"
+        "hoursWorked": "Heures travaillées",
+        "operations": "Opérations",
+        "contractors": "Entrepreneurs"
     },
     "reminders": {
         "title": "Rappels",
@@ -74,7 +76,8 @@
             "non_conformity": "non-conformité",
             "corrective_action": "action corrective",
             "immediate_action": "action immédiate",
-            "document": "document"
+            "document": "document",
+            "contractor_certificate": "certificat d'entrepreneur"
         },
         "anchors": {
             "start_date": "date de début",
@@ -3610,6 +3613,16 @@
         "interested_parties": {
             "CONTEXT_002": "Partie intéressée introuvable",
             "CONTEXT_005": "Enregistrement du contexte lié inaccessible"
+        },
+        "contractors": {
+            "CONTRACTOR_001": "Entrepreneur introuvable",
+            "CONTRACTOR_002": "Un entrepreneur avec ce nom existe déjà",
+            "CONTRACTOR_003": "La date d'expiration WSIB doit être à la date de début ou après",
+            "CONTRACTOR_004": "Contact introuvable",
+            "CONTRACTOR_005": "Un seul contact principal est autorisé par entrepreneur",
+            "CONTRACTOR_006": "Un ou plusieurs sites sont invalides ou inactifs",
+            "CONTRACTOR_007": "Type de certificat invalide",
+            "CONTRACTOR_008": "Échec du téléversement du certificat"
         }
     },
     "externalProvider": {
@@ -4696,6 +4709,135 @@
             "hours_placeholder": "0,00",
             "hours_required": "Saisissez des heures avec au plus deux décimales",
             "hours_decimals": "Utilisez au plus deux décimales"
+        }
+    },
+    "contractors": {
+        "certificate_status": {
+            "valid": "Valide",
+            "expiring": "Expire bientôt",
+            "expired": "Expiré",
+            "missing": "Manquant"
+        },
+        "status": {
+            "active": "Actif",
+            "inactive": "Inactif"
+        },
+        "cor_status": {
+            "cor_certified": "COR certified",
+            "iso_45001_certified": "ISO 45001 certified",
+            "other_equivalent": "Other equivalent",
+            "in_progress": "In progress",
+            "none": "None",
+            "unknown": "Unknown"
+        },
+        "prequalification_result": {
+            "not_assessed": "Not assessed",
+            "approved": "Approved",
+            "approved_with_conditions": "Approved with conditions",
+            "not_approved": "Not approved"
+        },
+        "main": {
+            "breadcrumb": "Entrepreneurs",
+            "entity_name": "Entrepreneur",
+            "add_button": "Ajouter un entrepreneur",
+            "search_placeholder": "Search contractors…",
+            "col_trade": "Trade",
+            "col_prequalification": "Prequalification",
+            "col_status": "Status",
+            "col_certificates": "Certificates",
+            "insurance_short": "Insurance",
+            "na": "—",
+            "site_filter_placeholder": "Filter by site",
+            "prequal_filter_placeholder": "Prequalification result",
+            "cert_status_filter_placeholder": "Certificate status",
+            "status_filter_placeholder": "Status",
+            "all_sites": "All sites",
+            "all_prequal": "All results",
+            "all_cert_status": "Any certificate status",
+            "all_status": "All statuses",
+            "delete_confirm": "Delete this contractor from the register?",
+            "toast_fetch_failed": "Could not load contractors.",
+            "toast_deleted": "Contractor deleted.",
+            "toast_delete_failed": "Could not delete contractor."
+        },
+        "form": {
+            "title_add": "Add contractor",
+            "title_edit": "Edit contractor",
+            "name": "Company name",
+            "name_required": "Company name is required.",
+            "legal_name": "Legal name",
+            "trade": "Trade",
+            "owner": "Internal owner",
+            "owner_required": "Owner is required.",
+            "owner_placeholder": "Choose owner",
+            "status": "Status",
+            "wsib_section": "WSIB clearance",
+            "wsib_account": "WSIB account number",
+            "wsib_clearance_number": "WSIB clearance number",
+            "wsib_valid_from": "WSIB valid from",
+            "wsib_expires": "WSIB expires on",
+            "insurance_section": "Insurance",
+            "insurer": "Insurer",
+            "insurance_policy": "Policy number",
+            "insurance_liability": "Liability amount (CAD)",
+            "insurance_expires": "Insurance expires on",
+            "cor_section": "COR or equivalent",
+            "cor_status": "COR status",
+            "cor_certificate_number": "Certificate number",
+            "cor_expires": "COR expires on",
+            "prequal_section": "Prequalification",
+            "prequalification_result": "Prequalification result",
+            "prequalified_on": "Prequalified on",
+            "prequalification_notes": "Prequalification notes",
+            "toast_saved": "Contractor saved.",
+            "toast_save_failed": "Could not save contractor.",
+            "toast_load_failed": "Could not load contractor."
+        },
+        "view": {
+            "title": "Contractor",
+            "tab_details": "Details",
+            "tab_contacts": "Contacts",
+            "tab_certificates": "Certificates",
+            "tab_sites": "Sites",
+            "tab_clauses": "Clauses",
+            "toast_load_failed": "Could not load contractor."
+        },
+        "contacts": {
+            "entity_name": "Contact",
+            "add_button": "Add contact",
+            "search_placeholder": "Search contacts…",
+            "name_label": "Name",
+            "role_label": "Role",
+            "email_label": "Email",
+            "phone_label": "Phone",
+            "primary_label": "Primary contact",
+            "add_title": "Add contact",
+            "edit_title": "Edit contact",
+            "name_required": "Contact name is required.",
+            "delete_confirm": "Remove this contact?",
+            "toast_saved": "Contact saved.",
+            "toast_save_failed": "Could not save contact.",
+            "toast_deleted": "Contact removed.",
+            "toast_delete_failed": "Could not remove contact."
+        },
+        "certificates": {
+            "wsib_title": "WSIB clearance",
+            "insurance_title": "Insurance",
+            "cor_title": "COR or equivalent",
+            "file_label": "Certificate file",
+            "file_on_record": "A file is already stored for this certificate.",
+            "upload_button": "Upload certificate file",
+            "uploaded": "Certificate file uploaded.",
+            "upload_failed": "Could not upload certificate file.",
+            "file_required": "Choose a file to upload."
+        },
+        "sites": {
+            "label": "Sites this contractor works at",
+            "placeholder": "Choose sites",
+            "save_button": "Save sites",
+            "empty": "No sites linked yet.",
+            "toast_saved": "Sites updated.",
+            "toast_save_failed": "Could not update sites."
         }
     }
 }
