@@ -2973,6 +2973,14 @@
         }
     },
     "errors": {
+        "upload": {
+            "UPLOAD_001": "This file type is not allowed.",
+            "UPLOAD_002": "This file is too large (maximum {maxMb} MB).",
+            "UPLOAD_003": "Empty files cannot be uploaded.",
+            "UPLOAD_004": "File content does not match its extension.",
+            "UPLOAD_005": "Executable files are not allowed.",
+            "UPLOAD_006": "Macro-enabled Office documents are not allowed."
+        },
         "document": {
             "DOC_119": "The default approval strategy cannot be deleted"
         },
@@ -3807,6 +3815,40 @@
         },
         "view": {
             "title": "Hazard details"
+        }
+    },
+    "purge": {
+        "title": "Purge",
+        "subtitle": "Permanently remove soft-deleted records. Agents must not purge.",
+        "tab_records": "Records",
+        "tab_log": "Log",
+        "type_label": "Record type",
+        "reason_label": "Reason",
+        "reason_placeholder": "Why these records should be permanently removed",
+        "search": "Search deleted records…",
+        "select_all": "Select all on this page",
+        "purge_button": "Purge selected",
+        "confirm_title": "Confirm purge",
+        "confirm_message": "You are about to permanently purge {count} record(s). This cannot be undone.",
+        "confirm_button": "Permanently purge",
+        "cancel_button": "Cancel",
+        "col_title": "Title",
+        "col_updated": "Updated",
+        "col_result": "Result",
+        "col_purged_at": "Purged at",
+        "col_purged_by": "Purged by",
+        "col_files_removed": "Files removed",
+        "result_purged": "Purged",
+        "result_blocked": "Blocked",
+        "result_not_deleted": "Not deleted",
+        "result_not_found": "Not found",
+        "toast_purged": "Purge finished.",
+        "toast_failed": "Purge failed. Try again.",
+        "toast_load_failed": "Could not load purge data.",
+        "types": {
+            "hazards": "Hazards",
+            "risk_assessments": "Risk assessments",
+            "reminder_rules": "Reminder rules"
         }
     }
 }

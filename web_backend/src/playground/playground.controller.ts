@@ -48,6 +48,7 @@ import { PlaygroundRunQueue } from "./playground-run.queue";
 import { HandleRequest, PlaygroundRunner } from "./playground-runner";
 import { PlaygroundAppService } from "./playground-app.service";
 import { PLAYGROUND_FILE_BYTES } from "./playground-disk";
+import { playgroundUploadLimits } from "../common/upload-limits";
 import { PlaygroundService, SaveAction } from "./playground.service";
 
 @Catch(MulterError)
@@ -393,7 +394,7 @@ export class PlaygroundController {
   @ApiOperation({ summary: "Store one attachment for this playground." })
   @hasPermission({ subject: playgroundsPermission.subject, actions: ["read"] })
   @UseFilters(PlaygroundUploadFilter)
-  @UseInterceptors(FileInterceptor("file", { limits: { fileSize: PLAYGROUND_FILE_BYTES } }))
+  @UseInterceptors(FileInterceptor("file", { limits: playgroundUploadLimits() }))
   async writeFile(
     @Param("id") id: string,
     @Body() dto: PlaygroundFileDto,
@@ -598,7 +599,7 @@ export class PlaygroundController {
 
 const apiUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: PLAYGROUND_FILE_BYTES, files: 1 },
+  limits: playgroundUploadLimits(),
 }).single("file");
 
 function readApiUpload(

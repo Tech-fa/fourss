@@ -6,6 +6,7 @@ import { usersRoutes } from "@/components/admin/users/routes";
 import { ref } from "vue";
 import { permissionsRoutes } from "@/components/admin/permissions/routes";
 import { reminderRoutes } from "@/components/admin/reminders/routes";
+import { purgeRoutes } from "@/components/admin/purge/routes";
 import { documentRoutes } from "@/components/document/routes";
 import { sharedStandardsRoutes, SHARED_STANDARD_DOCUMENT, SHARED_STANDARD_LIST, standardsRoutes } from "@/components/standards/routes";
 import { playgroundRoutes } from "@/components/playground/routes";
@@ -42,6 +43,7 @@ const router = createRouter({
         ...usersRoutes,
         ...permissionsRoutes,
         ...reminderRoutes,
+        ...purgeRoutes,
         ...documentRoutes,
         ...standardsRoutes,
         ...playgroundRoutes,

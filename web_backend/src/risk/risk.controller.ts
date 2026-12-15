@@ -33,6 +33,7 @@ import { RiskService } from './risk.service';
 import { PaginationDto } from '../common/pagination';
 import { hasPermission } from '../authentication/permission.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { uploadLimits } from '../common/upload-limits';
 import {
   riskActivityPermission,
   riskAssessmentPermission,
@@ -685,7 +686,7 @@ export class RiskController {
     subject: riskOperationalControlPermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createRiskImmediateActionEvidence(
     @Param('actionId') actionId: string,
     @UploadedFile() file: any,

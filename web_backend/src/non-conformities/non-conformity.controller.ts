@@ -121,6 +121,7 @@ import {
 } from '../permissions/permissions';
 
 import { AnyFilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
+import { uploadLimits } from '../common/upload-limits';
 import {
   CreateImmediateActionCommentDto,
   UpdateImmediateActionStatusDto,
@@ -1285,7 +1286,7 @@ export class NonConformityController {
     subject: nonConformityPermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(AnyFilesInterceptor())
+  @UseInterceptors(AnyFilesInterceptor({ limits: uploadLimits() }))
   async createNonConformity(
     @Body() createNonConformityDto: CreateNonConformityDto,
     @Res() res: Response,
@@ -1421,7 +1422,7 @@ export class NonConformityController {
     subject: nonConformityPermission.subject,
     actions: ['close'],
   })
-  @UseInterceptors(AnyFilesInterceptor())
+  @UseInterceptors(AnyFilesInterceptor({ limits: uploadLimits() }))
   async closeNonConformity(
     @Param('id') id: string,
     @Body() closeDto: CloseNonConformityDto,
@@ -1484,7 +1485,7 @@ export class NonConformityController {
     subject: nonConformityPermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(AnyFilesInterceptor())
+  @UseInterceptors(AnyFilesInterceptor({ limits: uploadLimits() }))
   async updateNonConformity(
     @Body() updateNonConformityDto: UpdateNonConformityDto,
     @Res() res: Response,
@@ -1789,7 +1790,7 @@ export class NonConformityController {
     subject: immediateActionEvidencePermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createImmediateActionEvidence(
     @UploadedFile() file: Express.Multer.File,
     @Param('immediateActionId') immediateActionId: string,
@@ -1908,7 +1909,7 @@ export class NonConformityController {
     subject: caEffectivenessEvidencePermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createCaEffectivenessEvidence(
     @Res() res: Response,
     @Req() req,
@@ -2196,7 +2197,7 @@ export class NonConformityController {
     subject: investigationEvidencePermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createInvestigationEvidence(
     @Body() createInvestigationEvidenceDto: CreateInvestigationEvidenceDto,
     @UploadedFile() file: Express.Multer.File,
@@ -2276,7 +2277,7 @@ export class NonConformityController {
     subject: investigationEvidencePermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async updateInvestigationEvidence(
     @Param('id') id: string,
     @Body() updateInvestigationEvidenceDto: UpdateInvestigationEvidenceDto,

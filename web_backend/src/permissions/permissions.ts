@@ -41,6 +41,14 @@ export const remindersPermission = {
   base_route: "admin/reminders",
 };
 
+export const purgePermission = {
+  subject: "purge",
+  label: "Purge",
+  actions: ["read", "delete"],
+  service_tag: "purge",
+  base_route: "admin/purge",
+};
+
 export const approvalStrategyPermission = {
   subject: "approval_strategies",
   label: "Approval Strategy",
@@ -489,6 +497,7 @@ export const permissions: {
   permissionPermission,
   userPermission,
   remindersPermission,
+  purgePermission,
   DocumentTypePermission,
   DocumentPermission,
   DocumentTemplatePermission,
@@ -530,6 +539,7 @@ export const permissionTree: {
   userPermission,
   permissionPermission,
   remindersPermission,
+  purgePermission,
   DocumentPermission,
   teamsPermission,
   standardsPermission,
@@ -564,6 +574,7 @@ export const defaultRoles = [
       .filter(
         (permission) =>
           permission.subject !== userPermission.subject &&
+          permission.subject !== purgePermission.subject &&
           permission.actions.includes("read"),
       )
       .map((permission) => ({

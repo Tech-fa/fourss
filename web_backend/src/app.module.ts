@@ -39,6 +39,7 @@ import { NonConformityModule } from "./non-conformities/non-conformity.module";
 import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
+import { PurgeModule } from "./purge/purge.module";
 
 @Module({
   imports: [
@@ -83,6 +84,7 @@ import { HazardModule } from "./hazard/hazard.module";
     IntegrationModule,
     RiskModule,
     HazardModule,
+    PurgeModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),
