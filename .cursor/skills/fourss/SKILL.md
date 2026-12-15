@@ -38,6 +38,13 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 
 After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
+## Consultation (WI-2053)
+
+- **Backend:** `web_backend/src/consultation/` — API `/consultation`, `ConsultationRecordRegistry`, evidence type `consultation_record` via `web_backend/src/evidence/`.
+- **Report:** `GET /consultation/participation-report`; dashboard `/do/consultation/report`.
+- **Panel:** `web_dashboard/src/components/consultation/ConsultationPanel.vue` on risk assessment, document, hazard, audit programme, and NC investigation views.
+- **Permissions:** subject `consultation_records` (`consultation` service tag).
+
 ## Risk and hazards (WI-2001)
 
 - **Backend:** `web_backend/src/risk/`, `web_backend/src/hazard/`. API base paths `/risks` and `/hazards`.
@@ -72,3 +79,4 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-4: Risk assessment list uses fourss team filter API and `team` query param; list API joins `createdBy` and accepts `organizationUnit` as a team alias.
 - FS-5: Risk assessment and risk list queries order by `createdAt` property paths so TypeORM list pagination does not crash.
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
+- WI-2053: Worker consultation records, participation report, `ConsultationPanel`, evidence `consultation_record`, and `consultation_records` permissions.

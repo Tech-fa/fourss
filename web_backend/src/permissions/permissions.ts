@@ -139,6 +139,17 @@ export const integrationsPermission = {
   module_included: true,
 };
 
+export const consultationRecordsPermission = {
+  subject: "consultation_records",
+  label: "Consultation record",
+  actions: actions,
+  service_tag: "consultation",
+  base_route: "do/consultation",
+  entity_route: "do/consultation/@@id@@",
+  entityName: "ConsultationRecord",
+  module_included: true,
+};
+
 export const riskAssessmentPermission = {
   subject: "risk_assessments",
   label: "Risk Assessment",
@@ -498,6 +509,7 @@ export const permissions: {
   standardsPermission,
   playgroundsPermission,
   integrationsPermission,
+  consultationRecordsPermission,
   auditProgramPermission,
   auditRolePermission,
   auditPersonnelPermission,
@@ -535,6 +547,7 @@ export const permissionTree: {
   standardsPermission,
   playgroundsPermission,
   integrationsPermission,
+  consultationRecordsPermission,
   auditProgramPermission,
   riskManagementPermission,
   hazardsPermission,

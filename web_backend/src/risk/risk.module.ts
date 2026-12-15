@@ -22,6 +22,7 @@ import { ImmediateActionCommonService } from '../common/immediate-action-common.
 import { CommonModule } from '../common/common.module';
 import { HazardModule } from '../hazard/hazard.module';
 import { PermissionModule } from '../permissions/permission.module';
+import { RiskAssessmentConsultationRegistration } from './consultation-risk-assessment.registration';
 
 @Module({
   imports: [
@@ -48,7 +49,11 @@ import { PermissionModule } from '../permissions/permission.module';
     PermissionModule,
   ],
   controllers: [RiskController],
-  providers: [RiskService, ImmediateActionCommonService],
+  providers: [
+    RiskService,
+    ImmediateActionCommonService,
+    RiskAssessmentConsultationRegistration,
+  ],
   exports: [RiskService],
 })
 export class RiskModule {}

@@ -1,0 +1,1 @@
+export const EVIDENCE_RECORD_CONSULTATION = 'consultation_record';

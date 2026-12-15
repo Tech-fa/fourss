@@ -190,6 +190,11 @@
                     subject="audit_instances"
                 />
             </section>
+            <ConsultationPanel
+                v-if="auditProgram"
+                record-type="audit_programme"
+                :record-id="String(auditProgram.id)"
+            />
         </main>
     </div>
 </template>
@@ -202,6 +207,7 @@ import BreadCrums from '../breadCrums.vue'
 import AppInput from '../AppInput.vue'
 import AppButton from '../AppButton.vue'
 import Table from '../Table.vue'
+import ConsultationPanel from '../consultation/ConsultationPanel.vue'
 import { apiGet, apiDelete } from '@/util/api'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'

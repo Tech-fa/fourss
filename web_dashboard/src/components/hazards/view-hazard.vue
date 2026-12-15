@@ -51,6 +51,11 @@
                     </div>
                 </div>
             </div>
+            <ConsultationPanel
+                v-if="hazard"
+                record-type="hazard"
+                :record-id="String(hazard.id)"
+            />
         </main>
     </div>
 </template>
@@ -62,6 +67,7 @@ import { useRoute } from 'vue-router'
 import BreadCrums from '../breadCrums.vue'
 import Can from '../Can.vue'
 import IconTooltipButton from '../IconTooltipButton.vue'
+import ConsultationPanel from '../consultation/ConsultationPanel.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { formatApiErrorMessage } from '@/util/util'
