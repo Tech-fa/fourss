@@ -23,6 +23,7 @@ import { HazardModule } from '../hazard/hazard.module';
 import { PermissionModule } from '../permissions/permission.module';
 import { SitesModule } from '../sites/sites.module';
 import { OrganizationModule } from '../organization/organization.module';
+import { RiskAssessmentConsultationRegistration } from './consultation-risk-assessment.registration';
 
 @Module({
   imports: [
@@ -51,7 +52,7 @@ import { OrganizationModule } from '../organization/organization.module';
     OrganizationModule,
   ],
   controllers: [RiskController],
-  providers: [RiskService],
+  providers: [RiskService, RiskAssessmentConsultationRegistration],
   exports: [RiskService],
 })
 export class RiskModule {}

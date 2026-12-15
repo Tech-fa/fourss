@@ -7,6 +7,7 @@ import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { IMPORT_GUIDE } from './imports'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { CONSULTATION_GUIDE } from './consultation'
 import { DOCUMENT_EDITOR_RULE, HELPER_OFF_MESSAGE, LEAVE_CONFIRMATION_TO_THE_USER, PLATFORM_CONTEXT, STAY_ON_PAGE_RULE, SUBMIT_FORM_REFUSAL, TASK_GUIDE_DESCRIPTION, TASK_GUIDE_RULE } from './instructions'
 import { NO_PROCEDURE } from './task-guide'
 import { AgentHelperBroker, type HelperHttpRequest, type HelperHttpResponse } from './helper-broker'
@@ -176,6 +177,11 @@ describe('agent helper broker', () => {
         const slack = await broker.handle(mcp('task_guide', { intent: 'Connect Slack.' }))
         expect(resultBody(slack).content[0].text).toContain(INTEGRATIONS_GUIDE)
         expect(resultBody(slack).content[0].text).not.toContain('Creating an audit program')
+
+        const consultation = await broker.handle(
+            mcp('task_guide', { intent: 'Show the worker participation report for consultations.' })
+        )
+        expect(resultBody(consultation).content[0].text).toContain(CONSULTATION_GUIDE)
 
         const org = await broker.handle(
             mcp('task_guide', { intent: 'set up our sites and job roles' })

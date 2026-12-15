@@ -1,6 +1,7 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { CONSULTATION_GUIDE } from './consultation'
 import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
@@ -74,6 +75,14 @@ const procedures: Procedure[] = [
                 /(raise|add|create)/.test(intent)) ||
             /hand over for verification/.test(intent) ||
             /verify an action/.test(intent)
+    },
+    {
+        guide: CONSULTATION_GUIDE,
+        matches: (intent) =>
+            /\bconsultation\b/.test(intent) ||
+            /worker participation/.test(intent) ||
+            /consulted workers/.test(intent) ||
+            /participation report/.test(intent)
     },
     {
         guide: INTEGRATIONS_GUIDE,

@@ -32,6 +32,7 @@ import { AuditProgramScheduleEntry } from './entities/audit-program-schedule-ent
 import { AuditProgramStandard } from './entities/audit-program-standard.entity';
 import { Standard } from './entities/standard.entity';
 import { StandardImplementation } from '../standards/standard-implementation.entity';
+import { AuditProgrammeConsultationRegistration } from './consultation-audit-programme.registration';
 import { StandardsModule } from '../standards/standards.module';
 import { ChecklistQuestionClause } from './entities/checklist-question-clause.entity';
 import { AuditFindingGrade } from './entities/audit-finding-grade.entity';
@@ -129,6 +130,7 @@ import { RiskRangeScale } from '../risk/entities/risk-range-scale.entity';
     },
     AuditRiskPlanningSignal,
     AuditFindingsPlanningSignal,
+    AuditProgrammeConsultationRegistration,
   ],
   exports: [
     AuditService,

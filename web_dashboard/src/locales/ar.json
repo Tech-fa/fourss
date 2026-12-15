@@ -33,7 +33,8 @@
         "operations": "العمليات",
         "contractors": "المقاولون",
         "gapAssessments": "تقييمات الفجوات",
-        "legalRegister": "السجل القانوني"
+        "legalRegister": "السجل القانوني",
+        "consultation": "التشاور"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -4194,6 +4195,19 @@
             "LEGAL_020": "Summary is required",
             "LEGAL_021": "Job role not found",
             "LEGAL_022": "Site not found"
+        },
+        "consultation": {
+            "CONSULT_001": "This record type cannot accept consultation records.",
+            "CONSULT_002": "The parent record was not found.",
+            "CONSULT_003": "You cannot access the parent record.",
+            "CONSULT_004": "Add at least one participant.",
+            "CONSULT_005": "Choose a valid consultation item.",
+            "CONSULT_006": "Choose a valid consultation method.",
+            "CONSULT_007": "Each participant needs a user or a name.",
+            "CONSULT_008": "Consultation record was not found.",
+            "CONSULT_009": "Could not save the consultation record.",
+            "CONSULT_010": "Could not update the consultation record.",
+            "CONSULT_011": "Could not delete the consultation record."
         }
     },
     "legal": {
@@ -5742,6 +5756,97 @@
             "load_failed": "تعذّر تحميل المتطلبات المرتبطة.",
             "link_failed": "تعذّر ربط المتطلب.",
             "unlink_failed": "تعذّر إلغاء الربط."
+        }
+    },
+    "consultation": {
+        "panel": {
+            "title": "تشاور العمال",
+            "subtitle": "سجل من تمت استشارته وكيف وما الذي تغير.",
+            "add": "Add consultation",
+            "entity": "consultation record",
+            "created": "Consultation saved.",
+            "updated": "Consultation updated.",
+            "deleteTitle": "Delete consultation?",
+            "deleteMessage": "This removes the consultation record permanently."
+        },
+        "columns": {
+            "topic": "Topic",
+            "heldAt": "Held",
+            "method": "Method",
+            "participants": "Participants"
+        },
+        "fields": {
+            "topic": "Topic",
+            "isoItem": "ISO 45001 5.4 item",
+            "isoItemPlaceholder": "Choose item",
+            "method": "Method",
+            "methodPlaceholder": "Choose method",
+            "heldAt": "Date held",
+            "inputReceived": "Input received",
+            "response": "Response"
+        },
+        "participants": {
+            "title": "Participants",
+            "add": "Add participant",
+            "userOrName": "Participant",
+            "userPlaceholder": "Search user",
+            "namePlaceholder": "Or enter name",
+            "nonManagerial": "Non-managerial worker",
+            "workerRepresentative": "Worker representative (JHSC / H&S rep)",
+            "roleNotePlaceholder": "Role note"
+        },
+        "validation": {
+            "required": "Fill in all required fields.",
+            "participants": "Add at least one participant.",
+            "participantIdentity": "Each participant needs a user or a name."
+        },
+        "report": {
+            "title": "تقرير مشاركة العمال",
+            "subtitle": "Share of tracked records with non-managerial worker participation.",
+            "from": "From",
+            "to": "To",
+            "site": "Site",
+            "allSites": "All sites",
+            "run": "Run report",
+            "colType": "Record type",
+            "colTotal": "In period",
+            "colWithParticipation": "With participation",
+            "colPercent": "Participation %",
+            "colMissing": "Without participation",
+            "noneMissing": "None"
+        },
+        "recordTypes": {
+            "document": "Documents",
+            "risk_assessment": "Risk assessments",
+            "hazard": "Hazards",
+            "audit_programme": "Audit programmes",
+            "nc_investigation": "NC investigations"
+        },
+        "isoItems": {
+            "consult_interested_parties": "Interested parties and their needs",
+            "consult_policy": "OH&S policy",
+            "consult_roles": "Roles and responsibilities",
+            "consult_legal_requirements": "Legal and other requirements",
+            "consult_objectives": "OH&S objectives",
+            "consult_outsourcing_contractors": "Outsourcing and contractors",
+            "consult_monitoring": "Performance monitoring",
+            "consult_audit_programme": "Audit programme",
+            "consult_improvement": "Improvement opportunities",
+            "participate_mechanisms": "Participation mechanisms",
+            "participate_hazard_identification": "Hazard identification",
+            "participate_hazard_actions": "Actions on hazards and risks",
+            "participate_competence_training": "Competence and training",
+            "participate_communication": "OH&S communication",
+            "participate_controls": "Operational controls",
+            "participate_investigations": "Incident and NC investigations"
+        },
+        "methods": {
+            "meeting": "Meeting",
+            "survey": "Survey",
+            "toolbox_talk": "Toolbox talk",
+            "committee": "Committee",
+            "interview": "Interview",
+            "other": "Other"
         }
     }
 }

@@ -921,12 +921,17 @@
                     </div>
                 </div>
             </div>
+            <ConsultationPanel
+                record-type="document"
+                :record-id="String(documentId)"
+            />
         </main>
     </div>
 </template>
 
 <script setup lang="ts">
 import BreadCrums from '@/components/breadCrums.vue'
+import ConsultationPanel from '../consultation/ConsultationPanel.vue'
 import AppButton from '../AppButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRoute } from 'vue-router'

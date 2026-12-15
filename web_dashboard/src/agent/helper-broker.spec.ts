@@ -14,6 +14,7 @@ import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
 import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { CONSULTATION_GUIDE } from './consultation'
 import {
     AGENT_SERVER_NAME,
     LEAVE_CONFIRMATION_TO_THE_USER,
@@ -109,6 +110,11 @@ describe('agent helper confirmation', () => {
         expect(serverNonConformity).toContain(NON_CONFORMITY_GUIDE)
         const serverIntegrations = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/integrations.ts'), 'utf8')
         expect(serverIntegrations).toContain(INTEGRATIONS_GUIDE)
+        const serverConsultation = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/consultation.ts'),
+            'utf8'
+        )
+        expect(serverConsultation).toContain(CONSULTATION_GUIDE)
         const serverOrganization = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/organization.ts'),
             'utf8'

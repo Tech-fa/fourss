@@ -127,5 +127,6 @@
   "purge": "Purge",
   "imports": "Imports",
   "gap_assessments": "Gap assessments",
-  "gap_templates": "Gap templates"
+  "gap_templates": "Gap templates",
+  "consultation_records": "Consultation record"
 }

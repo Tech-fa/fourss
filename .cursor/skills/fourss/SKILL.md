@@ -131,6 +131,14 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Permission:** `evidence_binder` (`read`, `update`), module_included.
 - **Perf:** `web_backend/scripts/perf/evidence-binder.perf.ts` (requires local MySQL 8.4 for full 100k-link run).
 
+## Consultation (WI-2053)
+
+- **Backend:** `web_backend/src/consultation/` — API `/consultation`, `ConsultationRecordRegistry`, evidence type `consultation_record`.
+- **Report:** `GET /consultation/participation-report`; dashboard `/do/consultation/report`.
+- **Panel:** `web_dashboard/src/components/consultation/ConsultationPanel.vue` on risk assessment, document, hazard, audit programme, and NC investigation views.
+- **Permissions:** subject `consultation_records` (`consultation` service tag).
+
+
 ## Risk and hazards (WI-2001)
 
 - **Backend:** `web_backend/src/risk/`, `web_backend/src/hazard/`. API base paths `/risks` and `/hazards`.
@@ -287,3 +295,4 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2006: Append-only `signatures` table and module; immutable sign-offs for document actions and action verification; dashboard SignaturePad and SignatureList.
 - WI-2008: UploadPolicy on all uploads, multer limits on interceptors, dashboard upload pre-check, and administrator purge (`/purge`, `/admin/purge`, hazards/risk assessments/reminder rules).
 - WI-2012: Generic CSV import framework (`import_batches`, four organization kinds), `/admin/imports` preview-and-commit UI, and `IMPORT_GUIDE` for the agent helper.
+- WI-2053: Worker consultation records, participation report, ConsultationPanel, and consultation_records permissions.
