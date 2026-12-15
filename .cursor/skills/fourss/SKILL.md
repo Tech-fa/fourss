@@ -254,6 +254,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Backend:** `web_backend/src/worker-concerns/` — `POST/GET /worker-concerns` (handlers), self-service `POST /worker-concerns`, `GET /worker-concerns/my`, `POST /worker-concerns/track`; settings `GET/PUT /worker-concerns/settings`. Anonymous create suppresses history actor (`RequestContextService.setHistoryActorSuppressed`); tracking code SHA-256 only in DB.
 - **Action / evidence:** parent type `worker_concern`; evidence type `worker_concern` with default clause `iso-45001:5.4`.
 - **Dashboard:** `/do/concerns/new`, `/my`, `/track`, `/do/concerns`, `/do/concerns/:id`, `/settings` under `web_dashboard/src/components/worker-concerns/`. Home nav entry for submit has no permission subject; handler list uses `worker_concerns`.
+- **Router:** Self-service concern routes declare `meta.actions` for agent-helper specs but no `subject`; `web_dashboard/src/router/permission-meta.ts` skips `hasPermissions` when no subject is set (login-only gate).
 - **Agent helper:** `WORKER_CONCERNS_GUIDE` in `web_backend/src/agent-helper/worker-concerns.ts` and `web_dashboard/src/agent/worker-concerns.ts`; intents include suggestion(s), concern(s), raise a concern, anonymous report.
 
 ## Documents (WI-2019)
@@ -343,6 +344,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- FS-10: Router permission guard ignores routes with `meta.actions` but no subject so Report a concern no longer redirects signed-in users to Login.
 - FS-9: Data residency report uses cloud instance metadata for hosting region and country instead of `HOSTING_REGION` / `HOSTING_COUNTRY` env vars (`HostingLocationService`).
 - WI-2016: Unified inbox API (`InboxSource` registry, six built-in sources, `inbox:read` migration), dashboard `/inbox` with overdue nav badge, and `/tasks` redirect.
 - WI-2099: Canadian data residency report, SMTP/minimal email, AI cross-border acknowledgement, admin residency page, and deployment guide.
