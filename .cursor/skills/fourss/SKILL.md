@@ -67,6 +67,7 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 |------|---------|
 | Agent helper gate | `php tests/run.php` (needs `npm ci` in both apps first) |
 | Backend tests | `cd web_backend && npm test` |
+| Migration metadata (no DB) | `cd web_backend && npm run migration:validate-metadata` |
 | Backend coverage | `cd web_backend && npm run test:cov` |
 | Dashboard unit tests | `cd web_dashboard && npm run test:unit run` |
 | Dashboard build | `cd web_dashboard && npm run build` |
@@ -226,6 +227,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - `RiskService` uses `ImmediateActionCommonService`; register it in `risk.module.ts` with `TypeOrmModule.forFeature` for `ImmediateAction`, `ImmediateActionEvidence`, and `ImmediateActionComment` (same pattern as `non-conformity.module.ts`).
 - Risk assessment list filters: dashboard uses `getOrgUnits` → `POST permissions/teams/user` (not 4es `permissions/org-unit/user`) and passes `team=` for org-unit filtering (`web_dashboard/src/components/risks/main.vue`).
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
+- Nullable UUID FK columns typed as `string | null` need `@Column({ type: 'varchar', length: 36, nullable: true })` or `migration:run` fails with `DataTypeNotSupportedError` (reflect-metadata emits `Object` for unions). `npm run migration:validate-metadata` checks all entities the same way as the CLI without a live DB.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
 ## Psychosocial surveys (WI-2100)
@@ -364,6 +366,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-5: Risk assessment and risk list queries order by `createdAt` property paths so TypeORM list pagination does not crash.
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
 - FS-7: Repaired ~138 `nest build` TypeScript errors accumulated on `main` (import type for decorators, merged duplicate symbols, updated callers to current service signatures); backend `npm test` uses `--forceExit` so Jest closes after suites; no runtime or OpenAPI behaviour change.
+- FS-8: Explicit `varchar(36)` on RCA `cause_category_id` columns fixes `migration:run` `DataTypeNotSupportedError`; added `migration:validate-metadata` script for CI without MySQL.
 - WI-2027: Evidence binder API and `/check/evidence-binder` UI with crosswalk candidates, stale months setting, and `EVIDENCE_BINDER_GUIDE` for the agent helper.
 - WI-2004: ISO 45001 + Amd 1:2024 and COR 2020 seed trees, COR question import API/template, dashboard COR import dialog and clause tree scoring badges.
 - WI-2040: Legal register backend module, migrations and topic seed, dashboard `/plan/legal-register`, link registry and panels, permissions `legal_register`, agent helper guide.

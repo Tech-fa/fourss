@@ -47,6 +47,6 @@ export class RCACeCause {
   @Column({ name: 'deleted', default: false })
   deleted: boolean;
 
-  @Column({ name: 'cause_category_id', nullable: true })
+  @Column({ name: 'cause_category_id', type: 'varchar', length: 36, nullable: true })
   causeCategoryId: string | null;
 }
