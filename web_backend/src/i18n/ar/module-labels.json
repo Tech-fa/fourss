@@ -109,5 +109,6 @@
   "signatures": "توقيع",
   "evidence_links": "رابط الأدلة",
   "evidence_rules": "قواعد الأدلة",
-  "purge": "التطهير"
+  "purge": "التطهير",
+  "imports": "الاستيراد"
 }

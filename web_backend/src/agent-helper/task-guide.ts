@@ -4,6 +4,7 @@ import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
+import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 
 /**
@@ -73,6 +74,14 @@ const procedures: Procedure[] = [
             /set up our sites and job roles/.test(intent) ||
             (/(?:set up|setup).{0,40}sites?/.test(intent) && /job roles?/.test(intent)) ||
             /organizational?\s+(?:profile|structure)/.test(intent)
+    },
+    {
+        guide: IMPORT_GUIDE,
+        matches: (intent) =>
+            /\/admin\/imports/.test(intent) ||
+            /import people from csv/.test(intent) ||
+            /import(?:\s+\S+){0,6}\s+(?:people|sites|job\s*roles|site\s*areas)/.test(intent) ||
+            /bulk import(?:\s+\S+){0,4}\s+(?:people|sites)/.test(intent)
     },
     {
         guide: STANDARDS_LIBRARY_GUIDE,

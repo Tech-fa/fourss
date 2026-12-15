@@ -109,5 +109,6 @@
   "signatures": "Signature",
   "evidence_links": "Lien de preuve",
   "evidence_rules": "Règles de preuve",
-  "purge": "Purge"
+  "purge": "Purge",
+  "imports": "Importations"
 }

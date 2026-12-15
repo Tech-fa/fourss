@@ -3287,6 +3287,42 @@
             "JOB_ROLE_002": "Un rôle porte déjà ce nom",
             "JOB_ROLE_003": "Ce rôle ne peut pas être supprimé tant qu'une personne y est assignée"
         },
+        "imports": {
+            "IMPORT_001": "Type d'import inconnu",
+            "IMPORT_002": "Le fichier dépasse la limite de 5 Mo",
+            "IMPORT_003": "Le fichier dépasse la limite de 2 000 lignes",
+            "IMPORT_004": "Une colonne obligatoire est absente du fichier",
+            "IMPORT_005": "Colonne inconnue dans le fichier",
+            "IMPORT_006": "Le fichier ne contient aucune ligne de données",
+            "IMPORT_007": "Lot d'import introuvable",
+            "IMPORT_008": "Le lot n'est pas en état d'aperçu",
+            "IMPORT_009": "Le lot d'import a expiré",
+            "IMPORT_010": "Le lot contient des erreurs et ne peut pas être validé",
+            "IMPORT_011": "Seul l'auteur de l'import peut le valider ou l'annuler",
+            "IMPORT_012": "Type de fichier non autorisé",
+            "IMPORT_013": "Valeur en double dans le fichier",
+            "IMPORT_014": "Adresse courriel invalide",
+            "IMPORT_015": "Équipe inconnue",
+            "IMPORT_016": "Rôle inconnu",
+            "IMPORT_017": "Vous ne pouvez pas attribuer ce rôle",
+            "IMPORT_018": "Rôle métier inconnu",
+            "IMPORT_019": "Site inconnu",
+            "IMPORT_020": "Le gestionnaire est introuvable dans le fichier ou le système",
+            "IMPORT_021": "La chaîne de gestion ne peut pas boucler",
+            "IMPORT_022": "Champ obligatoire vide",
+            "IMPORT_023": "Valeur booléenne invalide",
+            "IMPORT_024": "Date invalide",
+            "IMPORT_025": "Fuseau horaire invalide",
+            "IMPORT_026": "active_to doit être postérieur ou égal à active_from",
+            "IMPORT_027": "Un seul siège principal est autorisé",
+            "IMPORT_028": "Type de site inconnu",
+            "IMPORT_029": "Une zone existe déjà sous ce site",
+            "IMPORT_030": "Code de site en double dans le fichier",
+            "IMPORT_031": "Nom de site en double dans le fichier",
+            "IMPORT_032": "Nom de rôle métier en double dans le fichier",
+            "IMPORT_033": "Catégorie de rôle métier invalide",
+            "IMPORT_034": "Courriel du responsable inconnu"
+        },
         "reminders": {
             "REMINDER_001": "Destinataire d'escalade inconnu",
             "REMINDER_002": "Date de rappel inconnue pour ce type d'enregistrement",
@@ -4340,6 +4376,36 @@
             "hazards": "Dangers",
             "risk_assessments": "Évaluations des risques",
             "reminder_rules": "Règles de rappel"
+        }
+    },
+    "imports": {
+        "title": "Importations",
+        "subtitle": "Téléversez un CSV, prévisualisez chaque ligne, corrigez les erreurs, puis validez toutes les lignes ou aucune.",
+        "kind_label": "Type d'import",
+        "columns_help": "Colonnes du modèle (obligatoires marquées *) :",
+        "template_button": "Télécharger le modèle CSV",
+        "file_label": "Fichier CSV",
+        "commit_button": "Valider l'import",
+        "discard_button": "Annuler l'aperçu",
+        "kinds": {
+            "sites": "Sites",
+            "site_areas": "Zones de site",
+            "job_roles": "Rôles métier",
+            "people": "Personnes"
+        },
+        "preview": {
+            "summary": "{file} : {rows} lignes, {errors} erreurs",
+            "col_row": "Ligne",
+            "col_column": "Colonne",
+            "col_message": "Message",
+            "row_ok": "Aucun problème"
+        },
+        "commit": {
+            "summary": "Résultat : {created} créées, {updated} mises à jour, {unchanged} inchangées",
+            "success": "Import validé."
+        },
+        "discard": {
+            "success": "Aperçu annulé."
         }
     }
 }

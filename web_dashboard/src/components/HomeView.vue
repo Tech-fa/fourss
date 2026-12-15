@@ -704,6 +704,12 @@ const navigations = computed<NavItem[]>(() => [
                 icon: h('i', { class: 'fa-solid fa-trash-can text-neutral-700 ' })
             },
             {
+                name: t('imports.title'),
+                path: '/admin/imports',
+                subject: 'imports',
+                icon: h('i', { class: 'fa-solid fa-file-csv text-neutral-700 ' })
+            },
+            {
                 name: t('evidence.rules.nav'),
                 path: '/admin/evidence-rules',
                 subject: 'evidence_rules',

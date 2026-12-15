@@ -45,6 +45,7 @@ import { ActionsModule } from "./common/actions/actions.module";
 import { SitesModule } from "./sites/sites.module";
 import { JobRolesModule } from "./job-roles/job-roles.module";
 import { PurgeModule } from "./purge/purge.module";
+import { ImportsModule } from "./imports/imports.module";
 import { EvidenceModule } from "./evidence/evidence.module";
 
 @Module({
@@ -96,6 +97,7 @@ import { EvidenceModule } from "./evidence/evidence.module";
     SitesModule,
     JobRolesModule,
     PurgeModule,
+    ImportsModule,
     EvidenceModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,

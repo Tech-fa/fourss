@@ -6,6 +6,7 @@ import { API_ACCESS_DESCRIPTION } from './api-access'
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
+import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import {
@@ -92,6 +93,10 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(serverOrganization).toContain(ORGANIZATION_SETUP_GUIDE)
+        const serverImports = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/imports.ts'), 'utf8')
+        expect(serverImports).toContain(IMPORT_GUIDE)
+        const dashboardImports = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'imports.ts'), 'utf8')
+        expect(dashboardImports).toContain(IMPORT_GUIDE)
         const serverEvidence = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/evidence-links.ts'),
             'utf8'
