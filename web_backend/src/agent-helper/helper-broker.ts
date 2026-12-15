@@ -281,7 +281,7 @@ export class AgentHelperBroker {
             this.lastSeen = Date.now()
             return this.owner
         }
-        if (this.owner) return { error: 'The agent helper is already on in another tab.' }
+        if (this.owner) this.release(this.owner)
         const pageId = requested || createPageId()
         this.owner = pageId
         this.lastSeen = Date.now()
