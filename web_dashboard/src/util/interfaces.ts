@@ -1136,6 +1136,7 @@ export interface AuditInstance {
     status: AuditInstanceStatus
     scheduledBy: User
     scheduledByUserId: string
+    siteId?: string | null
     location?: string
     scope?: string
     objective?: string
@@ -1326,6 +1327,8 @@ export interface AuditProgramScheduleEntry {
     isUnplanned?: boolean
     amendmentReason?: string
     auditInstanceId?: string
+    siteId?: string | null
+    clauseIds?: string[]
     auditInstance?: {
         id: string
         auditId?: string

@@ -47,7 +47,10 @@ const procedures: Procedure[] = [
                 intent
             ) ||
             /issue(?:\s+\S+){0,8}\s+audit reports?/.test(intent) ||
-            /audit reports?/.test(intent)
+            /audit reports?/.test(intent) ||
+            (/audit program(?:me)?/.test(intent) &&
+                /not covered/.test(intent)) ||
+            /which ISO 45001 clauses/.test(intent)
     },
     {
         guide: NON_CONFORMITY_GUIDE,

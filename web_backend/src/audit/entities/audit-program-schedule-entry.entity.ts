@@ -3,10 +3,13 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { Site } from '../../sites/entities/site.entity';
 import { AuditInstance } from './audit-instance.entity';
 import { AuditProgram } from './audit-program.entity';
+import { AuditScheduleEntryClause } from './audit-schedule-entry-clause.entity';
 
 @Entity('audit_program_schedule_entries')
 export class AuditProgramScheduleEntry {
@@ -47,6 +50,18 @@ export class AuditProgramScheduleEntry {
 
   @Column({ name: 'audit_instance_id', type: 'varchar', nullable: true })
   auditInstanceId?: string;
+
+  @ManyToOne(() => Site, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'site_id' })
+  site?: Site | null;
+
+  @Column({ name: 'site_id', type: 'varchar', length: 36, nullable: true })
+  siteId?: string | null;
+
+  @OneToMany(() => AuditScheduleEntryClause, (link) => link.scheduleEntry, {
+    cascade: true,
+  })
+  plannedClauses?: AuditScheduleEntryClause[];
 
   @Column({ name: 'created_at', type: 'bigint' })
   createdAt: number;

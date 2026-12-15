@@ -81,7 +81,12 @@ import {
   AuditorCompetenceRecordResponseDto,
   AuditorCompetenceSummaryResponseDto,
   AuditInstanceSaveResponseDto,
+  AuditProgramCoverageResponseDto,
+  AuditFrequencySuggestionsResponseDto,
+  RecordAuditFrequencyDecisionDto,
+  RecordAuditFrequencyDecisionResponseDto,
 } from './dtos';
+import { AuditCoverageService } from './audit-coverage.service';
 import {
   AuditFindingQueryDto,
   AuditIdResponseDto,
@@ -130,7 +135,10 @@ import {
 @ApiBearerAuth()
 @Controller('audits')
 export class AuditController {
-  constructor(private readonly auditService: AuditService) {}
+  constructor(
+    private readonly auditService: AuditService,
+    private readonly auditCoverageService: AuditCoverageService,
+  ) {}
   private logger = new Logger(AuditController.name);
 
   @Post('roles')
@@ -969,6 +977,81 @@ export class AuditController {
       this.auditService.deleteAuditProgramScheduleEntry(id, entryId, req.user),
       res,
       'Audit program schedule entry deleted successfully',
+    );
+  }
+
+  @Get('programs/:id/coverage')
+  @ApiOperation({ summary: 'Get audit programme coverage by year for clauses, sites, and processes.' })
+  @ApiQuery({
+    name: 'standardVersionId',
+    required: true,
+    description: 'Standard version used for applicable clauses.',
+  })
+  @ApiOkResponse({ type: AuditProgramCoverageResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['read'],
+  })
+  async getAuditProgramCoverage(
+    @Res() res: Response,
+    @Param('id') id: string,
+    @Query('standardVersionId') standardVersionId: string,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditCoverageService.getCoverage(id, standardVersionId),
+      res,
+      'Audit program coverage fetched successfully',
+    );
+  }
+
+  @Get('programs/:id/frequency-suggestions')
+  @ApiOperation({ summary: 'Get risk-based audit frequency suggestions per site and process.' })
+  @ApiOkResponse({ type: AuditFrequencySuggestionsResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['read'],
+  })
+  async getAuditFrequencySuggestions(
+    @Res() res: Response,
+    @Param('id') id: string,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditCoverageService.getFrequencySuggestions(id),
+      res,
+      'Audit frequency suggestions fetched successfully',
+    );
+  }
+
+  @Post('programs/:id/frequency-decisions')
+  @ApiOperation({ summary: 'Record accept or override of a suggested audit frequency.' })
+  @ApiBody({ type: RecordAuditFrequencyDecisionDto })
+  @ApiOkResponse({ type: RecordAuditFrequencyDecisionResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['update'],
+  })
+  async recordAuditFrequencyDecision(
+    @Res() res: Response,
+    @Req() req,
+    @Param('id') id: string,
+    @Body() body: RecordAuditFrequencyDecisionDto,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditCoverageService.recordFrequencyDecision(id, body, req.user.email),
+      res,
+      'Audit frequency decision recorded successfully',
     );
   }
 

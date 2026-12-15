@@ -49,8 +49,20 @@ import { AuditorCompetenceRecord } from './entities/auditor-competence-record.en
 import { AuditSettings } from './entities/audit-settings.entity';
 import { TeamMember } from '../teams/team-member.entity';
 import { AuditCompetenceService } from './audit-competence.service';
+import { SitesModule } from '../sites/sites.module';
+import { Site } from '../sites/entities/site.entity';
+import { AuditCoverageService } from './audit-coverage.service';
+import { AuditScheduleEntryClause } from './entities/audit-schedule-entry-clause.entity';
+import { AuditFrequencyDecision } from './entities/audit-frequency-decision.entity';
+import { AuditPlanningSignalRegistry } from './planning/audit-planning-signal-registry';
+import { AuditRiskPlanningSignal } from './planning/risk.signal';
+import { AuditFindingsPlanningSignal } from './planning/findings.signal';
+import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
+import { Risk } from '../risk/entities/risk.entity';
+import { RiskRangeScale } from '../risk/entities/risk-range-scale.entity';
 @Module({
   imports: [
+    SitesModule,
     TypeOrmModule.forFeature([
       AuditRole,
       AuditPersonnel,
@@ -87,6 +99,12 @@ import { AuditCompetenceService } from './audit-competence.service';
       AuditorCompetenceRecord,
       AuditSettings,
       TeamMember,
+      AuditScheduleEntryClause,
+      AuditFrequencyDecision,
+      Site,
+      RiskAssessment,
+      Risk,
+      RiskRangeScale,
     ]),
     ExportModule,
     UsersModule,
@@ -104,7 +122,19 @@ import { AuditCompetenceService } from './audit-competence.service';
     AuditFindingGradeService,
     AuditChecklistClausesService,
     AuditCompetenceService,
+    AuditCoverageService,
+    {
+      provide: AuditPlanningSignalRegistry,
+      useFactory: () => new AuditPlanningSignalRegistry(),
+    },
+    AuditRiskPlanningSignal,
+    AuditFindingsPlanningSignal,
   ],
-  exports: [AuditService, AuditCompetenceService],
+  exports: [
+    AuditService,
+    AuditCompetenceService,
+    AuditCoverageService,
+    AuditPlanningSignalRegistry,
+  ],
 })
 export class AuditModule {}

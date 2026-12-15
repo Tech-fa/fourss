@@ -85,6 +85,9 @@ describe('agent helper confirmation', () => {
         expect(serverGuide).toContain('clauseIds')
         expect(serverGuide).toContain('competence-records')
         expect(serverGuide).toContain('impartialityReasons')
+        expect(serverGuide).toContain('coverage')
+        expect(AUDIT_PROGRAM_GUIDE).toContain('coverage')
+        expect(serverGuide).toContain(AUDIT_PROGRAM_GUIDE)
         const dashboardGuide = readFileSync(
             resolve(dirname(fileURLToPath(import.meta.url)), 'audit-program.ts'),
             'utf8'
