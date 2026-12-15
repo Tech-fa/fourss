@@ -3,6 +3,25 @@
     <!-- Header -->
     <BreadCrums :crumbs="crums" />
     <main class="mx-auto lg:p-12 p-6">
+      <section
+        class="mb-8 bg-white border rounded-lg p-6"
+        aria-label="Audit programme settings"
+        test-id="audit-programme-settings"
+      >
+        <h2 class="text-lg mb-1">{{ t('audit.programme_settings.heading') }}</h2>
+        <p class="text-sm text-neutral-600 mb-4">{{ t('audit.programme_settings.lead_requires_competence_help') }}</p>
+        <label class="flex items-center gap-2 text-sm" for="lead-requires-competence">
+          <input
+            id="lead-requires-competence"
+            name="leadRequiresCompetence"
+            type="checkbox"
+            v-model="leadRequiresCompetence"
+            @change="saveSettings"
+            test-id="lead-requires-competence-toggle"
+          />
+          {{ t('audit.programme_settings.lead_requires_competence') }}
+        </label>
+      </section>
       <Tabs :tabs="tabs" v-model="currentTab" :testIds="tabTestIds"/>
       <Can subject="audit_activity_types" :actions="['read']" showIfNoPermission>
         <AuditActivityTypePage v-if="currentTab === 0" v-model:activityTypes="activityTypes" />
@@ -32,9 +51,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { useToast } from '@/stores/notification'
+import { apiGet, apiPut } from '@/util/api'
 import Tabs from '@/components/Tabs.vue'
 import BreadCrums from '@/components/breadCrums.vue'
 import AuditPersonnel from './view-audit-personnel.vue'
@@ -49,6 +71,34 @@ import FindingGrades from './finding-grades.vue'
 const route = useRoute()
 const router = useRouter()
 const { t, locale } = useI18n()
+const authStore = useAuthStore()
+const toast = useToast()
+const leadRequiresCompetence = ref(true)
+
+onMounted(async () => {
+  try {
+    const settings = await apiGet<{ leadRequiresCompetence: boolean }>(
+      '/audits/settings',
+      authStore,
+    )
+    leadRequiresCompetence.value = settings.leadRequiresCompetence
+  } catch {
+    /* keep default */
+  }
+})
+
+const saveSettings = async () => {
+  try {
+    await apiPut(
+      '/audits/settings',
+      { leadRequiresCompetence: leadRequiresCompetence.value },
+      authStore,
+    )
+    toast.showToast(t('common.success'), t('audit.programme_settings.saved'), 'success')
+  } catch {
+    toast.showToast(t('common.error'), t('common.error'), 'error')
+  }
+}
 
 const crums = computed(() => {
     void locale.value

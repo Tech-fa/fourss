@@ -40,6 +40,7 @@
   "hazards": "المخاطر",
   "hazard_types": "نوع خطر",
   "audit_personnels": "أفراد تدقيق",
+  "auditor_competence": "كفاءة المدقق",
   "audit_roles": "دور تدقيق",
   "audit_activity_types": "نوع نشاط تدقيق",
   "audit_criteria": "معيار تدقيق",

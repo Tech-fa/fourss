@@ -1050,6 +1050,7 @@ export interface AuditTeamMember {
     auditRole: AuditRole
     assignedAt?: number
     assignedBy?: User
+    impartialityReason?: string
 }
 
 // API response structure that matches backend format

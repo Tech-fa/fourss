@@ -154,6 +154,19 @@ import {
   assertNonConformityFindingRules,
   classificationForGradeCategory,
 } from './audit-finding-rules';
+import { AuditCompetenceService } from './audit-competence.service';
+import {
+  assertImpartialityReasons,
+  findImpartialityViolations,
+  impartialityPayloadForMember,
+  impartialityReasonMap,
+  ImpartialityGuardError,
+  LeadCompetenceGuardError,
+  leadCompetenceWarnings,
+  resolveAuditeeScope,
+  type LeadCompetenceWarning,
+} from './audit-instance-guards';
+import type { ImpartialityReasonEntryDto } from './dtos';
 type DefaultAuditCatalogRow = {
   id: string;
   name: string;
@@ -228,6 +241,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly auditChecklistClausesService: AuditChecklistClausesService,
     private readonly checklistReferenceConverter: ChecklistReferenceConverter,
     private readonly exportService: ExportService,
+    private readonly auditCompetenceService: AuditCompetenceService,
   ) {}
 
   async onModuleInit() {
@@ -261,6 +275,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           updatedAt: timestamp,
           deleted: false,
           isDefault: true,
+          isLead: item.name === 'Lead Auditor',
         }),
     );
     this.auditDefaultsReady = typesReady && rolesReady;
@@ -473,6 +488,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       updatedAt: Date.now(),
       createdBy: { id: user.id },
       isDefault: false,
+      isLead: auditRoleData.isLead ?? false,
     });
     return this.auditRoleRepository.save(auditRole);
   }
@@ -508,6 +524,9 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     existingRole.name = auditRoleData.name ?? existingRole.name;
     existingRole.description =
       auditRoleData.description ?? existingRole.description;
+    if (auditRoleData.isLead !== undefined) {
+      existingRole.isLead = auditRoleData.isLead;
+    }
     existingRole.updatedAt = Date.now();
     await this.auditRoleRepository.save(existingRole);
     const updated = await this.findOne(id);
@@ -4144,7 +4163,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
   async createAuditInstance(
     auditInstanceDto: CreateAuditInstanceDto,
     user: UserRequest,
-  ): Promise<{ id: string }> {
+  ): Promise<{ id: string; leadCompetenceWarnings?: LeadCompetenceWarning[] }> {
     // Validate that audit program exists and belongs to the user's client
     const auditProgram = await this.auditProgramRepository.findOne({
       where: { id: auditInstanceDto.auditProgramId },
@@ -4188,22 +4207,26 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       this.auditInstanceRepository.manager,
     );
 
+    const now = Date.now();
+    const teamDto = auditInstanceDto.teamMembers ?? [];
+    const auditeeScope = resolveAuditeeScope(auditInstanceDto);
+    const teamGuard = await this.runInstanceTeamGuards(
+      teamDto,
+      auditeeScope,
+      auditInstanceDto.impartialityReasons,
+      scheduledTimestamp,
+      user,
+    );
+
     const auditInstance = this.auditInstanceRepository.create({
       ...auditInstanceDto,
       scheduledByUserId: user.id,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      createdAt: now,
+      updatedAt: now,
       auditId: computedAuditId,
       criteria: auditInstanceDto.criteria?.trim() || null,
-      auditTeamMembers: auditInstanceDto.teamMembers?.map(
-        (teamMember) =>
-          ({
-            auditPersonnelId: teamMember.auditPersonnel.id,
-            auditRoleId: teamMember.auditRole.id,
-            createdById: user.id,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          }) as AuditTeamMember,
+      auditTeamMembers: teamDto.map((teamMember) =>
+        this.mapTeamMemberEntity(teamMember, teamGuard, user, now),
       ),
     });
 
@@ -4248,7 +4271,12 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       savedAuditInstance.id,
       user.id,
     );
-    return { id: savedAuditInstance.id };
+    return {
+      id: savedAuditInstance.id,
+      leadCompetenceWarnings: teamGuard.leadWarnings.length
+        ? teamGuard.leadWarnings
+        : undefined,
+    };
   }
 
   async findAllAuditInstances(
@@ -4394,7 +4422,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     id: string,
     auditInstanceDto: UpdateAuditInstanceDto,
     user: UserRequest,
-  ): Promise<{ id: string }> {
+  ): Promise<{ id: string; leadCompetenceWarnings?: LeadCompetenceWarning[] }> {
     const existingAuditInstance = await this.auditInstanceRepository.findOne({
       where: { id },
       relations: ['auditTeamMembers', 'auditProgram'],
@@ -4499,41 +4527,72 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     }
     this.applyInstancePlanFields(existingAuditInstance, auditInstanceDto);
 
-    // Handle team members update if provided
-    if (auditInstanceDto.teamMembers !== undefined) {
-      // Find newly added personnel by diffing incoming against existing
-      const existingPersonnelIdsSet = new Set(
-        (existingAuditInstance.auditTeamMembers || [])
-          .map((tm: any) => tm.auditPersonnelId || tm.auditPersonnel?.id)
-          .filter(Boolean),
+    const auditeeExisting = await this.loadAuditeeIds(existingAuditInstance.id);
+    const auditeeScope = resolveAuditeeScope(auditInstanceDto, auditeeExisting);
+    const auditeeChanging =
+      auditInstanceDto.auditeeTeamIds !== undefined ||
+      auditInstanceDto.auditeeUserIds !== undefined;
+    const teamChanging = auditInstanceDto.teamMembers !== undefined;
+  const referenceDate =
+      auditInstanceDto.startDate ??
+      existingAuditInstance.startDate ??
+      Date.now();
+    let leadWarnings: LeadCompetenceWarning[] | undefined;
+    if (teamChanging || auditeeChanging) {
+      const teamDto: AuditTeamMemberDTO[] =
+        auditInstanceDto.teamMembers ??
+        (existingAuditInstance.auditTeamMembers || []).map((tm) => ({
+          id: tm.id,
+          auditPersonnel: { id: tm.auditPersonnelId },
+          auditRole: { id: tm.auditRoleId },
+        }));
+      const teamGuard = await this.runInstanceTeamGuards(
+        teamDto,
+        auditeeScope,
+        auditInstanceDto.impartialityReasons,
+        referenceDate,
+        user,
       );
-      const incomingPersonnelIds = auditInstanceDto.teamMembers.map(
-        (tm) => tm.auditPersonnel.id,
-      );
-      const newlyAddedPersonnelIds = incomingPersonnelIds.filter(
-        (id) => !existingPersonnelIdsSet.has(id),
-      );
-
-      // Assign new team members
-      existingAuditInstance.auditTeamMembers = auditInstanceDto.teamMembers.map(
-        (teamMember) =>
-          ({
-            id: teamMember.id,
-            auditPersonnelId: teamMember.auditPersonnel.id,
-            auditRoleId: teamMember.auditRole.id,
-            createdById: user.id,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          }) as AuditTeamMember,
-      );
-
-      // Notify only newly added members
-      if (newlyAddedPersonnelIds.length > 0) {
-        await this.notifyAuditPersonnelIfScheduled(
-          existingAuditInstance,
-          existingAuditInstance.auditProgram,
-          newlyAddedPersonnelIds,
+      leadWarnings = teamGuard.leadWarnings;
+      const now = Date.now();
+      if (teamChanging) {
+        const existingPersonnelIdsSet = new Set(
+          (existingAuditInstance.auditTeamMembers || [])
+            .map((tm) => tm.auditPersonnelId || tm.auditPersonnel?.id)
+            .filter(Boolean),
         );
+        const incomingPersonnelIds = auditInstanceDto.teamMembers!.map(
+          (tm) => tm.auditPersonnel.id,
+        );
+        const newlyAddedPersonnelIds = incomingPersonnelIds.filter(
+          (pid) => !existingPersonnelIdsSet.has(pid),
+        );
+        existingAuditInstance.auditTeamMembers =
+          auditInstanceDto.teamMembers!.map((teamMember) =>
+            this.mapTeamMemberEntity(teamMember, teamGuard, user, now),
+          );
+        if (newlyAddedPersonnelIds.length > 0) {
+          await this.notifyAuditPersonnelIfScheduled(
+            existingAuditInstance,
+            existingAuditInstance.auditProgram,
+            newlyAddedPersonnelIds,
+          );
+        }
+      } else {
+        for (const tm of existingAuditInstance.auditTeamMembers ?? []) {
+          const payload = impartialityPayloadForMember(
+            teamGuard.violations,
+            tm.auditPersonnelId,
+            teamGuard.reasonByPersonnel,
+            user.id,
+            now,
+          );
+          tm.impartialityConflicts = payload.impartialityConflicts;
+          tm.impartialityReason = payload.impartialityReason;
+          tm.impartialityConfirmedBy = payload.impartialityConfirmedBy;
+          tm.impartialityConfirmedAt = payload.impartialityConfirmedAt;
+          tm.updatedAt = now;
+        }
       }
     }
 
@@ -4556,7 +4615,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       );
     }
 
-    return { id: existingAuditInstance.id };
+    return {
+      id: existingAuditInstance.id,
+      leadCompetenceWarnings: leadWarnings?.length ? leadWarnings : undefined,
+    };
   }
 
   async deleteAuditInstance(
@@ -6555,5 +6617,176 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       objectiveEvidence,
       classification: classificationForGradeCategory(grade.category),
     };
+  }
+
+  getAuditSettings() {
+    return this.auditCompetenceService.getAuditSettings();
+  }
+
+  updateAuditSettings(
+    dto: Parameters<AuditCompetenceService['updateAuditSettings']>[0],
+    user: UserRequest,
+  ) {
+    return this.auditCompetenceService.updateAuditSettings(dto, user);
+  }
+
+  getPersonnelCompetence(personnelId: string) {
+    return this.auditCompetenceService.getPersonnelCompetence(personnelId);
+  }
+
+  createCompetenceRecord(
+    personnelId: string,
+    dto: Parameters<AuditCompetenceService['createCompetenceRecord']>[1],
+    user: UserRequest,
+    file?: Express.Multer.File,
+  ) {
+    return this.auditCompetenceService.createCompetenceRecord(
+      personnelId,
+      dto,
+      user,
+      file,
+    );
+  }
+
+  updateCompetenceRecord(
+    personnelId: string,
+    recordId: string,
+    dto: Parameters<AuditCompetenceService['updateCompetenceRecord']>[2],
+    user: UserRequest,
+    file?: Express.Multer.File,
+  ) {
+    return this.auditCompetenceService.updateCompetenceRecord(
+      personnelId,
+      recordId,
+      dto,
+      user,
+      file,
+    );
+  }
+
+  deleteCompetenceRecord(personnelId: string, recordId: string) {
+    return this.auditCompetenceService.deleteCompetenceRecord(
+      personnelId,
+      recordId,
+    );
+  }
+
+  private async loadAuditeeIds(auditInstanceId: string): Promise<{
+    auditeeTeamIds: number[];
+    auditeeUserIds: string[];
+  }> {
+    const teams = await this.auditInstanceAuditeeTeamRepository.find({
+      where: { auditInstanceId },
+    });
+    const users = await this.auditInstanceAuditeeRepository.find({
+      where: { auditInstanceId },
+    });
+    return {
+      auditeeTeamIds: teams.map((t) => t.teamId),
+      auditeeUserIds: users.map((u) => u.userId),
+    };
+  }
+
+  private async runInstanceTeamGuards(
+    teamMembers: AuditTeamMemberDTO[],
+    auditee: { auditeeTeamIds: number[]; auditeeUserIds: string[] },
+    impartialityReasons: ImpartialityReasonEntryDto[] | undefined,
+    referenceDate: number,
+    user: UserRequest,
+  ): Promise<{
+    violations: ReturnType<typeof findImpartialityViolations>;
+    reasonByPersonnel: Map<string, string>;
+    leadWarnings: LeadCompetenceWarning[];
+  }> {
+    const plan = await this.auditCompetenceService.buildTeamMemberPlan(
+      teamMembers,
+    );
+    const violations = findImpartialityViolations(
+      plan,
+      auditee.auditeeTeamIds,
+      auditee.auditeeUserIds,
+    );
+    try {
+      assertImpartialityReasons(violations, impartialityReasons);
+    } catch (error) {
+      if (error instanceof ImpartialityGuardError) {
+        if (error.code === 'spurious_reason') {
+          throw new BadRequestException(auditHttpError('AUDIT_123'));
+        }
+        if (error.code === 'invalid_reason') {
+          throw new BadRequestException(auditHttpError('AUDIT_122'));
+        }
+        throw new BadRequestException(
+          auditHttpError('AUDIT_120', {
+            params: {
+              members: JSON.stringify(
+                violations.map((v) => ({
+                  auditPersonnelId: v.auditPersonnelId,
+                  conflicts: v.conflicts,
+                })),
+              ),
+            },
+          }),
+        );
+      }
+      throw error;
+    }
+    const recordsByPersonnel =
+      await this.auditCompetenceService.loadCompetenceByPersonnelIds(
+        plan.map((p) => p.auditPersonnelId),
+      );
+    const recordsMap = new Map(
+      [...recordsByPersonnel.entries()].map(([id, rows]) => [id, rows]),
+    );
+    const leadRequires =
+      await this.auditCompetenceService.leadRequiresCompetence();
+    try {
+      const leadWarnings = leadCompetenceWarnings(
+        plan,
+        recordsMap,
+        referenceDate,
+        leadRequires,
+      );
+      return {
+        violations,
+        reasonByPersonnel: impartialityReasonMap(impartialityReasons),
+        leadWarnings,
+      };
+    } catch (error) {
+      if (error instanceof LeadCompetenceGuardError) {
+        throw new BadRequestException(auditHttpError('AUDIT_121'));
+      }
+      throw error;
+    }
+  }
+
+  private mapTeamMemberEntity(
+    teamMember: AuditTeamMemberDTO,
+    guard: {
+      violations: ReturnType<typeof findImpartialityViolations>;
+      reasonByPersonnel: Map<string, string>;
+    },
+    user: UserRequest,
+    now: number,
+  ): AuditTeamMember {
+    const payload = impartialityPayloadForMember(
+      guard.violations,
+      teamMember.auditPersonnel.id,
+      guard.reasonByPersonnel,
+      user.id,
+      now,
+    );
+    return {
+      id: teamMember.id,
+      auditPersonnelId: teamMember.auditPersonnel.id,
+      auditRoleId: teamMember.auditRole.id,
+      createdById: user.id,
+      createdAt: now,
+      updatedAt: now,
+      impartialityConflicts: payload.impartialityConflicts,
+      impartialityReason: payload.impartialityReason,
+      impartialityConfirmedBy: payload.impartialityConfirmedBy,
+      impartialityConfirmedAt: payload.impartialityConfirmedAt,
+    } as AuditTeamMember;
   }
 }

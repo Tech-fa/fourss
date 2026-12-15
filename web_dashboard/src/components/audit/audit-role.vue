@@ -177,6 +177,7 @@ function openAddModal() {
         loading: formLoading,
         namePlaceholder: t('audit.roles.name_placeholder'),
         descriptionPlaceholder: t('audit.roles.description_placeholder'),
+        showIsLead: true,
         onClose: dialogStore.closeDialog,
         onSubmit: async (data: any) => {
             try {
@@ -209,10 +210,12 @@ const handleEdit = (item: ListItem) => {
         initialData: {
             name: item.name,
             description: item.description,
-            isActive: item.isActive
+            isActive: item.isActive,
+            isLead: (item as { isLead?: boolean }).isLead ?? false,
         },
         namePlaceholder: t('audit.roles.name_placeholder'),
         descriptionPlaceholder: t('audit.roles.description_placeholder'),
+        showIsLead: true,
         onClose: dialogStore.closeDialog,
         onSubmit: async (data: any) => {
             try {

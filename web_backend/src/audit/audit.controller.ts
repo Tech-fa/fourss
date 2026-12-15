@@ -74,6 +74,13 @@ import {
   AuditFindingGradeResponseDto,
   CreateAuditFindingGradeDto,
   UpdateAuditFindingGradeDto,
+  AuditSettingsResponseDto,
+  UpdateAuditSettingsDto,
+  CreateAuditorCompetenceRecordDto,
+  UpdateAuditorCompetenceRecordDto,
+  AuditorCompetenceRecordResponseDto,
+  AuditorCompetenceSummaryResponseDto,
+  AuditInstanceSaveResponseDto,
 } from './dtos';
 import {
   AuditFindingQueryDto,
@@ -101,6 +108,7 @@ import type { Response } from 'express';
 import {
   auditRolePermission,
   auditPersonnelPermission,
+  auditorCompetencePermission,
   auditDocumentTypePermission,
   auditActivityTypePermission,
   auditProgramPermission,
@@ -109,6 +117,7 @@ import {
   auditFindingPermission,
   auditFindingGradesPermission,
   auditChecklistDefinitionPermission,
+  auditorCompetencePermission,
 } from '../permissions/permissions';
 import type { PaginationParams } from '../common/pagination';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -540,6 +549,143 @@ export class AuditController {
       this.auditService.deleteAuditPersonnel(id),
       res,
       'Audit personnel deleted successfully',
+    );
+  }
+
+  @Get('settings')
+  @ApiOperation({ summary: 'Get audit programme settings (lead competence rule).' })
+  @ApiOkResponse({ type: AuditSettingsResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['read'],
+  })
+  async getAuditSettings(@Res() res: Response) {
+    return formatResponse(
+      this.logger,
+      this.auditService.getAuditSettings(),
+      res,
+      'Audit settings fetched successfully',
+    );
+  }
+
+  @Put('settings')
+  @ApiOperation({ summary: 'Update audit programme settings.' })
+  @ApiBody({ type: UpdateAuditSettingsDto })
+  @ApiOkResponse({ type: AuditSettingsResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['update'],
+  })
+  async updateAuditSettings(
+    @Res() res: Response,
+    @Req() req,
+    @Body() dto: UpdateAuditSettingsDto,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.updateAuditSettings(dto, req.user),
+      res,
+      'Audit settings updated successfully',
+    );
+  }
+
+  @Get('personnels/:id/competence')
+  @ApiOperation({
+    summary: 'Get auditor competence summary (records, audits performed, lead competence).',
+  })
+  @ApiOkResponse({ type: AuditorCompetenceSummaryResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditorCompetencePermission.subject,
+    actions: ['read'],
+  })
+  async getPersonnelCompetence(@Res() res: Response, @Param('id') id: string) {
+    return formatResponse(
+      this.logger,
+      this.auditService.getPersonnelCompetence(id),
+      res,
+      'Auditor competence fetched successfully',
+    );
+  }
+
+  @Post('personnels/:id/competence-records')
+  @ApiOperation({ summary: 'Add an auditor competence record.' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreateAuditorCompetenceRecordDto })
+  @ApiOkResponse({ type: AuditorCompetenceRecordResponseDto })
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
+  @hasPermission({
+    subject: auditorCompetencePermission.subject,
+    actions: ['create'],
+  })
+  async createCompetenceRecord(
+    @Res() res: Response,
+    @Req() req,
+    @Param('id') personnelId: string,
+    @Body() dto: CreateAuditorCompetenceRecordDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.createCompetenceRecord(personnelId, dto, req.user, file),
+      res,
+      'Competence record created successfully',
+    );
+  }
+
+  @Put('personnels/:id/competence-records/:recordId')
+  @ApiOperation({ summary: 'Update an auditor competence record.' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdateAuditorCompetenceRecordDto })
+  @ApiOkResponse({ type: AuditorCompetenceRecordResponseDto })
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
+  @hasPermission({
+    subject: auditorCompetencePermission.subject,
+    actions: ['update'],
+  })
+  async updateCompetenceRecord(
+    @Res() res: Response,
+    @Req() req,
+    @Param('id') personnelId: string,
+    @Param('recordId') recordId: string,
+    @Body() dto: UpdateAuditorCompetenceRecordDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.updateCompetenceRecord(
+        personnelId,
+        recordId,
+        dto,
+        req.user,
+        file,
+      ),
+      res,
+      'Competence record updated successfully',
+    );
+  }
+
+  @Delete('personnels/:id/competence-records/:recordId')
+  @ApiOperation({ summary: 'Soft-delete an auditor competence record.' })
+  @ApiOkResponse({ type: AuditIdResponseDto })
+  @hasPermission({
+    subject: auditorCompetencePermission.subject,
+    actions: ['delete'],
+  })
+  async deleteCompetenceRecord(
+    @Res() res: Response,
+    @Param('id') personnelId: string,
+    @Param('recordId') recordId: string,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.deleteCompetenceRecord(personnelId, recordId),
+      res,
+      'Competence record deleted successfully',
     );
   }
 

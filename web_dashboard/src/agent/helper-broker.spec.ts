@@ -83,7 +83,13 @@ describe('agent helper confirmation', () => {
         const serverGuide = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/audit-program.ts'), 'utf8')
         expect(serverGuide).toContain(AUDIT_PROGRAM_GUIDE)
         expect(serverGuide).toContain('clauseIds')
-        expect(serverGuide).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(serverGuide).toContain('competence-records')
+        expect(serverGuide).toContain('impartialityReasons')
+        const dashboardGuide = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'audit-program.ts'),
+            'utf8'
+        )
+        expect(dashboardGuide).toBe(serverGuide)
         const taskGuideSource = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/task-guide.ts'),
             'utf8'

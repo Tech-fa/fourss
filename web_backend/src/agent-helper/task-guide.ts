@@ -33,6 +33,11 @@ const procedures: Procedure[] = [
             /clause links?/.test(intent) ||
             /add clause/.test(intent) ||
             /audit personnel/.test(intent) ||
+            /auditor competence/.test(intent) ||
+            /competence records?/.test(intent) ||
+            /lead auditor certificate/.test(intent) ||
+            /auditor certificate/.test(intent) ||
+            /impartiality/.test(intent) ||
             /audit roles?/.test(intent) ||
             /audit types?/.test(intent) ||
             /internal audits?/.test(intent) ||

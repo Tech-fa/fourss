@@ -31,6 +31,8 @@ import { ContextIssue } from '../organization/entities/context-issue.entity';
 import { InterestedParty } from '../organization/entities/interested-party.entity';
 import { Contractor } from '../contractors/entities/contractor.entity';
 import { ContractorCertificateReminderSource } from './sources/contractor-certificate.source';
+import { AuditorCertificateReminderSource } from './sources/auditor-certificate.source';
+import { AuditorCompetenceRecord } from '../audit/entities/auditor-competence-record.entity';
 
 @Module({
   imports: [
@@ -50,6 +52,7 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
       ContextIssue,
       InterestedParty,
       Contractor,
+      AuditorCompetenceRecord,
     ]),
     QueueModule,
     NotificationModule,
@@ -66,6 +69,7 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
     ContextIssueReminderSource,
     InterestedPartyReminderSource,
     ContractorCertificateReminderSource,
+    AuditorCertificateReminderSource,
     EscalationService,
     {
       provide: REMINDER_SOURCES,
@@ -79,6 +83,7 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
         contextIssues: ContextIssueReminderSource,
         interestedParties: InterestedPartyReminderSource,
         contractorCertificates: ContractorCertificateReminderSource,
+        auditorCertificates: AuditorCertificateReminderSource,
       ) => [
         audits,
         nonConformities,
@@ -89,6 +94,7 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
         contextIssues,
         interestedParties,
         contractorCertificates,
+        auditorCertificates,
       ],
       inject: [
         AuditInstanceReminderSource,
@@ -100,6 +106,7 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
         ContextIssueReminderSource,
         InterestedPartyReminderSource,
         ContractorCertificateReminderSource,
+        AuditorCertificateReminderSource,
       ],
     },
     ReminderService,

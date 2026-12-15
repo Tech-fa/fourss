@@ -502,6 +502,14 @@ export const auditPersonnelPermission = {
   base_route: "check/audits/settings",
 };
 
+export const auditorCompetencePermission = {
+  subject: "auditor_competence",
+  label: "Auditor Competence",
+  actions: actions,
+  service_tag: "audits",
+  base_route: "check/audits/settings",
+};
+
 export const auditDocumentTypePermission = {
   subject: "audit_document_types",
   label: "Audit Document Type",
@@ -589,6 +597,7 @@ export const auditProgramPermission = {
     auditChecklistResponsePermission,
     auditFindingPermission,
     auditFindingGradesPermission,
+    auditorCompetencePermission,
   ],
 };
 

@@ -398,6 +398,33 @@
                             test-id="instance-auditee-users-select"
                         />
                     </div>
+                    <div
+                        v-if="teamImpartialityRows.length"
+                        class="space-y-4 rounded-md border border-amber-200 bg-amber-50/60 p-4"
+                        test-id="team-impartiality-reasons"
+                    >
+                        <p class="text-sm font-medium text-amber-900">
+                            {{ t('audit.impartiality.warning_title') }}
+                        </p>
+                        <p class="text-xs text-amber-800">{{ t('audit.impartiality.help') }}</p>
+                        <div
+                            v-for="row in teamImpartialityRows"
+                            :key="row.member.id"
+                            class="rounded-md border border-amber-200 bg-white p-3 space-y-2"
+                        >
+                            <p class="text-sm font-medium text-neutral-900">
+                                {{ row.member.auditPersonnel.firstName }}
+                                {{ row.member.auditPersonnel.lastName }}
+                            </p>
+                            <AuditImpartialityFields
+                                :conflicts="row.conflicts"
+                                :reason="row.member.impartialityReason ?? ''"
+                                :org-teams="orgTeams"
+                                :show-heading="false"
+                                @update:reason="(v) => setMemberImpartialityReason(row.member.id, v)"
+                            />
+                        </div>
+                    </div>
                     <div class="space-y-2" test-id="worker-reps-field">
                         <label class="block text-sm">{{ t('audit.plan.worker_reps_label') }}</label>
                         <SearcheableMultiSelect
@@ -464,6 +491,8 @@ import type {
 import { getOrgUnits } from '@/components/common/endpoints'
 
 import AddTeamMemberModal from './add-team-member-modal.vue'
+import AuditImpartialityFields from './audit-impartiality-fields.vue'
+import { conflictsFor, teamIdsForUser } from '@/util/audit-impartiality'
 import AddAndReload from '../AddAndReload.vue'
 import { useDialog } from '@/stores/dialog'
 import ConfirmDialog from '../ConfirmDialog.vue'
@@ -525,6 +554,49 @@ const orgUsers = ref<User[]>([])
 const selectedAuditeeTeams = ref<OrganizationUnit[]>([])
 const selectedAuditeeUsers = ref<User[]>([])
 const selectedWorkerReps = ref<User[]>([])
+
+const auditeeTeamIds = computed(() => selectedAuditeeTeams.value.map((team) => team.id))
+const auditeeUserIds = computed(() => selectedAuditeeUsers.value.map((user) => user.id))
+
+const personnelUserId = (personnel: AuditTeamMember['auditPersonnel']) =>
+    personnel.userId ?? personnel.user?.id ?? null
+
+const teamImpartialityRows = computed(() =>
+    auditTeam.value
+        .map((member) => {
+            const conflicts = conflictsFor(
+                personnelUserId(member.auditPersonnel),
+                auditeeTeamIds.value,
+                auditeeUserIds.value,
+                teamIdsForUser(personnelUserId(member.auditPersonnel), orgTeams.value),
+            )
+            return { member, conflicts }
+        })
+        .filter((row) => row.conflicts.length > 0),
+)
+
+const setMemberImpartialityReason = (memberId: string, reason: string) => {
+    const member = auditTeam.value.find((m) => m.id === memberId)
+    if (member) {
+        member.impartialityReason = reason
+    }
+}
+
+const impartialityContextProps = () => ({
+    auditeeTeamIds: auditeeTeamIds.value,
+    auditeeUserIds: auditeeUserIds.value,
+    orgTeams: orgTeams.value,
+})
+
+const impartialityReasonsPayload = () => {
+    const impartialityReasons = auditTeam.value
+        .filter((m) => m.impartialityReason?.trim())
+        .map((m) => ({
+            auditPersonnelId: String(m.auditPersonnel.id),
+            reason: m.impartialityReason!.trim(),
+        }))
+    return impartialityReasons.length ? { impartialityReasons } : {}
+}
 
 const planPayload = (values?: Record<string, unknown>) => ({
     auditMethod: planForm.value.auditMethod || undefined,
@@ -920,12 +992,14 @@ const fetchAuditInstance = async () => {
                     employeeId: member.auditPersonnel.employeeId,
                     isExternal: member.auditPersonnel.isExternal,
                     isActive: member.auditPersonnel.isActive,
+                    userId: (member.auditPersonnel as { userId?: string }).userId,
                     createdBy: member.auditPersonnel.createdBy,
                     deleted: member.auditPersonnel.deleted
                 },
                 auditRole: member.auditRole,
                 assignedAt: member.assignedAt,
-                assignedBy: member.assignedBy
+                assignedBy: member.assignedBy,
+                impartialityReason: (member as { impartialityReason?: string }).impartialityReason,
             }))
         }
 
@@ -1011,6 +1085,7 @@ const removeTeamMember = (member: TeamMember) => {
 const openAddTeamMemberModal = (id?: string) => {
     dialog.openDialog(AddTeamMemberModal, {
         existingMembers: auditTeam.value,
+        ...impartialityContextProps(),
         onSave: (teamMember: AuditTeamMember) => {
             // Double-check to prevent duplicates
             const existingMember = auditTeam.value.find(
@@ -1037,6 +1112,7 @@ const openAddTeamMemberModal = (id?: string) => {
 const editTeamMember = (member: TeamMember) => {
     dialog.openDialog(AddTeamMemberModal, {
         existingMembers: auditTeam.value,
+        ...impartialityContextProps(),
         editingMember: member,
         onSave: (updatedMember: AuditTeamMember) => {
             // Find and update the member in the array
@@ -1079,6 +1155,7 @@ const scheduleInstance = async (values: any) => {
                     : requiresAmendment.value ? values.amendmentReason?.trim() : undefined,
                 status: selectedStatus.value || 'SCHEDULED',
                 ...planPayload(values),
+                ...impartialityReasonsPayload(),
                 teamMembers: auditTeam.value.map(member => ({
                     id: !member.id.includes('temp_') ? member.id : undefined,
                     auditPersonnel: {
@@ -1114,6 +1191,7 @@ const scheduleInstance = async (values: any) => {
                     : requiresAmendment.value ? values.amendmentReason?.trim() : undefined,
                 status: selectedStatus.value || 'SCHEDULED',
                 ...planPayload(values),
+                ...impartialityReasonsPayload(),
                 teamMembers: auditTeam.value.map(member => ({
                     auditPersonnel: {
                         id: member.auditPersonnel.id.toString(),

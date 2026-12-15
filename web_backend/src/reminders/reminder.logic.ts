@@ -13,6 +13,7 @@ export const REMINDER_SOURCE = {
   contextIssue: 'context_issue',
   interestedParty: 'interested_party',
   contractorCertificate: 'contractor_certificate',
+  auditorCertificate: 'auditor_certificate',
 } as const;
 
 export type ReminderDirection = 'before' | 'after';

@@ -86,7 +86,8 @@
                 :handleDelete="(row: any) => handleDelete(row)"
                 :entity-name="t('audit.personnel.entity_name')"
                 subject="audit_personnels"
-                :hide-view="() => true"
+                :hide-view="() => false"
+                :on-view="(row: any) => openCompetence(row)"
             />
     </main>
 </template>
@@ -110,6 +111,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { useDialog } from '@/stores/dialog'
 import AddPersonnelModal from './audit-personnel-modal.vue'
+import AuditorCompetenceTab from './auditor-competence-tab.vue'
 import { apiGet, apiDelete, apiPost, apiPut } from '@/util/api'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { formatApiErrorMessage } from '@/util/util'
@@ -206,6 +208,15 @@ const fetchAuditPersonnels = async () => {
     } finally {
         isLoading.value = false
     }
+}
+
+const openCompetence = (row: { id: string }) => {
+    const personnel = auditPersonnelsEntities.value.find((p) => p.id === row.id)
+    if (!personnel) return
+    dialog.openDialog(AuditorCompetenceTab, {
+        personnel,
+        onCancel: () => dialog.closeDialog(),
+    })
 }
 
 const openAddPersonnelModal = (isEdit: boolean, row?: any) => {

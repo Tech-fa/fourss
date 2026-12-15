@@ -45,6 +45,10 @@ import { AuditInstanceAuditee } from './entities/audit-instance-auditee.entity';
 import { AuditInstanceWorkerRep } from './entities/audit-instance-worker-rep.entity';
 import { AuditReportRecipient } from './entities/audit-report-recipient.entity';
 import { ExportModule } from '../export/export.module';
+import { AuditorCompetenceRecord } from './entities/auditor-competence-record.entity';
+import { AuditSettings } from './entities/audit-settings.entity';
+import { TeamMember } from '../teams/team-member.entity';
+import { AuditCompetenceService } from './audit-competence.service';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -80,6 +84,9 @@ import { ExportModule } from '../export/export.module';
       AuditInstanceAuditee,
       AuditInstanceWorkerRep,
       AuditReportRecipient,
+      AuditorCompetenceRecord,
+      AuditSettings,
+      TeamMember,
     ]),
     ExportModule,
     UsersModule,
@@ -96,7 +103,8 @@ import { ExportModule } from '../export/export.module';
     ChecklistReferenceConverter,
     AuditFindingGradeService,
     AuditChecklistClausesService,
+    AuditCompetenceService,
   ],
-  exports: [AuditService],
+  exports: [AuditService, AuditCompetenceService],
 })
 export class AuditModule {}
