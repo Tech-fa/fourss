@@ -10,6 +10,9 @@ export const REMINDER_SOURCE = {
   immediateAction: 'immediate_action',
   document: 'document',
   riskAssessment: 'risk_assessment',
+  contextIssue: 'context_issue',
+  interestedParty: 'interested_party',
+  contractorCertificate: 'contractor_certificate',
 } as const;
 
 export type ReminderDirection = 'before' | 'after';
@@ -17,6 +20,7 @@ export type ReminderDirection = 'before' | 'after';
 export interface ReminderRecipient {
   email: string;
   name: string;
+  userId?: string;
 }
 
 export interface ReminderMatch {
@@ -25,7 +29,25 @@ export interface ReminderMatch {
   linkPath: string;
   anchorAt: number;
   recipients: ReminderRecipient[];
+  ownerUserId?: string | null;
+  siteId?: string | null;
 }
+
+export const REMINDER_NOTIFICATION_SUBJECT = 'reminders';
+
+export const ESCALATION_RECIPIENT_KEYS = [
+  'manager',
+  'site_owner',
+  'top_management',
+] as const;
+
+export type EscalationRecipientKey = (typeof ESCALATION_RECIPIENT_KEYS)[number];
+
+export type ReminderDeliveryPreference = 'immediate' | 'daily_digest';
+
+export type ReminderSendChannel = 'email' | 'in_app' | 'digest';
+
+export type ReminderSendKind = 'reminder' | 'escalation';
 
 export interface ReminderRuleView {
   id: string;
@@ -64,6 +86,8 @@ export interface ReminderSource {
 }
 
 type NamedPerson = {
+  id?: string | null;
+  userId?: string | null;
   email?: string | null;
   fname?: string | null;
   lname?: string | null;
@@ -121,7 +145,20 @@ export function personRecipient(
   const name = `${person.fname ?? person.firstName ?? ''} ${
     person.lname ?? person.lastName ?? ''
   }`.trim();
-  return { email, name: name || email };
+  const userId = person.id ?? person.userId ?? undefined;
+  return {
+    email,
+    name: name || email,
+    ...(userId ? { userId: String(userId) } : {}),
+  };
+}
+
+export function escalationOverdueMessage(input: {
+  emailNoun: string;
+  title: string;
+  overdueDays: number;
+}): string {
+  return `Your ${input.emailNoun} '${input.title}' is ${input.overdueDays} days overdue`;
 }
 
 export function dedupeRecipients(
@@ -131,8 +168,19 @@ export function dedupeRecipients(
   for (const person of people) {
     if (!person) continue;
     const key = person.email.trim().toLowerCase();
-    if (!key || byEmail.has(key)) continue;
-    byEmail.set(key, { email: person.email.trim(), name: person.name });
+    if (!key) continue;
+    const existing = byEmail.get(key);
+    if (!existing) {
+      byEmail.set(key, {
+        email: person.email.trim(),
+        name: person.name,
+        ...(person.userId ? { userId: person.userId } : {}),
+      });
+      continue;
+    }
+    if (!existing.userId && person.userId) {
+      byEmail.set(key, { ...existing, userId: person.userId });
+    }
   }
   return [...byEmail.values()];
 }

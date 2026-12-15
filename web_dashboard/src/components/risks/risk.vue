@@ -249,16 +249,11 @@
                         </div>
 
                         <ImmediateActions
-                            layout="cards"
-                            :entityId="String(riskId)"
-                            :parentEntity="riskImmediateActionParent"
-                            :organizationUnitId="firstInheritedTeamId(assessment) || 0"
-                            :canEdit="true"
-                            :borderless="true"
-                            :showFilters="false"
-                            cardVariant="risk"
-                            permissionSubject="risk_operational_controls"
-                            parentPermissionSubject="risks"
+                            parent-type="risk"
+                            :parent-id="String(riskId)"
+                            :organization-unit-id="firstInheritedTeamId(assessment) || 0"
+                            :can-edit="true"
+                            parent-permission-subject="risks"
                         />
                     </div>
 

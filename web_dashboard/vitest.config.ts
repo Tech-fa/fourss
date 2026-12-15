@@ -12,6 +12,10 @@ export default mergeConfig(
     defineConfig({
         test: {
             environment: 'jsdom',
+            environmentOptions: {
+                jsdom: { url: 'http://localhost:3003/' }
+            },
+            setupFiles: [fileURLToPath(new URL('./vitest.setup.ts', import.meta.url))],
             exclude: [...configDefaults.exclude, 'e2e/**'],
             root: fileURLToPath(new URL('./', import.meta.url))
         }

@@ -1143,6 +1143,11 @@ export class CreateImmediateActionDto {
   @IsNotEmpty()
   assigned_to_id: string;
 
+  @ApiProperty({ description: 'User id of the independent verifier (not the owner).' })
+  @IsString()
+  @IsNotEmpty()
+  verifier_id: string;
+
   @ApiPropertyOptional({ description: 'Unix time in milliseconds.' })
   @IsNumber()
   @IsOptional()
@@ -1152,6 +1157,21 @@ export class CreateImmediateActionDto {
   @IsEnum(ImmediateActionStatus)
   @IsOptional()
   status?: ImmediateActionStatus;
+
+  @ApiPropertyOptional({ enum: ['low', 'medium', 'high'] })
+  @IsOptional()
+  priority?: 'low' | 'medium' | 'high';
+
+  @ApiPropertyOptional({
+    enum: ['elimination', 'substitution', 'engineering', 'administrative', 'ppe'],
+  })
+  @IsOptional()
+  hierarchy_level?: 'elimination' | 'substitution' | 'engineering' | 'administrative' | 'ppe';
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  hierarchy_justification?: string;
 }
 
 export class UpdateImmediateActionDto {

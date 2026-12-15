@@ -123,7 +123,47 @@
                         </label>
                     </div>
 
-
+                    <div class="space-y-4 border rounded-lg p-4" test-id="organization-section">
+                        <h3 class="text-sm font-bold text-neutral-800">
+                            {{ t('admin_users.section_organization') }}
+                        </h3>
+                        <div class="space-y-2">
+                            <label class="block text-sm text-neutral-700 font-medium">
+                                {{ t('admin_users.label_primary_site') }}
+                            </label>
+                            <Select2
+                                test-id="primary-site-select"
+                                v-model="selectedPrimarySite"
+                                :values="siteOptions"
+                                :display="displaySiteOption"
+                                :placeholder="t('admin_users.placeholder_primary_site')"
+                            />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm text-neutral-700 font-medium">
+                                {{ t('admin_users.label_manager') }}
+                            </label>
+                            <SearcheableSelect
+                                test-id="manager-select"
+                                v-model="selectedManager"
+                                :values="userOptions"
+                                :display="displayUserOption"
+                                :placeholder="t('admin_users.placeholder_manager')"
+                            />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm text-neutral-700 font-medium">
+                                {{ t('admin_users.label_job_roles') }}
+                            </label>
+                            <SearcheableMultiSelect
+                                test-id="job-roles-multiselect"
+                                v-model="selectedJobRoles"
+                                :results="jobRoleOptions"
+                                :display="(role?: JobRoleOption) => role?.name || ''"
+                                :placeholder="t('admin_users.placeholder_job_roles')"
+                            />
+                        </div>
+                    </div>
 
                     <AppButton v-if="isEditMode && !verifiedAt" buttonStyle="secondary" type="button"
                         @click="sendActivationEmail" :loading="isSendingActivationEmail">
@@ -164,7 +204,11 @@ import { exists, isEmail, isPhone, formatApiErrorMessage } from '../../../util/u
 import AppButton from '../../AppButton.vue'
 import Spinner from '../../Spinner.vue'
 import Select2 from '@/components/Select2.vue'
+import SearcheableSelect from '@/components/SearcheableSelect.vue'
+import SearcheableMultiSelect from '@/components/SearcheableMultiSelect.vue'
 import BreadCrums from '@/components/breadCrums.vue'
+import { getSiteOptions, type SiteSummary } from '@/components/sites/endpoints'
+import { getJobRoles, type JobRole } from '@/components/job-roles/endpoints'
 import AddMembershipDialog from './AddMembershipDialog.vue'
 import { getOrgUnits } from '@/components/common/endpoints'
 import type { OrganizationUnit, PermissionGroup, User } from '../../../util/interfaces'
@@ -190,6 +234,21 @@ const teams = ref<OrganizationUnit[]>([])
 const permissionGroups = ref<PermissionGroup[]>([])
 const groupOrgUnits = ref<{ [key: number]: OrganizationUnit[] }>({})
 const showValidation = ref(false)
+const siteOptions = ref<SiteSummary[]>([])
+const selectedPrimarySite = ref<SiteSummary | null>(null)
+const userOptions = ref<User[]>([])
+const selectedManager = ref<User | null>(null)
+type JobRoleOption = { id: string; name: string }
+const jobRoleOptions = ref<JobRoleOption[]>([])
+const selectedJobRoles = ref<JobRoleOption[]>([])
+
+const displaySiteOption = (site?: SiteSummary | null) => {
+    if (!site) return ''
+    return site.code ? `${site.name} (${site.code})` : site.name
+}
+
+const displayUserOption = (user?: User | null) =>
+    user ? `${user.fname} ${user.lname} (${user.email})` : ''
 
 type MembershipRow = {
     key: string
@@ -241,6 +300,38 @@ const crums = computed(() => [
     }
 ])
 
+const loadOrganizationOptions = async () => {
+    try {
+        const [sites, rolesRes, users] = await Promise.all([
+            getSiteOptions(authStore),
+            getJobRoles(authStore, { page: 1, perPage: 500 }),
+            apiGet<User[]>('/users', authStore),
+        ])
+        siteOptions.value = sites || []
+        jobRoleOptions.value = (rolesRes.data || []).filter((r: JobRole) => r.active).map((r) => ({
+            id: r.id,
+            name: r.name,
+        }))
+        userOptions.value = users || []
+    } catch {
+        siteOptions.value = []
+        jobRoleOptions.value = []
+        userOptions.value = []
+    }
+}
+
+const saveOrganization = async (targetUserId: string) => {
+    await apiPut(
+        `/users/${targetUserId}/organization`,
+        {
+            primarySiteId: selectedPrimarySite.value?.id ?? null,
+            managerId: selectedManager.value?.id ?? null,
+            jobRoleIds: selectedJobRoles.value.map((r) => r.id),
+        },
+        authStore
+    )
+}
+
 onMounted(async () => {
     try {
         const [groups, units] = await Promise.all([
@@ -249,6 +340,7 @@ onMounted(async () => {
         ])
         availableGroups.value = groups || []
         teams.value = units || []
+        await loadOrganizationOptions()
 
         if (isEditMode) {
             const response = await apiGet<User>(`/users/${userId}`, authStore)
@@ -290,6 +382,32 @@ onMounted(async () => {
             }
             permissionGroups.value = nextGroups
             groupOrgUnits.value = nextOrgUnits
+
+            selectedPrimarySite.value =
+                userData.primarySite &&
+                siteOptions.value.find((s) => s.id === userData.primarySite?.id)
+                    ? {
+                          id: userData.primarySite.id,
+                          name: userData.primarySite.name,
+                          code: userData.primarySite.code ?? null,
+                      }
+                    : null
+            if (userData.manager) {
+                selectedManager.value =
+                    userOptions.value.find((u) => u.id === userData.manager?.id) ||
+                    ({
+                        id: userData.manager.id,
+                        fname: userData.manager.fname,
+                        lname: userData.manager.lname,
+                        email: userData.manager.email,
+                    } as User)
+            } else {
+                selectedManager.value = null
+            }
+            selectedJobRoles.value = (userData.jobRoles || []).map((r) => ({
+                id: r.id,
+                name: r.name,
+            }))
         }
     } catch (error: any) {
         toast.showToast(
@@ -362,6 +480,7 @@ const submitForm = async (values: any) => {
         let response: any
         if (isEditMode) {
             response = await apiPut(`/users/${userId}`, userData, authStore)
+            await saveOrganization(String(userId))
             toast.showToast(
                 t('admin_users.toast_user_updated'),
                 t('admin_users.toast_user_updated_detail'),
@@ -369,6 +488,9 @@ const submitForm = async (values: any) => {
             )
         } else {
             response = await apiPost('/users', userData, authStore)
+            if (response?.id) {
+                await saveOrganization(response.id)
+            }
             toast.showToast(
                 t('admin_users.toast_user_created'),
                 t('admin_users.toast_user_created_detail'),

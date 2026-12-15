@@ -22,7 +22,13 @@ type ActionLike = {
   deleted?: boolean;
   dueDate?: number | string | null;
   nonConformityId?: string;
-  assignedTo?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
+  assignedTo?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+  } | null;
+  siteId?: string | null;
   verifiedBy?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
 };
 
@@ -54,6 +60,8 @@ export function correctiveActionMatches(
       linkPath: `/act/non-conformities/${record.nonConformityId}/corrective-actions/${record.id}`,
       anchorAt,
       recipients,
+      ownerUserId: record.assignedTo?.id ?? null,
+      siteId: record.siteId ?? null,
     });
   }
   return matches;

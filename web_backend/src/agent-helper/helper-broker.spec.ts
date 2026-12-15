@@ -1,5 +1,8 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
+import { ORGANIZATION_SETUP_GUIDE } from './organization'
+import { CONTEXT_REGISTER_GUIDE } from './context-register'
+import { IMPORT_GUIDE } from './imports'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { DOCUMENT_EDITOR_RULE, HELPER_OFF_MESSAGE, LEAVE_CONFIRMATION_TO_THE_USER, PLATFORM_CONTEXT, STAY_ON_PAGE_RULE, SUBMIT_FORM_REFUSAL, TASK_GUIDE_DESCRIPTION, TASK_GUIDE_RULE } from './instructions'
 import { NO_PROCEDURE } from './task-guide'
@@ -119,6 +122,11 @@ describe('agent helper broker', () => {
         const review = await broker.handle(mcp('task_guide', { intent: 'Please audit this document for completeness.' }))
         expect(resultBody(review).content[0].text).toBe(NO_PROCEDURE)
 
+        const compareVersions = await broker.handle(
+            mcp('task_guide', { intent: 'compare version 2 and version 5 of the fire procedure' })
+        )
+        expect(resultBody(compareVersions).content[0].text).toBe(NO_PROCEDURE)
+
         const audit = await broker.handle(
             mcp('task_guide', { intent: 'Create an internal audit program for ISO 9001.' })
         )
@@ -136,6 +144,22 @@ describe('agent helper broker', () => {
         const slack = await broker.handle(mcp('task_guide', { intent: 'Connect Slack.' }))
         expect(resultBody(slack).content[0].text).toContain(INTEGRATIONS_GUIDE)
         expect(resultBody(slack).content[0].text).not.toContain('Creating an audit program')
+
+        const org = await broker.handle(
+            mcp('task_guide', { intent: 'set up our sites and job roles' })
+        )
+        expect(resultBody(org).content[0].text).toContain(ORGANIZATION_SETUP_GUIDE)
+
+        const contextRegister = await broker.handle(
+            mcp('task_guide', { intent: 'maintain the context register and climate change determination' })
+        )
+        expect(resultBody(contextRegister).content[0].text).toContain(CONTEXT_REGISTER_GUIDE)
+
+        const csvImport = await broker.handle(
+            mcp('task_guide', { intent: 'import people from csv' })
+        )
+        expect(resultBody(csvImport).content[0].text).toContain(IMPORT_GUIDE)
+        expect(resultBody(csvImport).content[0].text).not.toContain('Creating an audit program')
 
         const both = await broker.handle(
             mcp('task_guide', { intent: 'Create the audit program and a non-conformity.' })

@@ -187,6 +187,18 @@
                 </div>
             </section>
 
+            <section class="mb-8" test-id="audit-instance-clause-links">
+                <ClauseLinksPanel
+                    v-if="instanceId"
+                    record-type="audit_instance"
+                    :record-id="String(instanceId)"
+                    :can-edit="
+                        !isReadOnlyStatus &&
+                        authStore.hasPermissions({ subject: 'evidence_links', actions: ['create', 'delete'] })
+                    "
+                />
+            </section>
+
             <section id="tab-section" class="mb-10">
                 <Tabs
                     :tabs="tabNames"
@@ -287,6 +299,7 @@ import AppButton from '../AppButton.vue'
 import { apiPut } from '@/util/api'
 import { useToast } from '@/stores/notification'
 import AuditAllFindings from './audit-all-findings.vue'
+import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
 
 const { t } = useI18n()
 const route = useRoute()

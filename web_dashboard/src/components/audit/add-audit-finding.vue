@@ -225,6 +225,24 @@
                         </div>
                     </div>
 
+                    <div
+                        v-if="findingId && !String(findingId).startsWith('temp-')"
+                        class="px-6 pb-6"
+                        test-id="finding-clause-links"
+                    >
+                        <ClauseLinksPanel
+                            record-type="audit_finding"
+                            :record-id="String(findingId)"
+                            :can-edit="
+                                !isReadOnly &&
+                                authStore.hasPermissions({
+                                    subject: 'evidence_links',
+                                    actions: ['create', 'delete'],
+                                })
+                            "
+                        />
+                    </div>
+
                     <Can :subjects="['audit_findings']" :actions="['create', 'update']">
                         <div v-if="!isReadOnly" class="p-6 flex justify-end gap-3" test-id="add-finding-actions">
                             <AppButton
@@ -279,6 +297,7 @@ import { getFileNameFromUrl, snakeToCamelCase, formatApiErrorMessage } from '@/u
 import DownloadButton from '../download-button.vue'
 import { useAuditFindingStore } from '@/stores/auditFindingStore'
 import SearcheableApiSelect2 from '../SearcheableApiSelect2.vue'
+import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
 
 const { t } = useI18n()
 

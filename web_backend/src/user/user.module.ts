@@ -10,12 +10,16 @@ import { TeamMember } from "../teams/team-member.entity";
 import { Role } from "../permissions/role.entity";
 import { CachingModule } from "../cache/cache.module";
 import { CommonModule } from "../common/common.module";
+import { SitesModule } from "../sites/sites.module";
+import { JobRolesModule } from "../job-roles/job-roles.module";
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, Otp, Team, TeamMember, Role]),
     QueueModule,
     CachingModule,
     CommonModule,
+    SitesModule,
+    JobRolesModule,
   ],
   providers: [UsersService],
   exports: [UsersService],

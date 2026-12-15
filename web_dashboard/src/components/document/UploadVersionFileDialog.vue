@@ -12,11 +12,13 @@
 
                 <FileUploader v-model="file" inputId="version-file-upload" :accept="'*/*'" />
                 <div class="my-4">
-                    <AppInput
-                        v-model="changes"
-                        :placeholder="t('document.upload_version.changes_placeholder')"
+                    <VersionChangeFields
+                        v-model:reason-for-change="reasonForChange"
+                        v-model:changes="changes"
+                        v-model:revision-kind="revisionKind"
+                        :require-reason="requireReason"
+                        :require-summary="requireSummary"
                         :disabled="loading"
-                        :hide-icon="true"
                     />
                 </div>
             </div>
@@ -48,7 +50,12 @@ import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { apiPostFormData } from '@/util/api'
 import { formatApiErrorMessage } from '@/util/util'
-import AppInput from '../AppInput.vue'
+import VersionChangeFields from './VersionChangeFields.vue'
+import {
+    appendVersionChangeFormData,
+    validateVersionChangeFields
+} from './document-version-change-validate'
+import { computed } from 'vue'
 
 const { t } = useI18n()
 
@@ -57,6 +64,8 @@ const props = defineProps<{
         id: number
         versionNumber: number
         changes?: string
+        reasonForChange?: string | null
+        revisionKind?: 'major' | 'minor'
     }
     documentId: string
     onConfirm: () => void
@@ -67,10 +76,30 @@ const authStore = useAuthStore()
 const toast = useToast()
 const file = ref<File | null>(null)
 const loading = ref(false)
-const changes = ref<string>('')
+const reasonForChange = ref(props.version.reasonForChange ?? '')
+const changes = ref<string>(props.version.changes ?? '')
+const revisionKind = ref<'major' | 'minor'>(props.version.revisionKind ?? 'major')
+
+const requireSummary = computed(() => props.version.versionNumber >= 2)
+const requireReason = computed(
+    () => props.version.versionNumber >= 2 && !props.version.reasonForChange?.trim()
+)
+
 const handleUpload = async () => {
     if (!file.value) {
         toast.showToast(t('common.error'), t('document.upload_version.toast_select_file'), 'error')
+        return
+    }
+
+    const validationKey = validateVersionChangeFields({
+        nextVersionNumber: props.version.versionNumber,
+        reasonForChange: reasonForChange.value,
+        changes: changes.value,
+        reasonPrefilled: Boolean(props.version.reasonForChange?.trim()),
+        requireSummaryOnly: Boolean(props.version.reasonForChange?.trim())
+    })
+    if (validationKey) {
+        toast.showToast(t('common.error'), t(validationKey), 'error')
         return
     }
 
@@ -78,7 +107,18 @@ const handleUpload = async () => {
     try {
         const formData = new FormData()
         formData.append('file', file.value)
-        formData.append('changes', changes.value)
+        appendVersionChangeFormData(
+            formData,
+            {
+                reasonForChange: reasonForChange.value,
+                changes: changes.value,
+                revisionKind: revisionKind.value
+            },
+            {
+                includeReason: !props.version.reasonForChange?.trim(),
+                includeSummary: true
+            }
+        )
 
         await apiPostFormData(
             `/documents/${props.documentId}/versions/${props.version.id}/upload-file`,

@@ -138,6 +138,9 @@ import {
   type NonConformityErrorCode,
 } from './non-conformity.errors';
 import { CorrectiveActionQueryDto } from './non-conformity.responses';
+import { ActionParentRegistry } from '../common/actions/action-parent.registry';
+import { EvidenceLinkService } from '../evidence/evidence-link.service';
+import { EVIDENCE_RECORD_NON_CONFORMITY } from '../evidence/evidence-record-types';
 
 @Injectable()
 export class NonConformityService implements NotificationInfo, OnModuleInit {
@@ -201,9 +204,11 @@ export class NonConformityService implements NotificationInfo, OnModuleInit {
     private readonly immediateActionCommonService: ImmediateActionCommonService,
     private readonly queuePublisher: QueuePublisher,
     private readonly actionParentRegistry: ActionParentRegistry,
+    private readonly evidenceLinkService: EvidenceLinkService,
   ) {
     // Configure for NC immediate actions
     this.ncConfig = {
+      parentType: 'nc',
       repository: this.nonConformityRepository,
       relationField: 'nc',
       entityName: 'Non-conformity',
@@ -1194,7 +1199,11 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_015'));
         parentEntityId: ncId,
         description: immediateActionDto.description,
         assigneeUserId: immediateActionDto.assigned_to_id,
+        verifierUserId: immediateActionDto.verifier_id,
         dueDate: immediateActionDto.due_date,
+        priority: immediateActionDto.priority,
+        hierarchyLevel: immediateActionDto.hierarchy_level,
+        hierarchyJustification: immediateActionDto.hierarchy_justification,
       };
 
       const result =
@@ -1294,6 +1303,23 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_015'));
       { status },
       user,
       this.ncConfig,
+      this.ncPermissionChecker,
+    );
+  }
+
+  async verifyImmediateAction(
+    id: string,
+    outcome: ImmediateActionStatus.VERIFIED | ImmediateActionStatus.REJECTED,
+    user: any,
+    verificationNote?: string,
+    rejectionExplanation?: string,
+  ): Promise<void> {
+    return this.immediateActionCommonService.verifyImmediateAction(
+      id,
+      outcome,
+      user,
+      verificationNote,
+      rejectionExplanation,
       this.ncPermissionChecker,
     );
   }
@@ -2280,6 +2306,11 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
         );
       }
       await queryRunner.commitTransaction();
+      await this.evidenceLinkService.applyRules(
+        EVIDENCE_RECORD_NON_CONFORMITY,
+        newNonConformity.id,
+        user.id,
+      );
 
       return { id: newNonConformity.id };
     } catch (error: any) {

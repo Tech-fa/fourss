@@ -23,6 +23,15 @@ type AssessmentLike = {
   name?: string | null;
   deleted?: boolean;
   teamId?: number;
+  siteId?: string | null;
+  createdById?: string;
+  createdBy?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+    deleted?: boolean;
+  } | null;
   nextReviewDate?: number | string | null;
   team?: {
     members?: Array<{
@@ -64,6 +73,9 @@ export function riskAssessmentMatches(
       linkPath: `/plan/risk-management/assessments/${assessment.id}`,
       anchorAt,
       recipients,
+      ownerUserId:
+        assessment.createdBy?.id ?? assessment.createdById ?? null,
+      siteId: assessment.siteId ?? null,
     });
   }
   return matches;
@@ -108,6 +120,7 @@ export class RiskAssessmentReminderSource implements ReminderSource {
       .leftJoinAndSelect('assessment.team', 'team')
       .leftJoinAndSelect('team.members', 'member')
       .leftJoinAndSelect('member.user', 'user')
+      .leftJoinAndSelect('assessment.createdBy', 'createdBy')
       .where('assessment.deleted = :deleted', { deleted: false })
       .andWhere(`assessment.${anchor} BETWEEN :from AND :to`, { from, to })
       .getMany();

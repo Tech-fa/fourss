@@ -62,6 +62,9 @@ export interface User {
         roleId?: number
         role?: PermissionGroup
     }[]
+    primarySite?: { id: string; name: string; code?: string | null } | null
+    manager?: { id: string; fname: string; lname: string; email: string } | null
+    jobRoles?: { id: string; name: string }[]
 }
 export interface EventType {
     id: number
@@ -295,7 +298,9 @@ export interface DocumentVersion {
     content: string
     createdAt: number
     file: string
-    changes?: string
+    changes?: string | null
+    reasonForChange?: string | null
+    revisionKind?: 'major' | 'minor'
     changeRequest?: ChangeRequest
     status: DocumentStatus
     createdBy: User
@@ -343,17 +348,6 @@ export interface DocumentApprover {
     user: User
     roleType: string
     order?: number
-}
-export interface DocumentVersion {
-    id: number
-    versionNumber: number
-    createdAt: number
-    content: string
-    file: string
-    document: Document
-    changes?: string
-    status: DocumentStatus
-    diagrams?: Record<string, unknown> | null
 }
 
 export enum DocumentStatus {
@@ -533,6 +527,9 @@ export interface RiskAssessment {
     name: string
     activity: Activity
     assessmentDate: number
+    nextReviewDate?: number | null
+    siteAreaId?: string | null
+    siteArea?: { id: string; name: string } | null
     riskSetting: RiskSetting
     riskType?: RiskType | null
     teamId?: number
@@ -546,6 +543,7 @@ export interface RiskAssessment {
         name: string
         code?: string | null
         status?: string
+        timeZone?: string
     } | null
     process?: {
         id: string
@@ -3625,6 +3623,7 @@ export interface StandardImplementationDocument {
     kind: RequiredDocumentKind
     status: ImplementationDocumentStatus
     sortOrder: number
+    clauseNotApplicable?: boolean
     linkedDocument: {
         id: string
         title: string
