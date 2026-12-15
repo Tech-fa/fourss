@@ -27,6 +27,30 @@
       "correctiveActionsOpen": "Actions correctives ouvertes",
       "createdAt": "Créé le"
     },
+    "contextIssue": {
+      "kind": "Nature",
+      "title": "Titre",
+      "issueType": "Type",
+      "category": "Catégorie",
+      "effect": "Effet",
+      "climateRelevant": "Pertinent pour le climat",
+      "team": "Équipe",
+      "owner": "Responsable",
+      "reviewDate": "Date de révision",
+      "status": "Statut"
+    },
+    "interestedParty": {
+      "name": "Nom",
+      "partyType": "Type",
+      "category": "Catégorie",
+      "needsExpectations": "Besoins et attentes",
+      "legalRequirement": "Exigence légale",
+      "howAddressed": "Comment traité",
+      "team": "Équipe",
+      "owner": "Responsable",
+      "reviewDate": "Date de révision",
+      "status": "Statut"
+    },
     "hazard": {
       "name": "Nom",
       "hazardType": "Type de danger",
@@ -57,7 +81,9 @@
   },
   "sheet": {
     "nonConformities": "Non-conformités",
-    "hazards": "Dangers"
+    "hazards": "Dangers",
+    "contextIssues": "Enjeux du contexte",
+    "interestedParties": "Parties intéressées"
   },
   "report": {
     "nc": {

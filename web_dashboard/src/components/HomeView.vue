@@ -718,6 +718,37 @@ const navigations = computed<NavItem[]>(() => [
         ]
     },
     {
+        name: t('nav.contextOfOrganization'),
+        path: '/context-of-organization/profile',
+        icon: h('i', { class: 'fa-solid fa-compass text-neutral-700 ' }),
+        menuItems: [
+            {
+                name: t('nav.contextProfile'),
+                path: '/context-of-organization/profile',
+                subject: 'organization_profile',
+                icon: h('i', { class: 'fa-solid fa-building text-neutral-700 ' })
+            },
+            {
+                name: t('nav.contextScope'),
+                path: '/context-of-organization/scope',
+                subject: 'ohs_scope',
+                icon: h('i', { class: 'fa-solid fa-border-all text-neutral-700 ' })
+            },
+            {
+                name: t('nav.contextIssues'),
+                path: '/context-of-organization/issues',
+                subject: 'issues',
+                icon: h('i', { class: 'fa-solid fa-list text-neutral-700 ' })
+            },
+            {
+                name: t('nav.contextInterestedParties'),
+                path: '/context-of-organization/interested-parties',
+                subject: 'interested_parties',
+                icon: h('i', { class: 'fa-solid fa-people-group text-neutral-700 ' })
+            }
+        ]
+    },
+    {
         name: t('nav.documents'),
         path: '/plan/documents',
         subject: 'documents',

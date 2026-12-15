@@ -27,6 +27,30 @@
       "correctiveActionsOpen": "إجراءات تصحيحية مفتوحة",
       "createdAt": "تاريخ الإنشاء"
     },
+    "contextIssue": {
+      "kind": "النوع",
+      "title": "العنوان",
+      "issueType": "النوع",
+      "category": "الفئة",
+      "effect": "الأثر",
+      "climateRelevant": "ذو صلة بالمناخ",
+      "team": "الفريق",
+      "owner": "المسؤول",
+      "reviewDate": "تاريخ المراجعة",
+      "status": "الحالة"
+    },
+    "interestedParty": {
+      "name": "الاسم",
+      "partyType": "النوع",
+      "category": "الفئة",
+      "needsExpectations": "الاحتياجات والتوقعات",
+      "legalRequirement": "متطلب قانوني",
+      "howAddressed": "كيف تمت المعالجة",
+      "team": "الفريق",
+      "owner": "المسؤول",
+      "reviewDate": "تاريخ المراجعة",
+      "status": "الحالة"
+    },
     "hazard": {
       "name": "الاسم",
       "hazardType": "نوع الخطر",
@@ -57,7 +81,9 @@
   },
   "sheet": {
     "nonConformities": "حالات عدم المطابقة",
-    "hazards": "المخاطر"
+    "hazards": "المخاطر",
+    "contextIssues": "قضايا السياق",
+    "interestedParties": "الأطراف المعنية"
   },
   "report": {
     "nc": {

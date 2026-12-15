@@ -21,7 +21,12 @@
         "hazards": "Dangers",
         "sites": "Sites",
         "jobRoles": "Rôles",
-        "evidenceRules": "Règles de preuve"
+        "evidenceRules": "Règles de preuve",
+        "contextOfOrganization": "Contexte de l'organisation",
+        "contextProfile": "Profil de l'organisation",
+        "contextScope": "Périmètre SST",
+        "contextIssues": "Enjeux du contexte",
+        "contextInterestedParties": "Parties intéressées"
     },
     "reminders": {
         "title": "Rappels",
@@ -3570,6 +3575,28 @@
             "UPLOAD_004": "Le contenu du fichier ne correspond pas à son extension.",
             "UPLOAD_005": "Les fichiers exécutables ne sont pas autorisés.",
             "UPLOAD_006": "Les documents Office avec macros ne sont pas autorisés."
+        },
+        "organization": {
+            "ORG_001": "Profil de l'organisation introuvable",
+            "ORG_002": "Numéro d'entreprise CNESST invalide",
+            "ORG_003": "Numéro de groupe tarifaire invalide",
+            "ORG_004": "Effectif invalide",
+            "ORG_005": "Quart de travail invalide",
+            "ORG_006": "Complexité des risques invalide",
+            "ORG_007": "Périmètre SST introuvable",
+            "ORG_008": "L'exclusion du périmètre exige une justification d'au moins 10 caractères",
+            "ORG_009": "Document introuvable",
+            "ORG_010": "Un ou plusieurs sites sont invalides ou inactifs"
+        },
+        "issues": {
+            "CONTEXT_001": "Enjeu du contexte introuvable",
+            "CONTEXT_003": "Une détermination sur les changements climatiques existe déjà",
+            "CONTEXT_004": "Champs d'enjeu invalides pour ce type",
+            "CONTEXT_005": "Enregistrement du contexte lié inaccessible"
+        },
+        "interested_parties": {
+            "CONTEXT_002": "Partie intéressée introuvable",
+            "CONTEXT_005": "Enregistrement du contexte lié inaccessible"
         }
     },
     "externalProvider": {
@@ -4406,6 +4433,230 @@
         },
         "discard": {
             "success": "Aperçu annulé."
+        }
+    },
+    "context": {
+        "profile": {
+            "title": "Profil de l'organisation",
+            "subtitle": "Champs pour la certification et le COR. Les sites se gèrent séparément.",
+            "breadcrumb": "Profil",
+            "legal_name": "Nom légal",
+            "legal_name_required": "Le nom légal est obligatoire",
+            "operating_name": "Nom d'exploitation",
+            "wsib_firm_number": "Numéro d'entreprise CNESST",
+            "wsib_firm_invalid": "Le numéro doit contenir uniquement des chiffres",
+            "wsib_rate_groups": "Groupes tarifaires",
+            "add_rate_group": "Ajouter un groupe",
+            "remove_rate_group": "Retirer le groupe",
+            "rate_group_number": "Numéro du groupe",
+            "rate_group_description": "Description",
+            "wsib_rate_group_invalid": "Chaque groupe exige un numéro de 1 à 6 chiffres et une description",
+            "effective_headcount": "Effectif",
+            "sector": "Secteur",
+            "naics_code": "Code SCIAN",
+            "risk_complexity": "Complexité des risques SST",
+            "risk_complexity_placeholder": "Choisir la complexité",
+            "main_contact": "Contact SST principal",
+            "main_contact_placeholder": "Choisir un utilisateur",
+            "active_sites_title": "Sites actifs",
+            "active_sites_hint": "Gérés dans Admin → Sites",
+            "no_active_sites": "Aucun site actif",
+            "validation_failed": "Corrigez les champs avant d'enregistrer",
+            "toast_saved": "Profil enregistré",
+            "toast_save_failed": "Impossible d'enregistrer le profil",
+            "toast_load_failed": "Impossible de charger le profil"
+        },
+        "scope": {
+            "title": "Périmètre du système SST",
+            "subtitle": "Énoncé, activités, sites et exclusions liés à la clause 4.3",
+            "breadcrumb": "Périmètre",
+            "statement": "Énoncé du périmètre",
+            "statement_required": "L'énoncé est obligatoire",
+            "activities": "Activités",
+            "activities_required": "Les activités sont obligatoires",
+            "boundaries": "Limites",
+            "controlled_document": "Document maître du périmètre",
+            "document_placeholder": "Rechercher un document",
+            "covered_sites": "Sites couverts",
+            "sites_placeholder": "Choisir des sites",
+            "sites_required": "Choisissez au moins un site",
+            "exclusions": "Exclusions",
+            "add_exclusion": "Ajouter une exclusion",
+            "remove_exclusion": "Retirer l'exclusion",
+            "exclusion_description": "Description de l'exclusion",
+            "exclusion_justification": "Justification (min. 10 caractères)",
+            "exclusion_fields_required": "Chaque exclusion exige une description et une justification",
+            "exclusion_justification_min": "La justification doit comporter au moins 10 caractères",
+            "no_published_version_warning": "Le document lié n'a pas encore de version publiée.",
+            "published_version": "Version publiée {version}",
+            "toast_saved": "Périmètre enregistré",
+            "toast_save_failed": "Impossible d'enregistrer le périmètre",
+            "toast_load_failed": "Impossible de charger le périmètre"
+        },
+        "issues": {
+            "breadcrumb": "Enjeux du contexte",
+            "add_button": "Ajouter un enjeu",
+            "entity_name": "Enjeu du contexte",
+            "search_placeholder": "Rechercher des enjeux…",
+            "team_filter_placeholder": "Toutes les équipes",
+            "kind_filter_placeholder": "Tous les types",
+            "all_teams": "Toutes les équipes",
+            "all_kinds": "Tous les types",
+            "col_kind": "Type",
+            "col_owner": "Responsable",
+            "col_review_date": "Date de révision",
+            "col_status": "Statut",
+            "climate_warning_label": "Détermination climatique manquante.",
+            "climate_warning": "L'amendement 1 de l'ISO 45001 exige une détermination documentée sur les changements climatiques.",
+            "climate_create_button": "Créer la détermination",
+            "delete_confirm": "Supprimer cet enjeu ?",
+            "toast_deleted": "Enjeu supprimé",
+            "toast_delete_failed": "Impossible de supprimer l'enjeu",
+            "toast_fetch_failed": "Impossible de charger les enjeux",
+            "kinds": {
+                "issue": "Enjeu",
+                "climate_change_determination": "Détermination climatique"
+            },
+            "statuses": {
+                "active": "Actif",
+                "archived": "Archivé"
+            }
+        },
+        "issue_form": {
+            "title_add": "Ajouter un enjeu",
+            "title_edit": "Modifier l'enjeu",
+            "breadcrumb_add": "Ajouter",
+            "breadcrumb_edit": "Modifier",
+            "kind": "Type",
+            "kind_placeholder": "Choisir le type",
+            "team": "Équipe",
+            "team_placeholder": "Choisir une équipe",
+            "team_required": "L'équipe est obligatoire",
+            "title": "Titre",
+            "title_required": "Le titre est obligatoire",
+            "description_required": "La description est obligatoire",
+            "issue_type": "Type d'enjeu",
+            "issue_type_placeholder": "Interne ou externe",
+            "issue_type_required": "Le type d'enjeu est obligatoire",
+            "climate_relevant": "Pertinent pour le climat",
+            "climate_relevant_placeholder": "Le climat est-il pertinent ?",
+            "climate_relevant_required": "La pertinence climatique est obligatoire pour la détermination",
+            "climate_relevant_not_allowed": "La pertinence climatique ne s'applique qu'à la détermination climatique",
+            "category": "Catégorie",
+            "category_placeholder": "Catégorie optionnelle",
+            "effect": "Effet",
+            "effect_placeholder": "Risque, opportunité ou neutre",
+            "owner": "Responsable",
+            "owner_placeholder": "Choisir le responsable",
+            "owner_required": "Le responsable est obligatoire",
+            "review_date": "Date de révision",
+            "review_date_required": "La date de révision est obligatoire",
+            "status": "Statut",
+            "toast_saved": "Enjeu enregistré",
+            "toast_save_failed": "Impossible d'enregistrer l'enjeu",
+            "toast_load_failed": "Impossible de charger l'enjeu",
+            "issue_types": {
+                "internal": "Interne",
+                "external": "Externe"
+            },
+            "categories": {
+                "political": "Politique",
+                "economic": "Économique",
+                "social": "Social",
+                "technological": "Technologique",
+                "legal": "Juridique",
+                "environmental": "Environnemental",
+                "organizational": "Organisationnel",
+                "workforce": "Main-d'œuvre",
+                "other": "Autre"
+            },
+            "effects": {
+                "risk": "Risque",
+                "opportunity": "Opportunité",
+                "both": "Risque et opportunité",
+                "neutral": "Neutre"
+            }
+        },
+        "view_issue": {
+            "title": "Enjeu",
+            "toast_load_failed": "Impossible de charger l'enjeu"
+        },
+        "parties": {
+            "breadcrumb": "Parties intéressées",
+            "add_button": "Ajouter une partie",
+            "entity_name": "Partie intéressée",
+            "search_placeholder": "Rechercher…",
+            "team_filter_placeholder": "Toutes les équipes",
+            "all_teams": "Toutes les équipes",
+            "col_type": "Type",
+            "col_category": "Catégorie",
+            "col_owner": "Responsable",
+            "col_review_date": "Date de révision",
+            "col_status": "Statut",
+            "delete_confirm": "Supprimer cette partie ?",
+            "toast_deleted": "Partie supprimée",
+            "toast_delete_failed": "Impossible de supprimer la partie",
+            "toast_fetch_failed": "Impossible de charger les parties",
+            "party_types": {
+                "internal": "Interne",
+                "external": "Externe"
+            },
+            "categories": {
+                "workers": "Travailleurs",
+                "worker_representatives": "Représentants des travailleurs",
+                "jhsc": "CPPP",
+                "management": "Direction",
+                "contractors": "Entrepreneurs",
+                "suppliers": "Fournisseurs",
+                "customers": "Clients",
+                "regulators": "Régulateurs",
+                "insurers": "Assureurs",
+                "unions": "Syndicats",
+                "community": "Communauté",
+                "emergency_services": "Services d'urgence",
+                "other": "Autre"
+            }
+        },
+        "party_form": {
+            "title_add": "Ajouter une partie intéressée",
+            "title_edit": "Modifier la partie",
+            "breadcrumb_add": "Ajouter",
+            "breadcrumb_edit": "Modifier",
+            "team": "Équipe",
+            "team_placeholder": "Choisir une équipe",
+            "team_required": "L'équipe est obligatoire",
+            "name": "Nom",
+            "name_required": "Le nom est obligatoire",
+            "party_type": "Type de partie",
+            "party_type_placeholder": "Interne ou externe",
+            "party_type_required": "Le type est obligatoire",
+            "category": "Catégorie",
+            "category_placeholder": "Choisir une catégorie",
+            "category_required": "La catégorie est obligatoire",
+            "needs_expectations": "Besoins et attentes",
+            "needs_expectations_required": "Les besoins et attentes sont obligatoires",
+            "legal_requirement": "Exigence légale",
+            "legal_requirement_placeholder": "Oui, non ou pourrait le devenir",
+            "legal_requirement_required": "L'exigence légale est obligatoire",
+            "how_addressed": "Comment traité",
+            "owner": "Responsable",
+            "owner_placeholder": "Choisir le responsable",
+            "owner_required": "Le responsable est obligatoire",
+            "review_date": "Date de révision",
+            "review_date_required": "La date de révision est obligatoire",
+            "status": "Statut",
+            "toast_saved": "Partie enregistrée",
+            "toast_save_failed": "Impossible d'enregistrer la partie",
+            "toast_load_failed": "Impossible de charger la partie",
+            "legal_requirements": {
+                "yes": "Oui",
+                "no": "Non",
+                "could_become": "Pourrait le devenir"
+            }
+        },
+        "view_party": {
+            "title": "Partie intéressée",
+            "toast_load_failed": "Impossible de charger la partie"
         }
     }
 }

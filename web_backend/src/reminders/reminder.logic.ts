@@ -10,6 +10,8 @@ export const REMINDER_SOURCE = {
   immediateAction: 'immediate_action',
   document: 'document',
   riskAssessment: 'risk_assessment',
+  contextIssue: 'context_issue',
+  interestedParty: 'interested_party',
 } as const;
 
 export type ReminderDirection = 'before' | 'after';

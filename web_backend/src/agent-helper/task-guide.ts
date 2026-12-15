@@ -6,6 +6,7 @@ import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { CONTEXT_REGISTER_GUIDE } from './context-register'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -101,6 +102,16 @@ const procedures: Procedure[] = [
             /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
             /evidence\s+rules?/.test(intent) ||
             /mapping\s+rules?/.test(intent)
+    },
+    {
+        guide: CONTEXT_REGISTER_GUIDE,
+        matches: (intent) =>
+            /context(?:\s+of\s+the)?\s+organization/.test(intent) ||
+            /context\s+register/.test(intent) ||
+            /interested\s+part(?:y|ies)/.test(intent) ||
+            /climate\s+change\s+determination/.test(intent) ||
+            /oh&s\s+scope/.test(intent) ||
+            /organization\s+profile/.test(intent)
     }
 ]
 

@@ -1,6 +1,7 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
+import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { IMPORT_GUIDE } from './imports'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { DOCUMENT_EDITOR_RULE, HELPER_OFF_MESSAGE, LEAVE_CONFIRMATION_TO_THE_USER, PLATFORM_CONTEXT, STAY_ON_PAGE_RULE, SUBMIT_FORM_REFUSAL, TASK_GUIDE_DESCRIPTION, TASK_GUIDE_RULE } from './instructions'
@@ -143,6 +144,11 @@ describe('agent helper broker', () => {
             mcp('task_guide', { intent: 'set up our sites and job roles' })
         )
         expect(resultBody(org).content[0].text).toContain(ORGANIZATION_SETUP_GUIDE)
+
+        const contextRegister = await broker.handle(
+            mcp('task_guide', { intent: 'maintain the context register and climate change determination' })
+        )
+        expect(resultBody(contextRegister).content[0].text).toContain(CONTEXT_REGISTER_GUIDE)
 
         const csvImport = await broker.handle(
             mcp('task_guide', { intent: 'import people from csv' })

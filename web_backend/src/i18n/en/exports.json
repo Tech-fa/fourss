@@ -27,6 +27,30 @@
       "correctiveActionsOpen": "Corrective actions open",
       "createdAt": "Created at"
     },
+    "contextIssue": {
+      "kind": "Kind",
+      "title": "Title",
+      "issueType": "Type",
+      "category": "Category",
+      "effect": "Effect",
+      "climateRelevant": "Climate relevant",
+      "team": "Team",
+      "owner": "Owner",
+      "reviewDate": "Review date",
+      "status": "Status"
+    },
+    "interestedParty": {
+      "name": "Name",
+      "partyType": "Type",
+      "category": "Category",
+      "needsExpectations": "Needs and expectations",
+      "legalRequirement": "Legal requirement",
+      "howAddressed": "How addressed",
+      "team": "Team",
+      "owner": "Owner",
+      "reviewDate": "Review date",
+      "status": "Status"
+    },
     "hazard": {
       "name": "Name",
       "hazardType": "Hazard type",
@@ -57,7 +81,9 @@
   },
   "sheet": {
     "nonConformities": "Non-conformities",
-    "hazards": "Hazards"
+    "hazards": "Hazards",
+    "contextIssues": "Context issues",
+    "interestedParties": "Interested parties"
   },
   "report": {
     "nc": {

@@ -6,6 +6,7 @@ import { API_ACCESS_DESCRIPTION } from './api-access'
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
+import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
@@ -102,5 +103,15 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(serverEvidence).toContain(EVIDENCE_LINKS_GUIDE)
+        const serverContext = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/context-register.ts'),
+            'utf8'
+        )
+        expect(serverContext).toContain(CONTEXT_REGISTER_GUIDE)
+        const dashboardContext = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'context-register.ts'),
+            'utf8'
+        )
+        expect(dashboardContext).toContain(CONTEXT_REGISTER_GUIDE)
     })
 })

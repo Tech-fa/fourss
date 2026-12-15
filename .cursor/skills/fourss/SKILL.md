@@ -148,6 +148,13 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
+## Context of organization (WI-2013)
+
+- **Backend:** `web_backend/src/organization/` — singleton `organization_profile` and `ohs_scopes` (+ `ohs_scope_sites`), team registers `context_issues` and `interested_parties`, routes `/organization/profile`, `/organization/scope`, `/context/issues`, `/context/interested-parties` with XLSX exports. Evidence types `context_issue` (4.1), `interested_party` (4.2), `ohs_scope` (4.3); scope document gets rule link to 4.3. Reminder sources `context_issue` and `interested_party` on `review_date`. Risk assessments accept `issueId` and `interestedPartyId`.
+- **Migration:** `1795000000006-organization-context.ts`.
+- **Dashboard:** `web_dashboard/src/components/context/` under `/context-of-organization/*`; `issues/endpoints.ts` and `interested-parties/endpoints.ts` re-export list helpers for risk assessment tabs.
+- **Agent helper:** `CONTEXT_REGISTER_GUIDE` in `web_backend/src/agent-helper/context-register.ts` and `web_dashboard/src/agent/context-register.ts`.
+
 ## Reminders (WI-2010)
 
 - **Backend:** `web_backend/src/reminders/` — `ReminderService.sendDueReminders` creates in-app notifications, immediate or digest email per `users.reminder_delivery`, writes `reminder_sends`, and evaluates `reminder_escalations` via `EscalationService`. API: `/reminders/escalations`, `/reminders/sent`, `PATCH /users/me/reminder-delivery`.
@@ -157,6 +164,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2013: Organization profile, OH&S scope, context and interested-party registers (API, exports, reminders, evidence), dashboard `/context-of-organization`, and risk assessment issue/party links.
 - WI-2011: Action due date and owner change requests (`action_change_requests`), decider workflow on action detail, notifications via `actions` service tag.
 - WI-2010: Reminder in-app and email delivery, daily digest preference, escalation rules, sent log, and admin UI tabs.
 - WI-2009: Clause evidence links API, mapping rules admin UI, `ClauseLinksPanel`/`ClausePicker` on five record screens, clause drawer linked records, dashboard `EVIDENCE_LINKS_GUIDE`.

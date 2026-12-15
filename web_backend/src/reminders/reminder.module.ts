@@ -25,6 +25,10 @@ import { DocumentReminderSource } from './sources/document.source';
 import { ImmediateActionReminderSource } from './sources/immediate-action.source';
 import { NonConformityReminderSource } from './sources/non-conformity.source';
 import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
+import { ContextIssueReminderSource } from './sources/context-issue.source';
+import { InterestedPartyReminderSource } from './sources/interested-party.source';
+import { ContextIssue } from '../organization/entities/context-issue.entity';
+import { InterestedParty } from '../organization/entities/interested-party.entity';
 
 @Module({
   imports: [
@@ -41,6 +45,8 @@ import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
       ImmediateAction,
       Document,
       RiskAssessment,
+      ContextIssue,
+      InterestedParty,
     ]),
     QueueModule,
     NotificationModule,
@@ -54,6 +60,8 @@ import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
     ImmediateActionReminderSource,
     DocumentReminderSource,
     RiskAssessmentReminderSource,
+    ContextIssueReminderSource,
+    InterestedPartyReminderSource,
     EscalationService,
     {
       provide: REMINDER_SOURCES,
@@ -64,6 +72,8 @@ import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
         immediateActions: ImmediateActionReminderSource,
         documents: DocumentReminderSource,
         riskAssessments: RiskAssessmentReminderSource,
+        contextIssues: ContextIssueReminderSource,
+        interestedParties: InterestedPartyReminderSource,
       ) => [
         audits,
         nonConformities,
@@ -71,6 +81,8 @@ import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
         immediateActions,
         documents,
         riskAssessments,
+        contextIssues,
+        interestedParties,
       ],
       inject: [
         AuditInstanceReminderSource,
@@ -79,6 +91,8 @@ import { RiskAssessmentReminderSource } from './sources/risk-assessment.source';
         ImmediateActionReminderSource,
         DocumentReminderSource,
         RiskAssessmentReminderSource,
+        ContextIssueReminderSource,
+        InterestedPartyReminderSource,
       ],
     },
     ReminderService,
