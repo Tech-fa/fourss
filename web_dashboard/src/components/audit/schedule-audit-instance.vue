@@ -276,6 +276,18 @@
                         </p>
                     </div>
 
+                    <div class="space-y-2" test-id="instance-site-field">
+                        <label class="block text-sm">{{ t('audit.schedule_instance.site_label') }}</label>
+                        <Select2
+                            v-model="selectedSite"
+                            :values="siteOptions"
+                            :display="displaySiteOption"
+                            :placeholder="t('audit.schedule_instance.site_placeholder')"
+                            optional
+                            test-id="instance-site-select"
+                        />
+                    </div>
+
                     <!-- Location -->
                     <div class="space-y-2" test-id="location-meeting-link-field">
                         <label class="block text-sm">{{ t('audit.schedule_instance.location_label') }}</label>
@@ -462,6 +474,7 @@ import type {
     AuditMethod
 } from '@/util/interfaces'
 import { getOrgUnits } from '@/components/common/endpoints'
+import { getSiteOptions, type SiteSummary } from '@/components/sites/endpoints'
 
 import AddTeamMemberModal from './add-team-member-modal.vue'
 import AddAndReload from '../AddAndReload.vue'
@@ -497,6 +510,10 @@ const selectedChecklists = ref<ChecklistDefinition[]>([])
 const selectedStatus = ref<string>('SCHEDULED')
 const selectedAuditProgram = ref<AuditProgram>()
 const selectedScheduleEntry = ref<AuditProgramScheduleEntry>()
+const siteOptions = ref<SiteSummary[]>([])
+const selectedSite = ref<SiteSummary>()
+
+const displaySiteOption = (site?: SiteSummary) => site?.name || ''
 const isUnplannedAudit = ref(false)
 const selectedUnplannedProcess = ref('')
 const unplannedReason = ref('')
@@ -864,6 +881,9 @@ const fetchAuditInstance = async () => {
         unplannedReason.value = response.scheduleEntry?.isUnplanned
             ? response.scheduleEntry.amendmentReason || ''
             : ''
+        if (response.siteId) {
+            selectedSite.value = siteOptions.value.find((s) => s.id === response.siteId)
+        }
         scheduleForm.value.location = response.location || ''
         scheduleForm.value.scope = response.scope || ''
         scheduleForm.value.objective = response.objective || ''
@@ -1068,6 +1088,7 @@ const scheduleInstance = async (values: any) => {
                 endDate: new Date(scheduleForm.value.endDateTime).getTime(),
                 assignedChecklistDefinitionIds: selectedChecklists.value.map((c) => c.id),
                 location: scheduleForm.value.location,
+                siteId: selectedSite.value?.id ?? null,
                 scope: scheduleForm.value.scope,
                 objective: scheduleForm.value.objective,
                 criteria: scheduleForm.value.criteria,
@@ -1103,6 +1124,7 @@ const scheduleInstance = async (values: any) => {
                 endDate: new Date(scheduleForm.value.endDateTime).getTime(),
                 checklistDefinitionIds: selectedChecklists.value.map((c) => c.id),
                 location: scheduleForm.value.location,
+                siteId: selectedSite.value?.id ?? null,
                 scope: scheduleForm.value.scope,
                 objective: scheduleForm.value.objective,
                 criteria: scheduleForm.value.criteria,
@@ -1154,6 +1176,11 @@ watch(selectedChecklists, (newVal) => {
     }
 }, { immediate: true, deep: true })
 
+watch(selectedScheduleEntry, (entry) => {
+    if (!entry?.siteId || selectedSite.value) return
+    selectedSite.value = siteOptions.value.find((s) => s.id === entry.siteId)
+})
+
 watch(isUnplannedAudit, (newVal) => {
     if (newVal) {
         selectedScheduleEntry.value = undefined
@@ -1169,6 +1196,7 @@ const fetchPlanLookups = async () => {
     try {
         orgTeams.value = (await getOrgUnits('audit_instances', authStore)) || []
         orgUsers.value = (await apiGet<User[]>('/users', authStore)) || []
+        siteOptions.value = (await getSiteOptions(authStore)) || []
     } catch (error) {
         console.error('Error loading plan lookups:', error)
     }

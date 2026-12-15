@@ -25,6 +25,8 @@ import {
   EVIDENCE_RECORD_AUDIT_REPORT,
 } from '../evidence/evidence-record-types';
 import { ExportService } from '../export/export.service';
+import { SitesService } from '../sites/sites.service';
+import { AuditScheduleEntryClause } from './entities/audit-schedule-entry-clause.entity';
 import { auditReportTemplate } from './templates/audit-report.template';
 import { buildAuditReportData } from './audit-report.builder';
 import { canTransition, isFieldworkFrozen } from './audit-status';
@@ -228,6 +230,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly auditChecklistClausesService: AuditChecklistClausesService,
     private readonly checklistReferenceConverter: ChecklistReferenceConverter,
     private readonly exportService: ExportService,
+    private readonly sitesService: SitesService,
   ) {}
 
   async onModuleInit() {
@@ -1410,6 +1413,19 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       scheduleEntry.createdAt = entryDto.createdAt || Date.now();
       scheduleEntry.updatedAt = Date.now();
       scheduleEntry.deleted = false;
+      if (entryDto.siteId) {
+        await this.sitesService.assertSiteLink(entryDto.siteId, null);
+        scheduleEntry.siteId = entryDto.siteId;
+      }
+      if (entryDto.clauseIds?.length) {
+        scheduleEntry.plannedClauses = entryDto.clauseIds.map(
+          (clauseId: string) =>
+            ({
+              clauseId,
+              createdAt: Date.now(),
+            }) as AuditScheduleEntryClause,
+        );
+      }
       scheduleEntries.push(scheduleEntry);
     }
 
@@ -1637,7 +1653,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         id: auditProgramDto.auditActivityTypeId,
       } as AuditActivityType;
       auditProgram.startDate = Number(auditProgramDto.startDate);
-      auditProgram.duration = Number(auditProgramDto.duration);
+      auditProgram.duration = Number(auditProgramDto.duration ?? 3);
       this.assertProgramPeriod(auditProgram.startDate, auditProgram.duration);
       auditProgram.status = auditProgramDto.status;
       auditProgram.createdBy = { id: user.id } as any;
@@ -1846,6 +1862,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           notes: entry.notes,
           isUnplanned: entry.isUnplanned,
           amendmentReason: entry.amendmentReason,
+          siteId: entry.siteId ?? null,
+          clauseIds: entry.plannedClauses?.map((link) => link.clauseId) ?? [],
           auditInstanceId: entry.auditInstanceId,
           auditInstance: entry.auditInstance
             ? {
@@ -1892,6 +1910,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         .leftJoinAndSelect(
           'scheduleEntries.auditInstance',
           'scheduleAuditInstance',
+        )
+        .leftJoinAndSelect(
+          'scheduleEntries.plannedClauses',
+          'scheduleEntryClauses',
         )
         .andWhere('auditProgram.id = :id', { id: id })
         .andWhere('auditProgram.deleted = false');
@@ -4187,6 +4209,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       auditProgram.id,
       this.auditInstanceRepository.manager,
     );
+
+    if (auditInstanceDto.siteId) {
+      await this.sitesService.assertSiteLink(auditInstanceDto.siteId, null);
+    }
 
     const auditInstance = this.auditInstanceRepository.create({
       ...auditInstanceDto,

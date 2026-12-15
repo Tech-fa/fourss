@@ -45,8 +45,20 @@ import { AuditInstanceAuditee } from './entities/audit-instance-auditee.entity';
 import { AuditInstanceWorkerRep } from './entities/audit-instance-worker-rep.entity';
 import { AuditReportRecipient } from './entities/audit-report-recipient.entity';
 import { ExportModule } from '../export/export.module';
+import { SitesModule } from '../sites/sites.module';
+import { Site } from '../sites/entities/site.entity';
+import { AuditCoverageService } from './audit-coverage.service';
+import { AuditScheduleEntryClause } from './entities/audit-schedule-entry-clause.entity';
+import { AuditFrequencyDecision } from './entities/audit-frequency-decision.entity';
+import { AuditPlanningSignalRegistry } from './planning/audit-planning-signal-registry';
+import { AuditRiskPlanningSignal } from './planning/risk.signal';
+import { AuditFindingsPlanningSignal } from './planning/findings.signal';
+import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
+import { Risk } from '../risk/entities/risk.entity';
+import { RiskRangeScale } from '../risk/entities/risk-range-scale.entity';
 @Module({
   imports: [
+    SitesModule,
     TypeOrmModule.forFeature([
       AuditRole,
       AuditPersonnel,
@@ -80,6 +92,12 @@ import { ExportModule } from '../export/export.module';
       AuditInstanceAuditee,
       AuditInstanceWorkerRep,
       AuditReportRecipient,
+      AuditScheduleEntryClause,
+      AuditFrequencyDecision,
+      Site,
+      RiskAssessment,
+      Risk,
+      RiskRangeScale,
     ]),
     ExportModule,
     UsersModule,
@@ -96,7 +114,14 @@ import { ExportModule } from '../export/export.module';
     ChecklistReferenceConverter,
     AuditFindingGradeService,
     AuditChecklistClausesService,
+    AuditCoverageService,
+    {
+      provide: AuditPlanningSignalRegistry,
+      useFactory: () => new AuditPlanningSignalRegistry(),
+    },
+    AuditRiskPlanningSignal,
+    AuditFindingsPlanningSignal,
   ],
-  exports: [AuditService],
+  exports: [AuditService, AuditCoverageService, AuditPlanningSignalRegistry],
 })
 export class AuditModule {}
