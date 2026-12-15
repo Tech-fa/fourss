@@ -61,7 +61,18 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 - Nav entry opens `AgentHelperDialog` (`web_dashboard/src/components/agent/`) with MCP URL copy + full handoff text.
 - Backend broker: `web_backend/src/agent-helper/`. Dashboard handoff copy must stay in sync with `web_dashboard/src/agent/confirmation.ts` (`helper-broker.spec.ts` on both sides).
 
+## Document review cycle (WI-2017)
+
+- **Migration:** `1795500000000-document-review-cycle.ts` — `next_review_date` (from `due_date`), review metadata, `document_versions.published_at`, `document_reviews`, OHSA flags, reminder anchor rename.
+- **Backend:** `document-review.logic.ts` (`computeNextReviewDate`, `reviewStatus`), `DocumentReviewService` / `DocumentReviewController` — `POST|GET /documents/:id/reviews`, `GET /documents/review-report`, `GET /documents/ohsa-policies`; permission `documents:review`; errors `DOC_130`–`DOC_139`. Inbox source `document_review`; evidence `document_review`. Midnight document expiry crons removed.
+- **Dashboard:** review fields on `document-form.vue`; `DocumentReviewDialog.vue`, `DocumentReviewStatusChip.vue`, `document-review-report.vue` at `/plan/documents/review-report`; list filters and columns on `main.vue`.
+- **Agent helper:** `DOCUMENT_REVIEW_GUIDE` in `agent-helper/document-review.ts` and `agent/document-review.ts`.
+- **Verification:** `docs/verification/WI-2017.md`.
+
 ## Commands (ticket runner `--test-cmd`)
+
+Required build command: `cd web_backend && npm run build`
+Required build command: `cd web_dashboard && npm run build`
 
 | What | Command |
 |------|---------|
@@ -375,3 +386,4 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2008: UploadPolicy on all uploads, multer limits on interceptors, dashboard upload pre-check, and administrator purge (`/purge`, `/admin/purge`, hazards/risk assessments/reminder rules).
 - WI-2012: Generic CSV import framework (`import_batches`, four organization kinds), `/admin/imports` preview-and-commit UI, and `IMPORT_GUIDE` for the agent helper.
 - WI-2053: Worker consultation records, participation report, ConsultationPanel, and consultation_records permissions.
+- WI-2017: Document review cycle (next review date, periodic reviews, review report, OHSA policy flags); removed document expiry crons; dashboard review dialog and report page; merged `main` inbox module with periodic `document_review` items in `DocumentReviewInboxSource`.

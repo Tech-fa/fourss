@@ -62,7 +62,7 @@ export class DocumentApprovalInboxSource {
         title: clipInboxTitle(doc.title),
         context: null,
         route: `/plan/documents/${doc.id}`,
-        dueDate: documentDueDate(doc.approvalDueDate, doc.dueDate),
+        dueDate: documentDueDate(doc.approvalDueDate, doc.nextReviewDate),
         status: version.status,
         createdAt: version.createdAt ?? null,
       };

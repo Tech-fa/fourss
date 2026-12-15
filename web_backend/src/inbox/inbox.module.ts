@@ -13,6 +13,8 @@ import { ImmediateAction } from '../common/immediate-action.entity';
 import { ActionChangeRequest } from '../common/actions/action-change-request.entity';
 import { NCCorrectiveAction } from '../non-conformities/entities/nc-corrective-action.entity';
 import { DocumentVersion } from '../document/document-version.entity';
+import { Document } from '../document/document.entity';
+import { SitesModule } from '../sites/sites.module';
 
 @Module({
   imports: [
@@ -21,7 +23,9 @@ import { DocumentVersion } from '../document/document-version.entity';
       ActionChangeRequest,
       NCCorrectiveAction,
       DocumentVersion,
+      Document,
     ]),
+    SitesModule,
   ],
   controllers: [InboxController],
   providers: [

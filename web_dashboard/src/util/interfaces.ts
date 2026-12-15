@@ -240,11 +240,72 @@ export interface DocumentChecklist {
     questions: DocumentChecklistQuestion[]
 }
 
+export type DocumentReviewStatus =
+    | 'not_scheduled'
+    | 'in_revision'
+    | 'overdue'
+    | 'due_soon'
+    | 'current'
+
+export type DocumentReviewOutcome = 'no_change' | 'revise'
+
+export type OhsaPolicyKind =
+    | 'ohs_policy'
+    | 'workplace_violence_policy'
+    | 'workplace_harassment_policy'
+
+export interface DocumentReviewRecord {
+    id: string
+    outcome: DocumentReviewOutcome
+    reviewedAt: number
+    comment: string
+    reason?: string | null
+    reviewer?: Pick<User, 'id' | 'fname' | 'lname' | 'email'>
+    documentVersion?: { id: number; versionNumber: number }
+    nextReviewBefore?: number | null
+    nextReviewAfter?: number | null
+    changeRequestId?: number | null
+}
+
+export interface ReviewReportGroup {
+    id: string
+    name: string
+    count: number
+}
+
+export interface ReviewReportBucket {
+    byOwner: ReviewReportGroup[]
+    bySite: ReviewReportGroup[]
+}
+
+export interface DocumentReviewReport {
+    overdue: ReviewReportBucket
+    days0to30: ReviewReportBucket
+    days31to60: ReviewReportBucket
+    days61to90: ReviewReportBucket
+    days91to180: ReviewReportBucket
+}
+
+export interface OhsaPolicyStatusEntry {
+    kind: OhsaPolicyKind
+    document: { id: string; code: string; title: string } | null
+    state: string
+    lastReviewedAt: number | null
+    nextReviewDate: number | null
+}
+
 export interface Document {
     id: string
     title: string
     description: string
-    dueDate: number
+    nextReviewDate?: number | null
+    reviewFrequencyMonths?: number
+    lastReviewedAt?: number | null
+    reviewStatus?: DocumentReviewStatus
+    ohsaPolicy?: OhsaPolicyKind | null
+    requiresPosting?: boolean
+    owner?: Pick<User, 'id' | 'fname' | 'lname' | 'email'> | null
+    site?: { id: string; name: string } | null
     documentCode: string
     contentType?: ContentType | null
     isPublic: boolean

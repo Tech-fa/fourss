@@ -31,29 +31,6 @@
                     />
                 </div>
 
-                <div class="space-y-4" v-if="!isFillPending" test-id="checklist-version-expiry">
-                    <ToggleSwitch
-                        v-model="neverExpires"
-                        :label="neverExpires ? t('document.form.never_expires') : t('document.form.expires')"
-                        active-color="bg-blue-600"
-                        test-id="checklist-version-never-expires-toggle"
-                        @update:modelValue="onNeverExpiresChange"
-                    />
-                    <div v-if="!neverExpires">
-                        <label class="block text-sm mb-1">{{ t('document.form.valid_until') }}</label>
-                        <AppInput
-                            name="dueDate"
-                            :label="t('document.form.due_date')"
-                            type="date"
-                            :placeholder="t('document.form.due_date_placeholder')"
-                            v-model="dueDate"
-                            :hide-icon="true"
-                            :disabled="isSubmitting"
-                            test-id="checklist-version-due-date-input"
-                        />
-                    </div>
-                </div>
-
                 <DocumentChecklistBuilder
                     ref="checklistBuilderRef"
                     v-model="checklistQuestions"
@@ -91,13 +68,12 @@ import { useRoute, useRouter } from 'vue-router'
 import BreadCrums from '@/components/breadCrums.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppInput from '@/components/AppInput.vue'
-import ToggleSwitch from '@/components/ToggleSwitch.vue'
 import Spinner from '@/components/Spinner.vue'
 import DocumentChecklistBuilder from './DocumentChecklistBuilder.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { apiGet, apiPostFormData, apiPut } from '@/util/api'
-import { appendDocumentDueDate, documentDueDateFormState, formatApiErrorMessage } from '@/util/util'
+import { formatApiErrorMessage } from '@/util/util'
 import type {
     Document,
     DocumentChecklistQuestion,
@@ -124,14 +100,8 @@ const changes = ref('')
 const checklistQuestions = ref<DocumentChecklistQuestion[]>([])
 const checklistBuilderRef = ref<InstanceType<typeof DocumentChecklistBuilder> | null>(null)
 const fetchedDocument = ref<Document | null>(null)
-const neverExpires = ref(true)
-const dueDate = ref('')
 
 const isFillPending = computed(() => fillPendingVersionId.value != null)
-
-const onNeverExpiresChange = (value: boolean) => {
-    if (value) dueDate.value = ''
-}
 
 const pageTitle = computed(() =>
     isFillPending.value
@@ -227,7 +197,6 @@ const handleSubmit = async () => {
             if (changes.value.trim()) {
                 formData.append('changes', changes.value.trim())
             }
-            appendDocumentDueDate(formData, dueDate.value, neverExpires.value)
             await apiPostFormData(
                 `/documents/${documentId.value}/versions`,
                 formData,
@@ -278,9 +247,6 @@ onMounted(async () => {
         }
         fetchedDocument.value = doc
         documentTitle.value = doc.title || ''
-        const expiry = documentDueDateFormState(doc.dueDate)
-        neverExpires.value = expiry.neverExpires
-        dueDate.value = expiry.dueDate
 
         if (fillPendingVersionId.value != null) {
             const pending = doc.versions?.find((v) => v.id === fillPendingVersionId.value)

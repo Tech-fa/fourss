@@ -5,6 +5,7 @@
         "permissionGroups": "Groupes d'autorisations",
         "organizationTree": "Équipes",
         "documents": "Documents",
+        "documentReviewReport": "Rapport de révision",
         "standards": "Normes",
         "playground": "Terrain de jeu",
         "integrations": "Intégrations",
@@ -701,6 +702,72 @@
             "toast_no_published_pdf": "Aucune version publiée disponible au téléchargement pour le moment.",
             "toast_no_content_document": "Aucun contenu trouvé pour ce document",
             "toast_failed_generate_pdf": "Échec de la génération du PDF"
+        },
+        "review": {
+            "not_scheduled": "Non planifiée",
+            "next_review_date": "Prochaine révision",
+            "record_button": "Enregistrer la révision périodique",
+            "history_title": "Historique des révisions",
+            "filter_all_statuses": "Tous les statuts de révision",
+            "filter_all_owners": "Tous les responsables",
+            "filter_all_sites": "Tous les sites",
+            "columns": {
+                "next_review": "Prochaine révision",
+                "review_status": "Statut de révision"
+            },
+            "status": {
+                "not_scheduled": "Non planifiée",
+                "in_revision": "En révision",
+                "overdue": "En retard",
+                "due_soon": "Bientôt due",
+                "current": "À jour"
+            },
+            "form": {
+                "frequency_months": "Fréquence de révision (mois)",
+                "owner": "Responsable",
+                "owner_placeholder": "Rechercher un utilisateur…",
+                "site": "Site",
+                "site_placeholder": "Aucun site",
+                "ohsa_policy": "Politique LSST",
+                "ohsa_policy_none": "Pas un document de politique LSST"
+            },
+            "ohsa_policy": {
+                "ohs_policy": "Politique SST",
+                "workplace_violence_policy": "Politique de violence au travail",
+                "workplace_harassment_policy": "Politique de harcèlement au travail"
+            },
+            "dialog": {
+                "title": "Enregistrer la révision périodique",
+                "outcome_label": "Résultat",
+                "outcome_no_change": "Révisé — aucun changement",
+                "outcome_revise": "Réviser via le contrôle des changements",
+                "comment_label": "Commentaire de révision",
+                "reason_label": "Motif de la révision",
+                "comment_required": "Saisissez un commentaire de révision.",
+                "reason_required": "Saisissez un motif lorsque vous demandez une révision.",
+                "submit": "Enregistrer la révision",
+                "success": "Révision enregistrée.",
+                "failed": "Impossible d'enregistrer la révision."
+            },
+            "report": {
+                "title": "Rapport de révision des documents",
+                "nav": "Rapport de révision",
+                "filter_owner": "Responsable",
+                "filter_owner_all": "Tous les responsables",
+                "filter_site": "Site",
+                "filter_site_all": "Tous les sites",
+                "ohsa_only": "Politiques LSST seulement",
+                "refresh": "Actualiser",
+                "by_owner": "Par responsable",
+                "by_site": "Par site",
+                "empty": "Aucun document dans ce groupe.",
+                "load_failed": "Impossible de charger le rapport de révision.",
+                "bucket_overdue": "En retard",
+                "bucket_0_30": "Échéance dans 0–30 jours",
+                "bucket_31_60": "Échéance dans 31–60 jours",
+                "bucket_61_90": "Échéance dans 61–90 jours",
+                "bucket_91_180": "Échéance dans 91–180 jours"
+            }
         },
         "drafts": {
             "my_drafts": "Mes brouillons",

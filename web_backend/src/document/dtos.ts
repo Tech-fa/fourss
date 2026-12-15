@@ -26,6 +26,8 @@ import { DocumentChecklistQuestionType } from "./document-checklist-question.ent
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ContentType, DocumentStatus } from "./document.enums";
 import { RevisionKind } from "./document-version.enums";
+import { OhsaPolicyKind } from "./document-ohsa-policy.enum";
+import type { DocumentReviewStatus } from "./document-review.logic";
 
 export { ContentType, DocumentStatus } from "./document.enums";
 
@@ -66,10 +68,31 @@ export class DocumentDto {
   @IsOptional()
   description?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ minimum: 1, maximum: 60, default: 12 })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  reviewFrequencyMonths?: number;
+
+  @ApiPropertyOptional({ description: "Epoch ms; overrides computed next review until publish or review." })
   @IsNumber()
   @IsOptional()
-  dueDate?: number;
+  nextReviewDate?: number | null;
+
+  @ApiPropertyOptional({ format: "uuid" })
+  @IsUUID()
+  @IsOptional()
+  ownerId?: string;
+
+  @ApiPropertyOptional({ format: "uuid" })
+  @IsUUID()
+  @IsOptional()
+  siteId?: string | null;
+
+  @ApiPropertyOptional({ enum: OhsaPolicyKind, nullable: true })
+  @IsEnum(OhsaPolicyKind)
+  @IsOptional()
+  ohsaPolicy?: OhsaPolicyKind | null;
 
   @ApiProperty()
   @IsString()
@@ -163,10 +186,31 @@ export class CreateDocumentDto {
   @IsNotEmpty()
   description?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ minimum: 1, maximum: 60, default: 12 })
+  @IsInt()
+  @Min(1)
+  @IsOptional()
+  reviewFrequencyMonths?: number;
+
+  @ApiPropertyOptional({ description: "Epoch ms; overrides computed next review until publish or review." })
   @IsNumber()
   @IsOptional()
-  dueDate?: number;
+  nextReviewDate?: number | null;
+
+  @ApiPropertyOptional({ format: "uuid" })
+  @IsUUID()
+  @IsOptional()
+  ownerId?: string;
+
+  @ApiPropertyOptional({ format: "uuid" })
+  @IsUUID()
+  @IsOptional()
+  siteId?: string | null;
+
+  @ApiPropertyOptional({ enum: OhsaPolicyKind, nullable: true })
+  @IsEnum(OhsaPolicyKind)
+  @IsOptional()
+  ohsaPolicy?: OhsaPolicyKind | null;
 
   @ApiProperty()
   @IsString()
@@ -283,12 +327,6 @@ export class CreateDocumentVersionDto {
   @IsEnum(RevisionKind)
   @IsOptional()
   revisionKind?: RevisionKind;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  dueDate?: number;
 
   /** If set, the draft is deleted after the new version is created. */
   @ApiPropertyOptional({
@@ -735,6 +773,35 @@ export class DocumentFilterDto {
   @IsOptional()
   @IsString()
   processId?: string;
+
+  @ApiPropertyOptional({
+    enum: [
+      "current",
+      "due_soon",
+      "overdue",
+      "in_revision",
+      "not_scheduled",
+    ],
+  })
+  @IsOptional()
+  @IsIn([
+    "current",
+    "due_soon",
+    "overdue",
+    "in_revision",
+    "not_scheduled",
+  ])
+  reviewStatus?: DocumentReviewStatus;
+
+  @ApiPropertyOptional({ format: "uuid" })
+  @IsOptional()
+  @IsUUID()
+  ownerId?: string;
+
+  @ApiPropertyOptional({ format: "uuid" })
+  @IsOptional()
+  @IsUUID()
+  siteId?: string;
 }
 
 export class DocumentTemplateFilterDto {

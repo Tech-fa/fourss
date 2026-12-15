@@ -139,23 +139,51 @@
                             active-color="bg-blue-600" test-id="document-public-toggle" />
                     </div>
 
-                    <!-- Expires and Valid until (above Document Content) -->
-                    <div v-if="fillPendingVersionId == null" class="pt-1">
-                        <div class="space-y-4">
-                            <div class="flex items-center mb-4">
-                                <ToggleSwitch v-model="formData.neverExpires"
-                                    @update:modelValue="handleNeverExpiresChange" :label="formData.neverExpires
-                                        ? t('document.form.never_expires')
-                                        : t('document.form.expires')
-                                        " active-color="bg-blue-600" test-id="never-expires-toggle" />
-                            </div>
-
-                            <div v-if="!formData.neverExpires">
-                                <label class="block text-sm mb-1">{{ t('document.form.valid_until') }}</label>
-                                <AppInput name="dueDate" :label="t('document.form.due_date')" :value="formData.dueDate"
-                                    type="date" :placeholder="t('document.form.due_date_placeholder')"
-                                    v-model="formData.dueDate" :hide-icon="true" test-id="document-due-date-input" />
-                            </div>
+                    <div v-if="fillPendingVersionId == null" class="pt-1 space-y-4">
+                        <div>
+                            <label class="block text-sm mb-1">{{
+                                t('document.review.form.frequency_months')
+                            }}</label>
+                            <AppInput
+                                name="reviewFrequencyMonths"
+                                type="number"
+                                min="1"
+                                max="60"
+                                v-model="formData.reviewFrequencyMonths"
+                                :hide-icon="true"
+                                test-id="document-review-frequency-input"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1">{{ t('document.review.form.owner') }}</label>
+                            <SearcheableApiSelect2
+                                v-model="selectedOwner"
+                                :results="ownerResults"
+                                :display="(u: OwnerRow) => u.name"
+                                :change-query="searchOwners"
+                                :placeholder="t('document.review.form.owner_placeholder')"
+                                test-id="document-owner-select"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1">{{ t('document.review.form.site') }}</label>
+                            <Select2
+                                v-model="selectedSite"
+                                :values="siteOptions"
+                                :display="(s: SiteRow) => s.name"
+                                :placeholder="t('document.review.form.site_placeholder')"
+                                test-id="document-site-select"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1">{{ t('document.review.form.ohsa_policy') }}</label>
+                            <Select2
+                                v-model="selectedOhsaPolicy"
+                                :values="ohsaPolicyOptions"
+                                :display="(o: OhsaOption) => o.label"
+                                :placeholder="t('document.review.form.ohsa_policy_none')"
+                                test-id="document-ohsa-policy-select"
+                            />
                         </div>
                     </div>
                     <!-- Document Content (last section before actions) -->
@@ -307,8 +335,12 @@ import { useAuthStore } from '@/stores/auth'
 import { useDialog } from '@/stores/dialog'
 import { useToast } from '@/stores/notification'
 import { apiDelete, apiGet, apiPost, apiPostFormData, apiPut, apiPutFormData } from '@/util/api'
-import { formatApiErrorMessage, getRootUnits, getSuperdocUserFromAuth, appendDocumentDueDate } from '@/util/util'
-import { getOrgUnits } from '@/components/common/endpoints'
+import { formatApiErrorMessage, getRootUnits, getSuperdocUserFromAuth } from '@/util/util'
+import { getOrgUnits, getUsersWithPermissions } from '@/components/common/endpoints'
+import SearcheableApiSelect2 from '@/components/SearcheableApiSelect2.vue'
+import { getSites } from '@/components/sites/endpoints'
+import { OHSA_POLICY_KINDS } from '@/util/document-review'
+import type { OhsaPolicyKind } from '@/util/interfaces'
 import { getProcessOptions, type ProcessSummary } from '@/components/processes/endpoints'
 import { showTeamPicker, resolveSelectedTeam } from '@/util/teams-feature'
 import type {
@@ -609,11 +641,51 @@ const formData = ref({
     },
     isPublic: true,
     file: null as File | null,
-    dueDate: '',
+    reviewFrequencyMonths: '12',
     changes: '',
-    neverExpires: false,
     selectedTemplateId: null as string | null
 })
+
+type OwnerRow = { id: string; name: string }
+type SiteRow = { id: string; name: string }
+type OhsaOption = { id: string; label: string }
+
+const ownerResults = ref<OwnerRow[]>([])
+const selectedOwner = ref<OwnerRow | null>(null)
+const siteOptions = ref<SiteRow[]>([])
+const selectedSite = ref<SiteRow | null>(null)
+const ohsaPolicyOptions = computed<OhsaOption[]>(() => [
+    { id: '', label: t('document.review.form.ohsa_policy_none') },
+    ...OHSA_POLICY_KINDS.map((kind) => ({
+        id: kind,
+        label: t(`document.review.ohsa_policy.${kind}`),
+    })),
+])
+const selectedOhsaPolicy = ref<OhsaOption | null>(null)
+
+const searchOwners = async (query: string) => {
+    const teamId = formData.value.organizationUnit?.id
+    const users = await getUsersWithPermissions('documents', authStore, {
+        teamIds: teamId ? [teamId] : [],
+    })
+    ownerResults.value = users
+        .filter((u) => {
+            const name = `${u.fname || ''} ${u.lname || ''}`.trim() || u.email || ''
+            return !query.trim() || name.toLowerCase().includes(query.toLowerCase())
+        })
+        .map((u) => ({
+            id: u.id,
+            name: `${u.fname || ''} ${u.lname || ''}`.trim() || u.email || u.id,
+        }))
+}
+
+const loadSiteOptions = async () => {
+    const res = await getSites(authStore, { perPage: 200 })
+    siteOptions.value = [
+        { id: '', name: t('document.review.form.site_placeholder') },
+        ...res.data.map((s) => ({ id: s.id, name: s.name })),
+    ]
+}
 
 const optionsData = ref<any>({})
 const approvalStrategies = ref<ApprovalStrategy[]>([])
@@ -1014,9 +1086,17 @@ const buildDocumentMetadataPayload = (values: { code: string; description?: stri
         isPublic: formData.value.isPublic,
         processIds: selectedProcesses.value.map((process) => process.id)
     }
-    if (formData.value.dueDate) {
-        payload.dueDate = new Date(formData.value.dueDate).getTime()
+    const freq = Number(formData.value.reviewFrequencyMonths)
+    if (Number.isFinite(freq) && freq >= 1) {
+        payload.reviewFrequencyMonths = freq
     }
+    if (selectedOwner.value?.id) {
+        payload.ownerId = selectedOwner.value.id
+    }
+    if (selectedSite.value?.id) {
+        payload.siteId = selectedSite.value.id
+    }
+    payload.ohsaPolicy = (selectedOhsaPolicy.value?.id || null) as OhsaPolicyKind | null
     return payload
 }
 
@@ -1031,26 +1111,6 @@ const fetchDocument = async () => {
             authStore
         )
         fetchedDocument.value = document
-
-        // Format date from timestamp to YYYY-MM-DD
-        let dueDate = ''
-        if (document.dueDate) {
-            try {
-                const timestamp =
-                    typeof document.dueDate === 'string'
-                        ? parseInt(document.dueDate, 10)
-                        : document.dueDate
-
-                const date = new Date(timestamp)
-
-                // Check if date is valid before calling toISOString
-                if (!isNaN(date.getTime())) {
-                    dueDate = date.toISOString().split('T')[0]
-                }
-            } catch (error) {
-                console.error('Invalid date value:', document.dueDate, error)
-            }
-        }
 
         // Force boolean conversion
         const isPublicValue = Boolean(document.isPublic)
@@ -1086,10 +1146,37 @@ const fetchDocument = async () => {
             },
             isPublic: isPublicValue,
             file: null,
-            dueDate: dueDate,
+            reviewFrequencyMonths: String(document.reviewFrequencyMonths ?? 12),
             changes: '',
-            neverExpires: !document.dueDate,
             selectedTemplateId: document.documentTemplate?.id ?? null
+        }
+        if (document.owner) {
+            selectedOwner.value = {
+                id: document.owner.id,
+                name:
+                    `${document.owner.fname || ''} ${document.owner.lname || ''}`.trim() ||
+                    document.owner.email ||
+                    document.owner.id,
+            }
+        } else if (document.createdBy) {
+            selectedOwner.value = {
+                id: document.createdBy.id,
+                name:
+                    `${document.createdBy.fname || ''} ${document.createdBy.lname || ''}`.trim() ||
+                    document.createdBy.email ||
+                    document.createdBy.id,
+            }
+        }
+        if (document.site?.id) {
+            selectedSite.value = { id: document.site.id, name: document.site.name }
+        }
+        if (document.ohsaPolicy) {
+            selectedOhsaPolicy.value = {
+                id: document.ohsaPolicy,
+                label: t(`document.review.ohsa_policy.${document.ohsaPolicy}`),
+            }
+        } else {
+            selectedOhsaPolicy.value = ohsaPolicyOptions.value[0]
         }
         orgunitTitle.value = document.team?.name || ''
         currentFile.value = document.title || ''
@@ -1288,13 +1375,6 @@ const handleFileChange = (file: File | null) => {
     }
 }
 
-// Handle never expires checkbox change
-const handleNeverExpiresChange = () => {
-    if (formData.value.neverExpires) {
-        formData.value.dueDate = ''
-    }
-}
-
 const fetchApprovalStrategies = async () => {
     try {
         const [strategies, teams] = await Promise.all([
@@ -1338,7 +1418,9 @@ const fetchOptions = async () => {
         const [types, units, processOptions] = await Promise.all([
             apiGet<DocumentType[]>('/documents/types', authStore),
             getOrgUnits('documents', authStore),
-            getProcessOptions(authStore).catch(() => [] as ProcessSummary[])
+            getProcessOptions(authStore).catch(() => [] as ProcessSummary[]),
+            loadSiteOptions(),
+            searchOwners(''),
         ])
         await fetchApprovalStrategies()
         processes.value = processOptions || []
@@ -1370,6 +1452,15 @@ const fetchOptions = async () => {
         } else if (isEdit.value || isNewVersion.value) {
             await fetchDocument()
         } else {
+            const u = authStore.state.userDetails
+            if (u?.id && !selectedOwner.value) {
+                selectedOwner.value = {
+                    id: u.id,
+                    name:
+                        `${u.fname || ''} ${u.lname || ''}`.trim() || u.email || u.id,
+                }
+            }
+            selectedOhsaPolicy.value = ohsaPolicyOptions.value[0]
             isLoading.value = false
         }
     } catch (error: any) {
@@ -1680,7 +1771,6 @@ const handleSubmit = async (values: any) => {
             if (linkedDraftId.value) {
                 versionForm.append('documentDraftId', linkedDraftId.value)
             }
-            appendDocumentDueDate(versionForm, formData.value.dueDate, formData.value.neverExpires)
             await apiPostFormData(`/documents/${documentId.value}/versions`, versionForm, authStore)
             toast.showToast(t('common.success'), t('document.form.toast_new_version_ok'), 'success')
             router.push(redirect || `/plan/documents/${documentId.value}`)
@@ -1729,8 +1819,18 @@ const handleSubmit = async (values: any) => {
             JSON.stringify(selectedProcesses.value.map((process) => process.id))
         )
 
-        if (formData.value.dueDate) {
-            formDataToSend.append('dueDate', new Date(formData.value.dueDate).getTime().toString())
+        const freq = Number(formData.value.reviewFrequencyMonths)
+        if (Number.isFinite(freq) && freq >= 1) {
+            formDataToSend.append('reviewFrequencyMonths', String(freq))
+        }
+        if (selectedOwner.value?.id) {
+            formDataToSend.append('ownerId', selectedOwner.value.id)
+        }
+        if (selectedSite.value?.id) {
+            formDataToSend.append('siteId', selectedSite.value.id)
+        }
+        if (selectedOhsaPolicy.value?.id) {
+            formDataToSend.append('ohsaPolicy', selectedOhsaPolicy.value.id)
         }
 
         if (fileToSend) {

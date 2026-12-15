@@ -657,7 +657,36 @@ export class DocumentDetailResponseDto {
   description: string;
 
   @ApiProperty({ nullable: true })
-  dueDate: number | null;
+  nextReviewDate: number | null;
+
+  @ApiProperty()
+  reviewFrequencyMonths: number;
+
+  @ApiProperty({ nullable: true })
+  lastReviewedAt: number | null;
+
+  @ApiProperty({ nullable: true, type: () => DocumentPersonResponseDto })
+  owner: DocumentPersonResponseDto | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  site: { id: string; name: string } | null;
+
+  @ApiProperty({ nullable: true, enum: ["ohs_policy", "workplace_violence_policy", "workplace_harassment_policy"] })
+  ohsaPolicy: string | null;
+
+  @ApiProperty()
+  requiresPosting: boolean;
+
+  @ApiProperty({
+    enum: [
+      "current",
+      "due_soon",
+      "overdue",
+      "in_revision",
+      "not_scheduled",
+    ],
+  })
+  reviewStatus: string;
 
   @ApiProperty()
   documentCode: string;

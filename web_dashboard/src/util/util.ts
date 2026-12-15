@@ -349,35 +349,6 @@ export const mapDocumentStatus = (status: string) => {
     }
 }
 
-export function documentDueDateFormState(dueDate?: number | string | null): {
-    dueDate: string
-    neverExpires: boolean
-} {
-    const n = Number(dueDate)
-    if (!Number.isFinite(n) || n <= 0) {
-        return { dueDate: '', neverExpires: true }
-    }
-    try {
-        return {
-            dueDate: new Date(n).toISOString().split('T')[0],
-            neverExpires: false
-        }
-    } catch {
-        return { dueDate: '', neverExpires: true }
-    }
-}
-
-export function appendDocumentDueDate(
-    form: FormData,
-    dueDate: string,
-    neverExpires: boolean,
-): void {
-    if (neverExpires || !dueDate) {
-        form.append('dueDate', '0')
-        return
-    }
-    form.append('dueDate', String(new Date(dueDate).getTime()))
-}
 export const formatLocalDate = (date: number): string => {
     return wrapLtr(DateTime.fromMillis(+date).toLocal().toFormat('dd MMM yyyy HH:mm'))
 }

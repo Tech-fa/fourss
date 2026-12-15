@@ -65,6 +65,16 @@ export const documentRoutes = [
         }
     },
     {
+        path: '/plan/documents/review-report',
+        name: 'Document Review Report',
+        component: () => import('./document-review-report.vue'),
+        meta: {
+            subject: 'documents',
+            actions: ['read'],
+            purpose: 'Summarize published documents due for periodic review by time bucket, owner, and site.'
+        }
+    },
+    {
         path: '/plan/documents/:id/compare',
         name: 'Compare Versions',
         component: () => import('./compare-versions.vue'),
