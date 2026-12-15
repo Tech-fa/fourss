@@ -355,9 +355,6 @@ describe('OhsOpportunityService', () => {
     );
     expect(stored[0].title).toBe('New title');
 
-    await service.remove('opp-up', userT1);
-    expect(stored[0].deleted).toBe(true);
-
     const notify = await service.getNotificationInfo({
       subject: ohsOpportunitiesPermission.subject,
       method: 'create',
@@ -365,6 +362,9 @@ describe('OhsOpportunityService', () => {
       userId: 'other',
     } as any);
     expect(notify.recipients.length).toBe(1);
+
+    await service.remove('opp-up', userT1);
+    expect(stored[0].deleted).toBe(true);
 
     const mutableCheck = build();
     await mutableCheck.service.onModuleInit();
