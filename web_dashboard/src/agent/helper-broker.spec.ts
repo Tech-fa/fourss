@@ -9,6 +9,7 @@ import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
+import { READINESS_SCAN_GUIDE } from './readiness-scan'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { CLAUSE_SUGGESTION_GUIDE } from './clause-suggestions'
@@ -214,6 +215,17 @@ describe('clause suggestion task guide', () => {
             'utf8',
         )
         expect(dashboardGap).toBe(serverGap)
+
+        const serverReadiness = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/readiness-scan.ts'),
+            'utf8',
+        )
+        expect(serverReadiness).toContain(READINESS_SCAN_GUIDE)
+        const dashboardReadiness = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'readiness-scan.ts'),
+            'utf8',
+        )
+        expect(dashboardReadiness).toBe(serverReadiness)
 
         const serverMeetings = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/ohs-meetings.ts'),

@@ -8,7 +8,10 @@ import type { Request } from 'express';
 import { UserRequest } from '../permissions/dto';
 import { aiException } from './ai.errors';
 import { AiCallLogService } from './ai-call-log.service';
-import { AI_FEATURE_METADATA } from './ai-feature.decorator';
+import {
+  AI_FEATURE_METADATA,
+  type AiFeatureMetadata,
+} from './ai-feature.decorator';
 import { AiFeatureKey } from './ai-features';
 import { AiCallLogOutcome } from './entities/ai-call-log.entity';
 import { AiSettingsService } from './ai-settings.service';
@@ -22,13 +25,15 @@ export class AiFeatureGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const feature = this.reflector.get<AiFeatureKey | undefined>(
+    const featureMeta = this.reflector.get<AiFeatureMetadata | undefined>(
       AI_FEATURE_METADATA,
       context.getHandler(),
     );
-    if (!feature) {
+    if (!featureMeta) {
       return true;
     }
+    const features = Array.isArray(featureMeta) ? featureMeta : [featureMeta];
+    const feature = features[0];
     const request = context.switchToHttp().getRequest<
       Request & { user?: UserRequest; aiCallLog?: { model: string } }
     >();
@@ -57,7 +62,14 @@ export class AiFeatureGuard implements CanActivate {
       throw error;
     };
 
-    if (!(await this.settings.isFeatureEnabled(feature))) {
+    let anyEnabled = false;
+    for (const f of features) {
+      if (await this.settings.isFeatureEnabled(f)) {
+        anyEnabled = true;
+        break;
+      }
+    }
+    if (!anyEnabled) {
       await refuse(aiException('AI_001'));
     }
     if (!modelHeader) {

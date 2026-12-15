@@ -6,7 +6,9 @@ describe('gap routes', () => {
         for (const route of gapRoutes) {
             expect(route.name, route.path).toBeTruthy()
             expect(route.meta?.subject).toBeTruthy()
-            expect(['gap_assessments', 'gap_templates']).toContain(route.meta?.subject)
+            expect(['gap_assessments', 'gap_templates', 'ai_suggestions']).toContain(
+                route.meta?.subject,
+            )
             expect(route.meta?.actions?.length).toBeGreaterThan(0)
             expect(route.meta?.purpose).toBeTruthy()
         }

@@ -5,13 +5,18 @@ export const AI_ERROR_I18N_PREFIX = 'errors.ai'
 
 type AuthStore = ReturnType<typeof useAuthStore>
 
-export type AiFeatureKey = 'agent_helper' | 'document_text' | 'clause_suggestions'
+export type AiFeatureKey =
+    | 'agent_helper'
+    | 'document_text'
+    | 'clause_suggestions'
+    | 'readiness_scan'
 
 export type AiStatus = {
     envLocked: boolean
     agent_helper: boolean
     document_text: boolean
     clause_suggestions: boolean
+    readiness_scan: boolean
 }
 
 export type AiSettings = {

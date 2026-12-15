@@ -299,8 +299,16 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Agent helper:** `GAP_ASSESSMENT_GUIDE` in `gap-assessment.ts` (backend + dashboard), matched by `task_guide`.
 - **Verification:** `docs/verification/WI-2034.md`.
 
+## AI readiness scan (WI-2093)
+
+- **Backend:** `web_backend/src/ai/readiness-scan.*`, tables `ai_readiness_scans`, `ai_gap_findings`, citations `owner_type` `gap_finding`. Routes `/ai/readiness-scans`, `PUT /ai/gap-findings/:id/decision`; feature `readiness_scan`.
+- **Gap:** `GapService.createAssessmentFromTemplate`, `applyReadinessAcceptedFinding` (results, `gapDescription`, evidence on accept).
+- **Dashboard:** `web_dashboard/src/components/ai/readiness-scan/`; gap list start dialog; detail summary + `AiFindingsPanel`; `/check/gap-assessments/:id/readiness-scan`.
+- **Agent:** `READINESS_SCAN_GUIDE` (backend + dashboard copies); `task_guide` for readiness / manual scan intents.
+
 ## Changelog
 
+- WI-2093: AI readiness scan drafts gap assessments with verified citations, human review UI, and agent procedure.
 - WI-2092: AI settings/call log admin UI, per-user feature status, clause suggestion review panel, agent helper gated on `agent_helper`, and dashboard AI i18n/errors.
 - WI-2076: Annual all-employee OH&S meetings module (API, migration, dashboard, reminders, evidence, signatures, actions, PDF minutes, agent guide).
 - WI-2055: ISO 45001 hazard categories, existing controls by hierarchy, inherent/current/residual scoring, assessment site and participants, risk exposure and legal links, and `RISK_ASSESSMENT_GUIDE`.

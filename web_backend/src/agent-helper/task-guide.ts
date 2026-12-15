@@ -16,6 +16,7 @@ import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 import { RISK_ASSESSMENT_GUIDE } from './risk-assessment'
 import { OHS_MEETING_GUIDE } from './ohs-meetings'
+import { READINESS_SCAN_GUIDE } from './readiness-scan'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -173,12 +174,21 @@ const procedures: Procedure[] = [
             /map the cor questions to iso 45001 clauses/.test(intent)
     },
     {
+        guide: READINESS_SCAN_GUIDE,
+        matches: (intent) =>
+            /readiness scan/.test(intent) ||
+            /scan our manual/.test(intent) ||
+            (/draft/.test(intent) && /gap assessment/.test(intent)) ||
+            (/gap analysis/.test(intent) && /documents?/.test(intent))
+    },
+    {
         guide: GAP_ASSESSMENT_GUIDE,
         matches: (intent) =>
-            /gap assessments?/.test(intent) ||
-            /gap analysis/.test(intent) ||
-            /iso 45001 gap/.test(intent) ||
-            /\/check\/gap-assessments/.test(intent)
+            (/gap assessments?/.test(intent) ||
+                /iso 45001 gap/.test(intent) ||
+                /\/check\/gap-assessments/.test(intent)) &&
+            !/readiness scan/.test(intent) &&
+            !(/gap analysis/.test(intent) && /documents?/.test(intent))
     },
     {
         guide: RISK_ASSESSMENT_GUIDE,
