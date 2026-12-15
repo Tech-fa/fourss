@@ -20,7 +20,8 @@
         "riskManagement": "إدارة المخاطر",
         "hazards": "الأخطار",
         "sites": "المواقع",
-        "jobRoles": "الأدوار الوظيفية"
+        "jobRoles": "الأدوار الوظيفية",
+        "evidenceRules": "قواعد الأدلة"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -105,6 +106,43 @@
             "published": "منشور",
             "in_review": "قيد المراجعة",
             "obsolete": "ملغى الصلاحية"
+        },
+        "tabs": {
+            "rules": "القواعد",
+            "escalations": "التصعيد",
+            "sent": "سجل الإرسال"
+        },
+        "escalations": {
+            "add": "إضافة تصعيد",
+            "edit": "تعديل التصعيد",
+            "level": "المستوى",
+            "overdue_days": "أيام التأخير",
+            "recipients": "إشعار",
+            "recipient_manager": "المدير",
+            "recipient_site_owner": "مالك الموقع",
+            "recipient_top_management": "الإدارة العليا",
+            "save": "حفظ التصعيد",
+            "delete_confirm": "حذف هذا التصعيد؟",
+            "toast_saved": "تم حفظ التصعيد."
+        },
+        "sent": {
+            "source_filter": "المصدر",
+            "recipient_filter": "المستلم",
+            "kind_filter": "النوع",
+            "kind_all": "كل الأنواع",
+            "kind_reminder": "تذكير",
+            "kind_escalation": "تصعيد",
+            "apply_filters": "تطبيق المرشحات",
+            "search": "البحث في سجل الإرسال…",
+            "col_source": "المصدر",
+            "col_record": "السجل",
+            "col_recipient": "المستلم",
+            "col_channel": "القناة",
+            "col_kind": "النوع",
+            "col_sent_at": "وقت الإرسال (تورونتو)",
+            "channel_email": "بريد",
+            "channel_in_app": "داخل التطبيق",
+            "channel_digest": "ملخص"
         }
     },
     "comments": {
@@ -1218,7 +1256,12 @@
         "loadErrorMsg": "فشل تحميل بيانات الملف الشخصي",
         "updateSuccess": "تم تحديث الملف الشخصي بنجاح",
         "updateError": "خطأ في تحديث الملف الشخصي",
-        "updateErrorMsg": "فشل تحديث الملف الشخصي"
+        "updateErrorMsg": "فشل تحديث الملف الشخصي",
+        "reminderDeliveryTitle": "رسائل التذكير",
+        "reminderDeliveryImmediate": "رسالة لكل تذكير",
+        "reminderDeliveryDigest": "ملخص يومي",
+        "reminderDeliverySaved": "تم حفظ تفضيل التذكير",
+        "reminderDeliveryError": "تعذر حفظ تفضيل التذكير"
     },
     "audit": {
         "settings": {
@@ -3078,6 +3121,40 @@
             "ready_for_verification": "جاهز للتحقق",
             "verified": "تم التحقق",
             "rejected": "مرفوض"
+        },
+        "requestChange": "طلب تغيير"
+    },
+    "actionChangeRequest": {
+        "requestButton": "طلب تغيير",
+        "typeLabel": "نوع التغيير",
+        "typeDueDate": "موعد استحقاق جديد",
+        "typeOwner": "مالك جديد",
+        "newDueDateLabel": "موعد الاستحقاق المقترح",
+        "newOwnerLabel": "المالك المقترح",
+        "reasonLabel": "السبب",
+        "decisionNoteLabel": "ملاحظة القرار",
+        "submit": "إرسال الطلب",
+        "saveError": "تعذر حفظ طلب التغيير",
+        "cancel": "إلغاء الطلب",
+        "cancelError": "تعذر إلغاء الطلب",
+        "pendingOwner": "طلب التغيير ({type}) قيد الموافقة.",
+        "bannerTitle": "طلب تغيير قيد الانتظار",
+        "proposedDueDate": "موعد الاستحقاق المطلوب: {date}",
+        "proposedOwner": "المالك الجديد المطلوب: {name}",
+        "approve": "موافقة",
+        "reject": "رفض",
+        "decidedSuccess": "تم تسجيل القرار",
+        "decideError": "تعذر تسجيل القرار",
+        "historyTitle": "طلبات التغيير",
+        "type": {
+            "due_date": "موعد الاستحقاق",
+            "owner": "المالك"
+        },
+        "status": {
+            "pending": "قيد الانتظار",
+            "approved": "موافق عليه",
+            "rejected": "مرفوض",
+            "cancelled": "ملغى"
         }
     },
     "signatures": {
@@ -3116,10 +3193,39 @@
         }
     },
     "errors": {
+        "action_change_request": {
+            "ACTION_CR_001": "يمكن لمالك الإجراء فقط طلب تغيير",
+            "ACTION_CR_002": "يلزم سبب لا يقل عن 10 أحرف",
+            "ACTION_CR_003": "يجب أن يكون موعد الاستحقاق المقترح اليوم أو لاحقًا",
+            "ACTION_CR_004": "موعد الاستحقاق المقترح بعد آخر موعد مسموح",
+            "ACTION_CR_005": "لا يمكن أن يكون المالك المقترح هو المالك الحالي أو المُحقق",
+            "ACTION_CR_006": "يوجد بالفعل طلب معلق من هذا النوع لهذا الإجراء",
+            "ACTION_CR_007": "لا يمكن تقديم طلبات تغيير للإجراءات المُحققة",
+            "ACTION_CR_008": "يمكن للمُحقق أو المنشئ فقط اتخاذ القرار",
+            "ACTION_CR_009": "لا يمكن للمقدم اتخاذ قرار بشأن طلبه",
+            "ACTION_CR_010": "يجب أن يكون المالك المقترح مستخدمًا نشطًا لديه صلاحية الوصول",
+            "ACTION_CR_011": "لم يُعثر على طلب التغيير",
+            "ACTION_CR_012": "يمكن فقط اتخاذ قرار أو إلغاء الطلبات المعلقة",
+            "ACTION_CR_013": "يمكن للمقدم فقط إلغاء طلب معلق",
+            "ACTION_CR_014": "نوع طلب غير صالح أو قيمة مقترحة مفقودة",
+            "ACTION_CR_015": "لم يُعثر على الإجراء"
+        },
         "export": {
             "EXPORT_001": "عدد الصفوف كبير جداً للتصدير. ضيّق عوامل التصفية وحاول مرة أخرى.",
             "EXPORT_002": "فشل إنشاء ملف التصدير.",
             "EXPORT_003": "صيغة التصدير هذه غير متاحة هنا."
+        },
+        "evidence": {
+            "EVIDENCE_001": "نوع سجل الدليل غير معروف",
+            "EVIDENCE_002": "السجل غير موجود",
+            "EVIDENCE_003": "البند غير موجود",
+            "EVIDENCE_004": "هذا البند مرتبط بالفعل بالسجل",
+            "EVIDENCE_005": "رابط الدليل غير موجود",
+            "EVIDENCE_006": "يجب ألا تتجاوز الملاحظة 2000 حرف",
+            "EVIDENCE_007": "قاعدة الربط غير موجودة",
+            "EVIDENCE_008": "توجد قاعدة لهذا النوع والبند بالفعل",
+            "EVIDENCE_009": "تثبيت الإصدار غير مدعوم لهذا النوع",
+            "EVIDENCE_010": "إصدار السجل غير موجود"
         },
         "signatures": {
             "SIGNATURE_001": "لا يمكن تغيير التوقيعات أو حذفها",
@@ -3224,6 +3330,17 @@
             "IMPORT_032": "اسم دور وظيفي مكرر في الملف",
             "IMPORT_033": "فئة دور وظيفي غير صالحة",
             "IMPORT_034": "بريد المالك غير معروف"
+        },
+        "reminders": {
+            "REMINDER_001": "مستلم تصعيد غير معروف",
+            "REMINDER_002": "تاريخ تذكير غير معروف لنوع السجل هذا",
+            "REMINDER_003": "يجب أن تكون أيام التأخير 1 على الأقل",
+            "REMINDER_004": "يجب أن تكون أيام التأخير للمستوى 2 أكبر من المستوى 1 لنفس النوع والتاريخ",
+            "REMINDER_005": "تصعيد التذكير غير موجود",
+            "REMINDER_006": "يوجد تصعيد بالفعل لهذا المستوى",
+            "REMINDER_007": "حالة تذكير غير معروفة لنوع السجل هذا",
+            "REMINDER_008": "لا يمكن أن تكون مفاتيح مستلمي التصعيد فارغة",
+            "REMINDER_009": "تفضيل تسليم التذكير غير صالح"
         },
         "permission": {
             "PERMISSION_017": "يمكن للمستخدم امتلاك مجموعة صلاحيات واحدة فقط لكل فريق"
@@ -4143,6 +4260,88 @@
         },
         "view": {
             "title": "تفاصيل الخطر"
+        }
+    },
+    "evidence": {
+        "panel": {
+            "title": "البنود",
+            "tab_clauses": "البنود",
+            "add": "ربط بنود",
+            "remove": "إزالة الرابط",
+            "remove_confirm": "إزالة رابط هذا البند؟",
+            "empty": "لا توجد روابط للبنود بعد.",
+            "loading": "جاري تحميل روابط البنود…",
+            "load_error": "تعذر تحميل روابط البنود.",
+            "added": "تمت إضافة روابط البنود.",
+            "add_failed": "تعذر إضافة روابط البنود.",
+            "removed": "تمت إزالة رابط البند.",
+            "remove_failed": "تعذر إزالة رابط البند.",
+            "pin_version": "تثبيت على هذا الإصدار",
+            "unpin_version": "متابعة الإصدار الحالي",
+            "pin_failed": "تعذر تحديث تثبيت الإصدار.",
+            "version_pinned": "مثبت: {label}",
+            "version_current": "الحالي: {label}",
+            "not_applicable": "غير قابل للتطبيق",
+            "source_manual": "يدوي",
+            "source_rule": "قاعدة",
+            "source_ai": "ذكاء اصطناعي"
+        },
+        "picker": {
+            "version_label": "إصدار المعيار",
+            "version_placeholder": "اختر إصداراً",
+            "loading_clauses": "جاري تحميل البنود…",
+            "no_clauses": "لا توجد بنود في هذا الإصدار.",
+            "selected_count": "{count} بند/بنود محددة",
+            "note_label": "ملاحظة (اختياري)",
+            "note_placeholder": "ما الذي تثبته هذه الأدلة",
+            "add_links": "إضافة الروابط",
+            "load_versions_failed": "تعذر تحميل إصدارات المعايير.",
+            "load_clauses_failed": "تعذر تحميل البنود."
+        },
+        "drawer": {
+            "linked_records": "السجلات المرتبطة",
+            "loading": "جاري تحميل السجلات…",
+            "empty": "لا سجلات مرتبطة بهذا البند.",
+            "untitled_record": "سجل بدون عنوان",
+            "load_error": "تعذر تحميل السجلات المرتبطة."
+        },
+        "rules": {
+            "nav": "قواعد الأدلة",
+            "title": "قواعد الأدلة",
+            "subtitle": "تربط القواعد الافتراضية السجلات الجديدة بالبنود تلقائياً. عطّل أو احذف أو طبّق قاعدة على السجلات الحالية.",
+            "record_type_label": "نوع السجل",
+            "record_type_placeholder": "اختر نوعاً",
+            "add_rule": "إضافة قاعدة",
+            "col_record_type": "النوع",
+            "col_clause": "البند",
+            "col_standard": "المعيار",
+            "col_enabled": "مفعّلة",
+            "col_actions": "إجراءات",
+            "enabled": "نعم",
+            "disabled": "لا",
+            "toggle_enabled": "تفعيل القاعدة للبند {clause}",
+            "seeded_badge": "افتراضية",
+            "apply": "تطبيق على الحالية",
+            "delete": "حذف",
+            "delete_confirm": "حذف قاعدة الربط هذه؟",
+            "empty": "لا توجد قواعد بعد.",
+            "load_failed": "تعذر تحميل قواعد الأدلة.",
+            "added": "تمت إضافة القاعدة.",
+            "add_failed": "تعذر إضافة القاعدة.",
+            "update_failed": "تعذر تحديث القاعدة.",
+            "apply_result": "تم إنشاء {count} رابط/روابط جديدة.",
+            "apply_failed": "تعذر تطبيق القاعدة.",
+            "deleted": "تم حذف القاعدة.",
+            "delete_failed": "تعذر حذف القاعدة."
+        },
+        "recordTypes": {
+            "document": "مستند",
+            "document_version": "إصدار المستند",
+            "file": "ملف",
+            "audit_instance": "تدقيق",
+            "audit_finding": "نتيجة تدقيق",
+            "risk_assessment": "تقييم مخاطر",
+            "non_conformity": "عدم مطابقة"
         }
     },
     "purge": {

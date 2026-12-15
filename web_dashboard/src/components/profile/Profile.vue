@@ -63,8 +63,32 @@
                             :required="true"
                             type="tel"
                         />
-                        
                     </div>
+
+                    <h2 class="text-lg font-medium">{{ $t('profile.reminderDeliveryTitle') }}</h2>
+                    <fieldset class="space-y-2">
+                        <legend class="sr-only">{{ $t('profile.reminderDeliveryTitle') }}</legend>
+                        <label class="flex items-center gap-2">
+                            <input
+                                v-model="reminderDelivery"
+                                type="radio"
+                                name="reminderDelivery"
+                                value="immediate"
+                                @change="saveReminderDelivery"
+                            />
+                            {{ $t('profile.reminderDeliveryImmediate') }}
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input
+                                v-model="reminderDelivery"
+                                type="radio"
+                                name="reminderDelivery"
+                                value="daily_digest"
+                                @change="saveReminderDelivery"
+                            />
+                            {{ $t('profile.reminderDeliveryDigest') }}
+                        </label>
+                    </fieldset>
 
                     <div class="flex justify-end">
                         <AppButton buttonStyle="primary" type="submit" :loading="isSubmitting">
@@ -82,7 +106,7 @@ import { ref, onMounted } from 'vue'
 import { Form } from 'vee-validate'
 import { useAuthStore } from '@/stores/auth'
 import BreadCrums from '@/components/breadCrums.vue'
-import { apiGet, apiPut } from '@/util/api'
+import { apiGet, apiPatch, apiPut } from '@/util/api'
 import AppInputForm from '@/components/AppInputForm.vue'
 import AppButton from '@/components/AppButton.vue'
 import { useToast } from '@/stores/notification'
@@ -96,12 +120,16 @@ const toast = useToast()
 const isSubmitting = ref(false)
 const isLoading = ref(false)
 const profile = ref<User>()
+const reminderDelivery = ref<'immediate' | 'daily_digest'>('immediate')
 
 const loadProfile = async () => {
     isLoading.value = true
     try {
         const response = await apiGet<User>(`/users/profile`, authStore)
         profile.value = response
+        reminderDelivery.value =
+            (response as { reminderDelivery?: 'immediate' | 'daily_digest' }).reminderDelivery ??
+            'immediate'
     } catch (error: any) {
         toast.showToast(
             t('profile.loadError'),
@@ -126,6 +154,25 @@ const updateProfile = async (values: any) => {
         )
     } finally {
         isSubmitting.value = false
+    }
+}
+
+const saveReminderDelivery = async () => {
+    try {
+        const updated = await apiPatch<{ reminderDelivery: 'immediate' | 'daily_digest' }>(
+            'users/me/reminder-delivery',
+            { reminderDelivery: reminderDelivery.value },
+            authStore
+        )
+        reminderDelivery.value = updated.reminderDelivery
+        toast.showToast(t('common.success'), t('profile.reminderDeliverySaved'), 'success')
+    } catch (error: any) {
+        toast.showToast(
+            t('common.error'),
+            error?.response?.data?.message || t('profile.reminderDeliveryError'),
+            'error'
+        )
+        await loadProfile()
     }
 }
 

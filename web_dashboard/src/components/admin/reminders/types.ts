@@ -25,3 +25,30 @@ export interface ReminderRule {
 }
 
 export type ReminderRuleInput = Omit<ReminderRule, 'id'>
+
+export interface ReminderEscalation {
+    id: string
+    sourceKey: string
+    anchorKey: string
+    level: number
+    overdueDays: number
+    recipientKeys: string[]
+    statusKeys: string[]
+    enabled: boolean
+}
+
+export type ReminderEscalationInput = Omit<ReminderEscalation, 'id'>
+
+export interface ReminderSendRow {
+    id: string
+    sourceKey: string
+    entityId: string
+    titleSnapshot: string
+    recipientUserId: string | null
+    recipientEmail: string
+    channel: 'email' | 'in_app' | 'digest'
+    kind: 'reminder' | 'escalation'
+    escalationLevel: number | null
+    anchorDay: string
+    sentAt: number
+}

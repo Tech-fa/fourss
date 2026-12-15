@@ -4,7 +4,11 @@ import { AuditInstanceStatus } from '../audit/entities/audit-instance.entity';
 import { NCStatus } from '../non-conformities/entities/non-conformity.entity';
 import { ReminderDelivery } from './reminder-delivery.entity';
 import { ReminderRule } from './reminder-rule.entity';
+import { ImmediateActionStatus } from '../common/immediate-action.entity';
+import { EscalationService } from './escalation.service';
+import { ReminderSend } from './reminder-send.entity';
 import { ReminderService } from './reminder.service';
+import { ImmediateActionReminderSource } from './sources/immediate-action.source';
 import {
   anchorDay,
   anchorWindow,
@@ -102,27 +106,102 @@ function auditRule(enabled = true): ReminderRule {
   };
 }
 
+function sendRepository(seed: ReminderSend[] = []) {
+  const rows = [...seed];
+  return {
+    rows,
+    createQueryBuilder: () => {
+      const qb: any = {
+        orderBy: () => qb,
+        andWhere: () => qb,
+        take: () => qb,
+        skip: () => qb,
+        getManyAndCount: async () => [rows, rows.length],
+      };
+      return qb;
+    },
+    insert: jest.fn(async (value: ReminderSend) => {
+      rows.push(value as ReminderSend);
+    }),
+  };
+}
+
+function userPrefRepository(
+  prefs: Record<string, 'immediate' | 'daily_digest'> = {},
+) {
+  return {
+    find: jest.fn(async () =>
+      Object.entries(prefs).map(([id, reminderDelivery]) => ({
+        id,
+        reminderDelivery,
+      })),
+    ),
+    findOne: jest.fn(async (opts?: { where?: { id?: string } }) => {
+      const id = opts?.where?.id ?? '';
+      return {
+        id,
+        email: `${id}@example.com`,
+        fname: 'Test',
+        lname: 'User',
+        locale: 'en',
+        reminderDelivery: prefs[id] ?? 'immediate',
+      };
+    }),
+  };
+}
+
 function serviceFor(input: {
   rules?: ReminderRule[];
   deliveries?: ReminderDelivery[];
+  sends?: ReminderSend[];
+  deliveryPrefs?: Record<string, 'immediate' | 'daily_digest'>;
   audits?: unknown[];
   nonConformities?: unknown[];
+  immediateActions?: unknown[];
+  escalationDeliveries?: Awaited<ReturnType<EscalationService['collectDue']>>;
 }) {
   const rules = ruleRepository(input.rules ?? []);
   const deliveries = deliveryRepository(input.deliveries ?? []);
+  const sends = sendRepository(input.sends ?? []);
+  const users = userPrefRepository(input.deliveryPrefs ?? {});
   const queuePublisher = { sendEmail: jest.fn() };
+  const userNotifications = { create: jest.fn(async () => ({})) };
+  const usersService = {
+    findLocalesByIds: jest.fn(async (ids: string[]) =>
+      Object.fromEntries(ids.map((id) => [id, 'en'])),
+    ),
+  };
+  const escalations = {
+    collectDue: jest.fn(async () => input.escalationDeliveries ?? []),
+  };
+  const sources = [
+    new AuditInstanceReminderSource(rowsRepository(input.audits ?? []) as any),
+    new NonConformityReminderSource(
+      rowsRepository(input.nonConformities ?? []) as any,
+    ),
+    new ImmediateActionReminderSource(
+      rowsRepository(input.immediateActions ?? []) as any,
+    ),
+  ];
   const service = new ReminderService(
     rules as any,
     deliveries as any,
-    [
-      new AuditInstanceReminderSource(rowsRepository(input.audits ?? []) as any),
-      new NonConformityReminderSource(
-        rowsRepository(input.nonConformities ?? []) as any,
-      ),
-    ],
+    sends as any,
+    users as any,
+    sources,
     queuePublisher as any,
+    userNotifications as any,
+    usersService as any,
+    escalations as any,
   );
-  return { service, queuePublisher, deliveries };
+  return {
+    service,
+    queuePublisher,
+    deliveries,
+    sends,
+    userNotifications,
+    escalations,
+  };
 }
 
 describe('anchorWindow', () => {
@@ -320,6 +399,129 @@ describe('ReminderService.sendDueReminders', () => {
 
     await expect(service.sendDueReminders(now)).resolves.toBe(0);
     expect(queuePublisher.sendEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe('ReminderService delivery channels', () => {
+  it('sends in-app and email for an immediate user with an account', async () => {
+    const due = tomorrowMorning;
+    const { service, queuePublisher, userNotifications, sends } = serviceFor({
+      rules: [
+        {
+          id: 'ia-rule',
+          sourceKey: 'immediate_action',
+          anchorKey: 'due_date',
+          offsetDays: 1,
+          direction: 'before',
+          recipientKeys: ['assignee'],
+          statusKeys: [ImmediateActionStatus.OPEN],
+          enabled: true,
+          deleted: false,
+          createdAt: 1,
+          updatedAt: 1,
+        },
+      ],
+      deliveryPrefs: { 'user-u': 'immediate' },
+      immediateActions: [
+        {
+          id: 'ia-1',
+          description: 'Fix guard',
+          status: ImmediateActionStatus.OPEN,
+          dueDate: due,
+          assignedTo: {
+            id: 'user-u',
+            email: 'user@example.com',
+            fname: 'U',
+            lname: 'Ser',
+          },
+        },
+      ],
+    });
+    await service.sendDueReminders(now);
+    expect(userNotifications.create).toHaveBeenCalledTimes(1);
+    expect(queuePublisher.sendEmail).toHaveBeenCalledTimes(1);
+    const channels = sends.rows.map((row) => row.channel).sort();
+    expect(channels).toEqual(['email', 'in_app']);
+  });
+
+  it('batches digest email and logs digest rows for digest users', async () => {
+    const due = tomorrowMorning;
+    const { service, queuePublisher, userNotifications, sends } = serviceFor({
+      rules: [
+        {
+          id: 'r1',
+          sourceKey: 'immediate_action',
+          anchorKey: 'due_date',
+          offsetDays: 1,
+          direction: 'before',
+          recipientKeys: ['assignee'],
+          statusKeys: [ImmediateActionStatus.OPEN],
+          enabled: true,
+          deleted: false,
+          createdAt: 1,
+          updatedAt: 1,
+        },
+        {
+          id: 'r2',
+          sourceKey: 'immediate_action',
+          anchorKey: 'due_date',
+          offsetDays: 0,
+          direction: 'before',
+          recipientKeys: ['assignee'],
+          statusKeys: [ImmediateActionStatus.OPEN],
+          enabled: true,
+          deleted: false,
+          createdAt: 1,
+          updatedAt: 1,
+        },
+      ],
+      deliveryPrefs: { digest: 'daily_digest', immediate: 'immediate' },
+      immediateActions: [
+        {
+          id: 'ia-1',
+          description: 'One',
+          status: ImmediateActionStatus.OPEN,
+          dueDate: due,
+          assignedTo: { id: 'digest', email: 'digest@example.com', fname: 'D', lname: '' },
+        },
+        {
+          id: 'ia-2',
+          description: 'Two',
+          status: ImmediateActionStatus.OPEN,
+          dueDate: due,
+          assignedTo: { id: 'digest', email: 'digest@example.com', fname: 'D', lname: '' },
+        },
+        {
+          id: 'ia-3',
+          description: 'Three',
+          status: ImmediateActionStatus.OPEN,
+          dueDate: Date.UTC(2026, 10, 17, 12),
+          assignedTo: { id: 'digest', email: 'digest@example.com', fname: 'D', lname: '' },
+        },
+        {
+          id: 'ia-4',
+          description: 'Other',
+          status: ImmediateActionStatus.OPEN,
+          dueDate: due,
+          assignedTo: {
+            id: 'immediate',
+            email: 'i@example.com',
+            fname: 'I',
+            lname: '',
+          },
+        },
+      ],
+    });
+    await service.sendDueReminders(now);
+    const digestEmails = (queuePublisher.sendEmail as jest.Mock).mock.calls.filter(
+      ([payload]) => payload.to === 'digest@example.com',
+    );
+    expect(digestEmails).toHaveLength(1);
+    expect(userNotifications.create).toHaveBeenCalledTimes(4);
+    const digestRows = sends.rows.filter((row) => row.channel === 'digest');
+    expect(digestRows).toHaveLength(3);
+    await service.sendDueReminders(now);
+    expect(queuePublisher.sendEmail).toHaveBeenCalledTimes(2);
   });
 });
 

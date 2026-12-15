@@ -20,7 +20,8 @@
         "riskManagement": "Risk Management",
         "hazards": "Hazards",
         "sites": "Sites",
-        "jobRoles": "Job roles"
+        "jobRoles": "Job roles",
+        "evidenceRules": "Evidence rules"
     },
     "reminders": {
         "title": "Reminders",
@@ -105,6 +106,43 @@
             "published": "Published",
             "in_review": "In review",
             "obsolete": "Obsolete"
+        },
+        "tabs": {
+            "rules": "Rules",
+            "escalations": "Escalations",
+            "sent": "Sent log"
+        },
+        "escalations": {
+            "add": "Add escalation",
+            "edit": "Edit escalation",
+            "level": "Level",
+            "overdue_days": "Overdue days",
+            "recipients": "Notify",
+            "recipient_manager": "Manager",
+            "recipient_site_owner": "Site owner",
+            "recipient_top_management": "Top management",
+            "save": "Save escalation",
+            "delete_confirm": "Delete this escalation?",
+            "toast_saved": "Escalation saved."
+        },
+        "sent": {
+            "source_filter": "Source",
+            "recipient_filter": "Recipient",
+            "kind_filter": "Kind",
+            "kind_all": "All kinds",
+            "kind_reminder": "Reminder",
+            "kind_escalation": "Escalation",
+            "apply_filters": "Apply filters",
+            "search": "Search sent log…",
+            "col_source": "Source",
+            "col_record": "Record",
+            "col_recipient": "Recipient",
+            "col_channel": "Channel",
+            "col_kind": "Kind",
+            "col_sent_at": "Sent at (Toronto)",
+            "channel_email": "Email",
+            "channel_in_app": "In-app",
+            "channel_digest": "Digest"
         }
     },
     "comments": {
@@ -1218,7 +1256,12 @@
         "loadErrorMsg": "Failed to load profile data",
         "updateSuccess": "Profile updated successfully",
         "updateError": "Error updating profile",
-        "updateErrorMsg": "Failed to update profile"
+        "updateErrorMsg": "Failed to update profile",
+        "reminderDeliveryTitle": "Reminder emails",
+        "reminderDeliveryImmediate": "One per reminder",
+        "reminderDeliveryDigest": "Daily digest",
+        "reminderDeliverySaved": "Reminder email preference saved",
+        "reminderDeliveryError": "Could not save reminder email preference"
     },
     "audit": {
         "settings": {
@@ -3078,6 +3121,40 @@
             "ready_for_verification": "Ready for verification",
             "verified": "Verified",
             "rejected": "Rejected"
+        },
+        "requestChange": "Request change"
+    },
+    "actionChangeRequest": {
+        "requestButton": "Request change",
+        "typeLabel": "Change type",
+        "typeDueDate": "New due date",
+        "typeOwner": "New owner",
+        "newDueDateLabel": "Proposed due date",
+        "newOwnerLabel": "Proposed owner",
+        "reasonLabel": "Reason",
+        "decisionNoteLabel": "Decision note",
+        "submit": "Submit request",
+        "saveError": "Could not save the change request",
+        "cancel": "Cancel request",
+        "cancelError": "Could not cancel the request",
+        "pendingOwner": "Your {type} change request is pending approval.",
+        "bannerTitle": "Pending change request",
+        "proposedDueDate": "Requested due date: {date}",
+        "proposedOwner": "Requested new owner: {name}",
+        "approve": "Approve",
+        "reject": "Reject",
+        "decidedSuccess": "Decision recorded",
+        "decideError": "Could not record the decision",
+        "historyTitle": "Change requests",
+        "type": {
+            "due_date": "Due date",
+            "owner": "Owner"
+        },
+        "status": {
+            "pending": "Pending",
+            "approved": "Approved",
+            "rejected": "Rejected",
+            "cancelled": "Cancelled"
         }
     },
     "signatures": {
@@ -3116,6 +3193,23 @@
         }
     },
     "errors": {
+        "action_change_request": {
+            "ACTION_CR_001": "Only the action owner may request a change",
+            "ACTION_CR_002": "A reason of at least 10 characters is required",
+            "ACTION_CR_003": "The proposed due date must be on or after today",
+            "ACTION_CR_004": "The proposed due date is after the latest allowed date",
+            "ACTION_CR_005": "The proposed owner cannot be the current owner or verifier",
+            "ACTION_CR_006": "A pending request of this type already exists for this action",
+            "ACTION_CR_007": "Verified actions cannot have change requests",
+            "ACTION_CR_008": "Only the verifier or creator may decide this request",
+            "ACTION_CR_009": "The requester cannot decide their own request",
+            "ACTION_CR_010": "The proposed owner must be an active user with access to this action",
+            "ACTION_CR_011": "Change request not found",
+            "ACTION_CR_012": "Only pending requests can be decided or cancelled",
+            "ACTION_CR_013": "Only the requester may cancel a pending request",
+            "ACTION_CR_014": "Invalid request type or missing proposed value",
+            "ACTION_CR_015": "Action not found"
+        },
         "upload": {
             "UPLOAD_001": "This file type is not allowed.",
             "UPLOAD_002": "This file is too large (maximum {maxMb} MB).",
@@ -3128,6 +3222,18 @@
             "EXPORT_001": "Too many rows to export. Narrow your filters and try again.",
             "EXPORT_002": "Export rendering failed.",
             "EXPORT_003": "That export format is not available here."
+        },
+        "evidence": {
+            "EVIDENCE_001": "Unknown evidence record type",
+            "EVIDENCE_002": "Record not found",
+            "EVIDENCE_003": "Clause not found",
+            "EVIDENCE_004": "This clause is already linked to the record",
+            "EVIDENCE_005": "Evidence link not found",
+            "EVIDENCE_006": "Note must be at most 2000 characters",
+            "EVIDENCE_007": "Mapping rule not found",
+            "EVIDENCE_008": "A mapping rule for this record type and clause already exists",
+            "EVIDENCE_009": "Version pinning is not supported for this record type",
+            "EVIDENCE_010": "Record version not found"
         },
         "signatures": {
             "SIGNATURE_001": "Signatures cannot be changed or removed",
@@ -3205,6 +3311,17 @@
             "IMPORT_032": "Duplicate job role name in file",
             "IMPORT_033": "Invalid job role category",
             "IMPORT_034": "Unknown owner email"
+        },
+        "reminders": {
+            "REMINDER_001": "Unknown escalation recipient",
+            "REMINDER_002": "Unknown reminder date for this record type",
+            "REMINDER_003": "Overdue days must be at least 1",
+            "REMINDER_004": "Level 2 overdue days must be greater than level 1 for the same record type and date",
+            "REMINDER_005": "Reminder escalation not found",
+            "REMINDER_006": "An escalation already exists for this level",
+            "REMINDER_007": "Unknown reminder status for this record type",
+            "REMINDER_008": "Escalation recipient keys cannot be empty",
+            "REMINDER_009": "Invalid reminder delivery preference"
         },
         "permission": {
             "PERMISSION_017": "A user can only have one permission group per team"
@@ -4143,6 +4260,88 @@
         },
         "view": {
             "title": "Hazard details"
+        }
+    },
+    "evidence": {
+        "panel": {
+            "title": "Clauses",
+            "tab_clauses": "Clauses",
+            "add": "Link clauses",
+            "remove": "Remove link",
+            "remove_confirm": "Remove this clause link?",
+            "empty": "No clause links yet.",
+            "loading": "Loading clause links…",
+            "load_error": "Could not load clause links.",
+            "added": "Clause links added.",
+            "add_failed": "Could not add clause links.",
+            "removed": "Clause link removed.",
+            "remove_failed": "Could not remove the clause link.",
+            "pin_version": "Pin to this version",
+            "unpin_version": "Follow current version",
+            "pin_failed": "Could not update version pinning.",
+            "version_pinned": "Pinned: {label}",
+            "version_current": "Current: {label}",
+            "not_applicable": "Not applicable",
+            "source_manual": "Manual",
+            "source_rule": "Rule",
+            "source_ai": "AI"
+        },
+        "picker": {
+            "version_label": "Standard version",
+            "version_placeholder": "Choose a standard version",
+            "loading_clauses": "Loading clauses…",
+            "no_clauses": "No clauses in this version.",
+            "selected_count": "{count} clause(s) selected",
+            "note_label": "Note (optional)",
+            "note_placeholder": "What this evidence shows",
+            "add_links": "Add links",
+            "load_versions_failed": "Could not load standard versions.",
+            "load_clauses_failed": "Could not load clauses."
+        },
+        "drawer": {
+            "linked_records": "Linked records",
+            "loading": "Loading linked records…",
+            "empty": "No records linked to this clause.",
+            "untitled_record": "Untitled record",
+            "load_error": "Could not load linked records."
+        },
+        "rules": {
+            "nav": "Evidence rules",
+            "title": "Evidence rules",
+            "subtitle": "Default mapping rules link new records to clauses automatically. Disable, delete or apply a rule to existing records.",
+            "record_type_label": "Record type",
+            "record_type_placeholder": "Choose a record type",
+            "add_rule": "Add rule",
+            "col_record_type": "Record type",
+            "col_clause": "Clause",
+            "col_standard": "Standard",
+            "col_enabled": "Enabled",
+            "col_actions": "Actions",
+            "enabled": "On",
+            "disabled": "Off",
+            "toggle_enabled": "Enable rule for clause {clause}",
+            "seeded_badge": "Default",
+            "apply": "Apply to existing",
+            "delete": "Delete",
+            "delete_confirm": "Delete this mapping rule?",
+            "empty": "No mapping rules yet.",
+            "load_failed": "Could not load evidence rules.",
+            "added": "Rule added.",
+            "add_failed": "Could not add the rule.",
+            "update_failed": "Could not update the rule.",
+            "apply_result": "{count} new link(s) created.",
+            "apply_failed": "Could not apply the rule.",
+            "deleted": "Rule deleted.",
+            "delete_failed": "Could not delete the rule."
+        },
+        "recordTypes": {
+            "document": "Document",
+            "document_version": "Document version",
+            "file": "File",
+            "audit_instance": "Audit",
+            "audit_finding": "Audit finding",
+            "risk_assessment": "Risk assessment",
+            "non_conformity": "Non-conformity"
         }
     },
     "purge": {

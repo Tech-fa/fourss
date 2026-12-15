@@ -22,8 +22,19 @@ type NonConformityLike = {
   status?: string;
   deleted?: boolean;
   dueDate?: number | string | null;
-  responsibleUser?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
-  createdBy?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
+  responsibleUser?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+  } | null;
+  createdBy?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+  } | null;
+  siteId?: string | null;
   internalRepresentative?: {
     email?: string | null;
     fname?: string | null;
@@ -76,6 +87,9 @@ export function nonConformityMatches(
       linkPath: `/act/non-conformities/${record.id}`,
       anchorAt,
       recipients,
+      ownerUserId:
+        record.responsibleUser?.id ?? record.createdBy?.id ?? null,
+      siteId: record.siteId ?? null,
     });
   }
   return matches;

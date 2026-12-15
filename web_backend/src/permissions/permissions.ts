@@ -348,12 +348,37 @@ export const immediateActionPermission = {
   entityName: "ImmediateAction",
 };
 
+export const actionChangeRequestPermission = {
+  subject: "action_change_requests",
+  label: "Action Change Request",
+  actions: actions,
+  service_tag: "actions",
+  base_route: "tasks/immediate-actions",
+  entityName: "ActionChangeRequest",
+};
+
 export const signaturesPermission = {
   subject: "signatures",
   label: "Signature",
   actions: ["create", "read"],
   service_tag: "signatures",
   base_route: "tasks",
+};
+
+export const evidenceLinksPermission = {
+  subject: "evidence_links",
+  label: "Evidence Link",
+  actions: actions,
+  service_tag: "evidence",
+  base_route: "plan/documents",
+};
+
+export const evidenceRulesPermission = {
+  subject: "evidence_rules",
+  label: "Evidence Rules",
+  actions: actions,
+  service_tag: "evidence",
+  base_route: "admin/evidence-rules",
 };
 
 export const immediateActionEvidencePermission = {
@@ -575,7 +600,10 @@ export const permissions: {
   nonConformityCorrectiveActionPermission,
   caChangeRequestPermission,
   immediateActionPermission,
+  actionChangeRequestPermission,
   signaturesPermission,
+  evidenceLinksPermission,
+  evidenceRulesPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
@@ -611,6 +639,7 @@ export const processOwnerModules: PermissionTree[] = [
   standardsPermission,
   playgroundsPermission,
   signaturesPermission,
+  evidenceLinksPermission,
 ];
 
 export const defaultRoles = [
@@ -653,6 +682,9 @@ export const defaultRoles = [
         ),
       { subject: sitesPermission.subject, action: "read" },
       { subject: jobRolesPermission.subject, action: "read" },
+      { subject: actionChangeRequestPermission.subject, action: "create" },
+      { subject: actionChangeRequestPermission.subject, action: "read" },
+      { subject: actionChangeRequestPermission.subject, action: "update" },
     ],
     description:
       "Process Owner role gives access to documents and related document settings",
