@@ -1,4 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity()
 export class Otp {
@@ -11,6 +12,6 @@ export class Otp {
   @Column({ unique: true })
   code: string;
 
-  @Column({ type: 'bigint' })
+  @Column({ type: 'bigint', transformer: epochMillisTransformer })
   created: number;
 }

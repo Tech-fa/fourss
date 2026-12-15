@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, Unique, OneToMany } from 'typeorm';
 import { User } from '../user/user.entity';
 import { Document } from './document.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity('document_templates')
 @Unique(['title'])
@@ -21,10 +22,10 @@ export class DocumentTemplate {
     @JoinColumn({ name: 'created_by' })
     createdBy: User;
 
-    @Column({ name: 'created_at', type: 'bigint' })
+    @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
     createdAt: number;
 
-    @Column({ name: 'updated_at', type: 'bigint' })
+    @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
     updatedAt: number;
 
     @Column({ name: 'is_default', default: false })

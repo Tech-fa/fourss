@@ -1,4 +1,5 @@
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Column,
   Entity,
@@ -59,10 +60,10 @@ export class AuditInstance {
   @ExcludeField()
   auditDocumentId?: string;
 
-  @Column({ name: 'start_date', type: 'bigint', nullable: true })
+  @Column({ name: 'start_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   startDate?: number;
 
-  @Column({ name: 'end_date', type: 'bigint', nullable: true })
+  @Column({ name: 'end_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   endDate?: number;
 
   @ManyToOne(() => ChecklistDefinitionVersion, { nullable: true })
@@ -130,11 +131,11 @@ export class AuditInstance {
   @Column({ name: 'site_id', type: 'varchar', length: 36, nullable: true })
   siteId?: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   @ExcludeField()
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   @ExcludeField()
   updatedAt: number;
 
@@ -186,7 +187,7 @@ export class AuditInstance {
   @Column({ name: 'status_reason', type: 'text', nullable: true })
   statusReason?: string | null;
 
-  @Column({ name: 'postponed_from', type: 'bigint', nullable: true })
+  @Column({ name: 'postponed_from', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   postponedFrom?: number | null;
 
   @OneToMany(() => AuditInstanceAuditeeTeam, (row) => row.auditInstance, {

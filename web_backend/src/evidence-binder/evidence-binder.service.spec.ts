@@ -239,7 +239,7 @@ describe('EvidenceBinderService', () => {
           id: 'd1',
           title: 'Doc',
           documentCode: 'DOC-1',
-          approvalDueDate: 100,
+          nextReviewDate: 1735689600000,
         })),
       } as any,
       {
@@ -250,7 +250,7 @@ describe('EvidenceBinderService', () => {
           document: {
             title: 'Doc',
             documentCode: 'DOC-1',
-            approvalDueDate: 100,
+            nextReviewDate: 600,
           },
         })),
         createQueryBuilder: jest.fn(() => ({
@@ -291,6 +291,8 @@ describe('EvidenceBinderService', () => {
     it('returns exact binder fields on 2027-01-15', async () => {
       const detail = await service.getClauseDetail(userT1, clause911.id, asOf);
       expect(detail.controllingDocuments).toHaveLength(2);
+      expect(detail.controllingDocuments[0].nextReviewDate).toBe(1735689600000);
+      expect(detail.controllingDocuments[1].nextReviewDate).toBe(600);
       expect(detail.records.map((r) => r.recordType)).toEqual([
         'inspection',
         'training',

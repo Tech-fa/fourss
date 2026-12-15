@@ -13,6 +13,7 @@ import { SiteArea } from '../../sites/entities/site-area.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { ExcludeField } from '../../history/track-changes.decorator';
 import { WorkerConcernFile } from './worker-concern-file.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum WorkerConcernKind {
   SUGGESTION = 'suggestion',
@@ -98,7 +99,7 @@ export class WorkerConcern {
   @Column({ type: 'text', nullable: true })
   response: string | null;
 
-  @Column({ name: 'responded_at', type: 'bigint', nullable: true })
+  @Column({ name: 'responded_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   respondedAt: number | null;
 
   @ManyToOne(() => User, { nullable: true })
@@ -108,10 +109,10 @@ export class WorkerConcern {
   @Column({ name: 'responded_by_id', type: 'varchar', length: 255, nullable: true })
   respondedById: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

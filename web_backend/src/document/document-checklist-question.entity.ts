@@ -7,6 +7,7 @@ import {
 } from "typeorm";
 import { DocumentChecklist } from "./document-checklist.entity";
 import type { DocumentChecklistQuestionDto } from "./dtos";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 export enum DocumentChecklistQuestionType {
   YES_NO = "YES_NO",
@@ -53,9 +54,9 @@ export class DocumentChecklistQuestion {
   @Column({ name: "order_index", type: "int" })
   orderIndex: number;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: number;
 }

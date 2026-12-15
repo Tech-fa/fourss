@@ -597,7 +597,7 @@ export class EvidenceBinderService {
         });
         if (doc) {
           documentCode = doc.documentCode;
-          nextReviewDate = doc.approvalDueDate || null;
+          nextReviewDate = doc.nextReviewDate || null;
           title = doc.title;
         }
         const version = await this.latestPublishedVersion(link.recordId);
@@ -614,7 +614,7 @@ export class EvidenceBinderService {
         });
         if (version?.document) {
           documentCode = version.document.documentCode;
-          nextReviewDate = version.document.approvalDueDate || null;
+          nextReviewDate = version.document.nextReviewDate || null;
           title = version.document.title;
           status = version.status;
           versionLabel = `v${version.versionNumber} (pinned)`;

@@ -27,4 +27,5 @@ describe('computeCertificateStatus', () => {
     const inFortyDays = addCalendarDays(today, 40, tz);
     expect(computeCertificateStatus(inFortyDays, today)).toBe('valid');
   });
+
 });

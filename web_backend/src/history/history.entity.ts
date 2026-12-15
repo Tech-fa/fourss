@@ -7,6 +7,7 @@ import {
   Index,
 } from 'typeorm';
 import { User } from '../user/user.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity('histories')
 @Index(['entityId', 'entityType'])
@@ -26,7 +27,7 @@ export class History {
   @Column({ name: 'action' })
   action: string; // CREATE, UPDATE, DELETE
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
   @ManyToOne(() => User)

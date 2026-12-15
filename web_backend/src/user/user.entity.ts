@@ -11,6 +11,7 @@ import { TrackChanges, ExcludeField } from "../history/track-changes.decorator";
 import { TeamMember } from "../teams/team-member.entity";
 import { Site } from "../sites/entities/site.entity";
 import { UserJobRole } from "../job-roles/entities/user-job-role.entity";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("users")
 @TrackChanges()
@@ -43,7 +44,7 @@ export class User {
   @Column({ name: "email", type: "varchar", length: 255 })
   email: string;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
   @Column({ name: "password", type: "text" })
@@ -56,7 +57,7 @@ export class User {
   @Column({ name: "is_active", type: "boolean", default: false })
   isActive: boolean;
 
-  @Column({ name: "verified_at", type: "bigint", nullable: true })
+  @Column({ name: "verified_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   verifiedAt?: number;
 
   @ManyToOne(() => User)
@@ -77,7 +78,7 @@ export class User {
   @Index()
   deleted: boolean;
 
-  @Column({ name: "last_login", type: "bigint", nullable: true })
+  @Column({ name: "last_login", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   lastLogin?: number;
 
   @Column({ name: "locale", type: "varchar", length: 10, default: "en" })

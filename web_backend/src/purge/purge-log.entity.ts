@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { User } from '../user/user.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity('purge_log')
 export class PurgeLog {
@@ -25,7 +26,7 @@ export class PurgeLog {
   @Column({ name: 'purged_by', type: 'varchar', length: 255 })
   purgedById: string;
 
-  @Column({ name: 'purged_at', type: 'bigint' })
+  @Column({ name: 'purged_at', type: 'bigint', transformer: epochMillisTransformer })
   purgedAt: number;
 
   @Column({ name: 'files_removed', type: 'int', default: 0 })

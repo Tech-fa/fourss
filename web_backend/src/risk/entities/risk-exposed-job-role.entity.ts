@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { JobRole } from '../../job-roles/entities/job-role.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { Risk } from './risk.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('risk_exposed_job_roles')
 @TrackChanges()
@@ -23,6 +24,6 @@ export class RiskExposedJobRole {
   @Column({ name: 'job_role_id', type: 'varchar', length: 36 })
   jobRoleId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

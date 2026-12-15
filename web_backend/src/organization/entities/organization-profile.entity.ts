@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export type WsibRateGroup = { number: string; description: string };
 export type OrganizationShift = {
@@ -38,7 +39,7 @@ export class OrganizationProfile {
   @Column({ name: 'effective_headcount', type: 'int', nullable: true })
   effectiveHeadcount: number | null;
 
-  @Column({ name: 'headcount_as_of', type: 'bigint', nullable: true })
+  @Column({ name: 'headcount_as_of', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   headcountAsOf: number | null;
 
   @Column({ type: 'json', nullable: true })
@@ -72,9 +73,9 @@ export class OrganizationProfile {
   @Column({ name: 'updated_by', type: 'varchar', length: 255, nullable: true })
   updatedById: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 }

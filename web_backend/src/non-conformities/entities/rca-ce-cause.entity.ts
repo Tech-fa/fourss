@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { RCACeCategory } from './rca-ce-category.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('rca_ce_causes')
 export class RCACeCause {
@@ -41,7 +42,7 @@ export class RCACeCause {
   @Column({ name: 'created_by_id' })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
   @Column({ name: 'deleted', default: false })

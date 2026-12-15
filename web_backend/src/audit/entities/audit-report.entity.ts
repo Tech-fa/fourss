@@ -1,4 +1,5 @@
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Column,
   Entity,
@@ -51,7 +52,7 @@ export class AuditReport {
   @Column({ name: 'notes', type: 'text', nullable: true })
   notes?: string;
 
-  @Column({ name: 'original_date', type: 'bigint', nullable: true })
+  @Column({ name: 'original_date', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   originalDate?: number;
 
   @ManyToOne(() => User, { nullable: false })
@@ -63,18 +64,18 @@ export class AuditReport {
   @ExcludeField()
   createdByUserId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   @ExcludeField()
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   @ExcludeField()
   updatedAt: number;
 
   @Column({ name: 'issue_number', type: 'int', nullable: true })
   issueNumber?: number | null;
 
-  @Column({ name: 'issued_at', type: 'bigint', nullable: true })
+  @Column({ name: 'issued_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   issuedAt?: number | null;
 
   @ManyToOne(() => User, { nullable: true })

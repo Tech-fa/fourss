@@ -8,6 +8,7 @@ import {
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { Site } from '../../sites/entities/site.entity';
 import { AuditProgram } from './audit-program.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum AuditFrequencySubjectType {
   SITE = 'site',
@@ -73,9 +74,9 @@ export class AuditFrequencyDecision {
   @Column({ name: 'decided_by', type: 'varchar', length: 255 })
   decidedBy: string;
 
-  @Column({ name: 'decided_at', type: 'bigint' })
+  @Column({ name: 'decided_at', type: 'bigint', transformer: epochMillisTransformer })
   decidedAt: number;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

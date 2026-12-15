@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { RiskAssessment } from './risk-assessment.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('risk_assessment_participants')
 @TrackChanges()
@@ -26,6 +27,6 @@ export class RiskAssessmentParticipant {
   @Column({ name: 'non_managerial', type: 'boolean', default: true })
   nonManagerial: boolean;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

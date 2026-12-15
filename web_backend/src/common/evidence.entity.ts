@@ -1,6 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { User } from '../user/user.entity';
 import { ImmediateAction } from './immediate-action.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity('immediate_action_evidence')
 export class ImmediateActionEvidence {
@@ -18,6 +19,6 @@ export class ImmediateActionEvidence {
   @JoinColumn({ name: 'created_by_id' })
   createdBy: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

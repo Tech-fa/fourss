@@ -9,6 +9,7 @@ import {
 import { RootCauseAnalysis } from './root-cause-analysis.entity';
 import { User } from '../../user/user.entity';
 import { RCACeCause } from './rca-ce-cause.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('rca_ce_categories')
 export class RCACeCategory {
@@ -38,7 +39,7 @@ export class RCACeCategory {
   @Column({ name: 'created_by_id' })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
   @Column({ name: 'deleted', default: false })

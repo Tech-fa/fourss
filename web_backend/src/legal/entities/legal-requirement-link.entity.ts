@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { LegalRequirement } from './legal-requirement.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('legal_requirement_links')
 export class LegalRequirementLink {
@@ -27,6 +28,6 @@ export class LegalRequirementLink {
   @Column({ name: 'created_by_id', type: 'varchar', length: 255, nullable: true })
   createdById: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

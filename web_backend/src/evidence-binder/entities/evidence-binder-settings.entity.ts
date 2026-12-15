@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('evidence_binder_settings')
 @TrackChanges()
@@ -18,6 +19,6 @@ export class EvidenceBinderSettings {
   @Column({ name: 'updated_by', type: 'varchar', length: 255, nullable: true })
   updatedById: string | null;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 }

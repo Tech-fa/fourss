@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { ContentType, Document } from './document.entity';
 import { DocumentVersion } from './document-version.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 export enum DocumentAiIndexStatus {
   PENDING = 'pending',
@@ -88,12 +89,12 @@ export class DocumentAiSource {
   @Column({ name: 'error', type: 'text', nullable: true })
   error: string | null;
 
-  @Column({ name: 'extracted_at', type: 'bigint', nullable: true })
+  @Column({ name: 'extracted_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   extractedAt: number | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 }

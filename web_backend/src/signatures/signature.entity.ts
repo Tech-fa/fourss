@@ -1,5 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { User } from '../user/user.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 export enum SignatureMethod {
   CLICK = 'click',
@@ -42,7 +43,7 @@ export class Signature {
   @Column({ name: 'signer_name', type: 'varchar', length: 255 })
   signerName: string;
 
-  @Column({ name: 'signed_at', type: 'bigint' })
+  @Column({ name: 'signed_at', type: 'bigint', transformer: epochMillisTransformer })
   signedAt: number;
 
   @Column({ type: 'varchar', length: 32 })
@@ -69,6 +70,6 @@ export class Signature {
   @Column({ name: 'user_agent', type: 'varchar', length: 512, nullable: true })
   userAgent: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

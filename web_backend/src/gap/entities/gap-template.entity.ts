@@ -10,6 +10,7 @@ import { TrackChanges } from '../../history/track-changes.decorator';
 import { StandardVersion } from '../../standards/entities/standard-version.entity';
 import { GapScale } from './gap-scale.entity';
 import { GapQuestion } from './gap-question.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum GapTemplateStatus {
   DRAFT = 'draft',
@@ -62,10 +63,10 @@ export class GapTemplate {
   @Column({ name: 'created_by', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

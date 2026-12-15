@@ -4,6 +4,7 @@ import { ExcludeField } from '../../history/track-changes.decorator';
 import { RiskRangeScale } from './risk-range-scale.entity';
 import { RiskSettingFactorScale } from './risk-setting-factor-scale.entity';
 import { RiskSettingTeam } from './risk-setting-team.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum ReviewPeriod {
   MONTHLY = 'monthly',
@@ -42,10 +43,10 @@ export class RiskSetting {
   @ExcludeField()
   teams: RiskSettingTeam[];
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

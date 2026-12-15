@@ -1,6 +1,7 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { AiFeatureKey } from '../ai-features';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('ai_settings')
 @TrackChanges()
@@ -27,15 +28,15 @@ export class AiSettings {
 
   @Column({
     name: 'cross_border_acknowledged_at',
-    type: 'bigint',
+    type: 'bigint', transformer: epochMillisTransformer,
     nullable: true,
   })
   crossBorderAcknowledgedAt: number | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'tinyint', default: 0 })

@@ -9,6 +9,7 @@ import { TrackChanges } from '../../history/track-changes.decorator';
 import { Clause } from '../../standards/entities/clause.entity';
 import { User } from '../../user/user.entity';
 import { StandardTransition } from './standard-transition.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum TransitionItemDecision {
   PENDING = 'pending',
@@ -76,6 +77,6 @@ export class StandardTransitionItem {
   @Column({ name: 'decided_by', type: 'varchar', length: 255, nullable: true })
   decidedById: string | null;
 
-  @Column({ name: 'decided_at', type: 'bigint', nullable: true })
+  @Column({ name: 'decided_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   decidedAt: number | null;
 }

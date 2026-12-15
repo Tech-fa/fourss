@@ -1,5 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from "typeorm";
 import { TrackChanges } from "../../history/track-changes.decorator";
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum AuditFindingGradeCategory {
   NON_CONFORMITY = "NON_CONFORMITY",
@@ -36,10 +37,10 @@ export class AuditFindingGrade {
   @Column({ name: "is_default", type: "boolean", default: false })
   isDefault: boolean;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: "boolean", default: false })

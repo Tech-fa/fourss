@@ -1,4 +1,5 @@
 import { Column, Entity, Index, PrimaryColumn } from "typeorm";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("integration_failures")
 export class IntegrationFailure {
@@ -18,6 +19,6 @@ export class IntegrationFailure {
   @Column({ type: "text" })
   message: string;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: string;
 }

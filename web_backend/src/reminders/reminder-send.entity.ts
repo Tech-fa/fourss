@@ -1,5 +1,6 @@
 import { Column, Entity, Index, PrimaryColumn } from 'typeorm';
 import type { ReminderSendChannel, ReminderSendKind } from './reminder.logic';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity('reminder_sends')
 @Index(['sentAt'])
@@ -50,6 +51,6 @@ export class ReminderSend {
   @Column({ name: 'anchor_day', type: 'varchar', length: 10 })
   anchorDay: string;
 
-  @Column({ name: 'sent_at', type: 'bigint' })
+  @Column({ name: 'sent_at', type: 'bigint', transformer: epochMillisTransformer })
   sentAt: number;
 }

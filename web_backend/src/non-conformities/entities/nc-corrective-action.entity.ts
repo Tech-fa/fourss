@@ -11,6 +11,7 @@ import { NonConformity } from './non-conformity.entity';
 import { CaChangeRequest } from './ca_change_request.entity';
 import { CaEffectivenessEvidence } from './ca-effectiveness-evidence.entity';
 import { NCCorrectiveActionCauses } from './nc-corrective-action-causes.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum NCCorrectiveActionPriority {
   HIGH = 1,
@@ -58,7 +59,7 @@ export class NCCorrectiveAction {
   @Column({ type: 'enum', enum: NCCorrectiveActionPriority })
   priority: NCCorrectiveActionPriority;
 
-  @Column({ name: 'due_date', type: 'bigint' })
+  @Column({ name: 'due_date', type: 'bigint', transformer: epochMillisTransformer })
   dueDate: number;
 
   @ManyToOne(() => User, { nullable: false })
@@ -76,13 +77,13 @@ export class NCCorrectiveAction {
   @Column({ name: 'verified_by_id', nullable: true })
   verifiedById: string;
 
-  @Column({ name: 'verified_at', type: 'bigint', nullable: true })
+  @Column({ name: 'verified_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   verifiedAt: number;
 
-  @Column({ name: 'closed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'closed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   closedAt: number;
 
-  @Column({ name: 'applied_at', type: 'bigint', nullable: true })
+  @Column({ name: 'applied_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   appliedAt: number;
 
   @Column({ name: 'rejection_explanation', type: 'text', nullable: true })
@@ -95,7 +96,7 @@ export class NCCorrectiveAction {
   @Column({ name: 'created_by_id' })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
   @Column({ type: 'enum', enum: NCCorrectiveActionStatus })

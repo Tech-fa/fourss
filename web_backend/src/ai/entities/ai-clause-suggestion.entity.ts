@@ -1,5 +1,6 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 import { TrackChanges } from '../../history/track-changes.decorator';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum AiClauseSuggestionStatus {
   PENDING = 'pending',
@@ -46,7 +47,7 @@ export class AiClauseSuggestion {
   @Column({ name: 'decided_by', type: 'varchar', length: 255, nullable: true })
   decidedById: string | null;
 
-  @Column({ name: 'decided_at', type: 'bigint', nullable: true })
+  @Column({ name: 'decided_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   decidedAt: number | null;
 
   @Column({ name: 'evidence_link_id', type: 'varchar', length: 36, nullable: true })
@@ -61,10 +62,10 @@ export class AiClauseSuggestion {
   @Column({ name: 'created_by', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'tinyint', default: 0 })

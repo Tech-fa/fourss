@@ -1,3 +1,4 @@
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 import { isCompetentLead } from './competence';
 
 const june30_2027 = Date.UTC(2027, 5, 30);
@@ -17,6 +18,16 @@ describe('isCompetentLead', () => {
 
   it('is true before certificate expiry with satisfactory evaluation', () => {
     expect(isCompetentLead([cert, satisfactory], june1_2027)).toBe(true);
+  });
+
+  it('is true when expiry and issued dates were read from MySQL as strings', () => {
+    const certFromDb = {
+      kind: 'lead_auditor_certificate' as const,
+      expiresOn: epochMillisTransformer.from!(String(june30_2027)),
+      issuedOn: epochMillisTransformer.from!(String(Date.UTC(2026, 0, 1))),
+    };
+    expect(isCompetentLead([certFromDb, satisfactory], june1_2027)).toBe(true);
+    expect(isCompetentLead([certFromDb, satisfactory], july1_2027)).toBe(false);
   });
 
   it('is false after certificate expiry', () => {

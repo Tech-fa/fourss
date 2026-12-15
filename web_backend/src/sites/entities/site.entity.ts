@@ -9,6 +9,7 @@ import {
 import { TrackChanges, ExcludeField } from '../../history/track-changes.decorator';
 import { User } from '../../user/user.entity';
 import { SiteArea } from './site-area.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum SiteType {
   OFFICE = 'office',
@@ -58,10 +59,10 @@ export class Site {
   @Column({ name: 'time_zone', type: 'varchar', length: 64, default: 'America/Toronto' })
   timeZone: string;
 
-  @Column({ name: 'active_from', type: 'bigint', nullable: true })
+  @Column({ name: 'active_from', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   activeFrom: number | null;
 
-  @Column({ name: 'active_to', type: 'bigint', nullable: true })
+  @Column({ name: 'active_to', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   activeTo: number | null;
 
   @Column({ name: 'owner_user_id', type: 'varchar', length: 255, nullable: true })
@@ -82,10 +83,10 @@ export class Site {
   @ExcludeField()
   createdBy?: User | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

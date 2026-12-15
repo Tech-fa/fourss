@@ -3,6 +3,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "t
 import { AuditPersonnel } from './audit-personnel.entity';
 import { AuditRole } from './audit-role.entity';
 import { AuditInstance } from './audit-instance.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('audit_team_members')
 export class AuditTeamMember {
@@ -38,10 +39,10 @@ export class AuditTeamMember {
   createdById: string;
 
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ name: 'impartiality_conflicts', type: 'json', nullable: true })
@@ -55,6 +56,6 @@ export class AuditTeamMember {
   @Column({ name: 'impartiality_confirmed_by', type: 'varchar', nullable: true })
   impartialityConfirmedBy: string | null;
 
-  @Column({ name: 'impartiality_confirmed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'impartiality_confirmed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   impartialityConfirmedAt: number | null;
 } 

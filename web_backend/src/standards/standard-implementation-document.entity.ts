@@ -9,6 +9,7 @@ import {
 import { Document } from "../document/document.entity";
 import { ClauseDocumentedInformation } from "./entities/clause-documented-information.entity";
 import { StandardImplementation } from "./standard-implementation.entity";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 import {
   ImplementationDocumentStatus,
   RequiredDocumentKind,
@@ -82,6 +83,6 @@ export class StandardImplementationDocument {
   @Column({ name: "sort_order", type: "int" })
   sortOrder: number;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: number;
 }

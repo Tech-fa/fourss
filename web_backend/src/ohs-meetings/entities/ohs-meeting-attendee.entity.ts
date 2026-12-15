@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { User } from '../../user/user.entity';
 import { OhsMeeting } from './ohs-meeting.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum OhsMeetingAttendanceMode {
   IN_PERSON = 'in_person',
@@ -45,10 +46,10 @@ export class OhsMeetingAttendee {
   })
   attendanceMode?: OhsMeetingAttendanceMode | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

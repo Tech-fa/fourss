@@ -4,6 +4,7 @@ import { TrackChanges } from '../../history/track-changes.decorator';
 import { User } from '../../user/user.entity';
 import { ContractorContact } from './contractor-contact.entity';
 import { ContractorSite } from './contractor-site.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum ContractorCorStatus {
   COR_CERTIFIED = 'cor_certified',
@@ -47,10 +48,10 @@ export class Contractor {
   @Column({ name: 'wsib_clearance_number', type: 'varchar', length: 64, nullable: true })
   wsibClearanceNumber: string | null;
 
-  @Column({ name: 'wsib_clearance_valid_from', type: 'bigint', nullable: true })
+  @Column({ name: 'wsib_clearance_valid_from', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   wsibClearanceValidFrom: number | null;
 
-  @Column({ name: 'wsib_clearance_expires_on', type: 'bigint', nullable: true })
+  @Column({ name: 'wsib_clearance_expires_on', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   wsibClearanceExpiresOn: number | null;
 
   @ManyToOne(() => File, { nullable: true })
@@ -75,7 +76,7 @@ export class Contractor {
   })
   insuranceLiabilityAmount: string | null;
 
-  @Column({ name: 'insurance_expires_on', type: 'bigint', nullable: true })
+  @Column({ name: 'insurance_expires_on', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   insuranceExpiresOn: number | null;
 
   @ManyToOne(() => File, { nullable: true })
@@ -96,7 +97,7 @@ export class Contractor {
   @Column({ name: 'cor_certificate_number', type: 'varchar', length: 64, nullable: true })
   corCertificateNumber: string | null;
 
-  @Column({ name: 'cor_expires_on', type: 'bigint', nullable: true })
+  @Column({ name: 'cor_expires_on', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   corExpiresOn: number | null;
 
   @ManyToOne(() => File, { nullable: true })
@@ -114,7 +115,7 @@ export class Contractor {
   })
   prequalificationResult: ContractorPrequalificationResult;
 
-  @Column({ name: 'prequalified_on', type: 'bigint', nullable: true })
+  @Column({ name: 'prequalified_on', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   prequalifiedOn: number | null;
 
   @Column({ name: 'prequalification_notes', type: 'text', nullable: true })
@@ -141,10 +142,10 @@ export class Contractor {
   @Column({ name: 'created_by', type: 'varchar', length: 255 })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

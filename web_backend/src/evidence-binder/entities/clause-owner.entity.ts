@@ -8,6 +8,7 @@ import {
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { Clause } from '../../standards/entities/clause.entity';
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('clause_owners')
 @TrackChanges()
@@ -29,9 +30,9 @@ export class ClauseOwner {
   @Column({ name: 'user_id', type: 'varchar', length: 255 })
   userId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 }

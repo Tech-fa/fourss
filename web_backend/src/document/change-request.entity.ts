@@ -9,6 +9,7 @@ import {
 import { User } from '../user/user.entity';
 import { ChangeRequestDocument } from './change-request-document.entity';
 import { Team } from '../teams/team.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 export enum ChangeRequestStatus {
   ACTIVE = 'active',
@@ -63,15 +64,15 @@ export class ChangeRequest {
   @Column({ name: 'reviewed_by', nullable: true })
   reviewedById: string;
 
-  @Column({ name: 'reviewed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'reviewed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   reviewedAt: number;
 
   @Column({ name: 'review_comment', type: 'text', nullable: true })
   reviewComment: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 } 

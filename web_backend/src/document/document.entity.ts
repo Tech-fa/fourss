@@ -1,5 +1,6 @@
 import { DocumentType } from "./document-type.entity";
 import { Team } from "../teams/team.entity";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 import {
   Entity,
   PrimaryColumn,
@@ -41,13 +42,13 @@ export class Document {
   @Column({ type: "text" })
   description: string;
 
-  @Column({ name: "next_review_date", type: "bigint", nullable: true })
+  @Column({ name: "next_review_date", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   nextReviewDate: number | null;
 
   @Column({ name: "review_frequency_months", type: "int", default: 12 })
   reviewFrequencyMonths: number;
 
-  @Column({ name: "last_reviewed_at", type: "bigint", nullable: true })
+  @Column({ name: "last_reviewed_at", type: "bigint", transformer: epochMillisTransformer, nullable: true })
   lastReviewedAt: number | null;
 
   @Column({ name: "owner_id", nullable: true })
@@ -87,10 +88,10 @@ export class Document {
   @Column({ name: "is_obsolete", type: "tinyint", default: 0 })
   isObsolete: boolean;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   @ExcludeField()
   updatedAt: number;
 
@@ -116,13 +117,13 @@ export class Document {
   @ExcludeField()
   createdBy: User;
 
-  @Column({ name: "approval_date", type: "bigint", default: 0 })
+  @Column({ name: "approval_date", type: "bigint", transformer: epochMillisTransformer, default: 0 })
   approvalDate: number;
 
-  @Column({ name: "approval_due_date", type: "bigint", default: 0 })
+  @Column({ name: "approval_due_date", type: "bigint", transformer: epochMillisTransformer, default: 0 })
   approvalDueDate: number;
 
-  @Column({ name: "obsolete_due_date", type: "bigint", default: 0 })
+  @Column({ name: "obsolete_due_date", type: "bigint", transformer: epochMillisTransformer, default: 0 })
   obsoleteDate: number;
 
   @ManyToOne(() => ApprovalStrategy, { onDelete: "CASCADE" })

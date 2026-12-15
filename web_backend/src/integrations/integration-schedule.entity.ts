@@ -1,4 +1,5 @@
 import { Column, Entity, PrimaryColumn } from "typeorm";
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity("integration_schedules")
 export class IntegrationSchedule {
@@ -11,6 +12,6 @@ export class IntegrationSchedule {
   @Column({ name: "every_seconds", type: "int" })
   everySeconds: number;
 
-  @Column({ name: "next_run_at", type: "bigint" })
+  @Column({ name: "next_run_at", type: "bigint", transformer: epochMillisTransformer })
   nextRunAt: string;
 }

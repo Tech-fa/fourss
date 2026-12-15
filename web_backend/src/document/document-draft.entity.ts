@@ -8,6 +8,7 @@ import {
 import { DocumentVersion } from './document-version.entity';
 import { Document } from './document.entity';
 import { User } from '../user/user.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 @Entity('document_drafts')
 export class DocumentDraft {
@@ -46,9 +47,9 @@ export class DocumentDraft {
   @Column({ name: 'created_by' })
   createdById: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 }

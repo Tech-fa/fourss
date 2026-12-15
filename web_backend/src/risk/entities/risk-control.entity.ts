@@ -9,6 +9,7 @@ import { User } from '../../user/user.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { type HierarchyLevel } from '../../common/actions/hierarchy';
 import { Risk } from './risk.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('risk_controls')
 @TrackChanges()
@@ -46,10 +47,10 @@ export class RiskControl {
   @Column({ name: 'created_by_id', type: 'varchar', length: 255, nullable: true })
   createdById: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { User } from '../user/user.entity';
 import { ImmediateAction } from './immediate-action.entity';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 export enum ImmediateActionCommentType {
   USER = 'user',
@@ -40,6 +41,6 @@ export class ImmediateActionComment {
   @JoinColumn({ name: 'created_by_id' })
   createdBy: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { AuditInstance } from './audit-instance.entity';
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('audit_instance_worker_reps')
 @Unique(['auditInstanceId', 'userId'])
@@ -29,6 +30,6 @@ export class AuditInstanceWorkerRep {
   @Column({ name: 'user_id', type: 'varchar', length: 255 })
   userId: string;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 }

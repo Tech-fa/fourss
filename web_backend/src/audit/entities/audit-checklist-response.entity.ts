@@ -10,6 +10,7 @@ import { AuditInstance } from './audit-instance.entity';
 import { ChecklistQuestionDefinition } from './checklist-question-definition.entity';
 import { AuditTeamMember } from './audit-team-member.entity';
 import { AuditFinding } from './audit-finding.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum AuditSampleMethod {
   RANDOM = 'random',
@@ -51,7 +52,7 @@ export class AuditChecklistResponse {
   @OneToMany(() => AuditFinding, (finding) => finding.auditChecklistResponse)
   auditFindings?: AuditFinding[];
 
-  @Column({ name: 'responded_at', type: 'bigint', nullable: true })
+  @Column({ name: 'responded_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   respondedAt?: number;
 
   @Column({ name: 'sample_population', type: 'varchar', length: 255, nullable: true })

@@ -11,6 +11,7 @@ import { User } from '../../user/user.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { ExcludeField } from '../../history/track-changes.decorator';
 import { OhsScopeSite } from './ohs-scope-site.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export type ScopeExclusion = { description: string; justification: string };
 
@@ -50,9 +51,9 @@ export class OhsScope {
   @ExcludeField()
   scopeSites: OhsScopeSite[];
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 }

@@ -1,5 +1,6 @@
 import { User } from '../../user/user.entity';
 import { ChecklistSectionDefinition } from './checklist-section-definition.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -43,10 +44,10 @@ export class ChecklistQuestionDefinition {
   @JoinColumn({ name: 'user_id' })
   createdBy: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @OneToMany(() => ChecklistQuestionClause, (link) => link.questionDefinition)

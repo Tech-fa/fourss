@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { User } from '../user/user.entity';
 import type { ImportRowResult } from './import-kind.registry';
+import { epochMillisTransformer } from '../util/epoch-millis.transformer';
 
 export type ImportBatchStatus =
   | 'preview'
@@ -56,12 +57,12 @@ export class ImportBatch {
   @JoinColumn({ name: 'created_by' })
   createdBy?: User;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'committed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'committed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   committedAt: number | null;
 
-  @Column({ name: 'expires_at', type: 'bigint' })
+  @Column({ name: 'expires_at', type: 'bigint', transformer: epochMillisTransformer })
   expiresAt: number;
 }

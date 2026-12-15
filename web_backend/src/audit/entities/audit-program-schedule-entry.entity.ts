@@ -10,6 +10,7 @@ import { Site } from '../../sites/entities/site.entity';
 import { AuditInstance } from './audit-instance.entity';
 import { AuditProgram } from './audit-program.entity';
 import { AuditScheduleEntryClause } from './audit-schedule-entry-clause.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('audit_program_schedule_entries')
 export class AuditProgramScheduleEntry {
@@ -63,10 +64,10 @@ export class AuditProgramScheduleEntry {
   })
   plannedClauses?: AuditScheduleEntryClause[];
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ name: 'deleted', type: 'boolean', default: false })

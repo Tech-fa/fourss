@@ -6,6 +6,7 @@ import { AuditInstance } from './audit-instance.entity';
 import { NonConformity } from '../../non-conformities/entities/non-conformity.entity';
 import { AuditFindingGrade } from './audit-finding-grade.entity';
 import { Clause } from '../../standards/entities/clause.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum AuditFindingClassification {
     NON_CONFORMITY = 'NON_CONFORMITY',
@@ -80,6 +81,6 @@ export class AuditFinding {
     @JoinColumn({ name: 'audit_team_member_id' })
     auditTeamMember: AuditTeamMember | null;
 
-    @Column({ name: 'created_at', type: 'bigint' })
+    @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
     createdAt: number;
 }

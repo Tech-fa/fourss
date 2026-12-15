@@ -14,6 +14,7 @@ import { LegalTopic } from './legal-topic.entity';
 import { LegalRequirementSite } from './legal-requirement-site.entity';
 import { LegalRequirementJobRole } from './legal-requirement-job-role.entity';
 import { LegalRequirementLink } from './legal-requirement-link.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 export enum LegalApplicability {
   APPLICABLE = 'applicable',
@@ -114,7 +115,7 @@ export class LegalRequirement {
   @Column({ name: 'reviewed_by_id', type: 'varchar', length: 255, nullable: true })
   reviewedById: string | null;
 
-  @Column({ name: 'reviewed_at', type: 'bigint', nullable: true })
+  @Column({ name: 'reviewed_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
   reviewedAt: number | null;
 
   @Column({ name: 'rejection_reason', type: 'text', nullable: true })
@@ -133,10 +134,10 @@ export class LegalRequirement {
   @Column({ name: 'created_by_id', type: 'varchar', length: 255, nullable: true })
   createdById: string | null;
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

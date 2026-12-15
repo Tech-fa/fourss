@@ -14,6 +14,7 @@ import { StandardVersion } from "./standard-version.entity";
 import { ClauseScoring } from "./clause-scoring.entity";
 import { ClauseDocumentedInformation } from "./clause-documented-information.entity";
 import { ClauseApplicability } from "./clause-applicability.entity";
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity("clauses")
 @Unique("UQ_clause_version_number", ["standardVersionId", "number"])
@@ -65,10 +66,10 @@ export class Clause {
   @Column({ name: "licensed_text", type: "mediumtext", nullable: true })
   licensedText: string | null;
 
-  @Column({ name: "created_at", type: "bigint" })
+  @Column({ name: "created_at", type: "bigint", transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: "updated_at", type: "bigint" })
+  @Column({ name: "updated_at", type: "bigint", transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: "boolean", default: false })

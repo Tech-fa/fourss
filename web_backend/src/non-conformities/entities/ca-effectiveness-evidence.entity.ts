@@ -1,6 +1,7 @@
 import { User } from "../../user/user.entity";
 import { NCCorrectiveAction } from "./nc-corrective-action.entity";
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('ca_effectiveness_evidence')
 export class CaEffectivenessEvidence {
@@ -24,7 +25,7 @@ export class CaEffectivenessEvidence {
     @Column({ name: 'uploaded_by_id' })
     uploadedById: string;
 
-    @Column({ name: 'uploaded_at', type: 'bigint', nullable: true })
+    @Column({ name: 'uploaded_at', type: 'bigint', transformer: epochMillisTransformer, nullable: true })
     uploadedAt: number;
 
     @Column({ name: 'deleted', default: false })

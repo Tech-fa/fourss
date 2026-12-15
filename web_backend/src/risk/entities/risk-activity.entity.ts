@@ -10,6 +10,7 @@ import { User } from '../../user/user.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { ExcludeField } from '../../history/track-changes.decorator';
 import { RiskActivityTeam } from './risk-activity-team.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('risk_activities')
 @TrackChanges()
@@ -31,10 +32,10 @@ export class RiskActivity {
   @ExcludeField()
   teams: RiskActivityTeam[];
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

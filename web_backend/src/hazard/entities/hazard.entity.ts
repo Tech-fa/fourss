@@ -12,6 +12,7 @@ import { TrackChanges } from '../../history/track-changes.decorator';
 import { ExcludeField } from '../../history/track-changes.decorator';
 import { HazardRiskAssessmentLink } from './hazard-risk-assessment-link.entity';
 import { HazardType } from './hazard-type.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('hazards')
 @TrackChanges()
@@ -50,10 +51,10 @@ export class Hazard {
   @ExcludeField()
   assessmentLinks: HazardRiskAssessmentLink[];
 
-  @Column({ name: 'created_at', type: 'bigint' })
+  @Column({ name: 'created_at', type: 'bigint', transformer: epochMillisTransformer })
   createdAt: number;
 
-  @Column({ name: 'updated_at', type: 'bigint' })
+  @Column({ name: 'updated_at', type: 'bigint', transformer: epochMillisTransformer })
   updatedAt: number;
 
   @Column({ type: 'boolean', default: false })

@@ -8,6 +8,7 @@ import {
 import { ClauseEvidenceLink } from '../../evidence/entities/clause-evidence-link.entity';
 import { Clause } from '../../standards/entities/clause.entity';
 import { User } from '../../user/user.entity';
+import { epochMillisTransformer } from '../../util/epoch-millis.transformer';
 
 @Entity('evidence_candidate_dismissals')
 export class EvidenceCandidateDismissal {
@@ -35,7 +36,7 @@ export class EvidenceCandidateDismissal {
   @Column({ name: 'dismissed_by', type: 'varchar', length: 255 })
   dismissedById: string;
 
-  @Column({ name: 'dismissed_at', type: 'bigint' })
+  @Column({ name: 'dismissed_at', type: 'bigint', transformer: epochMillisTransformer })
   dismissedAt: number;
 
   @Column({ type: 'text', nullable: true })
