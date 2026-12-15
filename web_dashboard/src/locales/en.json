@@ -17,6 +17,7 @@
         "evidenceBinder": "Evidence binder",
         "nonConformities": "Non-conformities",
         "tasks": "Tasks",
+        "inbox": "Inbox",
         "reminders": "Reminders",
         "riskManagement": "Risk Management",
         "hazards": "Hazards",
@@ -3475,6 +3476,47 @@
             "back": "Back",
             "delete": "Delete",
             "deleteConfirm": "Delete this playground?"
+        }
+    },
+    "inbox": {
+        "title": "Inbox",
+        "subtitle": "Everything waiting on you, overdue first",
+        "loadError": "Could not load your inbox",
+        "empty": "Nothing is waiting on you.",
+        "noDueDate": "No due date",
+        "badge": {
+            "overdue": "{count} overdue items"
+        },
+        "filters": {
+            "kindLabel": "Filter by kind",
+            "dueLabel": "Filter by due date",
+            "kind": {
+                "all": "All",
+                "actions": "Actions",
+                "approvals": "Approvals",
+                "acknowledgements": "Acknowledgements",
+                "reviews": "Reviews",
+                "training": "Training",
+                "other": "Other"
+            },
+            "due": {
+                "all": "All",
+                "overdue": "Overdue",
+                "dueSoon": "Due soon"
+            }
+        },
+        "urgency": {
+            "overdue": "Overdue",
+            "dueSoon": "Due soon",
+            "scheduled": "On track"
+        },
+        "sources": {
+            "action": "Immediate action",
+            "action_verification": "Action verification",
+            "action_change_request": "Action change request",
+            "corrective_action": "Corrective action",
+            "document_approval": "Document approval",
+            "document_review": "Document review"
         }
     },
     "tasks": {

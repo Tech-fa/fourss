@@ -124,6 +124,7 @@ import {
   CreateImmediateActionRequest,
   ImmediateActionResponse,
 } from '../common/immediate-action-common.service';
+import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 import { immediateActionHttpError } from '../common/immediate-action.errors';
 import { NotificationInfo } from '../notification/notification-handler/notification.interface';
 import {
@@ -262,9 +263,10 @@ export class NonConformityService implements NotificationInfo, OnModuleInit {
       },
       title: async (parentId) => {
         const nc = await this.nonConformityRepository.findOne({
-          where: { id: parentId },
+          where: { id: parentId, deleted: false },
         });
-        const text = (nc?.problemStatement ?? '').replace(/\s+/g, ' ').trim();
+        if (!nc) return null;
+        const text = (nc.problemStatement ?? '').replace(/\s+/g, ' ').trim();
         if (!text) return null;
         return text.length > 120 ? `${text.slice(0, 119)}…` : text;
       },

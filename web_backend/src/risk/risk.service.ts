@@ -202,7 +202,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
       },
       title: async (parentId) => {
         const risk = await this.riskRepository.findOne({
-          where: { id: parentId },
+          where: { id: parentId, deleted: false },
         });
         return risk?.name ?? null;
       },

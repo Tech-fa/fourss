@@ -7,10 +7,14 @@ export const USER_TASK_ERROR_I18N_PREFIX = 'errors.user_task' as const
 export const tasksRoutes = [
     {
         path: '/tasks',
-        name: 'Tasks',
+        redirect: '/inbox'
+    },
+    {
+        path: '/tasks/my-tasks',
+        name: 'TasksLegacy',
         component: Tasks,
         meta: {
-            purpose: 'List immediate actions assigned to the signed-in user.',
+            purpose: 'Legacy my tasks list (redirect users to Inbox).',
             subject: 'immediate_actions',
             actions: ['read', 'read_own']
         }
