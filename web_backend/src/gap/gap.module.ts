@@ -54,7 +54,8 @@ import { GapTemplate } from './entities/gap-template.entity';
     StandardsModule,
     CrosswalkModule,
   ],
-  controllers: [GapController, GapTemplateController],
+  // GapTemplateController registers fixed paths (scales, templates); register it before GapController's GET :id.
+  controllers: [GapTemplateController, GapController],
   providers: [
     GapService,
     GapTemplateService,

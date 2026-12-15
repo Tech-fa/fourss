@@ -65,6 +65,7 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 
 - **Migration:** `1795500000000-document-review-cycle.ts` — `next_review_date` (from `due_date`), review metadata, `document_versions.published_at`, `document_reviews`, OHSA flags, reminder anchor rename.
 - **Backend:** `document-review.logic.ts` (`computeNextReviewDate`, `reviewStatus`), `DocumentReviewService` / `DocumentReviewController` — `POST|GET /documents/:id/reviews`, `GET /documents/review-report`, `GET /documents/ohsa-policies`; permission `documents:review`; errors `DOC_130`–`DOC_139`. Inbox source `document_review`; evidence `document_review`. Midnight document expiry crons removed.
+- **Route order:** `DocumentReviewController` must register before `DocumentController` in `document.module.ts` so `review-report` and `ohsa-policies` are not caught by `GET /documents/:id` (see `fixed-get-route-shadow.spec.ts`).
 - **Dashboard:** review fields on `document-form.vue`; `DocumentReviewDialog.vue`, `DocumentReviewStatusChip.vue`, `document-review-report.vue` at `/plan/documents/review-report`; list filters and columns on `main.vue`.
 - **Agent helper:** `DOCUMENT_REVIEW_GUIDE` in `agent-helper/document-review.ts` and `agent/document-review.ts`.
 - **Verification:** `docs/verification/WI-2017.md`.
@@ -320,6 +321,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 ## Gap assessments (WI-2034)
 
 - **Backend:** `web_backend/src/gap/` — `/gap-assessments`, templates/scales under same prefix, `gap-score.ts`, built-in conformity/maturity scales and ISO 45001 template seed (`1795100000000-gap-assessments.ts`, `1795100000001-gap-builtin-template.ts`), `GapClauseReferenceProviders`, evidence type `gap_assessment`.
+- **Route order:** `GapTemplateController` (fixed `scales` / `templates` GETs) must be registered **before** `GapController` (`GET :id`) in `gap.module.ts`; regression test `web_backend/src/util/fixed-get-route-shadow.spec.ts`.
 - **Permissions:** `gap_assessments` with submodule `gap_templates`; dashboard under `/check/gap-assessments`.
 - **Dashboard:** `web_dashboard/src/components/gap/` (list, start, score items, templates, scales).
 - **Agent helper:** `GAP_ASSESSMENT_GUIDE` in `gap-assessment.ts` (backend + dashboard), matched by `task_guide`.
@@ -343,6 +345,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- FS-13: Fixed Nest controller registration order so fixed-path GETs (`gap-assessments/scales|templates`, `documents/review-report|ohsa-policies`) are not shadowed by `GET :id`; added `fixed-get-route-shadow.spec.ts`.
 - FS-9: Data residency report uses cloud instance metadata for hosting region and country instead of `HOSTING_REGION` / `HOSTING_COUNTRY` env vars (`HostingLocationService`).
 - WI-2016: Unified inbox API (`InboxSource` registry, six built-in sources, `inbox:read` migration), dashboard `/inbox` with overdue nav badge, and `/tasks` redirect.
 - WI-2099: Canadian data residency report, SMTP/minimal email, AI cross-border acknowledgement, admin residency page, and deployment guide.

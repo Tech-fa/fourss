@@ -74,7 +74,8 @@ import { DocumentReviewEvidenceRegistration } from "./document-review.evidence-r
     SitesModule,
     InboxModule,
   ],
-  controllers: [DocumentController, DocumentReviewController],
+  // DocumentReviewController fixed paths (review-report, ohsa-policies) must register before DocumentController GET :id.
+  controllers: [DocumentReviewController, DocumentController],
   providers: [
     DocumentService,
     DocumentReviewService,
