@@ -37,7 +37,8 @@
         "consultation": "Consultation",
         "submitConcern": "Report a concern",
         "workerConcerns": "Suggestions and concerns",
-        "ohsOpportunities": "OH&S opportunities"
+        "ohsOpportunities": "OH&S opportunities",
+        "ohsMeetings": "Annual OH&S meetings"
     },
     "reminders": {
         "title": "Reminders",
@@ -4270,6 +4271,26 @@
             "OPP_005": "All actions must be verified before marking realized",
             "OPP_006": "A reason is required when status is not pursued",
             "OPP_007": "Team not found"
+        },
+        "ohsMeetings": {
+            "OHS_MEETING_001": "OH&S meeting not found",
+            "OHS_MEETING_002": "Meeting leader must be senior management",
+            "OHS_MEETING_003": "Meeting date cannot be in the future when marking held",
+            "OHS_MEETING_004": "At least one attendee must be marked attended",
+            "OHS_MEETING_005": "Minutes text is required before marking held",
+            "OHS_MEETING_006": "Approved minutes cannot be changed",
+            "OHS_MEETING_007": "Every worker input needs a response or an action before approval",
+            "OHS_MEETING_008": "Only senior management may approve minutes",
+            "OHS_MEETING_009": "Minutes can only be approved after the meeting is held",
+            "OHS_MEETING_010": "Team not found or not accessible",
+            "OHS_MEETING_011": "Site is not valid for this meeting",
+            "OHS_MEETING_012": "Attendee must be a user or an external name, not both",
+            "OHS_MEETING_013": "Bulk invite requires the meeting site when using site mode",
+            "OHS_MEETING_014": "You are not invited to sign in to this meeting",
+            "OHS_MEETING_015": "Meeting must be planned or held to update attendance",
+            "OHS_MEETING_016": "Agenda item not found",
+            "OHS_MEETING_017": "Worker input not found",
+            "OHS_MEETING_018": "Attendee not found"
         }
     },
     "legal": {
@@ -6121,6 +6142,42 @@
             "low": "Low",
             "medium": "Medium",
             "high": "High"
+        }
+    },
+    "ohsMeetings": {
+        "list": {
+            "title": "Annual OH&S meetings",
+            "add_button": "Add meeting",
+            "entity_name": "meetings",
+            "annual_warning": "No organization-wide meeting was held in the last 12 months. Schedule the annual all-employee OH&S meeting.",
+            "col_title": "Title",
+            "col_year": "Year",
+            "col_date": "Date",
+            "col_location": "Location",
+            "col_status": "Status"
+        },
+        "form": {
+            "title": "Plan OH&S meeting",
+            "title_field": "Title",
+            "location": "Location",
+            "save": "Save"
+        },
+        "detail": {
+            "tab_agenda": "Agenda",
+            "tab_attendance": "Attendance",
+            "tab_inputs": "Worker input",
+            "tab_minutes": "Minutes",
+            "tab_evidence": "Evidence"
+        },
+        "sign_in": {
+            "title": "Sign in",
+            "name": "Your name",
+            "submit": "Sign in"
+        },
+        "status": {
+            "planned": "Planned",
+            "held": "Held",
+            "minutes_approved": "Minutes approved"
         }
     }
 }

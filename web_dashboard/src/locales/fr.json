@@ -37,7 +37,8 @@
         "consultation": "Consultation",
         "submitConcern": "Signaler une préoccupation",
         "workerConcerns": "Suggestions et préoccupations",
-        "ohsOpportunities": "Opportunités SST"
+        "ohsOpportunities": "Opportunités SST",
+        "ohsMeetings": "Annual OH&S meetings"
     },
     "reminders": {
         "title": "Rappels",
@@ -4262,6 +4263,26 @@
             "OPP_005": "Toutes les actions doivent être vérifiées avant de marquer réalisée",
             "OPP_006": "Un motif est requis pour non poursuivie",
             "OPP_007": "Équipe introuvable"
+        },
+        "ohsMeetings": {
+            "OHS_MEETING_001": "[fr] OHS_MEETING_001",
+            "OHS_MEETING_002": "[fr] OHS_MEETING_002",
+            "OHS_MEETING_003": "[fr] OHS_MEETING_003",
+            "OHS_MEETING_004": "[fr] OHS_MEETING_004",
+            "OHS_MEETING_005": "[fr] OHS_MEETING_005",
+            "OHS_MEETING_006": "[fr] OHS_MEETING_006",
+            "OHS_MEETING_007": "[fr] OHS_MEETING_007",
+            "OHS_MEETING_008": "[fr] OHS_MEETING_008",
+            "OHS_MEETING_009": "[fr] OHS_MEETING_009",
+            "OHS_MEETING_010": "[fr] OHS_MEETING_010",
+            "OHS_MEETING_011": "[fr] OHS_MEETING_011",
+            "OHS_MEETING_012": "[fr] OHS_MEETING_012",
+            "OHS_MEETING_013": "[fr] OHS_MEETING_013",
+            "OHS_MEETING_014": "[fr] OHS_MEETING_014",
+            "OHS_MEETING_015": "[fr] OHS_MEETING_015",
+            "OHS_MEETING_016": "[fr] OHS_MEETING_016",
+            "OHS_MEETING_017": "[fr] OHS_MEETING_017",
+            "OHS_MEETING_018": "[fr] OHS_MEETING_018"
         }
     },
     "externalProvider": {
@@ -6121,6 +6142,42 @@
             "low": "Faible",
             "medium": "Moyen",
             "high": "Élevé"
+        }
+    },
+    "ohsMeetings": {
+        "list": {
+            "title": "Annual OH&S meetings",
+            "add_button": "Add meeting",
+            "entity_name": "meetings",
+            "annual_warning": "No organization-wide meeting was held in the last 12 months. Schedule the annual all-employee OH&S meeting.",
+            "col_title": "Title",
+            "col_year": "Year",
+            "col_date": "Date",
+            "col_location": "Location",
+            "col_status": "Status"
+        },
+        "form": {
+            "title": "Plan OH&S meeting",
+            "title_field": "Title",
+            "location": "Location",
+            "save": "Save"
+        },
+        "detail": {
+            "tab_agenda": "Agenda",
+            "tab_attendance": "Attendance",
+            "tab_inputs": "Worker input",
+            "tab_minutes": "Minutes",
+            "tab_evidence": "Evidence"
+        },
+        "sign_in": {
+            "title": "Sign in",
+            "name": "Your name",
+            "submit": "Sign in"
+        },
+        "status": {
+            "planned": "Planned",
+            "held": "Held",
+            "minutes_approved": "Minutes approved"
         }
     }
 }

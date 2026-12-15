@@ -57,6 +57,8 @@ import { GapModule } from "./gap/gap.module";
 import { ConsultationModule } from "./consultation/consultation.module";
 import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
 import { OhsOpportunityModule } from "./ohs-opportunity/ohs-opportunity.module";
+import { OhsMeetingsModule } from "./ohs-meetings/ohs-meetings.module";
+import { OhsMeetingsModule } from "./ohs-meetings/ohs-meetings.module";
 
 @Module({
   imports: [
@@ -119,6 +121,7 @@ import { OhsOpportunityModule } from "./ohs-opportunity/ohs-opportunity.module";
     GapModule,
     EvidenceBinderModule,
     OhsOpportunityModule,
+    OhsMeetingsModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

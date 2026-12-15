@@ -202,6 +202,22 @@
       "problemStatement": "بيان المشكلة",
       "noInvestigation": "لا يوجد تحقيق مسجل.",
       "smokeArabicSample": "عينة باللغة العربية"
+    },
+    "ohsMeeting": {
+      "title": "OH&S meeting minutes",
+      "meetingDate": "Meeting date",
+      "location": "Location",
+      "attendanceRate": "Attendance rate",
+      "agenda": "Agenda",
+      "topic": "Topic",
+      "presenter": "Presenter",
+      "minutesAllotted": "Minutes allotted",
+      "minutes": "Minutes",
+      "workerInput": "Worker input",
+      "raisedBy": "Raised by",
+      "input": "Input",
+      "response": "Response",
+      "actions": "Actions"
     }
   }
 }

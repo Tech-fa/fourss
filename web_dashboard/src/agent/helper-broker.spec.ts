@@ -187,5 +187,15 @@ describe('agent helper confirmation', () => {
             'utf8',
         )
         expect(dashboardGap).toBe(serverGap)
+
+        const serverMeetings = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/ohs-meetings.ts'),
+            'utf8',
+        )
+        const dashboardMeetings = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'ohs-meetings.ts'),
+            'utf8',
+        )
+        expect(dashboardMeetings).toBe(serverMeetings)
     })
 })

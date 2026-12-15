@@ -37,7 +37,8 @@
         "consultation": "التشاور",
         "submitConcern": "الإبلاغ عن مخاوف",
         "workerConcerns": "اقتراحات ومخاوف",
-        "ohsOpportunities": "فرص السلامة والصحة المهنية"
+        "ohsOpportunities": "فرص السلامة والصحة المهنية",
+        "ohsMeetings": "Annual OH&S meetings"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -4270,6 +4271,26 @@
             "OPP_005": "يجب التحقق من جميع الإجراءات قبل التحديد كمحققة",
             "OPP_006": "السبب مطلوب عند عدم المتابعة",
             "OPP_007": "الفريق غير موجود"
+        },
+        "ohsMeetings": {
+            "OHS_MEETING_001": "[ar] OHS_MEETING_001",
+            "OHS_MEETING_002": "[ar] OHS_MEETING_002",
+            "OHS_MEETING_003": "[ar] OHS_MEETING_003",
+            "OHS_MEETING_004": "[ar] OHS_MEETING_004",
+            "OHS_MEETING_005": "[ar] OHS_MEETING_005",
+            "OHS_MEETING_006": "[ar] OHS_MEETING_006",
+            "OHS_MEETING_007": "[ar] OHS_MEETING_007",
+            "OHS_MEETING_008": "[ar] OHS_MEETING_008",
+            "OHS_MEETING_009": "[ar] OHS_MEETING_009",
+            "OHS_MEETING_010": "[ar] OHS_MEETING_010",
+            "OHS_MEETING_011": "[ar] OHS_MEETING_011",
+            "OHS_MEETING_012": "[ar] OHS_MEETING_012",
+            "OHS_MEETING_013": "[ar] OHS_MEETING_013",
+            "OHS_MEETING_014": "[ar] OHS_MEETING_014",
+            "OHS_MEETING_015": "[ar] OHS_MEETING_015",
+            "OHS_MEETING_016": "[ar] OHS_MEETING_016",
+            "OHS_MEETING_017": "[ar] OHS_MEETING_017",
+            "OHS_MEETING_018": "[ar] OHS_MEETING_018"
         }
     },
     "legal": {
@@ -6121,6 +6142,42 @@
             "low": "منخفض",
             "medium": "متوسط",
             "high": "مرتفع"
+        }
+    },
+    "ohsMeetings": {
+        "list": {
+            "title": "Annual OH&S meetings",
+            "add_button": "Add meeting",
+            "entity_name": "meetings",
+            "annual_warning": "No organization-wide meeting was held in the last 12 months. Schedule the annual all-employee OH&S meeting.",
+            "col_title": "Title",
+            "col_year": "Year",
+            "col_date": "Date",
+            "col_location": "Location",
+            "col_status": "Status"
+        },
+        "form": {
+            "title": "Plan OH&S meeting",
+            "title_field": "Title",
+            "location": "Location",
+            "save": "Save"
+        },
+        "detail": {
+            "tab_agenda": "Agenda",
+            "tab_attendance": "Attendance",
+            "tab_inputs": "Worker input",
+            "tab_minutes": "Minutes",
+            "tab_evidence": "Evidence"
+        },
+        "sign_in": {
+            "title": "Sign in",
+            "name": "Your name",
+            "submit": "Sign in"
+        },
+        "status": {
+            "planned": "Planned",
+            "held": "Held",
+            "minutes_approved": "Minutes approved"
         }
     }
 }

@@ -835,6 +835,12 @@ const navigations = computed<NavItem[]>(() => [
         icon: h('i', { class: 'fa-solid fa-lightbulb text-neutral-700 ' })
     },
     {
+        name: t('nav.ohsMeetings'),
+        path: '/plan/ohs-meetings',
+        subject: 'ohs_meetings',
+        icon: h('i', { class: 'fa-solid fa-people-group text-neutral-700 ' })
+    },
+    {
         name: t('nav.submitConcern'),
         path: '/do/concerns/new',
         icon: h('i', { class: 'fa-solid fa-comment-dots text-neutral-700 ' })
