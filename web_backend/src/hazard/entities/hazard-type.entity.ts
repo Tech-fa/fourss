@@ -1,4 +1,11 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryColumn,
+} from 'typeorm';
 import { TrackChanges } from '../../history/track-changes.decorator';
 
 @Entity('hazard_types')
@@ -9,6 +16,22 @@ export class HazardType {
 
   @Column({ type: 'varchar', length: 255 })
   name: string;
+
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  code: string | null;
+
+  @ManyToOne(() => HazardType, (type) => type.children, { nullable: true })
+  @JoinColumn({ name: 'parent_id' })
+  parent: HazardType | null;
+
+  @Column({ name: 'parent_id', type: 'varchar', length: 36, nullable: true })
+  parentId: string | null;
+
+  @OneToMany(() => HazardType, (type) => type.parent)
+  children: HazardType[];
+
+  @Column({ name: 'is_system', type: 'boolean', default: false })
+  isSystem: boolean;
 
   @Column({ name: 'created_at', type: 'bigint' })
   createdAt: number;

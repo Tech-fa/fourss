@@ -150,7 +150,11 @@
                             <SiteAreaSelect
                                 v-model:site-id="selectedSiteId"
                                 v-model:site-area-id="selectedSiteAreaId"
+                                :optional-site="false"
                             />
+                        </div>
+                        <div class="md:col-span-2">
+                            <RiskAssessmentParticipants v-model="participants" />
                         </div>
                     </div>
 
@@ -202,6 +206,8 @@ import type { RiskAssessment, RiskSetting, RiskType } from '../../util/interface
 import { formatDateToInput, formatApiErrorMessage } from '@/util/util'
 import { SITES_ERROR_I18N_PREFIX } from '@/components/sites/endpoints'
 import SiteAreaSelect from '@/components/sites/SiteAreaSelect.vue'
+import RiskAssessmentParticipants from './risk-assessment-participants.vue'
+import type { RiskAssessmentParticipantRow } from '@/util/interfaces'
 import { getProcessOptions, type ProcessSummary } from '@/components/processes/endpoints'
 import { PROCESS_ROOT, resolveProcessId } from '@/components/processes/process-paths'
 import { riskCrumbs, riskPaths } from './paths'
@@ -289,6 +295,7 @@ const riskTypes = ref<RiskType[]>([])
 const selectedRiskType = ref<RiskType | null>(null)
 const selectedSiteId = ref<string | null>(null)
 const selectedSiteAreaId = ref<string | null>(null)
+const participants = ref<RiskAssessmentParticipantRow[]>([])
 const processOptions = ref<ProcessSummary[]>([])
 const selectedProcess = ref<ProcessSummary | null>(null)
 
@@ -370,6 +377,7 @@ const fetchAssessment = async () => {
             selectedSiteId.value = response.siteId ?? response.site?.id ?? null
             selectedSiteAreaId.value =
                 response.siteAreaId ?? response.siteArea?.id ?? null
+            participants.value = response.participants ?? []
             suppressActivityReset.value = false
             suppressMatrixReset.value = false
         }
@@ -387,6 +395,10 @@ const saveAssessment = async (values: any) => {
         toast.showToast(t('common.error'), t('risks.assessment_form.toast_selection_required'), 'error')
         return
     }
+    if (sitesModuleEnabled.value && !selectedSiteId.value) {
+        toast.showToast(t('common.error'), t('risks.assessment_form.toast_site_required'), 'error')
+        return
+    }
 
     isSaving.value = true
     try {
@@ -401,6 +413,9 @@ const saveAssessment = async (values: any) => {
         if (sitesModuleEnabled.value) {
             payload.siteId = selectedSiteId.value ?? null
             payload.siteAreaId = selectedSiteAreaId.value ?? null
+        }
+        if (participants.value.length) {
+            payload.participants = participants.value
         }
 
         if (isEdit) {

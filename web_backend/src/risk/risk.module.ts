@@ -23,6 +23,13 @@ import { HazardModule } from '../hazard/hazard.module';
 import { PermissionModule } from '../permissions/permission.module';
 import { SitesModule } from '../sites/sites.module';
 import { OrganizationModule } from '../organization/organization.module';
+import { RiskControl } from './entities/risk-control.entity';
+import { RiskExposedJobRole } from './entities/risk-exposed-job-role.entity';
+import { RiskAssessmentParticipant } from './entities/risk-assessment-participant.entity';
+import { Hazard } from '../hazard/entities/hazard.entity';
+import { JobRole } from '../job-roles/entities/job-role.entity';
+import { User } from '../user/user.entity';
+import { LegalModule } from '../legal/legal.module';
 import { RiskAssessmentConsultationRegistration } from './consultation-risk-assessment.registration';
 
 @Module({
@@ -40,7 +47,13 @@ import { RiskAssessmentConsultationRegistration } from './consultation-risk-asse
       RiskAssessment,
       RiskType,
       Risk,
+      RiskControl,
+      RiskExposedJobRole,
+      RiskAssessmentParticipant,
       Rpn,
+      Hazard,
+      JobRole,
+      User,
       ImmediateAction,
       ImmediateActionEvidence,
       ImmediateActionComment,
@@ -50,6 +63,7 @@ import { RiskAssessmentConsultationRegistration } from './consultation-risk-asse
     PermissionModule,
     SitesModule,
     OrganizationModule,
+    LegalModule,
   ],
   controllers: [RiskController],
   providers: [RiskService, RiskAssessmentConsultationRegistration],

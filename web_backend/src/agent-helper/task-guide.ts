@@ -13,6 +13,7 @@ import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
+import { RISK_ASSESSMENT_GUIDE } from './risk-assessment'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -167,6 +168,14 @@ const procedures: Procedure[] = [
             /gap analysis/.test(intent) ||
             /iso 45001 gap/.test(intent) ||
             /\/check\/gap-assessments/.test(intent)
+    },
+    {
+        guide: RISK_ASSESSMENT_GUIDE,
+        matches: (intent) =>
+            /risk assessment/.test(intent) ||
+            /hazard assessment/.test(intent) ||
+            /risk register/.test(intent) ||
+            /hazard identification/.test(intent)
     },
     {
         guide: LEGAL_REGISTER_GUIDE,

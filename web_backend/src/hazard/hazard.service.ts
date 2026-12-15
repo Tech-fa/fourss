@@ -91,8 +91,31 @@ export class HazardService implements OnModuleInit {
     }
   }
 
-  private formatHazardType(row: HazardType): HazardTypeResponseDTO {
-    return { id: row.id, name: row.name };
+  private formatHazardType(
+    row: HazardType,
+    children?: HazardTypeResponseDTO[],
+  ): HazardTypeResponseDTO {
+    return {
+      id: row.id,
+      name: row.name,
+      code: row.code,
+      parentId: row.parentId,
+      isSystem: row.isSystem,
+      children,
+    };
+  }
+
+  private async validateParentForCreate(parentId: string): Promise<HazardType> {
+    const parent = await this.hazardTypeRepository.findOne({
+      where: { id: parentId, deleted: false },
+    });
+    if (!parent) {
+      throw new BadRequestException(hazardHttpError('HAZARD_021'));
+    }
+    if (parent.parentId) {
+      throw new BadRequestException(hazardHttpError('HAZARD_022'));
+    }
+    return parent;
   }
 
   private formatHazard(hazard: Hazard): HazardResponseDTO {
@@ -126,10 +149,18 @@ export class HazardService implements OnModuleInit {
     if (existing) {
       throw new BadRequestException(hazardHttpError('HAZARD_001'));
     }
+    let parentId: string | null = null;
+    if (dto.parentId) {
+      await this.validateParentForCreate(dto.parentId);
+      parentId = dto.parentId;
+    }
     const now = Date.now();
     const row = this.hazardTypeRepository.create({
       id: uuidv4(),
       name: dto.name.trim(),
+      parentId,
+      isSystem: false,
+      code: null,
       createdAt: now,
       updatedAt: now,
       deleted: false,
@@ -141,7 +172,32 @@ export class HazardService implements OnModuleInit {
   async findAllHazardTypes(
     user: UserRequest,
     pagination: PaginationDto,
+    options?: { tree?: boolean },
   ): Promise<PaginatedResponse<HazardTypeResponseDTO>> {
+    if (options?.tree) {
+      const rows = await this.hazardTypeRepository.find({
+        where: { deleted: false },
+        order: { name: 'ASC' },
+      });
+      const formatted = new Map(
+        rows.map((r) => [r.id, this.formatHazardType(r, [])]),
+      );
+      const roots: HazardTypeResponseDTO[] = [];
+      for (const row of rows) {
+        const node = formatted.get(row.id)!;
+        if (row.parentId && formatted.has(row.parentId)) {
+          formatted.get(row.parentId)!.children!.push(node);
+        } else if (!row.parentId) {
+          roots.push(node);
+        }
+      }
+      return {
+        data: roots,
+        currentPage: 1,
+        perPage: roots.length,
+        totalCount: roots.length,
+      };
+    }
     const page = Number(pagination.page) || 1;
     const perPage = Number(pagination.perPage) || 10;
     const qb = this.hazardTypeRepository
@@ -185,6 +241,15 @@ export class HazardService implements OnModuleInit {
     if (!row) {
       throw new NotFoundException(hazardHttpError('HAZARD_004'));
     }
+    if (row.isSystem && dto.name !== undefined) {
+      throw new BadRequestException(hazardHttpError('HAZARD_018'));
+    }
+    if (row.isSystem && dto.parentId !== undefined) {
+      throw new BadRequestException(hazardHttpError('HAZARD_019'));
+    }
+    if (dto.parentId !== undefined && dto.parentId !== null) {
+      throw new BadRequestException(hazardHttpError('HAZARD_024'));
+    }
     if (dto.name) {
       const clash = await this.hazardTypeRepository
         .createQueryBuilder('t')
@@ -208,6 +273,15 @@ export class HazardService implements OnModuleInit {
     });
     if (!row) {
       throw new NotFoundException(hazardHttpError('HAZARD_004'));
+    }
+    if (row.isSystem) {
+      throw new BadRequestException(hazardHttpError('HAZARD_020'));
+    }
+    const childCount = await this.hazardTypeRepository.count({
+      where: { parentId: id, deleted: false },
+    });
+    if (childCount > 0) {
+      throw new BadRequestException(hazardHttpError('HAZARD_027'));
     }
     const inUse = await this.hazardRepository.count({
       where: { hazardTypeId: id, deleted: false },

@@ -90,10 +90,10 @@ export class AuditRiskPlanningSignal {
 
       const risks = await this.riskRepository.find({
         where: { riskAssessmentId: assessment.id, deleted: false },
-        relations: ['initialRpn', 'residualRpn'],
+        relations: ['currentRpn', 'residualRpn', 'inherentRpn'],
       });
       for (const risk of risks) {
-        const rpn = risk.residualRpn ?? risk.initialRpn;
+        const rpn = risk.residualRpn ?? risk.currentRpn ?? risk.inherentRpn;
         if (!rpn) {
           continue;
         }
