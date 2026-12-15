@@ -120,5 +120,7 @@
   "evidence_binder": "Classeur de preuves",
   "evidence_rules": "Règles de preuve",
   "purge": "Purge",
-  "imports": "Importations"
+  "imports": "Importations",
+  "gap_assessments": "Évaluations d'écarts",
+  "gap_templates": "Modèles d'écarts"
 }

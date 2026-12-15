@@ -627,6 +627,26 @@ export const auditProgramPermission = {
   ],
 };
 
+export const gapTemplatesPermission = {
+  subject: "gap_templates",
+  label: "Gap Templates",
+  actions: actions,
+  service_tag: "gap_assessments",
+  base_route: "check/gap-assessments/templates",
+};
+
+export const gapAssessmentsPermission = {
+  subject: "gap_assessments",
+  label: "Gap Assessment",
+  actions: actions,
+  service_tag: "gap_assessments",
+  base_route: "check/gap-assessments",
+  entity_route: "check/gap-assessments/@@id@@",
+  entityName: "GapAssessment",
+  module_included: true,
+  submodules: [gapTemplatesPermission],
+};
+
 export const nonConformityPermission = {
   subject: "non_conformities",
   label: "Non-Conformity",
@@ -690,6 +710,8 @@ export const permissions: {
   playgroundsPermission,
   integrationsPermission,
   auditProgramPermission,
+  gapAssessmentsPermission,
+  gapTemplatesPermission,
   auditRolePermission,
   auditPersonnelPermission,
   auditDocumentTypePermission,
@@ -744,6 +766,7 @@ export const permissionTree: {
   playgroundsPermission,
   integrationsPermission,
   auditProgramPermission,
+  gapAssessmentsPermission,
   riskManagementPermission,
   hazardsPermission,
   sitesPermission,

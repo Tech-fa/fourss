@@ -238,8 +238,17 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - Reminder source `auditor_certificate` (`web_backend/src/reminders/sources/auditor-certificate.source.ts`).
 - Dashboard: settings lead rule toggle, personnel Competence tab/dialog, impartiality warnings in `add-team-member-modal.vue` and auditee section of `schedule-audit-instance.vue` (`util/audit-impartiality.ts`, `audit-impartiality-fields.vue`), role `isLead` checkbox.
 
+## Gap assessments (WI-2034)
+
+- **Backend:** `web_backend/src/gap/` — `/gap-assessments`, templates/scales under same prefix, `gap-score.ts`, built-in conformity/maturity scales and ISO 45001 template seed (`1795100000000-gap-assessments.ts`, `1795100000001-gap-builtin-template.ts`), `GapClauseReferenceProviders`, evidence type `gap_assessment`.
+- **Permissions:** `gap_assessments` with submodule `gap_templates`; dashboard under `/check/gap-assessments`.
+- **Dashboard:** `web_dashboard/src/components/gap/` (list, start, score items, templates, scales).
+- **Agent helper:** `GAP_ASSESSMENT_GUIDE` in `gap-assessment.ts` (backend + dashboard), matched by `task_guide`.
+- **Verification:** `docs/verification/WI-2034.md`.
+
 ## Changelog
 
+- WI-2034: Gap assessment register with templates, built-in ISO 45001 seed, conformity/maturity scales, clause-reference providers, dashboard under Check, and agent `GAP_ASSESSMENT_GUIDE`.
 - WI-2030: Non-conformity source, breached clauses, site, extent and risk reviews, investigation/RCA participants, configurable cause categories, close rules, evidence and clause-findings registration, and dashboard CAPA UI.
 - WI-2025: Auditor impartiality reasons on team members, competence records, configurable lead competence rule, certificate expiry reminders, and dashboard/API surfaces.
 - WI-2024: Programme coverage matrix, risk-based frequency suggestions/decisions, site and planned-clause schedule links, and Coverage/Planning tabs on audit programme detail.

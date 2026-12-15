@@ -120,5 +120,7 @@
   "evidence_binder": "ملف الأدلة",
   "evidence_rules": "قواعد الأدلة",
   "purge": "التطهير",
-  "imports": "الاستيراد"
+  "imports": "الاستيراد",
+  "gap_assessments": "تقييمات الفجوات",
+  "gap_templates": "قوالب الفجوات"
 }
