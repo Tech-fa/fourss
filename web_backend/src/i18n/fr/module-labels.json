@@ -78,6 +78,7 @@
   "non_conformity_representatives": "Représentant de non-conformité",
   "non_conformity_corrective_actions": "Action corrective de non-conformité",
   "ca_change_requests": "Demande de changement d'action corrective",
+  "action_change_requests": "Demande de changement d'action",
   "immediate_actions": "Action immédiate",
   "ca_effectiveness_evidences": "Preuve d'efficacité de l'action corrective",
   "root_cause_analyses": "Analyse des causes profondes",

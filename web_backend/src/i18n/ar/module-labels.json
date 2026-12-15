@@ -78,6 +78,7 @@
   "non_conformity_representatives": "ممثل عدم مطابقة",
   "non_conformity_corrective_actions": "إجراء تصحيحي لعدم المطابقة",
   "ca_change_requests": "طلب تغيير للإجراء التصحيحي",
+  "action_change_requests": "طلب تغيير الإجراء",
   "immediate_actions": "إجراء فوري",
   "ca_effectiveness_evidences": "دليل فعالية الإجراء التصحيحي",
   "root_cause_analyses": "تحليل السبب الجذري",

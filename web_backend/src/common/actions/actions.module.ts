@@ -9,6 +9,9 @@ import { PermissionModule } from '../../permissions/permission.module';
 import { ActionParentRegistry } from './action-parent.registry';
 import { ActionService } from './action.service';
 import { ActionController } from './action.controller';
+import { ActionChangeRequest } from './action-change-request.entity';
+import { ActionChangeRequestService } from './action-change-request.service';
+import { User } from '../../user/user.entity';
 
 @Global()
 @Module({
@@ -17,6 +20,8 @@ import { ActionController } from './action.controller';
       ImmediateAction,
       ImmediateActionEvidence,
       ImmediateActionComment,
+      ActionChangeRequest,
+      User,
     ]),
     CommonModule,
     PermissionModule,
@@ -26,11 +31,13 @@ import { ActionController } from './action.controller';
     ActionParentRegistry,
     ActionService,
     ImmediateActionCommonService,
+    ActionChangeRequestService,
   ],
   exports: [
     ActionParentRegistry,
     ActionService,
     ImmediateActionCommonService,
+    ActionChangeRequestService,
   ],
 })
 export class ActionsModule {}

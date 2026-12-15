@@ -26,6 +26,7 @@ import {
 } from '@nestjs/swagger';
 import { hasPermission } from '../../authentication/permission.decorator';
 import {
+  actionChangeRequestPermission,
   immediateActionEvidencePermission,
   immediateActionPermission,
 } from '../../permissions/permissions';
@@ -42,9 +43,14 @@ import {
   UpdateActionDto,
   UpdateActionStatusDto,
   VerifyActionDto,
+  CreateActionChangeRequestDto,
+  ActionChangeRequestResponseDto,
+  ListActionChangeRequestsQueryDto,
+  DecideActionChangeRequestDto,
 } from './dtos';
 import { ActionParentRegistry } from './action-parent.registry';
 import { ImmediateActionCommonService } from '../immediate-action-common.service';
+import { ActionChangeRequestService } from './action-change-request.service';
 import { CreateImmediateActionCommentDto } from '../immediate-action.dto';
 import { UploadFileBodyDto } from '../../non-conformities/non-conformity.responses';
 import { UserIdResponseDto } from '../../user/user.dto';
@@ -58,6 +64,7 @@ export class ActionController {
     private readonly actionService: ActionService,
     private readonly parentRegistry: ActionParentRegistry,
     private readonly immediateActionCommonService: ImmediateActionCommonService,
+    private readonly actionChangeRequestService: ActionChangeRequestService,
   ) {}
 
   @Get()
@@ -102,6 +109,70 @@ export class ActionController {
     );
   }
 
+  @Get('change-requests')
+  @ApiOperation({
+    summary: 'List pending action change requests awaiting the signed-in decider.',
+  })
+  @ApiOkResponse({ type: [ActionChangeRequestResponseDto] })
+  @hasPermission({
+    subject: actionChangeRequestPermission.subject,
+    actions: ['read'],
+  })
+  async listChangeRequests(
+    @Query() query: ListActionChangeRequestsQueryDto,
+    @Res() res,
+    @Req() req,
+  ) {
+    const loader =
+      query.status === 'pending' && query.decider === 'me'
+        ? this.actionChangeRequestService.listPendingForDecider(req.user)
+        : Promise.resolve([]);
+    return formatResponse(this.logger, loader, res, 'Change requests loaded');
+  }
+
+  @Get(':id/change-requests')
+  @ApiOperation({ summary: 'List change requests for one action.' })
+  @ApiOkResponse({ type: [ActionChangeRequestResponseDto] })
+  @hasPermission({
+    subject: actionChangeRequestPermission.subject,
+    actions: ['read'],
+  })
+  async listActionChangeRequests(
+    @Param('id') id: string,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.actionChangeRequestService.listForAction(id, req.user),
+      res,
+      'Change requests loaded',
+    );
+  }
+
+  @Post(':id/change-requests')
+  @ApiOperation({ summary: 'Request a new due date or owner for an action.' })
+  @ApiBody({ type: CreateActionChangeRequestDto })
+  @ApiOkResponse({ type: UserIdResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: actionChangeRequestPermission.subject,
+    actions: ['create'],
+  })
+  async createChangeRequest(
+    @Param('id') id: string,
+    @Body() dto: CreateActionChangeRequestDto,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.actionChangeRequestService.create(id, dto, req.user),
+      res,
+      'Change request created',
+    );
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get one action by id.' })
   @ApiOkResponse({ type: ActionResponseDto })
@@ -116,6 +187,52 @@ export class ActionController {
       this.actionService.getAction(id, req.user),
       res,
       'Action loaded',
+    );
+  }
+
+  @Put('change-requests/:requestId/decision')
+  @ApiOperation({ summary: 'Approve or reject an action change request.' })
+  @ApiBody({ type: DecideActionChangeRequestDto })
+  @ApiOkResponse({ description: 'Empty body on success.' })
+  @hasPermission({
+    subject: actionChangeRequestPermission.subject,
+    actions: ['update'],
+  })
+  async decideChangeRequest(
+    @Param('requestId') requestId: string,
+    @Body() dto: DecideActionChangeRequestDto,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.actionChangeRequestService
+        .decide(requestId, dto, req.user)
+        .then(() => undefined),
+      res,
+      'Decision recorded',
+    );
+  }
+
+  @Put('change-requests/:requestId/cancel')
+  @ApiOperation({ summary: 'Cancel a pending action change request.' })
+  @ApiOkResponse({ description: 'Empty body on success.' })
+  @hasPermission({
+    subject: actionChangeRequestPermission.subject,
+    actions: ['update'],
+  })
+  async cancelChangeRequest(
+    @Param('requestId') requestId: string,
+    @Res() res,
+    @Req() req,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.actionChangeRequestService
+        .cancel(requestId, req.user)
+        .then(() => undefined),
+      res,
+      'Change request cancelled',
     );
   }
 

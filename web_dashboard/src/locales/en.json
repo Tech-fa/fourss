@@ -3071,9 +3071,60 @@
             "ready_for_verification": "Ready for verification",
             "verified": "Verified",
             "rejected": "Rejected"
+        },
+        "requestChange": "Request change"
+    },
+    "actionChangeRequest": {
+        "requestButton": "Request change",
+        "typeLabel": "Change type",
+        "typeDueDate": "New due date",
+        "typeOwner": "New owner",
+        "newDueDateLabel": "Proposed due date",
+        "newOwnerLabel": "Proposed owner",
+        "reasonLabel": "Reason",
+        "decisionNoteLabel": "Decision note",
+        "submit": "Submit request",
+        "saveError": "Could not save the change request",
+        "cancel": "Cancel request",
+        "cancelError": "Could not cancel the request",
+        "pendingOwner": "Your {type} change request is pending approval.",
+        "bannerTitle": "Pending change request",
+        "proposedDueDate": "Requested due date: {date}",
+        "proposedOwner": "Requested new owner: {name}",
+        "approve": "Approve",
+        "reject": "Reject",
+        "decidedSuccess": "Decision recorded",
+        "decideError": "Could not record the decision",
+        "historyTitle": "Change requests",
+        "type": {
+            "due_date": "Due date",
+            "owner": "Owner"
+        },
+        "status": {
+            "pending": "Pending",
+            "approved": "Approved",
+            "rejected": "Rejected",
+            "cancelled": "Cancelled"
         }
     },
     "errors": {
+        "action_change_request": {
+            "ACTION_CR_001": "Only the action owner may request a change",
+            "ACTION_CR_002": "A reason of at least 10 characters is required",
+            "ACTION_CR_003": "The proposed due date must be on or after today",
+            "ACTION_CR_004": "The proposed due date is after the latest allowed date",
+            "ACTION_CR_005": "The proposed owner cannot be the current owner or verifier",
+            "ACTION_CR_006": "A pending request of this type already exists for this action",
+            "ACTION_CR_007": "Verified actions cannot have change requests",
+            "ACTION_CR_008": "Only the verifier or creator may decide this request",
+            "ACTION_CR_009": "The requester cannot decide their own request",
+            "ACTION_CR_010": "The proposed owner must be an active user with access to this action",
+            "ACTION_CR_011": "Change request not found",
+            "ACTION_CR_012": "Only pending requests can be decided or cancelled",
+            "ACTION_CR_013": "Only the requester may cancel a pending request",
+            "ACTION_CR_014": "Invalid request type or missing proposed value",
+            "ACTION_CR_015": "Action not found"
+        },
         "document": {
             "DOC_119": "The default approval strategy cannot be deleted"
         },

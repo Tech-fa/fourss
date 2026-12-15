@@ -56,6 +56,12 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 ## Action engine (WI-2005)
 
 - **Backend:** global `ActionsModule` — `web_backend/src/common/actions/` (`ActionParentRegistry`, `ActionService`, `GET/POST /actions`).
+
+## Action change requests (WI-2011)
+
+- **Backend:** `action_change_requests` table, `ActionChangeRequestService`, routes on `ActionController` (`POST/GET /actions/:id/change-requests`, `PUT /actions/change-requests/:id/decision|cancel`). Approved changes go through `ActionService.applyApprovedChangeRequest`.
+- **Permission:** `action_change_requests` (service tag `actions`); Process Owner gets create/read/update.
+- **Dashboard:** `request-change-dialog.vue`, `change-request-banner.vue`, wired on `tasks/view-immediate-action.vue`; API helpers in `common/endpoints.ts`.
 - **Parents:** `nc` and `risk` register in `onModuleInit`; later registers call `ActionParentRegistry.register` (see `docs/SKILL.md`).
 - **Dashboard:** shared `web_dashboard/src/components/common/immediate-actions.vue` with `parent-type` and `parent-id`; tasks stay `/tasks/immediate-actions/:id`.
 - **Verification:** designated verifier, note required; owner cannot verify.
@@ -95,6 +101,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2011: Action due date and owner change requests (`action_change_requests`), decider workflow on action detail, notifications via `actions` service tag.
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.
 - WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.

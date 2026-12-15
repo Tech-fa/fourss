@@ -331,6 +331,15 @@ export const immediateActionPermission = {
   entityName: "ImmediateAction",
 };
 
+export const actionChangeRequestPermission = {
+  subject: "action_change_requests",
+  label: "Action Change Request",
+  actions: actions,
+  service_tag: "actions",
+  base_route: "tasks/immediate-actions",
+  entityName: "ActionChangeRequest",
+};
+
 export const immediateActionEvidencePermission = {
   subject: "immediate_action_evidence",
   label: "Immediate Action Evidence",
@@ -548,6 +557,7 @@ export const permissions: {
   nonConformityCorrectiveActionPermission,
   caChangeRequestPermission,
   immediateActionPermission,
+  actionChangeRequestPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
@@ -621,6 +631,9 @@ export const defaultRoles = [
         ),
       { subject: sitesPermission.subject, action: "read" },
       { subject: jobRolesPermission.subject, action: "read" },
+      { subject: actionChangeRequestPermission.subject, action: "create" },
+      { subject: actionChangeRequestPermission.subject, action: "read" },
+      { subject: actionChangeRequestPermission.subject, action: "update" },
     ],
     description:
       "Process Owner role gives access to documents and related document settings",

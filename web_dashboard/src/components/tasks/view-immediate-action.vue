@@ -5,6 +5,11 @@
         <main id="main-content" class="flex-1 p-6">
             <h2 class="text-2xl font-bold mb-6">{{ t('tasks.immediateActionView.pageTitle') }}</h2>
             <div v-if="immediateAction" class="mb-6">
+                <ChangeRequestBanner
+                    v-if="pendingDeciderRequest"
+                    :request="pendingDeciderRequest"
+                    @decided="onChangeRequestUpdated"
+                />
                 <div class="bg-white border border-neutral-200 rounded-lg p-6 mb-6">
                     <div class="grid grid-cols-3 gap-4">
                         <div>
@@ -69,6 +74,35 @@
                         </div>
                     </div>
 
+                    <div v-if="isAssignedToCurrentUser && ownerPendingRequest" class="mt-4 p-3 bg-neutral-50 border rounded-md">
+                        <p class="text-sm text-neutral-700">
+                            {{ t('actionChangeRequest.pendingOwner', { type: ownerPendingRequest.type }) }}
+                        </p>
+                        <AppButton
+                            class="mt-2"
+                            buttonStyle="secondary"
+                            size="sm"
+                            :loading="cancelLoading"
+                            test-id="action-change-request-cancel"
+                            @click="cancelPendingRequest"
+                        >
+                            {{ t('actionChangeRequest.cancel') }}
+                        </AppButton>
+                    </div>
+                    <div
+                        v-else-if="isAssignedToCurrentUser && canRequestChange"
+                        class="mt-4"
+                    >
+                        <Can subject="action_change_requests" :actions="['create']">
+                            <AppButton
+                                buttonStyle="secondary"
+                                test-id="action-change-request-open"
+                                @click="openRequestChangeDialog"
+                            >
+                                {{ t('actionChangeRequest.requestButton') }}
+                            </AppButton>
+                        </Can>
+                    </div>
                     <div class="flex flex-wrap items-center gap-2 mt-4">
                         <Can :subject="permissionSubject" :actions="['update', 'update_own']">
                             <AppButton
@@ -226,6 +260,28 @@
                     </div>
                 </div>
 
+                <div
+                    v-if="changeRequests.length"
+                    class="bg-white border border-neutral-200 rounded-lg p-6 mb-6"
+                >
+                    <h3 class="text-lg text-neutral-900 mb-3">
+                        {{ t('actionChangeRequest.historyTitle') }}
+                    </h3>
+                    <ul class="space-y-3" test-id="action-change-request-history">
+                        <li
+                            v-for="cr in changeRequests"
+                            :key="cr.id"
+                            class="text-sm border-b border-neutral-100 pb-2"
+                        >
+                            <span class="font-medium">{{ t(`actionChangeRequest.type.${cr.type}`) }}</span>
+                            — {{ t(`actionChangeRequest.status.${cr.status}`) }}
+                            <span v-if="cr.decisionNote" class="block text-neutral-600 mt-1">
+                                {{ cr.decisionNote }}
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+
                 <Comments
                     :comments-count="mappedComments.length"
                     :comments="mappedComments"
@@ -265,11 +321,18 @@ import {
     deleteImmediateActionComment,
     IMMEDIATE_ACTION_ERROR_I18N_PREFIX,
     immediateActionItemPath,
-    usesNestedImmediateActionRoutes
+    usesNestedImmediateActionRoutes,
+    listActionChangeRequests,
+    cancelActionChangeRequest,
+    getActionById,
+    ACTION_CHANGE_REQUEST_ERROR_I18N_PREFIX,
+    type ActionChangeRequestResponse
 } from '../common/endpoints'
 import { useDialog } from '@/stores/dialog'
 import RejectEvidenceModal from '../non-conformities/RejectEvidenceModal.vue'
 import Comments from '../knowledge/Comments.vue'
+import ChangeRequestBanner from '../common/change-request-banner.vue'
+import RequestChangeDialog from '../common/request-change-dialog.vue'
 import type { ImmediateActionCommentResponseDTO } from '@/util/interfaces'
 import { ImmediateActionCommentType } from '@/util/interfaces'
 
@@ -282,6 +345,7 @@ interface ImmediateActionResponse {
     description: string
     assignedTo?: { id: string; fname: string; lname: string }
     createdBy?: { id: string; fname: string; lname: string }
+    verifier?: { id: string; fname: string; lname: string } | null
     dueDate?: number
     status: ImmediateActionStatus
     evidenceType?: ImmediateActionEvidenceType
@@ -364,6 +428,8 @@ const buttonLoading = ref(false)
 const verifyLoading = ref(false)
 const rejectionLoading = ref(false)
 const commentLoading = ref(false)
+const changeRequests = ref<ActionChangeRequestResponse[]>([])
+const cancelLoading = ref(false)
 
 const resolveParentEntity = (action?: ImmediateActionResponse | null) => {
     const parentType =
@@ -441,6 +507,43 @@ const isCreatedByCurrentUser = computed(
     () => immediateAction.value?.createdBy?.id === authStore.state.userDetails.id
 )
 
+const verifierUserId = computed(
+    () =>
+        immediateAction.value?.verifier?.id ||
+        (immediateAction.value as { verifierId?: string })?.verifierId
+)
+
+const isVerifierForAction = computed(
+    () => verifierUserId.value === authStore.state.userDetails.id
+)
+
+const deciderUserId = computed(
+    () => verifierUserId.value || immediateAction.value?.createdBy?.id
+)
+
+const canRequestChange = computed(
+    () =>
+        immediateAction.value?.status !== ImmediateActionStatus.VERIFIED &&
+        immediateAction.value?.status !== ImmediateActionStatus.READY_FOR_VERIFICATION
+)
+
+const ownerPendingRequest = computed(() =>
+    changeRequests.value.find(
+        (r) => r.status === 'pending' && r.requestedBy?.id === authStore.state.userDetails.id
+    )
+)
+
+const isDeciderForAction = computed(
+    () => deciderUserId.value === authStore.state.userDetails.id
+)
+
+const pendingDeciderRequest = computed(() => {
+    if (!isDeciderForAction.value) {
+        return null
+    }
+    return changeRequests.value.find((r) => r.status === 'pending') ?? null
+})
+
 const isChecklistAction = computed(
     () => immediateAction.value?.evidenceType === ImmediateActionEvidenceType.CHECKLIST
 )
@@ -479,13 +582,65 @@ onMounted(async () => {
     await fetchImmediateAction()
 })
 
+const loadChangeRequests = async () => {
+    try {
+        changeRequests.value = (await listActionChangeRequests(id, authStore)) || []
+    } catch {
+        changeRequests.value = []
+    }
+}
+
+const onChangeRequestUpdated = async () => {
+    await loadChangeRequests()
+    await fetchImmediateAction()
+}
+
+const openRequestChangeDialog = () => {
+    dialogStore.openDialog(RequestChangeDialog, {
+        actionId: id,
+        parentPermissionSubject: permissionSubject.value,
+        onClose: () => dialogStore.closeDialog(),
+        onSaved: async () => {
+            dialogStore.closeDialog()
+            await onChangeRequestUpdated()
+        }
+    })
+}
+
+const cancelPendingRequest = async () => {
+    if (!ownerPendingRequest.value) return
+    cancelLoading.value = true
+    try {
+        await cancelActionChangeRequest(ownerPendingRequest.value.id, authStore)
+        await onChangeRequestUpdated()
+    } catch (error: any) {
+        toast.showToast(
+            t('common.error'),
+            formatApiErrorMessage(
+                error?.response?.data,
+                t,
+                ACTION_CHANGE_REQUEST_ERROR_I18N_PREFIX
+            ) || t('actionChangeRequest.cancelError'),
+            'error'
+        )
+    } finally {
+        cancelLoading.value = false
+    }
+}
+
 const fetchImmediateAction = async () => {
     try {
-        const response = await apiGet<ImmediateActionResponse>(
-            `/non-conformities/immediate-actions/${id}`,
-            authStore
-        )
+        let response: ImmediateActionResponse | undefined
+        try {
+            response = (await getActionById(id, authStore)) as ImmediateActionResponse
+        } catch {
+            response = await apiGet<ImmediateActionResponse>(
+                `/non-conformities/immediate-actions/${id}`,
+                authStore
+            )
+        }
         immediateAction.value = response
+        await loadChangeRequests()
     } catch (error: any) {
         console.error('Error fetching immediate action:', error)
         toast.showToast(

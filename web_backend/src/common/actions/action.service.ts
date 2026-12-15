@@ -344,6 +344,49 @@ export class ActionService {
     }
   }
 
+  /** Applies an approved owner or due-date change request (skips editor permission checks). */
+  async applyApprovedChangeRequest(
+    id: string,
+    params: Pick<UpdateActionParams, 'assigneeUserId' | 'dueDate'>,
+    manager?: import('typeorm').EntityManager,
+  ): Promise<void> {
+    const repo = manager
+      ? manager.getRepository(ImmediateAction)
+      : this.actionRepository;
+    const action = await repo.findOne({
+      where: { id },
+      relations: ['assignedTo', 'verifier', 'nc', 'risk'],
+    });
+    if (!action) {
+      throw new NotFoundException(
+        immediateActionHttpError('IMMEDIATE_ACTION_005'),
+      );
+    }
+    if (action.status === ImmediateActionStatus.VERIFIED) {
+      throw new BadRequestException(
+        immediateActionHttpError('IMMEDIATE_ACTION_006'),
+      );
+    }
+
+    const def = this.parentRegistry.require(action.parentType);
+    await def.assertMutable?.(action.parentId);
+
+    if (params.dueDate !== undefined) {
+      await this.validateDueDate(def, action.parentId, params.dueDate);
+      action.dueDate = params.dueDate;
+    }
+    if (params.assigneeUserId !== undefined) {
+      const verifierId = action.verifierId;
+      if (verifierId) {
+        this.assertVerifierDistinct(params.assigneeUserId, verifierId);
+      }
+      action.assignedTo = { id: params.assigneeUserId } as User;
+      action.status = ImmediateActionStatus.OPEN;
+    }
+
+    await repo.save(action);
+  }
+
   async verifyAction(
     id: string,
     outcome: ImmediateActionStatus.VERIFIED | ImmediateActionStatus.REJECTED,
