@@ -32,6 +32,16 @@
                             icon-class="fa-solid fa-plus"
                         />
                     </Can>
+
+                    <Can :subject="'non_conformities'" :actions="['read']">
+                        <ExportButton
+                            endpoint="non-conformities/export"
+                            :formats="['xlsx']"
+                            filename-base="non-conformities"
+                            :filter-params="exportFilterParams"
+                            test-id="nc-export-button"
+                        />
+                    </Can>
                 </div>
             </div>
         </BreadCrums>
@@ -212,6 +222,7 @@ import { useToast } from '@/stores/notification'
 import { NON_CONFORMITY_ERROR_I18N_PREFIX } from './endpoints'
 import { TEAMS_FEATURE_ENABLED } from '@/util/teams-feature'
 import IconTooltipButton from '../IconTooltipButton.vue'
+import ExportButton from '../common/ExportButton.vue'
 
 type SiteSummary = {
     id: string
@@ -287,6 +298,15 @@ function translateNcStatus(nc: NonConformity): string {
     const opt = NC_STATUS.find((s) => s.id === display)
     return opt ? labelForStatusOption(opt, t) : display
 }
+
+const exportFilterParams = computed(() => ({
+    search: searchQuery.value || undefined,
+    status: selectedStatus.value?.id || undefined,
+    nonConformityRiskLevelId: selectedRiskLevel.value?.id || undefined,
+    teamId: selectedOrgUnit.value?.id || undefined,
+    nonConformityTypeId: selectedType.value?.id || undefined,
+    categoryId: selectedCategory.value?.id || undefined,
+}))
 
 const crumbs = computed(() => [
     {

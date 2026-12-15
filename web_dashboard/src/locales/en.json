@@ -181,6 +181,13 @@
         "save": "Save",
         "yes": "Yes"
     },
+    "export": {
+        "buttonLabel": "Export",
+        "menuLabel": "Export formats",
+        "toExcel": "Export to Excel",
+        "toPdf": "Export to PDF",
+        "failed": "Export failed. Try again or narrow your filters."
+    },
     "statuses": {
         "active": "Active",
         "inactive": "Inactive"
@@ -3109,6 +3116,11 @@
         }
     },
     "errors": {
+        "export": {
+            "EXPORT_001": "Too many rows to export. Narrow your filters and try again.",
+            "EXPORT_002": "Export rendering failed.",
+            "EXPORT_003": "That export format is not available here."
+        },
         "signatures": {
             "SIGNATURE_001": "Signatures cannot be changed or removed",
             "SIGNATURE_002": "Signature not found",

@@ -181,6 +181,13 @@
         "save": "Enregistrer",
         "yes": "Oui"
     },
+    "export": {
+        "buttonLabel": "Exporter",
+        "menuLabel": "Formats d'export",
+        "toExcel": "Exporter vers Excel",
+        "toPdf": "Exporter en PDF",
+        "failed": "Échec de l'export. Réessayez ou affinez les filtres."
+    },
     "statuses": {
         "active": "Actif",
         "inactive": "Inactif"
@@ -3101,6 +3108,11 @@
         }
     },
     "errors": {
+        "export": {
+            "EXPORT_001": "Trop de lignes à exporter. Affinez les filtres et réessayez.",
+            "EXPORT_002": "Échec du rendu de l'export.",
+            "EXPORT_003": "Ce format d'export n'est pas disponible ici."
+        },
         "signatures": {
             "SIGNATURE_001": "Les signatures ne peuvent pas être modifiées ni supprimées",
             "SIGNATURE_002": "Signature introuvable",

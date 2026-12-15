@@ -6,7 +6,12 @@ jest.mock('../util/helper-util', () => ({
 }));
 
 function mockRes() {
-  return { status: jest.fn().mockReturnThis(), json: jest.fn() };
+  return {
+    status: jest.fn().mockReturnThis(),
+    json: jest.fn(),
+    setHeader: jest.fn(),
+    send: jest.fn(),
+  };
 }
 
 describe('HazardController handlers', () => {
@@ -16,7 +21,11 @@ describe('HazardController handlers', () => {
       get: () => jest.fn().mockResolvedValue({ id: 'ok' }),
     },
   );
-  const controller = new HazardController(service as any);
+  const exportService = new Proxy(
+    {},
+    { get: () => jest.fn().mockResolvedValue(Buffer.from('xlsx')) },
+  );
+  const controller = new HazardController(service as any, exportService as any);
   const req = { user: { id: 'u1', teamIds: [1] }, params: { id: 'h-1' }, query: {} };
   const res = mockRes();
 
@@ -27,6 +36,13 @@ describe('HazardController handlers', () => {
     () => controller.updateHazardType('t-1', { name: 't' }, res, req),
     () => controller.deleteHazardType('t-1', res, req),
     () => controller.createHazard({} as any, res, req),
+    () =>
+      controller.exportHazards(
+        res,
+        req,
+        {},
+        { format: 'xlsx' } as any,
+      ),
     () => controller.findAllHazards(res, req, { page: 1, perPage: 10 }, {}),
     () => controller.findOneHazard('h-1', res, req),
     () => controller.updateHazard('h-1', {} as any, res, req),

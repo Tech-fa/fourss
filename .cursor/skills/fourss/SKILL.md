@@ -43,7 +43,20 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 | Dashboard unit tests | `cd web_dashboard && npm run test:unit run` |
 | Dashboard build | `cd web_dashboard && npm run build` |
 | Full WI gate | `cd web_backend && npm test && cd ../web_dashboard && npm run test:unit run && npm run build` |
+| Export smoke (PDF + XLSX) | `cd web_backend && CHROMIUM_PATH="<chrome>" npm run export:smoke` |
 | Browser check (library / COR import) | Start API + dashboard per row above; open `/plan/standards/library`, ISO and COR version pages |
+
+## Register exports (WI-2007)
+
+- **Module:** `web_backend/src/export/` — global `ExportModule`, `ExportService.xlsx(columns, rows, options)`, `ExportService.pdf(template, data, options)`, `exportResponse()`, `ExportFormatQueryDto`, limits 50k XLSX / 2k PDF table rows, errors `EXPORT_001`–`EXPORT_003`.
+- **i18n:** `web_backend/src/i18n/{en,fr,ar}/exports.json`; dashboard `errors.export.*` and `export.*`.
+- **Endpoints:** `GET /non-conformities/export?format=xlsx`, `GET /hazards/export?format=xlsx`, `GET /non-conformities/:id/export?format=pdf` (list filters / team scoping same as list).
+- **PDF:** HTML templates in `web_backend/src/export/templates/` + per-report templates (e.g. `non-conformities/templates/non-conformity-report.template.ts`); Chromium via `CHROMIUM_PATH` (`deploy/api.Dockerfile` installs Debian chromium).
+- **Dashboard:** `web_dashboard/src/components/common/ExportButton.vue` — pass `endpoint`, `formats`, `filenameBase`, current filters as `filterParams`.
+- **Add a register XLSX:** declare `ExportColumn[]`, load rows with the same filters as the list (no pagination), call `ExportService.xlsx`, add `GET /<register>/export` before `GET :id`, wire `ExportButton` on the list view.
+- **Add a report PDF:** implement `PdfTemplate` with `esc()` on all values, build data in the service (team-scoped), `GET /<register>/:id/export?format=pdf`.
+
+After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
 ## Standards library seeds (WI-2004)
 
@@ -103,6 +116,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.
 - WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.

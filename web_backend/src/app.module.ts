@@ -39,6 +39,7 @@ import { NonConformityModule } from "./non-conformities/non-conformity.module";
 import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
+import { ExportModule } from "./export/export.module";
 import { SignaturesModule } from "./signatures/signatures.module";
 import { ActionsModule } from "./common/actions/actions.module";
 import { SitesModule } from "./sites/sites.module";
@@ -46,6 +47,7 @@ import { JobRolesModule } from "./job-roles/job-roles.module";
 
 @Module({
   imports: [
+    ExportModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: [".env.override", ".env.local", ".env", ".env.aws"],

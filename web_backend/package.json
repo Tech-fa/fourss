@@ -39,7 +39,8 @@
     "migration:reset": "ts-node ./src/drop-recreate-db.ts && npm run migration:run && npm run migration:seed",
     "migration:reset:prod": "node dist/drop-recreate-db.js && npm run prod:migration:run && npm run prod:migration:seed",
     "test:seed": "ts-node ./src/test-seed.ts",
-    "test:reset": "ts-node ./src/drop-recreate-db.ts && npm run migration:run && npm run test:seed"
+    "test:reset": "ts-node ./src/drop-recreate-db.ts && npm run migration:run && npm run test:seed",
+    "export:smoke": "ts-node -r tsconfig-paths/register ./scripts/export-smoke.ts"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
@@ -80,6 +81,7 @@
     "passport-local": "^1.0.0",
     "pdf-parse": "^2.4.5",
     "pino": "^9.6.0",
+    "puppeteer-core": "^24.2.0",
     "reflect-metadata": "~0.2.2",
     "resend": "^6.34.1",
     "rimraf": "^6.0.1",
