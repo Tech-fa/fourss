@@ -1,6 +1,6 @@
 {
   "name": "fourss-backend",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Documents app API: documents, authentication, and permissions.",
   "author": "",
   "private": true,
