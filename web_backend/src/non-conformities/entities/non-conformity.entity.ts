@@ -17,6 +17,35 @@ import { NCCustomFieldValue } from './nc-custom-field-value.entity';
 import { NCCorrectiveAction } from './nc-corrective-action.entity';
 import { AuditFinding } from '../../audit/entities/audit-finding.entity';
 import { NcDueDateAmendment } from './nc-due-date-amendment.entity';
+import { TrackChanges } from '../../history/track-changes.decorator';
+import { Site } from '../../sites/entities/site.entity';
+import { SiteArea } from '../../sites/entities/site-area.entity';
+import { NcClause } from './nc-clause.entity';
+import { NcRiskAssessmentReview } from './nc-risk-assessment-review.entity';
+import { NcParticipant } from './nc-participant.entity';
+
+export const NC_SOURCES = [
+  'internal_audit',
+  'certification_body_audit',
+  'cor_audit',
+  'inspection',
+  'incident',
+  'worker_report',
+  'legal_evaluation',
+  'management_review',
+  'complaint',
+  'regulator_order',
+  'other',
+] as const;
+
+export type NcSource = (typeof NC_SOURCES)[number];
+
+export enum NcExtentStatus {
+  NOT_ASSESSED = 'not_assessed',
+  NONE_FOUND = 'none_found',
+  EXISTS_ELSEWHERE = 'exists_elsewhere',
+  COULD_OCCUR_ELSEWHERE = 'could_occur_elsewhere',
+}
 
 export enum NCStatus {
   OPEN = 'OPEN',
@@ -28,6 +57,7 @@ export enum NCREPRESENTATIVETYPE {
   EXTERNAL = 'EXTERNAL',
 }
 
+@TrackChanges()
 @Entity('non_conformities')
 export class NonConformity {
   @PrimaryGeneratedColumn('uuid')
@@ -168,4 +198,60 @@ export class NonConformity {
 
   @Column({ name: 'needs_investigation', default: false })
   needsInvestigation: boolean;
+
+  @Column({
+    type: 'enum',
+    enum: NC_SOURCES,
+    default: 'other',
+  })
+  source: NcSource;
+
+  @Column({ name: 'source_record_type', nullable: true, length: 64 })
+  sourceRecordType: string | null;
+
+  @Column({ name: 'source_record_id', nullable: true, length: 36 })
+  sourceRecordId: string | null;
+
+  @Column({ name: 'source_reference', nullable: true, length: 255 })
+  sourceReference: string | null;
+
+  @Column({ name: 'legal_reference', nullable: true, length: 500 })
+  legalReference: string | null;
+
+  @ManyToOne(() => Site, { nullable: true })
+  @JoinColumn({ name: 'site_id' })
+  site: Site | null;
+
+  @Column({ name: 'site_id', nullable: true })
+  siteId: string | null;
+
+  @ManyToOne(() => SiteArea, { nullable: true })
+  @JoinColumn({ name: 'site_area_id' })
+  siteArea: SiteArea | null;
+
+  @Column({ name: 'site_area_id', nullable: true })
+  siteAreaId: string | null;
+
+  @Column({
+    name: 'extent_status',
+    type: 'enum',
+    enum: NcExtentStatus,
+    default: NcExtentStatus.NOT_ASSESSED,
+  })
+  extentStatus: NcExtentStatus;
+
+  @Column({ name: 'extent_description', type: 'text', nullable: true })
+  extentDescription: string | null;
+
+  @Column({ name: 'closed_at', type: 'bigint', nullable: true })
+  closedAt: number | null;
+
+  @OneToMany(() => NcClause, (row) => row.nonConformity)
+  ncClauses: NcClause[];
+
+  @OneToMany(() => NcRiskAssessmentReview, (row) => row.nonConformity)
+  riskAssessmentReviews: NcRiskAssessmentReview[];
+
+  @OneToMany(() => NcParticipant, (row) => row.nonConformity)
+  participants: NcParticipant[];
 }

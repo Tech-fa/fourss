@@ -2632,7 +2632,8 @@
             "typeCause": "سبب",
             "typeEffect": "أثر",
             "warnDeleteCause": "حذف هذا السبب؟",
-            "warnDeleteEffect": "حذف هذا الأثر؟"
+            "warnDeleteEffect": "حذف هذا الأثر؟",
+            "causeCategory": "Cause category"
         },
         "changeRequest": {
             "addButton": "طلب تغيير",
@@ -2760,7 +2761,14 @@
             "site": "الموقع",
             "status": "الحالة",
             "title": "المعرّف",
-            "type": "النوع"
+            "type": "النوع",
+            "clauses": "Breached clauses",
+            "extentAndRisk": "Extent and risk review",
+            "legalReference": "Legal reference",
+            "noClauses": "No clauses linked",
+            "siteArea": "Area",
+            "source": "Source",
+            "sourceRequirement": "Source and requirement"
         },
         "fishbone": {
             "addCause": "إضافة سبب",
@@ -2797,7 +2805,8 @@
             "saveError": "تعذر حفظ الأسئلة الخمسة",
             "saveSuccess": "تم حفظ الأسئلة الخمسة",
             "whyPlaceholder": "لماذا حدث هذا؟",
-            "whyStatement": "لماذا"
+            "whyStatement": "لماذا",
+            "causeCategory": "Cause category"
         },
         "form": {
             "cancel": "إلغاء",
@@ -2854,7 +2863,16 @@
             "siteOrgHint": "اختر فريقًا أولًا",
             "updateNC": "حفظ",
             "validTextField": "أدخل نصًا في {field}",
-            "yes": "نعم"
+            "yes": "نعم",
+            "clauses": "Breached clauses",
+            "clausesPlaceholder": "Search clauses by number or title",
+            "selectSiteArea": "Select an area",
+            "selectSource": "Select a source",
+            "siteArea": "Area",
+            "source": "Source",
+            "sourceRequired": "Source is required",
+            "legalReference": "Legal reference",
+            "legalReferencePlaceholder": "e.g. OHSA s.25(2)(h)"
         },
         "investigation": {
             "actionClose": "إغلاق حالة عدم المطابقة",
@@ -2926,7 +2944,9 @@
             "tableSite": "الموقع",
             "tableStatus": "الحالة",
             "tableTitle": "المعرّف",
-            "tableType": "النوع"
+            "tableType": "النوع",
+            "allSources": "All sources",
+            "selectSource": "Source"
         },
         "rejectEvidence": {
             "cancel": "إلغاء",
@@ -2986,7 +3006,8 @@
             "tabCategories": "الفئات",
             "tabRepresentatives": "الممثلون",
             "tabRiskLevels": "مستويات الخطورة",
-            "tabTypes": "الأنواع"
+            "tabTypes": "الأنواع",
+            "tabCauseCategories": "Cause categories"
         },
         "timeline": {
             "actionApplied": "طُبِّق: {action}",
@@ -3064,6 +3085,110 @@
                 "verified": "تم التحقق",
                 "rejected": "مرفوض"
             }
+        },
+        "source": {
+            "options": {
+                "internal_audit": "Internal audit",
+                "certification_body_audit": "Certification body audit",
+                "cor_audit": "COR audit",
+                "inspection": "Inspection",
+                "incident": "Incident",
+                "worker_report": "Worker report",
+                "legal_evaluation": "Legal evaluation",
+                "management_review": "Management review",
+                "complaint": "Complaint",
+                "regulator_order": "Regulator order",
+                "other": "Other"
+            }
+        },
+        "extent": {
+            "addReview": "Add risk assessment review",
+            "assessmentPlaceholder": "Search risk assessments",
+            "colActions": "Actions",
+            "colAssessment": "Risk assessment",
+            "colNote": "Note",
+            "colOutcome": "Outcome",
+            "deleteReviewConfirm": "Remove this risk assessment review?",
+            "descriptionLabel": "Extent description",
+            "descriptionPlaceholder": "Where else could this occur?",
+            "noReviews": "No risk assessments reviewed yet",
+            "outcomes": {
+                "no_change": "No change",
+                "updated": "Updated",
+                "risk_added": "Risk added"
+            },
+            "reviewAddError": "Could not add the review",
+            "reviewAdded": "Risk assessment review recorded",
+            "reviewDeleteError": "Could not remove the review",
+            "reviewDeleted": "Review removed",
+            "reviewValidation": "Select a risk assessment and outcome",
+            "riskReviewsTitle": "Risk assessments reviewed",
+            "saveError": "Could not save extent",
+            "saveExtent": "Save extent",
+            "saveSuccess": "Extent saved",
+            "statusLabel": "Similar nonconformities elsewhere",
+            "statuses": {
+                "not_assessed": "Not assessed",
+                "none_found": "None found elsewhere",
+                "exists_elsewhere": "Exists elsewhere",
+                "could_occur_elsewhere": "Could occur elsewhere"
+            },
+            "title": "Extent and risk review"
+        },
+        "participants": {
+            "add": "Add participant",
+            "externalName": "External name",
+            "kind": "Person type",
+            "kindExternal": "External name",
+            "kindUser": "Fourss user",
+            "noWorkerReason": "Why workers did not take part",
+            "noWorkerReasonHint": "Required on close when no worker, representative or JHSC member took part in the investigation.",
+            "noWorkerReasonPlaceholder": "Explain why workers were not involved",
+            "role": "Role",
+            "roles": {
+                "worker": "Worker",
+                "worker_representative": "Worker representative",
+                "jhsc_member": "JHSC member",
+                "supervisor": "Supervisor",
+                "manager": "Manager",
+                "other": "Other"
+            },
+            "save": "Save participants",
+            "saveError": "Could not save participants",
+            "saveSuccess": "Participants saved",
+            "subtitle": "Workers and representatives who took part",
+            "title": "Participants",
+            "user": "User",
+            "userPlaceholder": "Select a user"
+        },
+        "causeCategories": {
+            "activeLabel": "Active",
+            "addButton": "Add category",
+            "colActive": "Active",
+            "colKey": "Key",
+            "colName": "Name",
+            "createSuccess": "Category added",
+            "createTitle": "New cause category",
+            "deleteConfirm": "Delete this cause category?",
+            "deleteError": "Could not delete the category",
+            "deleteSuccess": "Category deleted",
+            "descriptionLabel": "Description",
+            "editTitle": "Edit cause category",
+            "entityName": "Cause category",
+            "equipment": "Equipment",
+            "environment": "Environment",
+            "keyLabel": "Key",
+            "management": "Management",
+            "materials": "Materials",
+            "method": "Method",
+            "nameLabel": "Name",
+            "nameRequired": "Name is required",
+            "people": "People",
+            "saveError": "Could not save the category",
+            "selectPlaceholder": "Select a cause category",
+            "subtitle": "Code causes for trending (people, method, equipment, materials, environment, management)",
+            "title": "Cause categories",
+            "updateSuccess": "Category updated"
         }
     },
     "implementations": {

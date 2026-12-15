@@ -381,6 +381,14 @@ export const nonConformityRiskLevelPermission = {
   base_route: "act/non-conformities/risk-levels",
 };
 
+export const ncCauseCategoriesPermission = {
+  subject: "nc_cause_categories",
+  label: "NC Cause Category",
+  actions: actions,
+  service_tag: "non_conformities",
+  base_route: "act/non-conformities/cause-categories",
+};
+
 export const nonConformityRepresentativePermission = {
   subject: "non_conformity_representatives",
   label: "Non-Conformity Representative",
@@ -641,6 +649,7 @@ export const nonConformityPermission = {
     investigationEvidencePermission,
     caEffectivenessEvidencePermission,
     rcaFiveWhyStepPermission,
+    ncCauseCategoriesPermission,
   ],
 };
 
@@ -717,6 +726,7 @@ export const permissions: {
   investigationEvidencePermission,
   caEffectivenessEvidencePermission,
   rcaFiveWhyStepPermission,
+  ncCauseCategoriesPermission,
 };
 
 export const permissionTree: {

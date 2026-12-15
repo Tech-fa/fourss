@@ -82,6 +82,7 @@
   "non_conformity_custom_field_values": "Valeur de champ personnalisé de non-conformité",
   "non_conformity_types": "Type de non-conformité",
   "non_conformity_risk_levels": "Niveau de risque de non-conformité",
+  "nc_cause_categories": "Catégorie de cause NC",
   "non_conformity_representatives": "Représentant de non-conformité",
   "non_conformity_corrective_actions": "Action corrective de non-conformité",
   "ca_change_requests": "Demande de changement d'action corrective",

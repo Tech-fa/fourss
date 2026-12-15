@@ -38,6 +38,15 @@
                     :required="true"
                     :testID="`rca-fivewhys-because-answer-${idx}`"
                 />
+                <div class="mt-3">
+                    <label class="block text-sm text-neutral-600 mb-1">{{
+                        $t('nc.fiveWhys.causeCategory')
+                    }}</label>
+                    <NcCauseCategorySelect
+                        v-model="why.causeCategoryId"
+                        :test-id="`rca-fivewhys-cause-category-${idx}`"
+                    />
+                </div>
             </div>
 
             <!-- Add Another Why Button -->
@@ -96,11 +105,13 @@ import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { useI18n } from 'vue-i18n'
 import { formatApiErrorMessage } from '@/util/util'
+import NcCauseCategorySelect from './NcCauseCategorySelect.vue'
 
 interface WhyStep {
     id?: string
     whyQuestion: string
     becauseAnswer: string
+    causeCategoryId?: string | null
     uniqueId?: string
 }
 
@@ -147,7 +158,8 @@ async function createBulkSteps(values: any) {
         const steps = formData.value.map((why) => ({
             id: why.id || undefined, // Include existing ID for updates
             whyQuestion: values[`whyQuestion-${why.uniqueId}`],
-            becauseAnswer: values[`becauseAnswer-${why.uniqueId}`]
+            becauseAnswer: values[`becauseAnswer-${why.uniqueId}`],
+            causeCategoryId: why.causeCategoryId || undefined,
         }))
         if (steps.some((step: any) => step.whyQuestion === '' || step.becauseAnswer === '')) {
             hasEmpty = true

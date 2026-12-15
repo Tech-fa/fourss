@@ -121,3 +121,98 @@ export const deleteRcaCeCategory = async (categoryId: string, authStore: AuthSto
 export const bulkUpsertNonConformityRiskLevels = async (data: NonConformityRiskLevelResponseDTO[], authStore: AuthStore) => {
     return apiPost<NonConformityRiskLevelResponseDTO[]>('/non-conformities/risk-levels/bulk', { riskLevels: data }, authStore)
 }
+
+export type NcCauseCategory = {
+    id: string
+    key?: string | null
+    name: string
+    description?: string | null
+    sortOrder?: number
+    active?: boolean
+}
+
+export type NcParticipantInput = {
+    userId?: string
+    externalName?: string
+    participantRole: string
+}
+
+export type NcParticipantRow = NcParticipantInput & {
+    id?: string
+    user?: { id: string; fname?: string; lname?: string } | null
+}
+
+export type UpdateNcExtentPayload = {
+    extentStatus: string
+    extentDescription?: string
+}
+
+export type CreateNcRiskAssessmentReviewPayload = {
+    riskAssessmentId: string
+    outcome: string
+    note?: string
+}
+
+export const listNcCauseCategories = async (
+    authStore: AuthStore,
+    active?: boolean
+) => {
+    const query = active === undefined ? '' : `?active=${active ? 'true' : 'false'}`
+    return apiGet<NcCauseCategory[]>(`/non-conformities/cause-categories${query}`, authStore)
+}
+
+export const createNcCauseCategory = async (
+    data: { name: string; key?: string; description?: string; sortOrder?: number },
+    authStore: AuthStore
+) => apiPost<NcCauseCategory>('/non-conformities/cause-categories', data, authStore)
+
+export const updateNcCauseCategory = async (
+    id: string,
+    data: Partial<{
+        name: string
+        description: string
+        sortOrder: number
+        active: boolean
+    }>,
+    authStore: AuthStore
+) => apiPut<NcCauseCategory>(`/non-conformities/cause-categories/${id}`, data, authStore)
+
+export const deleteNcCauseCategory = async (id: string, authStore: AuthStore) =>
+    apiDelete(`/non-conformities/cause-categories/${id}`, authStore)
+
+export const updateNcExtent = async (
+    ncId: string,
+    data: UpdateNcExtentPayload,
+    authStore: AuthStore
+) => apiPut(`/non-conformities/${ncId}/extent`, data, authStore)
+
+export const createNcRiskAssessmentReview = async (
+    ncId: string,
+    data: CreateNcRiskAssessmentReviewPayload,
+    authStore: AuthStore
+) => apiPost(`/non-conformities/${ncId}/risk-assessment-reviews`, data, authStore)
+
+export const deleteNcRiskAssessmentReview = async (reviewId: string, authStore: AuthStore) =>
+    apiDelete(`/non-conformities/risk-assessment-reviews/${reviewId}`, authStore)
+
+export const replaceInvestigationParticipants = async (
+    investigationId: string,
+    data: { participants: NcParticipantInput[]; noWorkerParticipationReason?: string },
+    authStore: AuthStore
+) =>
+    apiPut<NcParticipantRow[]>(
+        `/non-conformities/investigation/${investigationId}/participants`,
+        data,
+        authStore
+    )
+
+export const replaceRcaParticipants = async (
+    rcaId: string,
+    data: { participants: NcParticipantInput[] },
+    authStore: AuthStore
+) =>
+    apiPut<NcParticipantRow[]>(
+        `/non-conformities/root-cause-analysis/${rcaId}/participants`,
+        data,
+        authStore
+    )
