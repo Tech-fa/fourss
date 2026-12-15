@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuditInstance } from '../../audit/entities/audit-instance.entity';
 import { auditInstancePermission } from '../../permissions/permissions';
+import { recordTextFromFields } from '../../ai/record-text';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
 import { EVIDENCE_RECORD_AUDIT_INSTANCE } from '../evidence-record-types';
 
@@ -32,7 +33,37 @@ export class AuditInstanceEvidenceRegistration implements OnModuleInit {
         return row?.startDate ?? null;
       },
       teamOf: async (recordId) => this.resolveTeamId(recordId),
+      teamsOf: async (ids) => {
+        const map = new Map<string, number | null>();
+        for (const id of ids) {
+          map.set(id, await this.resolveTeamId(id));
+        }
+        return map;
+      },
       link: (recordId) => `/check/audits/${recordId}`,
+      textOf: async (recordId) => {
+        const row = await this.instanceRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        if (!row) {
+          return { title: '', text: '' };
+        }
+        const title = row.auditId ?? recordId;
+        return recordTextFromFields(title, [
+          row.scope,
+          row.objective,
+          row.criteria,
+          row.auditSummary,
+          row.location,
+        ]);
+      },
+      filesOf: async (recordId) => {
+        const row = await this.instanceRepository.findOne({
+          where: { id: recordId, deleted: false },
+          relations: ['attachments'],
+        });
+        return (row?.attachments ?? []).map((attachment) => attachment.fileId);
+      },
     });
   }
 

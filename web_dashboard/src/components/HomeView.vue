@@ -456,6 +456,20 @@
           <Bars3Icon :class="['h-5 w-5 text-opposite']" aria-hidden="true" />
         </button>
       </div>
+      <h2
+        v-if="residencyBanner"
+        class="border-b border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+        test-id="data-residency-home-banner"
+      >
+        {{ $t('dataResidency.home_banner') }}
+        <button
+          type="button"
+          class="ms-2 font-medium underline"
+          @click="router.push('/admin/data-residency')"
+        >
+          {{ $t('dataResidency.home_banner_link') }}
+        </button>
+      </h2>
       <RouterView />
     </div>
   </div>
@@ -484,8 +498,11 @@ import { LOCALE_OPTIONS, type AppLocale } from '@/i18n'
 import Select2 from './Select2.vue'
 import { TEAMS_FEATURE_ENABLED } from '@/util/teams-feature'
 import Can from './Can.vue'
+import { fetchDataResidencyReport } from '@/components/admin/data-residency/endpoints'
 
 const AgentHelperNav = defineAsyncComponent(() => import('@/components/agent/AgentHelperNav.vue'))
+
+const residencyBanner = ref(false)
 
 const IDLE_TIMEOUT_MS = 10 * 60 * 1000
 const IDLE_ACTIVITY_EVENTS = [
@@ -591,6 +608,14 @@ watch(authStore, () => {
 })
 
 onMounted(() => {
+    if (authStore.hasPermissions({ subject: 'data_residency', actions: ['read'] })) {
+        fetchDataResidencyReport(authStore)
+            .then((report) => {
+                residencyBanner.value = report.required && report.status === 'not_compliant'
+            })
+            .catch(() => undefined)
+    }
+
     // Fetch notification count immediately
     fetchNotificationCount()
 
@@ -707,6 +732,18 @@ const navigations = computed<NavItem[]>(() => [
                 icon: h('i', { class: 'fa-solid fa-trash-can text-neutral-700 ' })
             },
             {
+                name: t('dataResidency.title'),
+                path: '/admin/data-residency',
+                subject: 'data_residency',
+                icon: h('i', { class: 'fa-solid fa-map-location-dot text-neutral-700 ' })
+            },
+            {
+                name: t('ai.settings.nav'),
+                path: '/admin/ai',
+                subject: 'ai_settings',
+                icon: h('i', { class: 'fa-solid fa-wand-magic-sparkles text-neutral-700 ' })
+            },
+            {
                 name: t('imports.title'),
                 path: '/admin/imports',
                 subject: 'imports',
@@ -790,6 +827,18 @@ const navigations = computed<NavItem[]>(() => [
         icon: h('i', { class: 'fa-solid fa-clipboard-list text-neutral-700 ' })
     },
     {
+        name: t('nav.gapAssessments'),
+        path: '/check/gap-assessments',
+        subject: 'gap_assessments',
+        icon: h('i', { class: 'fa-solid fa-magnifying-glass-chart text-neutral-700 ' })
+    },
+    {
+        name: t('nav.evidenceBinder'),
+        path: '/check/evidence-binder',
+        subject: 'evidence_binder',
+        icon: h('i', { class: 'fa-solid fa-folder-open text-neutral-700 ' })
+    },
+    {
         name: t('nav.nonConformities'),
         path: '/act/non-conformities',
         subject: 'non_conformities',
@@ -818,6 +867,52 @@ const navigations = computed<NavItem[]>(() => [
         path: '/plan/hazards',
         subject: 'hazards',
         icon: h('i', { class: 'fa-solid fa-biohazard text-neutral-700 ' })
+    },
+    {
+        name: t('nav.psychosocialSurveys'),
+        path: '/plan/psychosocial-surveys',
+        subject: 'psychosocial_surveys',
+        icon: h('i', { class: 'fa-solid fa-heart-pulse text-neutral-700 ' })
+    },
+    {
+        name: t('nav.mySurveys'),
+        path: '/surveys',
+        icon: h('i', { class: 'fa-solid fa-clipboard text-neutral-700 ' })
+    },
+    {
+        name: t('nav.ohsOpportunities'),
+        path: '/plan/ohs-opportunities',
+        subject: 'ohs_opportunities',
+        icon: h('i', { class: 'fa-solid fa-lightbulb text-neutral-700 ' })
+    },
+    {
+        name: t('nav.ohsMeetings'),
+        path: '/plan/ohs-meetings',
+        subject: 'ohs_meetings',
+        icon: h('i', { class: 'fa-solid fa-people-group text-neutral-700 ' })
+    },
+    {
+        name: t('nav.submitConcern'),
+        path: '/do/concerns/new',
+        icon: h('i', { class: 'fa-solid fa-comment-dots text-neutral-700 ' })
+    },
+    {
+        name: t('nav.workerConcerns'),
+        path: '/do/concerns',
+        subject: 'worker_concerns',
+        icon: h('i', { class: 'fa-solid fa-inbox text-neutral-700 ' })
+    },
+    {
+        name: t('nav.consultation'),
+        path: '/do/consultation/report',
+        subject: 'consultation_records',
+        icon: h('i', { class: 'fa-solid fa-comments text-neutral-700 ' })
+    },
+    {
+        name: t('nav.legalRegister'),
+        path: '/plan/legal-register',
+        subject: 'legal_requirements',
+        icon: h('i', { class: 'fa-solid fa-gavel text-neutral-700 ' })
     },
     {
         name: t('nav.playground'),

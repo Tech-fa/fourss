@@ -18,6 +18,7 @@ import {
   translateModuleLabel,
   translatePhrase,
 } from "../notification-i18n.util";
+import { EmailService } from "../../common/email.service";
 
 @Injectable()
 export class NotificationHandlerService {
@@ -28,6 +29,7 @@ export class NotificationHandlerService {
     private readonly userNotificationService: UserNotificationService,
     private readonly userService: UsersService,
     private readonly i18n: I18nService,
+    private readonly emailService: EmailService,
   ) {}
 
   @RabbitSubscribe(getListening(Events.NOTIFICATION))
@@ -98,14 +100,16 @@ export class NotificationHandlerService {
         if (!notification) {
           continue;
         }
+        const replaceString = this.emailService.buildNotificationReplaceString({
+          name: `${user.fname} ${user.lname}`,
+          message: translatedMessage,
+          link: `${process.env.FRONTEND_URL}/${path}`,
+          lang,
+        });
         this.queuePublisher.sendEmail({
           to: user.email,
           type: EmailType.NOTIFICATION,
-          replaceString: {
-            name: `${user.fname} ${user.lname}`,
-            message: translatedMessage,
-            link: `${process.env.FRONTEND_URL}/${path}`,
-          },
+          replaceString,
           subject: buildNotificationEmailSubject(this.i18n, moduleLabel, lang),
         });
       }

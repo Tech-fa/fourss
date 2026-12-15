@@ -134,7 +134,61 @@
     "hoursWorked": "ساعات العمل",
     "contractors": "المقاولون"
   },
+  "crosswalk": {
+    "transition": {
+      "side": "الجانب",
+      "number": "رقم البند",
+      "title": "العنوان",
+      "classification": "التصنيف",
+      "new_number": "الرقم الجديد",
+      "sheet": "الانتقال"
+    },
+    "references": {
+      "checklist_question": "أسئلة قائمة التدقيق",
+      "evidence_link": "روابط الأدلة"
+    }
+  },
   "report": {
+    "audit": {
+      "title": "تقرير التدقيق الداخلي",
+      "header": "تقرير التدقيق",
+      "issue": "الإصدار",
+      "plan": "خطة التدقيق",
+      "objective": "الهدف",
+      "scope": "النطاق",
+      "criteria": "المعايير",
+      "method": "الأسلوب",
+      "auditeeTeams": "فرق الخاضعين للتدقيق",
+      "auditeeUsers": "الخاضعون للتدقيق",
+      "workerReps": "ممثلو العمال",
+      "workerRepInvolvement": "مشاركة ممثلي العمال",
+      "team": "فريق التدقيق",
+      "teamMember": "العضو",
+      "teamRole": "الدور",
+      "conclusions": "الاستنتاجات",
+      "conclusionConformity": "المطابقة",
+      "conclusionEffectiveness": "الفعالية",
+      "findings": "النتائج",
+      "grade": "الدرجة",
+      "citation": "الاستشهاد",
+      "statement": "البيان",
+      "evidence": "الدليل",
+      "sampling": "أخذ العينات",
+      "question": "السؤال",
+      "population": "المجتمع",
+      "populationSize": "حجم المجتمع",
+      "sampleSize": "حجم العينة",
+      "sampleMethod": "طريقة العينة",
+      "recordIds": "معرفات السجلات",
+      "samplingLimitations": "قيود أخذ العينات",
+      "distribution": "التوزيع",
+      "recipient": "المستلم",
+      "email": "البريد الإلكتروني",
+      "followUp": "المتابعة",
+      "followUpSummary": "ملخص المتابعة",
+      "nc": "عدم المطابقة",
+      "ncStatus": "حالة عدم المطابقة"
+    },
     "nc": {
       "title": "تقرير عدم المطابقة",
       "details": "التفاصيل",
@@ -148,6 +202,22 @@
       "problemStatement": "بيان المشكلة",
       "noInvestigation": "لا يوجد تحقيق مسجل.",
       "smokeArabicSample": "عينة باللغة العربية"
+    },
+    "ohsMeeting": {
+      "title": "OH&S meeting minutes",
+      "meetingDate": "Meeting date",
+      "location": "Location",
+      "attendanceRate": "Attendance rate",
+      "agenda": "Agenda",
+      "topic": "Topic",
+      "presenter": "Presenter",
+      "minutesAllotted": "Minutes allotted",
+      "minutes": "Minutes",
+      "workerInput": "Worker input",
+      "raisedBy": "Raised by",
+      "input": "Input",
+      "response": "Response",
+      "actions": "Actions"
     }
   }
 }

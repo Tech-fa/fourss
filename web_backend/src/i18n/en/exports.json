@@ -134,7 +134,61 @@
     "hoursWorked": "Hours worked",
     "contractors": "Contractors"
   },
+  "crosswalk": {
+    "transition": {
+      "side": "Side",
+      "number": "Clause number",
+      "title": "Title",
+      "classification": "Classification",
+      "new_number": "New number",
+      "sheet": "Transition"
+    },
+    "references": {
+      "checklist_question": "Checklist questions",
+      "evidence_link": "Evidence links"
+    }
+  },
   "report": {
+    "audit": {
+      "title": "Internal audit report",
+      "header": "Audit report",
+      "issue": "Issue",
+      "plan": "Audit plan",
+      "objective": "Objective",
+      "scope": "Scope",
+      "criteria": "Criteria",
+      "method": "Method",
+      "auditeeTeams": "Auditee teams",
+      "auditeeUsers": "Auditees",
+      "workerReps": "Worker representatives",
+      "workerRepInvolvement": "Worker representative involvement",
+      "team": "Audit team",
+      "teamMember": "Member",
+      "teamRole": "Role",
+      "conclusions": "Conclusions",
+      "conclusionConformity": "Conformity",
+      "conclusionEffectiveness": "Effectiveness",
+      "findings": "Findings",
+      "grade": "Grade",
+      "citation": "Citation",
+      "statement": "Statement",
+      "evidence": "Evidence",
+      "sampling": "Sampling",
+      "question": "Question",
+      "population": "Population",
+      "populationSize": "Population size",
+      "sampleSize": "Sample size",
+      "sampleMethod": "Sample method",
+      "recordIds": "Record IDs",
+      "samplingLimitations": "Sampling limitations",
+      "distribution": "Distribution",
+      "recipient": "Recipient",
+      "email": "Email",
+      "followUp": "Follow-up",
+      "followUpSummary": "Follow-up summary",
+      "nc": "Non-conformity",
+      "ncStatus": "NC status"
+    },
     "nc": {
       "title": "Non-conformity report",
       "details": "Details",
@@ -148,6 +202,22 @@
       "problemStatement": "Problem statement",
       "noInvestigation": "No investigation recorded.",
       "smokeArabicSample": "عينة باللغة العربية"
+    },
+    "ohsMeeting": {
+      "title": "OH&S meeting minutes",
+      "meetingDate": "Meeting date",
+      "location": "Location",
+      "attendanceRate": "Attendance rate",
+      "agenda": "Agenda",
+      "topic": "Topic",
+      "presenter": "Presenter",
+      "minutesAllotted": "Minutes allotted",
+      "minutes": "Minutes",
+      "workerInput": "Worker input",
+      "raisedBy": "Raised by",
+      "input": "Input",
+      "response": "Response",
+      "actions": "Actions"
     }
   }
 }

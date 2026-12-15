@@ -6,6 +6,7 @@ import { Document } from '../document/document.entity';
 import { Site } from '../sites/entities/site.entity';
 import { NCCorrectiveAction } from '../non-conformities/entities/nc-corrective-action.entity';
 import { NonConformity } from '../non-conformities/entities/non-conformity.entity';
+import { CommonModule } from '../common/common.module';
 import { NotificationModule } from '../notification/notification.module';
 import { QueueModule } from '../queue/queue.module';
 import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
@@ -31,6 +32,14 @@ import { ContextIssue } from '../organization/entities/context-issue.entity';
 import { InterestedParty } from '../organization/entities/interested-party.entity';
 import { Contractor } from '../contractors/entities/contractor.entity';
 import { ContractorCertificateReminderSource } from './sources/contractor-certificate.source';
+import { AuditorCertificateReminderSource } from './sources/auditor-certificate.source';
+import { AuditorCompetenceRecord } from '../audit/entities/auditor-competence-record.entity';
+import { OhsOpportunity } from '../ohs-opportunity/entities/ohs-opportunity.entity';
+import { OhsOpportunityReminderSource } from './sources/ohs-opportunity.source';
+import { OhsMeeting } from '../ohs-meetings/entities/ohs-meeting.entity';
+import { OhsMeetingReminderSource } from '../ohs-meetings/sources/ohs-meeting.source';
+import { OhsMeeting } from '../ohs-meetings/entities/ohs-meeting.entity';
+import { OhsMeetingReminderSource } from '../ohs-meetings/sources/ohs-meeting.source';
 
 @Module({
   imports: [
@@ -50,8 +59,12 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
       ContextIssue,
       InterestedParty,
       Contractor,
+      AuditorCompetenceRecord,
+      OhsOpportunity,
+      OhsMeeting,
     ]),
     QueueModule,
+    CommonModule,
     NotificationModule,
     UsersModule,
   ],
@@ -66,6 +79,9 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
     ContextIssueReminderSource,
     InterestedPartyReminderSource,
     ContractorCertificateReminderSource,
+    AuditorCertificateReminderSource,
+    OhsOpportunityReminderSource,
+    OhsMeetingReminderSource,
     EscalationService,
     {
       provide: REMINDER_SOURCES,
@@ -79,6 +95,9 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
         contextIssues: ContextIssueReminderSource,
         interestedParties: InterestedPartyReminderSource,
         contractorCertificates: ContractorCertificateReminderSource,
+        auditorCertificates: AuditorCertificateReminderSource,
+        ohsOpportunities: OhsOpportunityReminderSource,
+        ohsMeetings: OhsMeetingReminderSource,
       ) => [
         audits,
         nonConformities,
@@ -89,6 +108,9 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
         contextIssues,
         interestedParties,
         contractorCertificates,
+        auditorCertificates,
+        ohsOpportunities,
+        ohsMeetings,
       ],
       inject: [
         AuditInstanceReminderSource,
@@ -100,6 +122,9 @@ import { ContractorCertificateReminderSource } from './sources/contractor-certif
         ContextIssueReminderSource,
         InterestedPartyReminderSource,
         ContractorCertificateReminderSource,
+        AuditorCertificateReminderSource,
+        OhsOpportunityReminderSource,
+        OhsMeetingReminderSource,
       ],
     },
     ReminderService,

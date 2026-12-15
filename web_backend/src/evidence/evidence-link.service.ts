@@ -27,6 +27,7 @@ import {
   EvidenceLinkSource,
 } from './entities/clause-evidence-link.entity';
 import { EvidenceMappingRule } from './entities/evidence-mapping-rule.entity';
+import { aiException } from '../ai/ai.errors';
 import { evidenceException } from './evidence.errors';
 import {
   EvidenceRecordDefinition,
@@ -170,6 +171,15 @@ export class EvidenceLinkService {
     user: UserRequest,
     dto: CreateEvidenceLinksDto,
   ): Promise<EvidenceLinkResponseDto[]> {
+    if (
+      dto &&
+      typeof dto === 'object' &&
+      'source' in dto &&
+      String((dto as { source?: unknown }).source).toLowerCase() ===
+        EvidenceLinkSource.AI
+    ) {
+      throw aiException('AI_006');
+    }
     const def = this.registry.get(dto.recordType);
     if (!def) {
       throw evidenceException('EVIDENCE_001');
@@ -311,6 +321,22 @@ export class EvidenceLinkService {
       }
     }
     return count;
+  }
+
+  async hasActiveLink(
+    recordType: string,
+    recordId: string,
+    clauseId: string,
+  ): Promise<boolean> {
+    const existing = await this.linkRepository.findOne({
+      where: {
+        recordType,
+        recordId,
+        clauseId,
+        deleted: false,
+      },
+    });
+    return !!existing;
   }
 
   async linkFromAi(params: {

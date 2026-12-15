@@ -31,9 +31,19 @@ export type HelperHttpRequest = {
     host: string
     origin?: string
     site?: string
+    headers?: Record<string, unknown>
     body: unknown
     parseError?: boolean
     signal: AbortSignal
+}
+
+export type McpToolCallObservation = {
+    toolName: string
+    model: string
+    client: string | null
+    statusCode: number
+    outcome: 'success' | 'refused' | 'error'
+    durationMs: number
 }
 
 export type HelperHttpResponse = {
@@ -90,6 +100,19 @@ export class AgentHelperBroker {
     private waiter: ((call: AgentCall | null) => void) | null = null
     private pending: PendingCall | null = null
     private callSerial = 0
+    private mcpClient: { name?: string; version?: string } | null = null
+    private lastRequestHeaders: Record<string, unknown> | undefined
+    private toolCallObserver: ((observation: McpToolCallObservation) => void) | null = null
+
+    setToolCallObserver(observer: ((observation: McpToolCallObservation) => void) | null) {
+        this.toolCallObserver = observer
+    }
+
+    mcpClientLabel(): string | null {
+        if (!this.mcpClient?.name) return null
+        const version = this.mcpClient.version ? ` ${this.mcpClient.version}` : ''
+        return `${this.mcpClient.name}${version}`.trim()
+    }
 
     constructor(
         private readonly token: string,
@@ -154,6 +177,7 @@ export class AgentHelperBroker {
     }
 
     private mcp(request: HelperHttpRequest): Promise<HelperHttpResponse> | HelperHttpResponse {
+        this.lastRequestHeaders = request.headers
         if (request.parseError) {
             return { status: 400, body: rpcError(null, -32700, 'Parse error') }
         }
@@ -178,6 +202,7 @@ export class AgentHelperBroker {
         const method = typeof body.method === 'string' ? body.method : ''
         if (method.startsWith('notifications/')) return { status: 202, body: null }
         if (method === 'initialize') {
+            this.captureMcpClient(body)
             return { status: 200, body: rpcResult(id, initializeResult(body)) }
         }
         if (method === 'ping') return { status: 200, body: rpcResult(id, {}) }
@@ -188,27 +213,32 @@ export class AgentHelperBroker {
     }
 
     private async toolsCall(body: Record<string, unknown>): Promise<HelperHttpResponse> {
+        const started = Date.now()
         const rpcId = body.id ?? null
         const params = isRecord(body.params) ? body.params : {}
         const name = typeof params.name === 'string' ? params.name : ''
         const args = isRecord(params.arguments) ? params.arguments : {}
+        const done = (response: HelperHttpResponse) => {
+            this.emitToolCallLog(name || 'unknown', response, started)
+            return response
+        }
         if (!KNOWN_TOOLS.has(name)) {
-            return { status: 200, body: rpcError(rpcId, -32602, `Unknown tool ${name}.`) }
+            return done({ status: 200, body: rpcError(rpcId, -32602, `Unknown tool ${name}.`) })
         }
         const invalid = invalidArguments(name, args)
-        if (invalid) return { status: 200, body: rpcResult(rpcId, toolError(invalid)) }
-        if (name === 'submit_form') return { status: 200, body: rpcResult(rpcId, toolError(SUBMIT_FORM_REFUSAL)) }
+        if (invalid) return done({ status: 200, body: rpcResult(rpcId, toolError(invalid)) })
+        if (name === 'submit_form') return done({ status: 200, body: rpcResult(rpcId, toolError(SUBMIT_FORM_REFUSAL)) })
         if (name === 'task_guide') {
             const intent = typeof args.intent === 'string' ? args.intent : ''
-            return { status: 200, body: rpcResult(rpcId, toolText(procedureForIntent(intent))) }
+            return done({ status: 200, body: rpcResult(rpcId, toolText(procedureForIntent(intent))) })
         }
         this.releaseIfStale()
-        if (!this.owner) return { status: 200, body: rpcResult(rpcId, toolError(HELPER_OFF_MESSAGE)) }
+        if (!this.owner) return done({ status: 200, body: rpcResult(rpcId, toolError(HELPER_OFF_MESSAGE)) })
         if (this.pending) {
-            return {
+            return done({
                 status: 200,
                 body: rpcResult(rpcId, toolError('The dashboard is still working on the previous action.'))
-            }
+            })
         }
 
         const id = `c${++this.callSerial}`
@@ -228,7 +258,34 @@ export class AgentHelperBroker {
             }
             this.deliver(call)
         })
-        return { status: 200, body: rpcResult(rpcId, payload) }
+        return done({ status: 200, body: rpcResult(rpcId, payload) })
+    }
+
+    private captureMcpClient(body: unknown) {
+        const params = isRecord(body) && isRecord(body.params) ? body.params : {}
+        const info = isRecord(params.clientInfo) ? params.clientInfo : {}
+        this.mcpClient = {
+            name: typeof info.name === 'string' ? info.name : undefined,
+            version: typeof info.version === 'string' ? info.version : undefined
+        }
+    }
+
+    private emitToolCallLog(toolName: string, response: HelperHttpResponse, started: number) {
+        if (!this.toolCallObserver) return
+        const statusCode = response.status
+        const result = isRecord(response.body) && isRecord(response.body.result) ? response.body.result : null
+        const refused = Boolean(result && result.isError === true)
+        let outcome: McpToolCallObservation['outcome'] = 'success'
+        if (statusCode >= 500) outcome = 'error'
+        else if (refused || (statusCode >= 400 && statusCode < 500)) outcome = 'refused'
+        this.toolCallObserver({
+            toolName,
+            model: modelFromAiHeaders(this.lastRequestHeaders) ?? 'unreported',
+            client: this.mcpClientLabel(),
+            statusCode,
+            outcome,
+            durationMs: Date.now() - started
+        })
     }
 
     private async wait(request: HelperHttpRequest): Promise<HelperHttpResponse> {
@@ -630,6 +687,15 @@ function rpcResult(id: unknown, result: unknown) {
 
 function rpcError(id: unknown, code: number, message: string) {
     return { jsonrpc: '2.0', id: id ?? null, error: { code, message } }
+}
+
+function modelFromAiHeaders(headers: Record<string, unknown> | undefined): string | null {
+    if (!headers) return null
+    const raw = headers['x-ai-model']
+    const value = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : ''
+    const trimmed = typeof value === 'string' ? value.trim() : ''
+    if (!trimmed) return null
+    return trimmed.length <= 128 ? trimmed : trimmed.slice(0, 128)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

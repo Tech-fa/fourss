@@ -13,6 +13,7 @@ import {
 } from "./document-ai-extract";
 import {
   defaultFileTextExtractors,
+  extractPdfDetails,
   hashContent,
 } from "./document-ai-file-extractors";
 import {
@@ -32,6 +33,7 @@ export type DocumentAiReadableText = {
   sourceKind: DocumentAiSourceKind;
   status: DocumentAiIndexStatus;
   fullText: string | null;
+  pageOffsets: number[] | null;
   error: string | null;
   versionId: number | null;
 };
@@ -108,6 +110,7 @@ export class DocumentAiIndexService {
         sourceKind: this.fallbackKind(document),
         status: DocumentAiIndexStatus.FAILED,
         fullText: null,
+        pageOffsets: null,
         contentHash: null,
         error: message,
       });
@@ -133,7 +136,11 @@ export class DocumentAiIndexService {
     id: string;
     isAiAccessible: boolean;
     currentVersion: number;
-  }): Promise<{ versionId: number; text: string }> {
+  }): Promise<{
+    versionId: number;
+    text: string;
+    pageOffsets: number[] | null;
+  }> {
     const stored = await this.readStoredText(document);
     if (!stored) {
       throw new NotFoundException(documentHttpError("DOC_124"));
@@ -145,7 +152,11 @@ export class DocumentAiIndexService {
     id: string;
     isAiAccessible: boolean;
     currentVersion: number;
-  }): Promise<{ versionId: number; text: string } | null> {
+  }): Promise<{
+    versionId: number;
+    text: string;
+    pageOffsets: number[] | null;
+  } | null> {
     const version = await this.versionRepository.findOne({
       where: {
         documentId: document.id,
@@ -161,7 +172,11 @@ export class DocumentAiIndexService {
     });
     const text = source?.fullText;
     if (!text?.trim()) return null;
-    return { versionId: version.id, text };
+    return {
+      versionId: version.id,
+      text,
+      pageOffsets: source?.pageOffsets ?? null,
+    };
   }
 
   async readCurrentVersionText(input: {
@@ -174,6 +189,7 @@ export class DocumentAiIndexService {
         sourceKind: DocumentAiSourceKind.UNSUPPORTED,
         status: DocumentAiIndexStatus.FAILED,
         fullText: null,
+        pageOffsets: null,
         error: "missing_document",
         versionId: null,
       };
@@ -188,6 +204,7 @@ export class DocumentAiIndexService {
         sourceKind: DocumentAiSourceKind.UNSUPPORTED,
         status: DocumentAiIndexStatus.FAILED,
         fullText: null,
+        pageOffsets: null,
         error: "document_not_found",
         versionId: null,
       };
@@ -212,6 +229,7 @@ export class DocumentAiIndexService {
         sourceKind: this.fallbackKind(document),
         status: DocumentAiIndexStatus.FAILED,
         fullText: null,
+        pageOffsets: null,
         error: "version_not_found",
         versionId: null,
       };
@@ -228,6 +246,7 @@ export class DocumentAiIndexService {
         sourceKind: existing.sourceKind,
         status: DocumentAiIndexStatus.READY,
         fullText: existing.fullText,
+        pageOffsets: existing.pageOffsets ?? null,
         error: null,
         versionId: version.id,
       };
@@ -240,6 +259,7 @@ export class DocumentAiIndexService {
         sourceKind: extracted.sourceKind,
         status: extracted.status,
         fullText: extracted.fullText,
+        pageOffsets: extracted.pageOffsets ?? null,
         error: extracted.error,
         versionId: version.id,
       };
@@ -249,6 +269,7 @@ export class DocumentAiIndexService {
         sourceKind: this.fallbackKind(document),
         status: DocumentAiIndexStatus.FAILED,
         fullText: null,
+        pageOffsets: null,
         error:
           error instanceof Error ? error.message : "Document AI read failed",
         versionId: version.id,
@@ -263,6 +284,7 @@ export class DocumentAiIndexService {
     sourceKind: DocumentAiSourceKind;
     status: DocumentAiIndexStatus;
     fullText: string | null;
+    pageOffsets: number[] | null;
     contentHash: string | null;
     error: string | null;
   }> {
@@ -281,6 +303,7 @@ export class DocumentAiIndexService {
         sourceKind: DocumentAiSourceKind.CHECKLIST,
         status: DocumentAiIndexStatus.READY,
         fullText: text,
+        pageOffsets: null,
         contentHash: hashContent(text),
         error: null,
       };
@@ -301,6 +324,7 @@ export class DocumentAiIndexService {
         sourceKind: DocumentAiSourceKind.UNSUPPORTED,
         status: DocumentAiIndexStatus.SKIPPED,
         fullText: null,
+        pageOffsets: null,
         contentHash: null,
         error: `Unsupported file type: ${fileName}`,
       };
@@ -326,6 +350,20 @@ export class DocumentAiIndexService {
         sourceKind: this.toSourceKind(kind),
         status: DocumentAiIndexStatus.READY,
         fullText: existing.fullText,
+        pageOffsets: existing.pageOffsets ?? null,
+        contentHash,
+        error: null,
+      };
+    }
+
+    if (kind === "pdf") {
+      const pdf = await extractPdfDetails(buffer);
+      const pageOffsets = pageOffsetsForText(pdf.text, pdf.pageTexts);
+      return {
+        sourceKind: DocumentAiSourceKind.PDF,
+        status: DocumentAiIndexStatus.READY,
+        fullText: pdf.text,
+        pageOffsets,
         contentHash,
         error: null,
       };
@@ -336,6 +374,7 @@ export class DocumentAiIndexService {
       sourceKind: this.toSourceKind(kind),
       status: DocumentAiIndexStatus.READY,
       fullText,
+      pageOffsets: null,
       contentHash,
       error: null,
     };
@@ -348,6 +387,7 @@ export class DocumentAiIndexService {
       sourceKind: DocumentAiSourceKind;
       status: DocumentAiIndexStatus;
       fullText: string | null;
+      pageOffsets: number[] | null;
       contentHash: string | null;
       error: string | null;
     },
@@ -367,6 +407,7 @@ export class DocumentAiIndexService {
     row.sourceKind = extracted.sourceKind;
     row.status = extracted.status;
     row.fullText = extracted.fullText;
+    row.pageOffsets = extracted.pageOffsets;
     row.contentHash = extracted.contentHash;
     row.error = extracted.error;
     row.extractedAt = now;
@@ -404,4 +445,20 @@ export class DocumentAiIndexService {
     }
     return DocumentAiSourceKind.UNSUPPORTED;
   }
+}
+
+function pageOffsetsForText(fullText: string, pageTexts: string[]): number[] {
+  const offsets: number[] = [];
+  let cursor = 0;
+  for (const page of pageTexts) {
+    if (!page) {
+      offsets.push(cursor);
+      continue;
+    }
+    const idx = fullText.indexOf(page, cursor);
+    const start = idx >= 0 ? idx : cursor;
+    offsets.push(start);
+    cursor = start + page.length;
+  }
+  return offsets;
 }

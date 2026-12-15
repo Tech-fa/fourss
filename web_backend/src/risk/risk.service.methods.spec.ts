@@ -59,6 +59,14 @@ function repos() {
       site ? { id: site.id, name: site.name, code: site.code ?? null } : null,
     ),
   };
+  const immediateActionCommonService: any = {
+    getImmediateActions: jest.fn(async () => ({ data: [], total: 0 })),
+    resolveImmediateActionForNotification: jest.fn(),
+    buildImmediateActionNotificationInfo: jest.fn(async () => ({
+      skip: false,
+      recipients: [{ id: 'u1' }],
+    })),
+  };
   const service = new RiskService(
     riskSettingRepository,
     factorRepository,
@@ -72,16 +80,29 @@ function repos() {
     riskRepository,
     riskTypeRepository,
     { create: jest.fn((v) => v), save: jest.fn(async (v) => v) },
+    { find: jest.fn(async () => []) },
     {},
-    {
-      resolveImmediateActionForNotification: jest.fn(),
-      buildImmediateActionNotificationInfo: jest.fn(),
-    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    immediateActionCommonService,
     { syncHazardLinks: jest.fn(), removeLinksForAssessment: jest.fn() },
     permissionService,
-    { register: jest.fn() },
+    { register: jest.fn(), get: jest.fn(), require: jest.fn() },
     sitesService,
     { applyRules: jest.fn() },
+    { register: jest.fn(), get: jest.fn() },
+    {
+      replaceForRecord: jest.fn(),
+      requirementsByRecord: jest.fn(async () => []),
+    },
+    {
+      assertIssueReadable: jest.fn(),
+      assertPartyReadable: jest.fn(),
+    },
+    { listAssessmentInputSignals: jest.fn(async () => []) },
   );
   return {
     service,
@@ -149,6 +170,7 @@ describe('RiskService additional methods', () => {
         activity: { id: 'act-1' },
         riskSetting: { id: 's1' },
         teamId: 1,
+        siteId: 'site-1',
         assessmentDate: Date.UTC(2027, 0, 15),
       } as any,
       user,

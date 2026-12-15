@@ -1,6 +1,9 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { aiException } from '../../ai/ai.errors';
+import { DocumentAiIndexService } from '../../document/document-ai-index.service';
+import { In, Repository } from 'typeorm';
 import { Document } from '../../document/document.entity';
 import { DocumentVersion } from '../../document/document-version.entity';
 import { DocumentStatus } from '../../document/document.enums';
@@ -16,6 +19,7 @@ export class DocumentEvidenceRegistration implements OnModuleInit {
     private readonly documentRepository: Repository<Document>,
     @InjectRepository(DocumentVersion)
     private readonly versionRepository: Repository<DocumentVersion>,
+    private readonly documentAiIndex: DocumentAiIndexService,
   ) {}
 
   onModuleInit(): void {
@@ -40,6 +44,23 @@ export class DocumentEvidenceRegistration implements OnModuleInit {
         });
         return doc?.team?.id ?? null;
       },
+      teamsOf: async (ids) => {
+        const map = new Map<string, number | null>();
+        for (const id of ids) {
+          map.set(id, null);
+        }
+        if (ids.length === 0) {
+          return map;
+        }
+        const docs = await this.documentRepository.find({
+          where: { id: In(ids) },
+          relations: ['team'],
+        });
+        for (const doc of docs) {
+          map.set(doc.id, doc.team?.id ?? null);
+        }
+        return map;
+      },
       link: (recordId) => `/plan/documents/${recordId}`,
       versions: {
         current: async (recordId) => {
@@ -60,6 +81,30 @@ export class DocumentEvidenceRegistration implements OnModuleInit {
             label: `v${version.versionNumber}`,
           };
         },
+      },
+      textOf: async (recordId) => {
+        const doc = await this.documentRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        if (!doc) {
+          return { title: '', text: '' };
+        }
+        if (!doc.isAiAccessible) {
+          throw aiException('AI_003');
+        }
+        const stored = await this.documentAiIndex.readStoredText({
+          id: doc.id,
+          isAiAccessible: doc.isAiAccessible,
+          currentVersion: doc.currentVersion,
+        });
+        if (!stored) {
+          throw aiException('AI_003');
+        }
+        return {
+          title: doc.title,
+          text: stored.text,
+          versionId: String(stored.versionId),
+        };
       },
     });
   }

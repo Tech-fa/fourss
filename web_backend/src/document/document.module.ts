@@ -32,6 +32,8 @@ import { DocumentAiSource } from "./document-ai-source.entity";
 import { DocumentAiIndexService } from "./document-ai-index.service";
 import { AgentRulesService } from "./agent-rules.service";
 import { SignaturesModule } from "../signatures/signatures.module";
+import { AiModule } from "../ai/ai.module";
+import { DocumentConsultationRegistration } from "./consultation-record.registration";
 
 @Module({
   imports: [
@@ -63,6 +65,7 @@ import { SignaturesModule } from "../signatures/signatures.module";
     QueueModule,
     PermissionModule,
     SignaturesModule,
+    AiModule,
   ],
   controllers: [DocumentController],
   providers: [
@@ -70,6 +73,7 @@ import { SignaturesModule } from "../signatures/signatures.module";
     DocumentCronService,
     DocumentAiIndexService,
     AgentRulesService,
+    DocumentConsultationRegistration,
   ],
   exports: [DocumentService, DocumentAiIndexService],
 })

@@ -24,6 +24,14 @@ export const permissionPermission = {
   base_route: "admin/permissions/roles",
   entity_route: "admin/permissions/roles/@@id@@",
 };
+export const dataResidencyPermission = {
+  subject: "data_residency",
+  label: "Data residency",
+  actions: ["read"],
+  service_tag: "residency",
+  base_route: "admin/data-residency",
+};
+
 export const userPermission = {
   subject: "users",
   label: "User",
@@ -31,6 +39,7 @@ export const userPermission = {
   service_tag: "user",
   base_route: "admin/users",
   entity_route: "admin/users/@@id@@",
+  submodules: [dataResidencyPermission],
 };
 
 export const remindersPermission = {
@@ -132,6 +141,14 @@ export const DocumentPermission = {
   management_review_data_included: true,
 };
 
+export const standardCrosswalksPermission = {
+  subject: "standard_crosswalks",
+  label: "Standard crosswalks",
+  actions: actions,
+  service_tag: "standards",
+  base_route: "plan/standards/crosswalks",
+};
+
 export const standardsPermission = {
   subject: "standards",
   label: "Standard",
@@ -141,6 +158,7 @@ export const standardsPermission = {
   entity_route: "plan/standards/@@id@@",
   entityName: "StandardImplementation",
   module_included: true,
+  submodules: [standardCrosswalksPermission],
 };
 
 export const standardLibraryPermission = {
@@ -172,6 +190,17 @@ export const integrationsPermission = {
   module_included: true,
 };
 
+export const consultationRecordsPermission = {
+  subject: "consultation_records",
+  label: "Consultation record",
+  actions: actions,
+  service_tag: "consultation",
+  base_route: "do/consultation",
+  entity_route: "do/consultation/@@id@@",
+  entityName: "ConsultationRecord",
+  module_included: true,
+};
+
 export const riskAssessmentPermission = {
   subject: "risk_assessments",
   label: "Risk Assessment",
@@ -180,6 +209,16 @@ export const riskAssessmentPermission = {
   base_route: "plan/risk-management",
   entity_route: "plan/risk-management/assessments/@@id@@",
   entityName: "RiskAssessment",
+};
+
+export const psychosocialSurveysPermission = {
+  subject: "psychosocial_surveys",
+  label: "Psychosocial Survey",
+  actions: actions,
+  service_tag: "psychosocial_surveys",
+  base_route: "plan/psychosocial-surveys",
+  entity_route: "plan/psychosocial-surveys/@@id@@/results",
+  entityName: "PsySurvey",
 };
 
 export const riskSettingPermission = {
@@ -239,6 +278,26 @@ export const riskPermission = {
   entityName: "Risk",
 };
 
+export const ohsOpportunitiesPermission = {
+  subject: "ohs_opportunities",
+  label: "OH&S Opportunity",
+  actions: actions,
+  service_tag: "ohs_opportunity",
+  base_route: "plan/ohs-opportunities",
+  entity_route: "plan/ohs-opportunities/@@id@@",
+  entityName: "OhsOpportunity",
+};
+
+export const ohsMeetingsPermission = {
+  subject: "ohs_meetings",
+  label: "OH&S Meeting",
+  actions: [...actions, "approve"],
+  service_tag: "ohs_meetings",
+  base_route: "plan/ohs-meetings",
+  entity_route: "plan/ohs-meetings/@@id@@",
+  entityName: "OhsMeeting",
+};
+
 export const riskTypesPermission = {
   subject: "risk_types",
   label: "Risk Type",
@@ -263,6 +322,9 @@ export const riskManagementPermission = {
     riskFactorPermission,
     riskRangePermission,
     riskTypesPermission,
+    psychosocialSurveysPermission,
+    ohsOpportunitiesPermission,
+    ohsMeetingsPermission,
   ],
   module_included: true,
 };
@@ -283,6 +345,59 @@ export const hazardsPermission = {
   base_route: "plan/hazards",
   entity_route: "plan/hazards/@@id@@",
   submodules: [hazardTypePermission],
+  module_included: true,
+};
+
+export const legalInstrumentsPermission = {
+  subject: "legal_instruments",
+  label: "Legal Instrument",
+  actions: actions,
+  service_tag: "legal",
+  base_route: "plan/legal-register/instruments",
+  entity_route: "plan/legal-register/instruments/@@id@@",
+  entityName: "LegalInstrument",
+};
+
+export const legalRequirementsPermission = {
+  subject: "legal_requirements",
+  label: "Legal Requirement",
+  actions: [...actions, "accept"],
+  service_tag: "legal",
+  base_route: "plan/legal-register",
+  entity_route: "plan/legal-register/requirements/@@id@@",
+  entityName: "LegalRequirement",
+};
+
+export const legalPacksPermission = {
+  subject: "legal_packs",
+  label: "Legal Pack",
+  actions: ["read", "create"],
+  service_tag: "legal",
+  base_route: "plan/legal-register/settings",
+  entityName: "LegalPack",
+};
+
+export const legalTopicsPermission = {
+  subject: "legal_topics",
+  label: "Legal Topic",
+  actions: actions,
+  service_tag: "legal",
+  base_route: "plan/legal-register/settings",
+  entityName: "LegalTopic",
+};
+
+export const legalRegisterPermission = {
+  subject: "legal_register",
+  label: "Legal Register",
+  actions: [],
+  service_tag: "legal",
+  base_route: "plan/legal-register",
+  submodules: [
+    legalInstrumentsPermission,
+    legalRequirementsPermission,
+    legalPacksPermission,
+    legalTopicsPermission,
+  ],
   module_included: true,
 };
 
@@ -380,6 +495,14 @@ export const nonConformityRiskLevelPermission = {
   base_route: "act/non-conformities/risk-levels",
 };
 
+export const ncCauseCategoriesPermission = {
+  subject: "nc_cause_categories",
+  label: "NC Cause Category",
+  actions: actions,
+  service_tag: "non_conformities",
+  base_route: "act/non-conformities/cause-categories",
+};
+
 export const nonConformityRepresentativePermission = {
   subject: "non_conformity_representatives",
   label: "Non-Conformity Representative",
@@ -446,6 +569,53 @@ export const evidenceRulesPermission = {
   base_route: "admin/evidence-rules",
 };
 
+export const aiSettingsPermission = {
+  subject: "ai_settings",
+  label: "AI Settings",
+  actions: ["read", "update"],
+  service_tag: "ai",
+  base_route: "admin/ai",
+};
+
+export const aiCallLogsPermission = {
+  subject: "ai_call_logs",
+  label: "AI Call Log",
+  actions: ["read"],
+  service_tag: "ai",
+  base_route: "admin/ai",
+};
+
+export const aiSuggestionsPermission = {
+  subject: "ai_suggestions",
+  label: "AI Suggestions",
+  actions: ["create", "read", "update"],
+  service_tag: "ai",
+  base_route: "plan/documents",
+};
+
+export const aiAssistantsPermission = {
+  subject: "ai_assistants",
+  label: "AI assistants",
+  actions: [],
+  service_tag: "ai",
+  base_route: "admin/ai",
+  module_included: true,
+  submodules: [
+    aiSettingsPermission,
+    aiCallLogsPermission,
+    aiSuggestionsPermission,
+  ],
+};
+
+export const evidenceBinderPermission = {
+  subject: "evidence_binder",
+  label: "Evidence Binder",
+  actions: ["read", "update"],
+  service_tag: "evidence",
+  base_route: "check/evidence-binder",
+  module_included: true,
+};
+
 export const immediateActionEvidencePermission = {
   subject: "immediate_action_evidence",
   label: "Immediate Action Evidence",
@@ -510,6 +680,14 @@ export const auditPersonnelPermission = {
   base_route: "check/audits/settings",
 };
 
+export const auditorCompetencePermission = {
+  subject: "auditor_competence",
+  label: "Auditor Competence",
+  actions: actions,
+  service_tag: "audits",
+  base_route: "check/audits/settings",
+};
+
 export const auditDocumentTypePermission = {
   subject: "audit_document_types",
   label: "Audit Document Type",
@@ -534,10 +712,17 @@ export const auditChecklistDefinitionPermission = {
   base_route: "check/audits/settings",
 };
 
+const auditInstanceActions = [
+  ...actions,
+  "generate_report",
+  "preview_report",
+  "issue_report",
+];
+
 export const auditInstancePermission = {
   subject: "audit_instances",
   label: "Audit Instance",
-  actions: actions,
+  actions: auditInstanceActions,
   service_tag: "audits",
   base_route: "check/audits",
   entity_route: "check/audits/@@id@@",
@@ -563,6 +748,14 @@ export const auditFindingPermission = {
   entityName: "AuditFinding",
 };
 
+export const auditFindingGradesPermission = {
+  subject: "audit_finding_grades",
+  label: "Audit Finding Grades",
+  actions: actions,
+  service_tag: "audits",
+  base_route: "check/audits/settings",
+};
+
 export const auditProgramPermission = {
   subject: "audit_programs",
   label: "Audit Program",
@@ -581,7 +774,49 @@ export const auditProgramPermission = {
     auditInstancePermission,
     auditChecklistResponsePermission,
     auditFindingPermission,
+    auditFindingGradesPermission,
+    auditorCompetencePermission,
   ],
+};
+
+export const workerConcernSettingsPermission = {
+  subject: "worker_concern_settings",
+  label: "Worker Concern Settings",
+  actions: actions,
+  service_tag: "worker_concerns",
+  base_route: "do/concerns/settings",
+};
+
+export const workerConcernsPermission = {
+  subject: "worker_concerns",
+  label: "Worker Suggestions and Concerns",
+  actions: ["read", "update", "delete"],
+  service_tag: "worker_concerns",
+  base_route: "do/concerns",
+  entity_route: "do/concerns/@@id@@",
+  entityName: "WorkerConcern",
+  module_included: true,
+  submodules: [workerConcernSettingsPermission],
+};
+
+export const gapTemplatesPermission = {
+  subject: "gap_templates",
+  label: "Gap Templates",
+  actions: actions,
+  service_tag: "gap_assessments",
+  base_route: "check/gap-assessments/templates",
+};
+
+export const gapAssessmentsPermission = {
+  subject: "gap_assessments",
+  label: "Gap Assessment",
+  actions: actions,
+  service_tag: "gap_assessments",
+  base_route: "check/gap-assessments",
+  entity_route: "check/gap-assessments/@@id@@",
+  entityName: "GapAssessment",
+  module_included: true,
+  submodules: [gapTemplatesPermission],
 };
 
 export const nonConformityPermission = {
@@ -606,6 +841,7 @@ export const nonConformityPermission = {
     investigationEvidencePermission,
     caEffectivenessEvidencePermission,
     rcaFiveWhyStepPermission,
+    ncCauseCategoriesPermission,
   ],
 };
 
@@ -632,6 +868,7 @@ export const permissions: {
   teamsPermission,
   permissionPermission,
   userPermission,
+  dataResidencyPermission,
   remindersPermission,
   inboxPermission,
   purgePermission,
@@ -646,7 +883,10 @@ export const permissions: {
   standardLibraryPermission,
   playgroundsPermission,
   integrationsPermission,
+  consultationRecordsPermission,
   auditProgramPermission,
+  gapAssessmentsPermission,
+  gapTemplatesPermission,
   auditRolePermission,
   auditPersonnelPermission,
   auditDocumentTypePermission,
@@ -657,10 +897,12 @@ export const permissions: {
   auditFindingPermission,
   riskManagementPermission,
   hazardsPermission,
+  legalRegisterPermission,
   sitesPermission,
   hoursWorkedPermission,
   contractorsPermission,
   jobRolesPermission,
+  workerConcernsPermission,
   organizationProfilePermission,
   ohsScopePermission,
   issuesPermission,
@@ -676,18 +918,26 @@ export const permissions: {
   signaturesPermission,
   evidenceLinksPermission,
   evidenceRulesPermission,
+  aiAssistantsPermission,
+  aiSettingsPermission,
+  aiCallLogsPermission,
+  aiSuggestionsPermission,
+  evidenceBinderPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
   investigationEvidencePermission,
   caEffectivenessEvidencePermission,
   rcaFiveWhyStepPermission,
+  ncCauseCategoriesPermission,
+  ohsMeetingsPermission,
 };
 
 export const permissionTree: {
   [key: string]: PermissionTree;
 } = {
   userPermission,
+  dataResidencyPermission,
   permissionPermission,
   remindersPermission,
   purgePermission,
@@ -698,18 +948,25 @@ export const permissionTree: {
   standardLibraryPermission,
   playgroundsPermission,
   integrationsPermission,
+  consultationRecordsPermission,
   auditProgramPermission,
+  gapAssessmentsPermission,
   riskManagementPermission,
   hazardsPermission,
+  legalRegisterPermission,
   sitesPermission,
   hoursWorkedPermission,
   contractorsPermission,
   jobRolesPermission,
+  workerConcernsPermission,
   organizationProfilePermission,
   ohsScopePermission,
   issuesPermission,
   interestedPartiesPermission,
   nonConformityPermission,
+  aiAssistantsPermission,
+  ohsOpportunitiesPermission,
+  ohsMeetingsPermission,
 };
 
 export const processOwnerModules: PermissionTree[] = [
@@ -718,6 +975,7 @@ export const processOwnerModules: PermissionTree[] = [
   playgroundsPermission,
   signaturesPermission,
   evidenceLinksPermission,
+  evidenceBinderPermission,
 ];
 
 export const defaultRoles = [

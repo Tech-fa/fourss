@@ -141,6 +141,15 @@ import { CorrectiveActionQueryDto } from './non-conformity.responses';
 import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 import { EvidenceLinkService } from '../evidence/evidence-link.service';
 import { EVIDENCE_RECORD_NON_CONFORMITY } from '../evidence/evidence-record-types';
+import { NcCapaService } from './nc-capa.service';
+import { NcParticipantContext } from './entities/nc-participant.entity';
+import {
+  CreateNcCauseCategoryDto,
+  CreateNcRiskAssessmentReviewDto,
+  ReplaceNcParticipantsDto,
+  UpdateNcCauseCategoryDto,
+  UpdateNcExtentDto,
+} from './dtos';
 
 @Injectable()
 export class NonConformityService implements NotificationInfo, OnModuleInit {
@@ -149,8 +158,18 @@ export class NonConformityService implements NotificationInfo, OnModuleInit {
   private riskDefaultsReady = false;
 
   private readonly defaultRiskLevels = [
-    { name: 'Major', description: 'Major non-conformity', order: 1 },
-    { name: 'Minor', description: 'Minor non-conformity', order: 2 },
+    {
+      name: 'Major',
+      description: 'Major non-conformity',
+      order: 1,
+      isMajor: true,
+    },
+    {
+      name: 'Minor',
+      description: 'Minor non-conformity',
+      order: 2,
+      isMajor: false,
+    },
   ];
   constructor(
     @InjectRepository(Category)
@@ -205,6 +224,7 @@ export class NonConformityService implements NotificationInfo, OnModuleInit {
     private readonly queuePublisher: QueuePublisher,
     private readonly actionParentRegistry: ActionParentRegistry,
     private readonly evidenceLinkService: EvidenceLinkService,
+    private readonly ncCapaService: NcCapaService,
   ) {
     // Configure for NC immediate actions
     this.ncConfig = {
@@ -284,6 +304,7 @@ export class NonConformityService implements NotificationInfo, OnModuleInit {
             name: item.name,
             description: item.description,
             order: item.order,
+            isMajor: item.isMajor,
             deleted: false,
             createdBy: { id: creator.id } as User,
           }),
@@ -495,6 +516,7 @@ export class NonConformityService implements NotificationInfo, OnModuleInit {
         this.rcaCeCauseRepository.create({
           text: current.text,
           displayOrder: i,
+          causeCategoryId: current.causeCategoryId ?? null,
           rcaCeCategory: { id: categoryId } as any,
           parent: parent ? parent : undefined,
           createdBy: { id: user.id } as User,
@@ -1819,6 +1841,9 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_018'));
             name: riskLevelData.name,
             description: riskLevelData.description,
             order: riskLevelData.order,
+            ...(riskLevelData.isMajor !== undefined
+              ? { isMajor: riskLevelData.isMajor }
+              : {}),
           });
 
           toUpdate.push(existingRiskLevel);
@@ -1828,6 +1853,7 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_018'));
             name: riskLevelData.name,
             description: riskLevelData.description,
             order: riskLevelData.order,
+            isMajor: riskLevelData.isMajor ?? false,
             createdBy: { id: user.id } as any,
           });
         }
@@ -1988,6 +2014,7 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_018'));
       name: entity.name,
       description: entity.description,
       order: entity.order,
+      isMajor: entity.isMajor ?? false,
     };
   }
 
@@ -2297,7 +2324,31 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
         newNonConformity,
         nonConformityDto,
       );
+      const source = this.ncCapaService.assertSourceValue(
+        nonConformityDto.source,
+        nonConformityDto.findingId ?? newNonConformity.findingId ?? undefined,
+      );
+      this.ncCapaService.applySourceFields(newNonConformity, {
+        source,
+        sourceRecordType: nonConformityDto.sourceRecordType,
+        sourceRecordId: nonConformityDto.sourceRecordId,
+        sourceReference: nonConformityDto.sourceReference,
+        findingId: newNonConformity.findingId ?? nonConformityDto.findingId,
+        auditInstanceId: nonConformityDto.auditInstanceId,
+      });
+      newNonConformity.legalReference = nonConformityDto.legalReference ?? null;
+      await this.ncCapaService.applySiteFields(
+        newNonConformity,
+        nonConformityDto.siteId,
+        nonConformityDto.siteAreaId,
+      );
       await queryRunner.manager.save(newNonConformity);
+      await this.ncCapaService.replaceNcClauses(
+        newNonConformity.id,
+        nonConformityDto.clauseIds,
+        user.id,
+        queryRunner.manager,
+      );
       if (newNonConformity.findingId) {
         await this.bindFindingToNonConformity(
           queryRunner.manager,
@@ -2405,6 +2456,18 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
         );
       }
 
+      if (filter.source) {
+        query.andWhere('nonConformity.source = :source', {
+          source: filter.source,
+        });
+      }
+
+      if (filter.siteId) {
+        query.andWhere('nonConformity.siteId = :siteId', {
+          siteId: filter.siteId,
+        });
+      }
+
 
       if (filter.nonConformityTypeId) {
         query.andWhere(
@@ -2486,6 +2549,8 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
         .leftJoin('nonConformity.responsibleUser', 'responsibleUser')
         .leftJoin('nonConformity.finding', 'finding')
         .leftJoin('finding.auditInstance', 'auditInstance')
+        .leftJoin('nonConformity.site', 'site')
+        .leftJoin('nonConformity.siteArea', 'siteArea')
         .leftJoin('nonConformity.customFieldValues', 'customFieldValues')
         .leftJoin('customFieldValues.customField', 'customField')
         .leftJoinAndSelect(
@@ -2532,6 +2597,20 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
           'nonConformity.responsibleUserId',
           'nonConformity.findingId',
           'nonConformity.auditId',
+          'nonConformity.source',
+          'nonConformity.sourceRecordType',
+          'nonConformity.sourceRecordId',
+          'nonConformity.sourceReference',
+          'nonConformity.legalReference',
+          'nonConformity.siteId',
+          'nonConformity.siteAreaId',
+          'nonConformity.extentStatus',
+          'nonConformity.extentDescription',
+          'site.id',
+          'site.name',
+          'site.code',
+          'siteArea.id',
+          'siteArea.name',
           'finding.id',
           'finding.title',
           'auditInstance.id',
@@ -2586,8 +2665,13 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
         order: { amendedAt: 'DESC' },
       });
 
+      const capaDetail = await this.ncCapaService.loadNcCapaDetail(
+        nonConformity.id,
+      );
+
       return {
         ...nonConformity,
+        ...capaDetail,
         isOverdue: this.isNcOverdue(nonConformity),
         dueDateAmendments: this.mapDueDateAmendments(dueDateAmendments),
       } as NonConformityResponseDTO;
@@ -2776,7 +2860,15 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
         }
       }
 
+      const closeInvestigation =
+        investigations.length > 0 ? investigations[0] : null;
+      await this.ncCapaService.assertCloseRules(
+        nonConformity,
+        closeInvestigation,
+      );
+
       nonConformity.closedBy = { id: user.id } as any;
+      nonConformity.closedAt = Date.now();
       nonConformity.status = NCStatus.CLOSED;
 
       if (dto.closingComment !== undefined) {
@@ -3101,7 +3193,42 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
         nonConformity.customFieldValues = updatedCustomFieldValues;
       }
 
+      if (nonConformityDto.source !== undefined) {
+        const source = this.ncCapaService.assertSourceValue(
+          nonConformityDto.source,
+          nonConformity.findingId ?? undefined,
+        );
+        this.ncCapaService.applySourceFields(nonConformity, {
+          source,
+          sourceRecordType: nonConformityDto.sourceRecordType,
+          sourceRecordId: nonConformityDto.sourceRecordId,
+          sourceReference: nonConformityDto.sourceReference,
+          findingId: nonConformity.findingId ?? undefined,
+        });
+      }
+      if (nonConformityDto.legalReference !== undefined) {
+        nonConformity.legalReference = nonConformityDto.legalReference;
+      }
+      if (
+        nonConformityDto.siteId !== undefined ||
+        nonConformityDto.siteAreaId !== undefined
+      ) {
+        await this.ncCapaService.applySiteFields(
+          nonConformity,
+          nonConformityDto.siteId ?? nonConformity.siteId,
+          nonConformityDto.siteAreaId ?? nonConformity.siteAreaId,
+        );
+      }
+
       await queryRunner.manager.save(nonConformity);
+      if (nonConformityDto.clauseIds !== undefined) {
+        await this.ncCapaService.replaceNcClauses(
+          nonConformity.id,
+          nonConformityDto.clauseIds,
+          user.id,
+          queryRunner.manager,
+        );
+      }
       await queryRunner.commitTransaction();
     } catch (error: any) {
       if (queryRunner.isTransactionActive) {
@@ -4495,7 +4622,7 @@ FROM (${innerSql}) AS combined`;
         await this.notifyRCAPerformers(performers, nc_id, result.id);
       }
 
-      return this.formatRootCauseAnalysisEntity(result);
+      return await this.formatRootCauseAnalysisEntity(result);
     } catch (error: any) {
       this.logger.error(error);
       this.throwNcCatalogOrRethrowHttp(error);
@@ -4528,8 +4655,8 @@ FROM (${innerSql}) AS combined`;
         .andWhere('rca.deleted = :deleted', { deleted: false })
         .getMany();
 
-      return rootCauseAnalyses.map((rca) =>
-        this.formatRootCauseAnalysisEntity(rca),
+      return Promise.all(
+        rootCauseAnalyses.map((rca) => this.formatRootCauseAnalysisEntity(rca)),
       );
     } catch (error: any) {
       this.logger.error(error);
@@ -4567,7 +4694,7 @@ FROM (${innerSql}) AS combined`;
         throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_070'));
       }
 
-      return this.formatRootCauseAnalysisEntity(rootCauseAnalysis);
+      return await this.formatRootCauseAnalysisEntity(rootCauseAnalysis);
     } catch (error: any) {
       this.logger.error(error);
       this.throwNcCatalogOrRethrowHttp(error);
@@ -4718,7 +4845,7 @@ FROM (${innerSql}) AS combined`;
         }
       }
 
-      return this.formatRootCauseAnalysisEntity(updatedRootCauseAnalysis);
+      return await this.formatRootCauseAnalysisEntity(updatedRootCauseAnalysis);
     } catch (error: any) {
       this.logger.error(error);
       this.throwNcCatalogOrRethrowHttp(error);
@@ -4983,8 +5110,10 @@ FROM (${innerSql}) AS combined`;
         order: { createdAt: 'DESC' },
       });
 
-      return investigations.map((investigation) =>
-        this.formatInvestigationEntity(investigation),
+      return Promise.all(
+        investigations.map((investigation) =>
+          this.formatInvestigationEntity(investigation),
+        ),
       );
     } catch (error: any) {
       this.logger.error(error);
@@ -5416,6 +5545,7 @@ FROM (${innerSql}) AS combined`;
       stepNumber: entity.stepNumber,
       whyQuestion: entity.whyQuestion,
       becauseAnswer: entity.becauseAnswer,
+      causeCategoryId: entity.causeCategoryId,
     };
   }
   // RCA CE Methods
@@ -5454,6 +5584,7 @@ FROM (${innerSql}) AS combined`;
         category.rcaCeCauses = (categoryDto.causes || []).map((causeDto) => ({
           id: causeDto.id,
           text: causeDto.text,
+          causeCategoryId: causeDto.causeCategoryId ?? null,
           createdBy: { id: user.id } as User,
           createdById: user.id,
           createdAt: Date.now(),
@@ -5469,6 +5600,7 @@ FROM (${innerSql}) AS combined`;
           createdAt: Date.now(),
           rcaCeCauses: (categoryDto.causes || []).map((causeDto) => ({
             text: causeDto.text,
+            causeCategoryId: causeDto.causeCategoryId ?? null,
             createdBy: { id: user.id } as User,
             createdById: user.id,
             createdAt: Date.now(),
@@ -5554,9 +5686,12 @@ FROM (${innerSql}) AS combined`;
   }
 
   // Format Entity Methods
-  private formatRootCauseAnalysisEntity(
+  private async formatRootCauseAnalysisEntity(
     entity: RootCauseAnalysis,
-  ): RootCauseAnalysisResponseDTO {
+  ): Promise<RootCauseAnalysisResponseDTO> {
+    const participants = await this.ncCapaService.findParticipantsForRca(
+      entity.id,
+    );
     return {
       id: entity.id,
       nc_id: entity.nc?.id || entity.ncId,
@@ -5590,6 +5725,7 @@ FROM (${innerSql}) AS combined`;
             category.rcaCeCauses?.map((cause) => ({
               id: cause.id,
               text: cause.text,
+              causeCategoryId: cause.causeCategoryId,
             })) || [],
         })) || [],
       rcaFishbone: entity.rcaFishbone
@@ -5606,12 +5742,17 @@ FROM (${innerSql}) AS combined`;
               })) || [],
           }
         : undefined,
+      participants: participants.map((row) =>
+        this.ncCapaService.mapParticipantResponse(row),
+      ),
     };
   }
 
-  private formatInvestigationEntity(
+  private async formatInvestigationEntity(
     entity: Investigation,
-  ): InvestigationResponseDTO {
+  ): Promise<InvestigationResponseDTO> {
+    const participants =
+      await this.ncCapaService.findParticipantsForInvestigation(entity.id);
     return {
       id: entity.id,
       nc_id: entity.nc.id,
@@ -5629,6 +5770,10 @@ FROM (${innerSql}) AS combined`;
           }
         : undefined,
       created_at: entity.createdAt,
+      noWorkerParticipationReason: entity.noWorkerParticipationReason,
+      participants: participants.map((row) =>
+        this.ncCapaService.mapParticipantResponse(row),
+      ),
     };
   }
 
@@ -5704,6 +5849,135 @@ FROM (${innerSql}) AS combined`;
     await this.immediateActionCommonService.deleteImmediateActionComment(
       id,
       user,
+    );
+  }
+
+  private async loadMutableNonConformity(
+    ncId: string,
+    user: any,
+    action: 'read' | 'update' = 'update',
+  ): Promise<NonConformity> {
+    const nc = await this.nonConformityRepository
+      .createQueryBuilder('nonConformity')
+      .leftJoin('nonConformity.team', 'team')
+      .where('nonConformity.id = :id', { id: ncId })
+      .andWhere('nonConformity.deleted = false')
+      .andWhere('team.id IN (:...teamIds)', {
+        teamIds: this.accessibleTeamIds(user),
+      })
+      .getOne();
+    if (!nc) {
+      throw new NotFoundException(nonConformityHttpError('NON_CONFORMITY_036'));
+    }
+    if (action !== 'read') {
+      this.assertNcMutable(nc);
+    }
+    return nc;
+  }
+
+  async updateNonConformityExtent(
+    ncId: string,
+    dto: UpdateNcExtentDto,
+    user: any,
+  ): Promise<void> {
+    const nc = await this.loadMutableNonConformity(ncId, user);
+    await this.ncCapaService.updateExtent(nc, dto);
+    await this.nonConformityRepository.save(nc);
+  }
+
+  async createNcRiskAssessmentReview(
+    ncId: string,
+    dto: CreateNcRiskAssessmentReviewDto,
+    user: any,
+  ) {
+    const nc = await this.loadMutableNonConformity(ncId, user);
+    return this.ncCapaService.addRiskAssessmentReview(nc, dto, user);
+  }
+
+  async deleteNcRiskAssessmentReview(
+    reviewId: string,
+    user: any,
+  ): Promise<void> {
+    const review = await this.ncCapaService.findRiskReviewById(reviewId);
+    if (!review) {
+      throw new NotFoundException(nonConformityHttpError('NON_CONFORMITY_097'));
+    }
+    await this.loadMutableNonConformity(review.nonConformityId, user);
+    await this.ncCapaService.softDeleteRiskReview(
+      reviewId,
+      review.nonConformityId,
+    );
+  }
+
+  async replaceInvestigationParticipants(
+    investigationId: string,
+    dto: ReplaceNcParticipantsDto,
+    user: any,
+  ) {
+    const investigation = await this.investigationRepository.findOne({
+      where: { id: investigationId },
+      relations: ['nc'],
+    });
+    if (!investigation) {
+      throw new NotFoundException(nonConformityHttpError('NON_CONFORMITY_065'));
+    }
+    await this.loadMutableNonConformity(investigation.ncId, user);
+    if (dto.noWorkerParticipationReason !== undefined) {
+      investigation.noWorkerParticipationReason =
+        dto.noWorkerParticipationReason.trim() || null;
+      await this.investigationRepository.save(investigation);
+    }
+    const saved = await this.ncCapaService.replaceParticipants(
+      investigation.ncId,
+      NcParticipantContext.INVESTIGATION,
+      investigationId,
+      dto,
+      user.id,
+    );
+    return saved.map((row) => this.ncCapaService.mapParticipantResponse(row));
+  }
+
+  async replaceRcaParticipants(
+    rcaId: string,
+    dto: ReplaceNcParticipantsDto,
+    user: any,
+  ) {
+    const rca = await this.rootCauseAnalysisRepository.findOne({
+      where: { id: rcaId, deleted: false },
+    });
+    if (!rca) {
+      throw new NotFoundException(nonConformityHttpError('NON_CONFORMITY_070'));
+    }
+    await this.loadMutableNonConformity(rca.ncId, user);
+    const saved = await this.ncCapaService.replaceParticipants(
+      rca.ncId,
+      NcParticipantContext.ROOT_CAUSE_ANALYSIS,
+      rcaId,
+      dto,
+      user.id,
+    );
+    return saved.map((row) => this.ncCapaService.mapParticipantResponse(row));
+  }
+
+  listNcCauseCategories(active?: boolean) {
+    return this.ncCapaService.listCauseCategories(active);
+  }
+
+  createNcCauseCategory(dto: CreateNcCauseCategoryDto, user: any) {
+    return this.ncCapaService.createCauseCategory(dto, user.id);
+  }
+
+  updateNcCauseCategory(id: string, dto: UpdateNcCauseCategoryDto) {
+    return this.ncCapaService.updateCauseCategory(id, dto);
+  }
+
+  deleteNcCauseCategory(id: string) {
+    return this.ncCapaService.deleteCauseCategory(id);
+  }
+
+  distinctNcCauseCategories(ncId: string, user: any) {
+    return this.loadMutableNonConformity(ncId, user, 'read').then(() =>
+      this.ncCapaService.distinctCauseCategoriesOnNc(ncId),
     );
   }
 }

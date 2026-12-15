@@ -235,6 +235,18 @@ describe('EvidenceLinkService (AC-2, AC-3, AC-5, AC-6)', () => {
     versionCurrent = '2';
   });
 
+  it('refuses manual links with source ai (AC-9)', async () => {
+    await expect(
+      service.createLinks(userT1, {
+        recordType: EVIDENCE_RECORD_RISK_ASSESSMENT,
+        recordId: 'ra-t1',
+        clauseIds: [clause612.id],
+        source: EvidenceLinkSource.AI,
+      } as any),
+    ).rejects.toBeTruthy();
+    expect(links).toHaveLength(0);
+  });
+
   it('creates manual links, refuses duplicates, unknown types and inaccessible teams (AC-2)', async () => {
     const created = await service.createLinks(userT1, {
       recordType: EVIDENCE_RECORD_RISK_ASSESSMENT,

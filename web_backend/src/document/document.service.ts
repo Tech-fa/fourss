@@ -115,6 +115,10 @@ import {
   SignatureMethod,
 } from "../signatures/signature.entity";
 import { DataSource, EntityManager } from "typeorm";
+import {
+  LEGAL_LINK_DOCUMENT,
+  LegalLinkRegistry,
+} from "../legal/legal-link.registry";
 
 const DEFAULT_DOCUMENT_CATEGORIES = [
   { name: "Policy", categoryCode: "POL", description: "Policy documents" },
@@ -161,12 +165,32 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     private readonly documentAiIndexService: DocumentAiIndexService,
     private readonly signatureService: SignatureService,
     private readonly dataSource: DataSource,
+    private readonly legalLinkRegistry: LegalLinkRegistry,
   ) {}
   private logger = new Logger(DocumentService.name);
   private defaultCategoriesReady = false;
 
   async onModuleInit() {
     await this.ensureDefaultDocumentCategories();
+    this.legalLinkRegistry.register({
+      type: LEGAL_LINK_DOCUMENT,
+      permissionSubject: DocumentPermission.subject,
+      teamOf: async (recordId) => {
+        const doc = await this.documentRepository.findOne({
+          where: { id: recordId, deleted: false },
+          relations: ["team"],
+        });
+        if (!doc?.team) return null;
+        return [doc.team.id];
+      },
+      title: async (recordId) => {
+        const doc = await this.documentRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return doc?.title ?? null;
+      },
+      link: (recordId) => `/plan/documents/${recordId}`,
+    });
   }
 
   async createNewVersionOfDocuments(): Promise<number> {
@@ -752,12 +776,14 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       isAiAccessible: !!document.isAiAccessible,
       currentVersion: document.currentVersion,
     });
+    const pages = pagesFromOffsets(stored.text, stored.pageOffsets);
     return {
       id: document.id,
       title: document.title,
       documentCode: document.documentCode,
       versionId: stored.versionId,
       text: stored.text,
+      ...(pages?.length ? { pages } : {}),
     };
   }
 
@@ -6011,4 +6037,18 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       );
     }
   }
+}
+
+function pagesFromOffsets(
+  fullText: string,
+  offsets: number[] | null | undefined,
+): { number: number; text: string }[] | undefined {
+  if (!offsets?.length) return undefined;
+  const pages: { number: number; text: string }[] = [];
+  for (let i = 0; i < offsets.length; i += 1) {
+    const start = offsets[i];
+    const end = i + 1 < offsets.length ? offsets[i + 1] : fullText.length;
+    pages.push({ number: i + 1, text: fullText.slice(start, end) });
+  }
+  return pages;
 }

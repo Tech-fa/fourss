@@ -174,6 +174,15 @@ function serviceFor(input: {
   const escalations = {
     collectDue: jest.fn(async () => input.escalationDeliveries ?? []),
   };
+  const emailService = {
+    shouldUseMinimalEmailBodies: jest.fn().mockReturnValue(false),
+    minimalReminderMessage: jest.fn().mockReturnValue('You have reminders in Fourss'),
+    buildReminderReplaceString: jest.fn((input: { name: string; message: string; link: string }) => ({
+      name: input.name,
+      message: input.message,
+      link: input.link,
+    })),
+  };
   const sources = [
     new AuditInstanceReminderSource(rowsRepository(input.audits ?? []) as any),
     new NonConformityReminderSource(
@@ -193,6 +202,7 @@ function serviceFor(input: {
     userNotifications as any,
     usersService as any,
     escalations as any,
+    emailService as any,
   );
   return {
     service,

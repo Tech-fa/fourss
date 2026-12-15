@@ -363,6 +363,20 @@
                                     test-id="document-clause-links"
                                 />
 
+                                <LegalRequirementsPanel
+                                    v-if="documentId"
+                                    class="col-span-2"
+                                    record-type="document"
+                                    :record-id="String(documentId)"
+                                    :can-edit="
+                                        authStore.hasPermissions({
+                                            subject: 'legal_requirements',
+                                            actions: ['update'],
+                                        })
+                                    "
+                                    test-id="document-legal-requirements"
+                                />
+
                                 <!-- People -->
                                 <div class="bg-white border border-neutral-200 rounded-lg p-4 col-span-2 max-h-[5000px] overflow-y-auto"
                                     test-id="people-section">
@@ -907,12 +921,17 @@
                     </div>
                 </div>
             </div>
+            <ConsultationPanel
+                record-type="document"
+                :record-id="String(documentId)"
+            />
         </main>
     </div>
 </template>
 
 <script setup lang="ts">
 import BreadCrums from '@/components/breadCrums.vue'
+import ConsultationPanel from '../consultation/ConsultationPanel.vue'
 import AppButton from '../AppButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRoute } from 'vue-router'
@@ -953,6 +972,7 @@ import AddContentContributorsDialog from './AddContentContributorsDialog.vue'
 import { userCanEditDocumentContent } from './document-content-access'
 import SignatureList from '../signatures/SignatureList.vue'
 import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
+import LegalRequirementsPanel from '../legal-register/LegalRequirementsPanel.vue'
 import { documentEditContentPath } from '@/agent/document-markdown'
 import {
     installAgentDocumentBridge,

@@ -12,7 +12,8 @@
                     'nc-categories-tab-button',
                     'nc-types-tab-button',
                     'nc-risk-levels-tab-button',
-                    'nc-representatives-tab-button'
+                    'nc-representatives-tab-button',
+                    'nc-cause-categories-tab-button'
                 ]"
             />
             <Can subject="non_conformity_categories" :actions="['read']" showIfNoPermission>
@@ -26,6 +27,9 @@
             </Can>
             <Can subject="non_conformity_representatives" :actions="['read']" showIfNoPermission>
                 <NonConformityRepresentative v-if="currentTab === 3" v-model:nonConformityRepresentatives="nonConformityRepresentatives" />
+            </Can>
+            <Can subject="nc_cause_categories" :actions="['read']" showIfNoPermission>
+                <NcCauseCategories v-if="currentTab === 4" test-id="nc-cause-categories-tab" />
             </Can>
         </main>
     </div>
@@ -42,6 +46,7 @@ import NonConformityCategory from './non-conformity-category.vue'
 import NonConformityTypes from './non-conformity-types.vue'
 import NonConformityRiskLevel from './non-conformity-risk-level.vue'
 import NonConformityRepresentative from './non-conformity-representative.vue'
+import NcCauseCategories from './nc-cause-categories.vue'
 import { type NonConformityRiskLevelResponseDTO, type ListItem, type AuditPersonnel } from '@/util/interfaces'
 
 const route = useRoute()
@@ -59,7 +64,8 @@ const tabs = computed(() => [
     t('nc.settings.tabCategories'),
     t('nc.settings.tabTypes'),
     t('nc.settings.tabRiskLevels'),
-    t('nc.settings.tabRepresentatives')
+    t('nc.settings.tabRepresentatives'),
+    t('nc.settings.tabCauseCategories')
 ])
 
 const currentTab = ref(0)
@@ -67,7 +73,7 @@ onMounted(() => {
     const tabParam = route.query.tab
     if (tabParam !== undefined) {
         const tabIndex = parseInt(tabParam as string)
-        if (!isNaN(tabIndex) && tabIndex >= 0 && tabIndex < 4) {
+        if (!isNaN(tabIndex) && tabIndex >= 0 && tabIndex < 5) {
             currentTab.value = tabIndex
         }
     }
