@@ -51,6 +51,34 @@ JSON file (max 5 MB): `standard`, `version`, `clauses[]` with optional `document
 
 ---
 
+# WI-2012 — Register a CSV import kind
+
+Add a kind provider in `web_backend/src/imports/kinds/`, register in `ImportsModule.onModuleInit`:
+
+```typescript
+this.registry.register({
+  kind: 'your_kind',
+  labelKey: 'imports.kinds.your_kind',
+  permission: { subject: 'your_subject', actions: ['create', 'update'] },
+  columns: [{ name: 'col', required: true, description: '…' }],
+  example: { col: 'sample' },
+  async validate(rows, ctx) {
+    return rows.map((row, index) => ({
+      row: index + 1,
+      data: row,
+      errors: [],
+    }));
+  },
+  async commit(rows, manager, user) {
+    return { created: 0, updated: 0, unchanged: 0 };
+  },
+});
+```
+
+Add dashboard locale keys under `imports.kinds.*` and `errors.imports.*` for new error codes. Shared endpoints handle preview and commit.
+
+---
+
 # WI-2009 — Register an evidence record type
 
 In your module `onModuleInit`, register with `EvidenceRecordRegistry` (global `EvidenceModule`):
@@ -71,3 +99,13 @@ this.registry.register({
 ```
 
 Add the registration class to `evidence.module.ts` providers. After creating a record, call `EvidenceLinkService.applyRules(type, recordId, actorId)`. Default rules are seeded on boot from `defaultClauses` (never re-created if an admin deleted or disabled them). API: `/evidence` (`evidence_links`, `evidence_rules` permissions). Agent guide: `EVIDENCE_LINKS_GUIDE` in `web_backend/src/agent-helper/evidence-links.ts` and dashboard copy.
+
+---
+
+# WI-2015 — Contractor register
+
+- Backend: `web_backend/src/contractors/`; migration `1795000000008-contractors.ts`; permission `contractors`.
+- Certificate status: `certificate-status.ts` + Ontario calendar in `util/deadline.ts`.
+- Evidence type `contractor` (`ContractorEvidenceRegistration`); `applyRules` on create.
+- Reminder source `contractor_certificate`.
+- Dashboard: `web_dashboard/src/components/contractors/` → `/operations/contractors`.

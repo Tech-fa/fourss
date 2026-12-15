@@ -19,10 +19,15 @@ describe('ActionController handlers', () => {
     {},
     { get: () => jest.fn().mockResolvedValue({ id: 'ok' }) },
   );
+  const changeRequests = new Proxy(
+    {},
+    { get: () => jest.fn().mockResolvedValue([]) },
+  );
   const controller = new ActionController(
     actionService as any,
     registry as any,
     common as any,
+    changeRequests as any,
   );
   const req = { user: { id: 'u1', teamIds: [1] } };
   const res = mockRes();

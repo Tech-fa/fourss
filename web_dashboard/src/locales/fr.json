@@ -14,6 +14,7 @@
         "newNotification": "Nouvelle notification",
         "newNotificationMsg": "Vous avez {count} nouvelles notifications",
         "audit": "Audits",
+        "evidenceBinder": "Classeur de preuves",
         "nonConformities": "Non-conformités",
         "tasks": "Tâches",
         "reminders": "Rappels",
@@ -22,6 +23,16 @@
         "sites": "Sites",
         "jobRoles": "Rôles",
         "evidenceRules": "Règles de preuve",
+        "contextOfOrganization": "Contexte de l'organisation",
+        "contextProfile": "Profil de l'organisation",
+        "contextScope": "Périmètre SST",
+        "contextIssues": "Enjeux du contexte",
+        "contextInterestedParties": "Parties intéressées",
+        "organization": "Organisation",
+        "hoursWorked": "Heures travaillées",
+        "operations": "Opérations",
+        "contractors": "Entrepreneurs",
+        "gapAssessments": "Évaluations d'écarts",
         "legalRegister": "Registre légal"
     },
     "reminders": {
@@ -68,7 +79,8 @@
             "non_conformity": "non-conformité",
             "corrective_action": "action corrective",
             "immediate_action": "action immédiate",
-            "document": "document"
+            "document": "document",
+            "contractor_certificate": "certificat d'entrepreneur"
         },
         "anchors": {
             "start_date": "date de début",
@@ -107,6 +119,43 @@
             "published": "Publié",
             "in_review": "En revue",
             "obsolete": "Obsolète"
+        },
+        "tabs": {
+            "rules": "Règles",
+            "escalations": "Escalades",
+            "sent": "Journal des envois"
+        },
+        "escalations": {
+            "add": "Ajouter une escalade",
+            "edit": "Modifier l'escalade",
+            "level": "Niveau",
+            "overdue_days": "Jours de retard",
+            "recipients": "Notifier",
+            "recipient_manager": "Gestionnaire",
+            "recipient_site_owner": "Responsable du site",
+            "recipient_top_management": "Direction",
+            "save": "Enregistrer l'escalade",
+            "delete_confirm": "Supprimer cette escalade?",
+            "toast_saved": "Escalade enregistrée."
+        },
+        "sent": {
+            "source_filter": "Source",
+            "recipient_filter": "Destinataire",
+            "kind_filter": "Type",
+            "kind_all": "Tous les types",
+            "kind_reminder": "Rappel",
+            "kind_escalation": "Escalade",
+            "apply_filters": "Appliquer les filtres",
+            "search": "Rechercher dans le journal…",
+            "col_source": "Source",
+            "col_record": "Enregistrement",
+            "col_recipient": "Destinataire",
+            "col_channel": "Canal",
+            "col_kind": "Type",
+            "col_sent_at": "Envoyé (Toronto)",
+            "channel_email": "Courriel",
+            "channel_in_app": "Dans l'appli",
+            "channel_digest": "Résumé"
         }
     },
     "comments": {
@@ -534,6 +583,68 @@
             "not_applicable_chip": "Non applicable"
         }
     },
+    "standardsCrosswalks": {
+        "nav": {
+            "crosswalks": "Passerelles",
+            "transitions": "Transitions",
+            "cor_equivalency": "Équivalence COR"
+        },
+        "crosswalks": {
+            "title": "Passerelles de clauses",
+            "purpose": "Relier les clauses entre versions ou entre COR et ISO 45001.",
+            "source_version_label": "Version source",
+            "target_version_label": "Version cible",
+            "load_button": "Charger les passerelles",
+            "import_file_label": "Fichier CSV de passerelles",
+            "import_button": "Importer CSV",
+            "add_button": "Ajouter une correspondance",
+            "delete_button": "Supprimer",
+            "relation_label": "Relation",
+            "note_label": "Note",
+            "source_clause_label": "Clause source",
+            "target_clause_label": "Clause cible",
+            "save_mapping": "Enregistrer",
+            "table_source": "Source",
+            "table_target": "Cible",
+            "table_relation": "Relation",
+            "import_success": "Import terminé",
+            "empty": "Aucune passerelle pour cette paire de versions."
+        },
+        "transitions": {
+            "title": "Transitions de version",
+            "report_title": "Rapport de transition",
+            "from_version_label": "Version d'origine",
+            "to_version_label": "Nouvelle version",
+            "load_report": "Charger le rapport",
+            "export_button": "Exporter Excel",
+            "create_plan": "Créer un plan",
+            "open_plan": "Ouvrir le plan",
+            "bulk_remap": "Reclasser en lot les renumérotées",
+            "dismiss_note_label": "Note de dispense",
+            "dismiss_button": "Dispenser",
+            "remap_button": "Reclasser les références",
+            "new_clause_label": "Nouvelle clause",
+            "status_open": "Ouvert",
+            "status_completed": "Terminé",
+            "classification": "Classification",
+            "references": "Références"
+        },
+        "corEquivalency": {
+            "title": "Équivalence COR ISO 45001",
+            "certificate_slot": "Certificat ISO 45001",
+            "report_slot": "Rapport d'audit de l'organisme certificateur",
+            "status_complete": "Complet",
+            "status_missing": "Manquant",
+            "status_expired": "Expiré",
+            "status_not_ontario": "Ne couvre pas l'Ontario",
+            "document_label": "Document",
+            "covers_ontario_label": "Couvre les opérations en Ontario",
+            "issued_on_label": "Délivré le",
+            "expires_on_label": "Expire le",
+            "note_label": "Note",
+            "save_button": "Enregistrer le lien document"
+        }
+    },
     "userNotifications": {
         "empty": "Vous n'avez aucune notification.",
         "title": "Notifications",
@@ -803,7 +914,10 @@
             "toast_file_uploaded": "Fichier téléchargé",
             "toast_new_version_ok": "Nouvelle version créée",
             "toast_no_published_view": "Aucune version publiée n'est encore disponible.",
-            "document_comment_notice": "Cliquez sur la zone surlignée pour voir les commentaires. Sélectionnez un texte ou un paragraphe pour ajouter des commentaires."
+            "document_comment_notice": "Cliquez sur la zone surlignée pour voir les commentaires. Sélectionnez un texte ou un paragraphe pour ajouter des commentaires.",
+            "compare_with_previous": "Comparer avec la version précédente",
+            "compare_with_previous_aria": "Comparer la version {n} à la version précédente",
+            "compare_with_previous_title": "Ouvrir la comparaison entre la version {n} et la version précédente"
         },
         "upload_version": {
             "title": "Téléchargez le fichier pour la version {n}",
@@ -819,7 +933,8 @@
             "label_changes": "Résumé des modifications",
             "no_changes": "Aucun résumé des modifications n'a été enregistré pour cette version.",
             "close": "Fermer",
-            "close_aria": "Fermer"
+            "close_aria": "Fermer",
+            "no_reason": "Aucun motif n'a été enregistré pour cette version."
         },
         "version_acknowledgements": {
             "title": "Accusés de réception — version {n}",
@@ -859,7 +974,11 @@
             "toast_compare_failed": "Impossible de comparer ces versions",
             "toast_document_not_found": "Le document n'a pas pu être chargé",
             "breadcrumb": "Comparer les versions",
-            "current_badge": "Actuel"
+            "current_badge": "Actuel",
+            "author_label": "Auteur",
+            "version_a_meta": "Version {n}",
+            "version_b_meta": "Version {n}",
+            "redline_unavailable_note": "Le contrôle des modifications SuperDoc complet n'est disponible que lorsque les deux versions sont en DOCX. Les changements de paragraphes sont affichés ci-dessous."
         },
         "create_version": {
             "title": "Créer une nouvelle version",
@@ -1298,6 +1417,22 @@
                     "toast_load_failed": "Échec du chargement du modèle"
                 }
             }
+        },
+        "version_change": {
+            "reason_label": "Motif du changement",
+            "reason_placeholder": "Pourquoi cette version est-elle créée ou mise à jour ?",
+            "summary_label": "Résumé des changements",
+            "summary_placeholder": "Qu'est-ce qui a changé dans cette version ?",
+            "revision_kind_label": "Type de révision",
+            "revision_major": "Majeure",
+            "revision_minor": "Mineure",
+            "initial_issue": "Émission initiale",
+            "validation_reason_required": "Le motif du changement est obligatoire (3 à 2000 caractères).",
+            "validation_reason_min": "Le motif doit comporter au moins 3 caractères.",
+            "validation_reason_max": "Le motif ne doit pas dépasser 2000 caractères.",
+            "validation_summary_required": "Le résumé des changements est obligatoire (3 à 4000 caractères).",
+            "validation_summary_min": "Le résumé doit comporter au moins 3 caractères.",
+            "validation_summary_max": "Le résumé ne doit pas dépasser 4000 caractères."
         }
     },
     "auth": {
@@ -1405,7 +1540,12 @@
         "loadErrorMsg": "Échec du chargement des données de profil",
         "updateSuccess": "Profil mis à jour avec succès",
         "updateError": "Erreur lors de la mise à jour du profil",
-        "updateErrorMsg": "Échec de la mise à jour du profil"
+        "updateErrorMsg": "Échec de la mise à jour du profil",
+        "reminderDeliveryTitle": "Courriels de rappel",
+        "reminderDeliveryImmediate": "Un par rappel",
+        "reminderDeliveryDigest": "Résumé quotidien",
+        "reminderDeliverySaved": "Préférence de rappel enregistrée",
+        "reminderDeliveryError": "Impossible d'enregistrer la préférence de rappel"
     },
     "audit": {
         "settings": {
@@ -1414,7 +1554,8 @@
             "tab_audit_personnel": "Personnel d'audit",
             "tab_checklist_definitions": "Définitions de listes",
             "tab_audit_criteria": "Critères d'audit",
-            "tab_audit_programs": "Programmes d'audit"
+            "tab_audit_programs": "Programmes d'audit",
+            "tab_finding_grades": "Catégories de constatation"
         },
         "months": {
             "january": "Janvier",
@@ -1522,7 +1663,8 @@
             "toast_update_failed": "Impossible de mettre à jour le rôle d'audit",
             "toast_deleted": "Rôle d'audit supprimé",
             "toast_delete_failed": "Impossible de supprimer le rôle d'audit",
-            "toast_fetch_failed": "Impossible de charger les rôles d'audit"
+            "toast_fetch_failed": "Impossible de charger les rôles d'audit",
+            "is_lead_label": "Counts as a lead auditor role"
         },
         "personnel": {
             "title": "Personnel d'audit",
@@ -1714,7 +1856,11 @@
             "guidance_placeholder": "Notes facultatives pour l'auditeur",
             "submit_add": "Ajouter la question",
             "submit_edit": "Enregistrer la question",
-            "cancel": "Annuler"
+            "cancel": "Annuler",
+            "reference_label": "Référence",
+            "reference_placeholder": "p. ex. Clause 6.1.2 (conservée en texte)",
+            "clauses_label": "Clauses liées",
+            "clauses_placeholder": "Rechercher par numéro ou titre…"
         },
         "program_list": {
             "title": "Programmes d'audit",
@@ -1754,6 +1900,9 @@
             "program_scope_placeholder": "Décrivez ce que couvre ce programme",
             "program_objective_label": "Objectif du programme",
             "program_objective_placeholder": "Décrivez l'objectif de ce programme",
+            "worker_consultation_date": "Date de consultation des travailleurs",
+            "worker_consultation_notes": "Notes de consultation des travailleurs",
+            "worker_consultation_notes_placeholder": "Comment les travailleurs ont été consultés sur ce programme",
             "initial_status_label": "Statut initial",
             "initial_status_placeholder": "Sélectionnez un statut",
             "annual_schedule_section": "Calendrier",
@@ -1763,6 +1912,10 @@
             "year_placeholder": "Sélectionnez une année",
             "month_label": "Mois",
             "month_placeholder": "Sélectionnez un mois",
+            "schedule_site_label": "Site",
+            "schedule_site_placeholder": "Sélectionnez un site (facultatif)",
+            "schedule_clauses_label": "Clauses planifiées",
+            "schedule_clauses_placeholder": "Rechercher des clauses à planifier",
             "schedule_process_label": "Processus",
             "schedule_process_placeholder": "Saisissez un processus",
             "delete_schedule_entry_title": "Retirer l'entrée",
@@ -1812,7 +1965,63 @@
             "toast_deleted": "Audit supprimé",
             "toast_delete_failed": "Impossible de supprimer l'audit",
             "toast_program_failed": "Impossible de charger le programme d'audit",
-            "toast_instances_failed": "Impossible de charger les audits"
+            "toast_instances_failed": "Impossible de charger les audits",
+            "tab_schedule": "Calendrier",
+            "tab_coverage": "Couverture",
+            "tab_planning": "Planification basée sur les risques"
+        },
+        "coverage": {
+            "standard_version_label": "Version de norme",
+            "standard_version_placeholder": "Sélectionnez une version de norme",
+            "pick_version": "Sélectionnez une version de norme pour afficher la couverture.",
+            "summary_clauses_title": "Clauses applicables auditées dans le cycle",
+            "summary_clauses_percent": "{percent} % des clauses feuilles applicables auditées",
+            "summary_sites_title": "Sites audités dans le cycle",
+            "summary_sites_percent": "{percent} % des sites actifs audités au moins une fois",
+            "section_clauses": "Clauses",
+            "section_sites": "Sites",
+            "section_processes": "Processus",
+            "col_row": "Ligne",
+            "status_audited": "Audité",
+            "status_planned": "Planifié",
+            "status_not_covered": "Non couvert",
+            "toast_library_failed": "Impossible de charger la bibliothèque de normes",
+            "toast_load_failed": "Impossible de charger la couverture du programme"
+        },
+        "planning": {
+            "sites_section": "Sites",
+            "processes_section": "Processus",
+            "col_name": "Nom",
+            "col_score": "Score de risque",
+            "col_suggested_interval": "Intervalle suggéré",
+            "col_signals": "Signaux",
+            "col_decision": "Décision actuelle",
+            "col_actions": "Actions",
+            "accept": "Accepter",
+            "override": "Remplacer",
+            "accept_title": "Accepter la fréquence suggérée",
+            "override_title": "Remplacer la fréquence suggérée",
+            "decision_for": "Décision pour {name}",
+            "accept_confirm": "Accepter l'intervalle d'audit suggéré de {months} mois ?",
+            "decision_interval_label": "Intervalle d'audit (mois)",
+            "decision_interval_placeholder": "Sélectionnez l'intervalle",
+            "decision_interval_required": "L'intervalle est obligatoire",
+            "decision_reason_label": "Motif du remplacement",
+            "decision_reason_placeholder": "Expliquez pourquoi l'intervalle diffère de la suggestion",
+            "decision_reason_required": "Le motif est obligatoire en cas de remplacement",
+            "interval_months": "{count} mois",
+            "no_decision": "Aucune décision enregistrée",
+            "decision_accepted": "Acceptée ({months})",
+            "decision_overridden": "Remplacée ({months})",
+            "no_rows": "Aucune suggestion pour cette section.",
+            "empty": "Aucune suggestion de fréquence disponible.",
+            "toast_load_failed": "Impossible de charger les suggestions de fréquence",
+            "toast_decision_saved": "Décision de fréquence enregistrée",
+            "toast_decision_failed": "Impossible d'enregistrer la décision de fréquence",
+            "signals": {
+                "findings": "Constats d'audit",
+                "risk": "Évaluations des risques"
+            }
         },
         "program_cards": {
             "title": "Programmes d'audit",
@@ -1855,6 +2064,8 @@
             "checklists_label": "Listes de contrôle",
             "checklists_placeholder": "Sélectionnez des listes",
             "checklists_hint": "Seules les listes publiées pour ce type d'audit et ces équipes sont proposées.",
+            "site_label": "Site",
+            "site_placeholder": "Sélectionnez un site (facultatif)",
             "location_label": "Lieu",
             "location_placeholder": "Où l'audit aura-t-il lieu ?",
             "scope_label": "Périmètre",
@@ -1883,6 +2094,41 @@
             "toast_save_failed": "Impossible d'enregistrer l'audit",
             "toast_fetch_programs_failed": "Impossible de charger les programmes d'audit",
             "toast_fetch_instance_failed": "Impossible de charger l'audit"
+        },
+        "plan": {
+            "section_title": "Plan d'audit",
+            "audit_method_label": "Méthode d'audit",
+            "audit_method_placeholder": "Sur site ou à distance",
+            "audit_method": {
+                "on_site": "Sur site",
+                "remote": "À distance"
+            },
+            "auditee_teams_label": "Équipes auditées",
+            "auditee_teams_placeholder": "Sélectionner les équipes auditées",
+            "auditee_users_label": "Contacts audités",
+            "auditee_users_placeholder": "Sélectionner les utilisateurs audités",
+            "worker_reps_label": "Représentants des travailleurs",
+            "worker_reps_placeholder": "Sélectionner les représentants",
+            "worker_rep_involvement_label": "Participation des représentants des travailleurs",
+            "worker_rep_involvement_placeholder": "Comment les représentants ont été impliqués"
+        },
+        "status_dialog": {
+            "title_postpone": "Reporter l'audit",
+            "title_cancel": "Annuler l'audit",
+            "title_reopen": "Rouvrir le travail de terrain",
+            "hint_postpone": "Indiquez un motif et une nouvelle date de début ultérieure à aujourd'hui.",
+            "hint_cancel": "Indiquez un motif d'annulation.",
+            "hint_reopen": "Indiquez un motif pour rouvrir le travail de terrain.",
+            "reason_label": "Motif",
+            "reason_placeholder": "Saisir le motif",
+            "new_start_label": "Nouvelle date de début",
+            "new_end_label": "Nouvelle date de fin (facultatif)",
+            "confirm_postpone": "Reporter",
+            "confirm_cancel": "Annuler l'audit",
+            "confirm_reopen": "Rouvrir",
+            "error_reason_required": "Un motif est requis.",
+            "error_start_required": "Une nouvelle date de début est requise.",
+            "error_start_future": "La nouvelle date de début doit être ultérieure à aujourd'hui."
         },
         "team_member_modal": {
             "title_add": "Ajouter un membre",
@@ -1928,9 +2174,13 @@
                 "DRAFT": "Brouillon",
                 "SCHEDULED": "Programmé",
                 "IN_PROGRESS": "En cours",
-                "COMPLETED": "Terminé",
+                "COMPLETED": "Travail de terrain terminé",
                 "CANCELLED": "Annulé",
-                "ON_HOLD": "En attente"
+                "ON_HOLD": "En attente",
+                "POSTPONED": "Reporté",
+                "REPORT_ISSUED": "Rapport émis",
+                "FOLLOW_UP": "Suivi",
+                "CLOSED": "Clôturé"
             }
         },
         "instance_page": {
@@ -1956,6 +2206,13 @@
             "warn_on_hold": "Mettre cet audit en attente ?",
             "warn_resume": "Reprendre cet audit ?",
             "warn_cancel": "Annuler cet audit ? Cette action est irréversible.",
+            "postpone_audit": "Reporter",
+            "reopen_fieldwork": "Rouvrir le terrain",
+            "start_follow_up": "Démarrer le suivi",
+            "close_audit": "Clôturer l'audit",
+            "warn_follow_up": "Passer cet audit en suivi ?",
+            "warn_close": "Clôturer cet audit ? Les non-conformités ouvertes issues des constats doivent être fermées.",
+            "col_status_reason": "Motif du statut",
             "scheduled_message": "Démarrez l'audit pour travailler dans cette section.",
             "tab_checklist": "Liste de contrôle",
             "tab_all_findings": "Constats",
@@ -2034,7 +2291,23 @@
             "classification": "Classification",
             "edit": "Modifier",
             "delete": "Supprimer",
-            "delete_finding_confirm": "Supprimer ce constat ?"
+            "delete_finding_confirm": "Supprimer ce constat ?",
+            "sampling_heading": "Échantillonnage",
+            "sample_population_label": "Population échantillonnée",
+            "sample_population_placeholder": "Décrire la population",
+            "sample_population_size_label": "Taille de la population",
+            "sample_size_label": "Taille de l'échantillon",
+            "sample_method_label": "Méthode de sélection",
+            "sample_method_placeholder": "Choisir une méthode",
+            "sample_method": {
+                "random": "Aléatoire",
+                "systematic": "Systématique",
+                "judgemental": "Raisonné",
+                "all": "Tous",
+                "other": "Autre"
+            },
+            "sample_record_ids_label": "Identifiants des dossiers échantillonnés",
+            "sample_record_ids_placeholder": "Un identifiant par ligne"
         },
         "all_findings": {
             "search_placeholder": "Rechercher des constats…",
@@ -2057,7 +2330,10 @@
             "toast_deleted": "Constat supprimé",
             "toast_delete_failed": "Impossible de supprimer le constat",
             "toast_readonly_add": "Cet audit est en lecture seule. Impossible d'ajouter un constat.",
-            "toast_readonly_delete": "Cet audit est en lecture seule. Impossible de supprimer un constat."
+            "toast_readonly_delete": "Cet audit est en lecture seule. Impossible de supprimer un constat.",
+            "filter_grade": "Catégorie",
+            "filter_all_grades": "Toutes les catégories",
+            "col_grade": "Catégorie"
         },
         "finding_form": {
             "breadcrumb_instance": "Audit",
@@ -2098,7 +2374,16 @@
             "toast_evidence_type_required": "Sélectionnez une source de preuve",
             "toast_finding_not_found": "Constat introuvable",
             "toast_load_finding_error": "Impossible de charger le constat",
-            "toast_load_instance_error": "Impossible de charger l'audit"
+            "toast_load_instance_error": "Impossible de charger l'audit",
+            "grade_label": "Catégorie",
+            "grade_placeholder": "Choisir une catégorie",
+            "grade_required": "Choisissez une catégorie",
+            "clause_label": "Clause",
+            "clause_placeholder": "Rechercher des clauses…",
+            "legal_reference_label": "Référence légale",
+            "legal_reference_placeholder": "Citation si aucune clause",
+            "objective_evidence_label": "Preuve objective",
+            "objective_evidence_placeholder": "Ce qui a été examiné et observé"
         },
         "evidence_modal": {
             "title": "Ajouter une preuve",
@@ -2187,6 +2472,11 @@
             "breadcrumb_instance": "Audit · {status}",
             "breadcrumb_instance_simple": "Audit",
             "download": "Télécharger le PDF",
+            "preview": "Aperçu du PDF",
+            "issue": "Émettre le rapport",
+            "recipient_required": "Ajoutez au moins un destinataire avant d'émettre.",
+            "toast_issued": "Rapport d'audit émis.",
+            "toast_issue_failed": "Impossible d'émettre le rapport d'audit.",
             "audit_title_fallback": "Rapport d'audit",
             "details": "Détails",
             "audit_id": "ID d'audit",
@@ -2233,7 +2523,82 @@
             "toast_pdf_too_large": "Le PDF fait {size} Mo, au-dessus de la limite de 10 Mo.",
             "toast_pdf_downloaded": "Rapport téléchargé",
             "toast_pdf_download_failed": "Impossible de télécharger le rapport",
-            "toast_pdf_save_failed": "Impossible d'enregistrer le rapport généré"
+            "toast_pdf_save_failed": "Impossible d'enregistrer le rapport généré",
+            "col_grade": "Catégorie"
+        },
+        "grades": {
+            "major_nc": "Non-conformité majeure",
+            "minor_nc": "Non-conformité mineure",
+            "observation": "Observation",
+            "ofi": "Opportunité d'amélioration",
+            "positive_practice": "Bonne pratique"
+        },
+        "finding_grades": {
+            "title": "Catégories de constatation",
+            "subtitle": "Configurez le classement des constatations.",
+            "add_button": "Ajouter une catégorie",
+            "entity_name": "catégorie de constatation",
+            "col_name": "Nom",
+            "col_category": "Catégorie",
+            "col_colour": "Couleur",
+            "add_title": "Ajouter une catégorie",
+            "edit_title": "Modifier la catégorie",
+            "field_name": "Nom",
+            "field_category": "Catégorie",
+            "field_colour": "Couleur (hex)",
+            "name_required": "Saisissez un nom",
+            "colour_required": "Saisissez une couleur",
+            "delete_confirm": "Supprimer cette catégorie ?",
+            "toast_created": "Catégorie créée",
+            "toast_updated": "Catégorie mise à jour",
+            "toast_deleted": "Catégorie supprimée",
+            "toast_create_failed": "Impossible de créer la catégorie",
+            "toast_update_failed": "Impossible de mettre à jour la catégorie",
+            "toast_delete_failed": "Impossible de supprimer la catégorie",
+            "category": {
+                "NON_CONFORMITY": "Non-conformité",
+                "OBSERVATION": "Observation",
+                "OPPORTUNITY_FOR_IMPROVEMENT": "Opportunité d'amélioration",
+                "POSITIVE_PRACTICE": "Bonne pratique"
+            }
+        },
+        "impartiality": {
+            "warning_title": "Impartiality concern",
+            "help": "Fourss does not track process ownership separately; auditee teams represent processes you may audit.",
+            "own_team": "This person belongs to an auditee team.",
+            "own_work": "This person is listed as auditee contact for their own work.",
+            "reason_label": "Reason to proceed",
+            "reason_placeholder": "Explain how objectivity is maintained (required, 3–2000 characters)"
+        },
+        "competence": {
+            "title": "Auditor competence",
+            "records_heading": "Training, certificates and evaluations",
+            "audits_performed_heading": "Audits performed",
+            "add_record": "Add record",
+            "edit_record": "Edit record",
+            "no_records": "No competence records yet.",
+            "no_audits": "No completed audits on record.",
+            "badge_competent_lead": "Competent as lead",
+            "badge_not_competent_lead": "Not competent as lead",
+            "field_kind": "Record type",
+            "field_title": "Title",
+            "field_result": "Evaluation result",
+            "field_file": "Certificate or evidence file",
+            "expires": "Expires",
+            "toast_saved": "Competence record saved.",
+            "kind_training": "Training",
+            "kind_lead_auditor_certificate": "Lead auditor certificate",
+            "kind_auditor_certificate": "Auditor certificate",
+            "kind_evaluation": "Evaluation",
+            "result_satisfactory": "Satisfactory",
+            "result_needs_improvement": "Needs improvement",
+            "result_unsatisfactory": "Unsatisfactory"
+        },
+        "programme_settings": {
+            "heading": "Audit programme rules",
+            "lead_requires_competence": "Only competent auditors may be assigned as lead",
+            "lead_requires_competence_help": "Requires a valid lead auditor certificate on the audit start date and no unsatisfactory latest evaluation.",
+            "saved": "Settings saved."
         }
     },
     "pi": {
@@ -2516,7 +2881,8 @@
             "typeCause": "une cause",
             "typeEffect": "un effet",
             "warnDeleteCause": "Supprimer cette cause ?",
-            "warnDeleteEffect": "Supprimer cet effet ?"
+            "warnDeleteEffect": "Supprimer cet effet ?",
+            "causeCategory": "Cause category"
         },
         "changeRequest": {
             "addButton": "Demander un changement",
@@ -2644,7 +3010,14 @@
             "site": "Site",
             "status": "Statut",
             "title": "ID",
-            "type": "Type"
+            "type": "Type",
+            "clauses": "Breached clauses",
+            "extentAndRisk": "Extent and risk review",
+            "legalReference": "Legal reference",
+            "noClauses": "No clauses linked",
+            "siteArea": "Area",
+            "source": "Source",
+            "sourceRequirement": "Source and requirement"
         },
         "fishbone": {
             "addCause": "Ajouter une cause",
@@ -2681,7 +3054,8 @@
             "saveError": "Impossible d'enregistrer les cinq pourquoi",
             "saveSuccess": "Cinq pourquoi enregistrés",
             "whyPlaceholder": "Pourquoi cela s'est-il produit ?",
-            "whyStatement": "Pourquoi"
+            "whyStatement": "Pourquoi",
+            "causeCategory": "Cause category"
         },
         "form": {
             "cancel": "Annuler",
@@ -2738,7 +3112,16 @@
             "siteOrgHint": "Choisissez d'abord une équipe",
             "updateNC": "Enregistrer",
             "validTextField": "Saisissez du texte pour {field}",
-            "yes": "Oui"
+            "yes": "Oui",
+            "clauses": "Breached clauses",
+            "clausesPlaceholder": "Search clauses by number or title",
+            "selectSiteArea": "Select an area",
+            "selectSource": "Select a source",
+            "siteArea": "Area",
+            "source": "Source",
+            "sourceRequired": "Source is required",
+            "legalReference": "Legal reference",
+            "legalReferencePlaceholder": "e.g. OHSA s.25(2)(h)"
         },
         "investigation": {
             "actionClose": "Clôturer la non-conformité",
@@ -2810,7 +3193,9 @@
             "tableSite": "Site",
             "tableStatus": "Statut",
             "tableTitle": "ID",
-            "tableType": "Type"
+            "tableType": "Type",
+            "allSources": "All sources",
+            "selectSource": "Source"
         },
         "rejectEvidence": {
             "cancel": "Annuler",
@@ -2870,7 +3255,8 @@
             "tabCategories": "Catégories",
             "tabRepresentatives": "Représentants",
             "tabRiskLevels": "Niveaux de risque",
-            "tabTypes": "Types"
+            "tabTypes": "Types",
+            "tabCauseCategories": "Cause categories"
         },
         "timeline": {
             "actionApplied": "Appliquée : {action}",
@@ -2948,6 +3334,110 @@
                 "verified": "Vérifiée",
                 "rejected": "Rejetée"
             }
+        },
+        "source": {
+            "options": {
+                "internal_audit": "Internal audit",
+                "certification_body_audit": "Certification body audit",
+                "cor_audit": "COR audit",
+                "inspection": "Inspection",
+                "incident": "Incident",
+                "worker_report": "Worker report",
+                "legal_evaluation": "Legal evaluation",
+                "management_review": "Management review",
+                "complaint": "Complaint",
+                "regulator_order": "Regulator order",
+                "other": "Other"
+            }
+        },
+        "extent": {
+            "addReview": "Add risk assessment review",
+            "assessmentPlaceholder": "Search risk assessments",
+            "colActions": "Actions",
+            "colAssessment": "Risk assessment",
+            "colNote": "Note",
+            "colOutcome": "Outcome",
+            "deleteReviewConfirm": "Remove this risk assessment review?",
+            "descriptionLabel": "Extent description",
+            "descriptionPlaceholder": "Where else could this occur?",
+            "noReviews": "No risk assessments reviewed yet",
+            "outcomes": {
+                "no_change": "No change",
+                "updated": "Updated",
+                "risk_added": "Risk added"
+            },
+            "reviewAddError": "Could not add the review",
+            "reviewAdded": "Risk assessment review recorded",
+            "reviewDeleteError": "Could not remove the review",
+            "reviewDeleted": "Review removed",
+            "reviewValidation": "Select a risk assessment and outcome",
+            "riskReviewsTitle": "Risk assessments reviewed",
+            "saveError": "Could not save extent",
+            "saveExtent": "Save extent",
+            "saveSuccess": "Extent saved",
+            "statusLabel": "Similar nonconformities elsewhere",
+            "statuses": {
+                "not_assessed": "Not assessed",
+                "none_found": "None found elsewhere",
+                "exists_elsewhere": "Exists elsewhere",
+                "could_occur_elsewhere": "Could occur elsewhere"
+            },
+            "title": "Extent and risk review"
+        },
+        "participants": {
+            "add": "Add participant",
+            "externalName": "External name",
+            "kind": "Person type",
+            "kindExternal": "External name",
+            "kindUser": "Fourss user",
+            "noWorkerReason": "Why workers did not take part",
+            "noWorkerReasonHint": "Required on close when no worker, representative or JHSC member took part in the investigation.",
+            "noWorkerReasonPlaceholder": "Explain why workers were not involved",
+            "role": "Role",
+            "roles": {
+                "worker": "Worker",
+                "worker_representative": "Worker representative",
+                "jhsc_member": "JHSC member",
+                "supervisor": "Supervisor",
+                "manager": "Manager",
+                "other": "Other"
+            },
+            "save": "Save participants",
+            "saveError": "Could not save participants",
+            "saveSuccess": "Participants saved",
+            "subtitle": "Workers and representatives who took part",
+            "title": "Participants",
+            "user": "User",
+            "userPlaceholder": "Select a user"
+        },
+        "causeCategories": {
+            "activeLabel": "Active",
+            "addButton": "Add category",
+            "colActive": "Active",
+            "colKey": "Key",
+            "colName": "Name",
+            "createSuccess": "Category added",
+            "createTitle": "New cause category",
+            "deleteConfirm": "Delete this cause category?",
+            "deleteError": "Could not delete the category",
+            "deleteSuccess": "Category deleted",
+            "descriptionLabel": "Description",
+            "editTitle": "Edit cause category",
+            "entityName": "Cause category",
+            "equipment": "Equipment",
+            "environment": "Environment",
+            "keyLabel": "Key",
+            "management": "Management",
+            "materials": "Materials",
+            "method": "Method",
+            "nameLabel": "Name",
+            "nameRequired": "Name is required",
+            "people": "People",
+            "saveError": "Could not save the category",
+            "selectPlaceholder": "Select a cause category",
+            "subtitle": "Code causes for trending (people, method, equipment, materials, environment, management)",
+            "title": "Cause categories",
+            "updateSuccess": "Category updated"
         }
     },
     "playground": {
@@ -3072,6 +3562,40 @@
             "ready_for_verification": "Prête à vérifier",
             "verified": "Vérifiée",
             "rejected": "Rejetée"
+        },
+        "requestChange": "Demander un changement"
+    },
+    "actionChangeRequest": {
+        "requestButton": "Demander un changement",
+        "typeLabel": "Type de changement",
+        "typeDueDate": "Nouvelle échéance",
+        "typeOwner": "Nouveau responsable",
+        "newDueDateLabel": "Échéance proposée",
+        "newOwnerLabel": "Responsable proposé",
+        "reasonLabel": "Motif",
+        "decisionNoteLabel": "Note de décision",
+        "submit": "Envoyer la demande",
+        "saveError": "Impossible d'enregistrer la demande",
+        "cancel": "Annuler la demande",
+        "cancelError": "Impossible d'annuler la demande",
+        "pendingOwner": "Votre demande de changement ({type}) est en attente.",
+        "bannerTitle": "Demande de changement en attente",
+        "proposedDueDate": "Échéance demandée : {date}",
+        "proposedOwner": "Nouveau responsable demandé : {name}",
+        "approve": "Approuver",
+        "reject": "Rejeter",
+        "decidedSuccess": "Décision enregistrée",
+        "decideError": "Impossible d'enregistrer la décision",
+        "historyTitle": "Demandes de changement",
+        "type": {
+            "due_date": "Échéance",
+            "owner": "Responsable"
+        },
+        "status": {
+            "pending": "En attente",
+            "approved": "Approuvée",
+            "rejected": "Rejetée",
+            "cancelled": "Annulée"
         }
     },
     "signatures": {
@@ -3110,10 +3634,46 @@
         }
     },
     "errors": {
+        "action_change_request": {
+            "ACTION_CR_001": "Seul le responsable de l'action peut demander un changement",
+            "ACTION_CR_002": "Un motif d'au moins 10 caractères est requis",
+            "ACTION_CR_003": "L'échéance proposée doit être aujourd'hui ou plus tard",
+            "ACTION_CR_004": "L'échéance proposée dépasse la date maximale autorisée",
+            "ACTION_CR_005": "Le responsable proposé ne peut pas être le responsable actuel ou le vérificateur",
+            "ACTION_CR_006": "Une demande en attente de ce type existe déjà pour cette action",
+            "ACTION_CR_007": "Les actions vérifiées ne peuvent pas avoir de demande de changement",
+            "ACTION_CR_008": "Seul le vérificateur ou le créateur peut décider",
+            "ACTION_CR_009": "Le demandeur ne peut pas décider sa propre demande",
+            "ACTION_CR_010": "Le responsable proposé doit être un utilisateur actif avec accès à cette action",
+            "ACTION_CR_011": "Demande de changement introuvable",
+            "ACTION_CR_012": "Seules les demandes en attente peuvent être décidées ou annulées",
+            "ACTION_CR_013": "Seul le demandeur peut annuler une demande en attente",
+            "ACTION_CR_014": "Type de demande invalide ou valeur proposée manquante",
+            "ACTION_CR_015": "Action introuvable"
+        },
         "export": {
             "EXPORT_001": "Trop de lignes à exporter. Affinez les filtres et réessayez.",
             "EXPORT_002": "Échec du rendu de l'export.",
             "EXPORT_003": "Ce format d'export n'est pas disponible ici."
+        },
+        "crosswalk": {
+            "CROSSWALK_001": "Passerelle introuvable",
+            "CROSSWALK_002": "Clause source ou cible introuvable",
+            "CROSSWALK_003": "Les deux clauses doivent appartenir à des versions différentes",
+            "CROSSWALK_004": "Cette paire de clauses est déjà reliée",
+            "CROSSWALK_005": "Version de norme introuvable",
+            "CROSSWALK_006": "La transition compare deux versions de la même norme",
+            "CROSSWALK_007": "Plan de transition introuvable",
+            "CROSSWALK_008": "Élément de transition introuvable",
+            "CROSSWALK_009": "La clause cible n'est pas valide pour ce reclassement",
+            "CROSSWALK_010": "L'élément de transition n'est pas en attente",
+            "CROSSWALK_011": "CSV de passerelles vide ou invalide",
+            "CROSSWALK_012": "Numéro de clause introuvable dans cette version",
+            "CROSSWALK_013": "Document d'équivalence COR introuvable",
+            "CROSSWALK_014": "Document lié introuvable",
+            "CROSSWALK_015": "Un document d'équivalence actif existe déjà pour ce type",
+            "CROSSWALK_016": "Le reclassement en lot s'applique aux éléments renumérotés seulement",
+            "CROSSWALK_017": "La dispense exige une note"
         },
         "evidence": {
             "EVIDENCE_001": "Type d'enregistrement de preuve inconnu",
@@ -3167,12 +3727,28 @@
             "PG_029": "Cette route n'est pas valide"
         },
         "document": {
-            "DOC_119": "La stratégie d'approbation par défaut ne peut pas être supprimée"
+            "DOC_119": "La stratégie d'approbation par défaut ne peut pas être supprimée",
+            "DOC_150": "Reason for change is required (3 to 2000 characters)",
+            "DOC_151": "Change summary is required (3 to 4000 characters)",
+            "DOC_152": "Reason for change or change summary is too long",
+            "DOC_153": "Reason for change must be at least 3 characters after trimming",
+            "DOC_154": "Change summary must be at least 3 characters after trimming"
         },
         "user": {
             "USER_022": "Vous ne pouvez pas supprimer votre propre utilisateur",
             "USER_030": "Une personne ne peut pas être son propre gestionnaire",
             "USER_031": "La chaîne de gestion ne peut pas boucler"
+        },
+        "hours_worked": {
+            "HOURS_001": "Entrée d’heures introuvable",
+            "HOURS_002": "Le mois doit être AAAA-MM",
+            "HOURS_003": "Le mois ne peut pas être postérieur au mois calendaire en cours",
+            "HOURS_004": "Le site n’est pas actif pendant ce mois",
+            "HOURS_005": "Les heures doivent être nulles ou positives",
+            "HOURS_006": "Deux décimales au plus pour les heures",
+            "HOURS_007": "Les heures ne peuvent pas dépasser 10 000 000",
+            "HOURS_008": "Une entrée existe déjà pour ce site et ce mois",
+            "HOURS_009": "Le mois de début doit être antérieur ou égal au mois de fin"
         },
         "sites": {
             "SITE_001": "Site introuvable",
@@ -3194,6 +3770,53 @@
             "JOB_ROLE_001": "Rôle introuvable",
             "JOB_ROLE_002": "Un rôle porte déjà ce nom",
             "JOB_ROLE_003": "Ce rôle ne peut pas être supprimé tant qu'une personne y est assignée"
+        },
+        "imports": {
+            "IMPORT_001": "Type d'import inconnu",
+            "IMPORT_002": "Le fichier dépasse la limite de 5 Mo",
+            "IMPORT_003": "Le fichier dépasse la limite de 2 000 lignes",
+            "IMPORT_004": "Une colonne obligatoire est absente du fichier",
+            "IMPORT_005": "Colonne inconnue dans le fichier",
+            "IMPORT_006": "Le fichier ne contient aucune ligne de données",
+            "IMPORT_007": "Lot d'import introuvable",
+            "IMPORT_008": "Le lot n'est pas en état d'aperçu",
+            "IMPORT_009": "Le lot d'import a expiré",
+            "IMPORT_010": "Le lot contient des erreurs et ne peut pas être validé",
+            "IMPORT_011": "Seul l'auteur de l'import peut le valider ou l'annuler",
+            "IMPORT_012": "Type de fichier non autorisé",
+            "IMPORT_013": "Valeur en double dans le fichier",
+            "IMPORT_014": "Adresse courriel invalide",
+            "IMPORT_015": "Équipe inconnue",
+            "IMPORT_016": "Rôle inconnu",
+            "IMPORT_017": "Vous ne pouvez pas attribuer ce rôle",
+            "IMPORT_018": "Rôle métier inconnu",
+            "IMPORT_019": "Site inconnu",
+            "IMPORT_020": "Le gestionnaire est introuvable dans le fichier ou le système",
+            "IMPORT_021": "La chaîne de gestion ne peut pas boucler",
+            "IMPORT_022": "Champ obligatoire vide",
+            "IMPORT_023": "Valeur booléenne invalide",
+            "IMPORT_024": "Date invalide",
+            "IMPORT_025": "Fuseau horaire invalide",
+            "IMPORT_026": "active_to doit être postérieur ou égal à active_from",
+            "IMPORT_027": "Un seul siège principal est autorisé",
+            "IMPORT_028": "Type de site inconnu",
+            "IMPORT_029": "Une zone existe déjà sous ce site",
+            "IMPORT_030": "Code de site en double dans le fichier",
+            "IMPORT_031": "Nom de site en double dans le fichier",
+            "IMPORT_032": "Nom de rôle métier en double dans le fichier",
+            "IMPORT_033": "Catégorie de rôle métier invalide",
+            "IMPORT_034": "Courriel du responsable inconnu"
+        },
+        "reminders": {
+            "REMINDER_001": "Destinataire d'escalade inconnu",
+            "REMINDER_002": "Date de rappel inconnue pour ce type d'enregistrement",
+            "REMINDER_003": "Les jours de retard doivent être au moins 1",
+            "REMINDER_004": "Les jours de retard du niveau 2 doivent être supérieurs au niveau 1 pour le même type et la même date",
+            "REMINDER_005": "Escalade de rappel introuvable",
+            "REMINDER_006": "Une escalade existe déjà pour ce niveau",
+            "REMINDER_007": "Statut de rappel inconnu pour ce type d'enregistrement",
+            "REMINDER_008": "Les destinataires d'escalade ne peuvent pas être vides",
+            "REMINDER_009": "Préférence de livraison de rappel invalide"
         },
         "permission": {
             "PERMISSION_017": "Un utilisateur ne peut avoir qu'un seul groupe d'autorisations par équipe"
@@ -3282,7 +3905,52 @@
             "AUDIT_081": "Pièce jointe introuvable",
             "AUDIT_082": "Les pièces jointes ne peuvent être modifiées que pendant l'audit",
             "AUDIT_083": "Choisissez un fichier à joindre",
-            "AUDIT_084": "Ce fichier est introuvable."
+            "AUDIT_084": "Ce fichier est introuvable.",
+            "AUDIT_085": "Un ou plusieurs liens de clause sont invalides",
+            "AUDIT_086": "Une non-conformité nécessite une clause ou une référence légale",
+            "AUDIT_087": "Une non-conformité nécessite un énoncé",
+            "AUDIT_088": "Une non-conformité nécessite une preuve objective",
+            "AUDIT_089": "Les catégories intégrées ne peuvent pas être supprimées",
+            "AUDIT_090": "Il doit rester au moins une catégorie active dans cette famille",
+            "AUDIT_091": "Catégorie de constatation introuvable",
+            "AUDIT_092": "Seules les non-conformités peuvent ouvrir une NC",
+            "AUDIT_093": "La catégorie de constatation est obligatoire",
+            "AUDIT_094": "La classification est définie par la catégorie",
+            "AUDIT_095": "L'objectif, le périmètre et les critères sont requis avant de quitter Programmé",
+            "AUDIT_096": "La taille de l'échantillon ne peut pas dépasser la population",
+            "AUDIT_097": "Si la méthode est Tous, la taille de l'échantillon doit égaler la population",
+            "AUDIT_098": "Trop d'identifiants d'échantillon (maximum 200)",
+            "AUDIT_099": "Chaque identifiant d'échantillon doit faire au plus 100 caractères",
+            "AUDIT_100": "Un motif est requis pour ce changement de statut",
+            "AUDIT_101": "Une nouvelle date de début ultérieure à aujourd'hui est requise pour reporter",
+            "AUDIT_102": "Cette transition de statut n'est pas autorisée",
+            "AUDIT_103": "Le statut Rapport émis ne peut être défini qu'en émettant le rapport",
+            "AUDIT_104": "Impossible de clôturer tant qu'une non-conformité issue des constats est ouverte",
+            "AUDIT_105": "Le travail de terrain doit être terminé avant d'émettre le rapport",
+            "AUDIT_106": "Un rapport émis ne peut pas changer de fichier ni de destinataires",
+            "AUDIT_107": "Au moins un destinataire est requis pour émettre le rapport",
+            "AUDIT_108": "L'équipe auditée sélectionnée est introuvable",
+            "AUDIT_109": "L'utilisateur sélectionné est introuvable",
+            "AUDIT_110": "Version de norme introuvable",
+            "AUDIT_111": "Une ou plusieurs clauses planifiées ne sont pas valides pour cette version",
+            "AUDIT_112": "Aucune suggestion de fréquence pour ce sujet",
+            "AUDIT_113": "Le site est requis pour une décision de fréquence par site",
+            "AUDIT_114": "Le nom du processus est requis pour une décision par processus",
+            "AUDIT_115": "Un motif est requis lors du remplacement de l'intervalle suggéré",
+            "AUDIT_116": "L'intervalle en mois est requis en cas de remplacement",
+            "AUDIT_117": "L'intervalle doit être entre 1 et 60 mois",
+            "AUDIT_118": "La décision doit être acceptée ou remplacée",
+            "AUDIT_119": "Le site sélectionné est introuvable ou inactif",
+            "AUDIT_120": "An auditor has an impartiality conflict. Enter a reason for each affected member before saving.",
+            "AUDIT_121": "This person cannot lead the audit without a valid lead auditor certificate and satisfactory evaluation.",
+            "AUDIT_122": "Impartiality reason must be between 3 and 2000 characters.",
+            "AUDIT_123": "Impartiality reason was given for a member without a conflict.",
+            "AUDIT_124": "Competence record not found.",
+            "AUDIT_125": "Evaluation records require a result.",
+            "AUDIT_126": "Invalid competence record type.",
+            "AUDIT_127": "That file type is not allowed.",
+            "AUDIT_128": "Title is required.",
+            "AUDIT_129": "Could not save the competence record."
         },
         "non_conformity": {
             "NON_CONFORMITY_001": "La personne responsable n'appartient pas à l'équipe choisie",
@@ -3431,6 +4099,69 @@
             "UPLOAD_004": "Le contenu du fichier ne correspond pas à son extension.",
             "UPLOAD_005": "Les fichiers exécutables ne sont pas autorisés.",
             "UPLOAD_006": "Les documents Office avec macros ne sont pas autorisés."
+        },
+        "organization": {
+            "ORG_001": "Profil de l'organisation introuvable",
+            "ORG_002": "Numéro d'entreprise CNESST invalide",
+            "ORG_003": "Numéro de groupe tarifaire invalide",
+            "ORG_004": "Effectif invalide",
+            "ORG_005": "Quart de travail invalide",
+            "ORG_006": "Complexité des risques invalide",
+            "ORG_007": "Périmètre SST introuvable",
+            "ORG_008": "L'exclusion du périmètre exige une justification d'au moins 10 caractères",
+            "ORG_009": "Document introuvable",
+            "ORG_010": "Un ou plusieurs sites sont invalides ou inactifs"
+        },
+        "issues": {
+            "CONTEXT_001": "Enjeu du contexte introuvable",
+            "CONTEXT_003": "Une détermination sur les changements climatiques existe déjà",
+            "CONTEXT_004": "Champs d'enjeu invalides pour ce type",
+            "CONTEXT_005": "Enregistrement du contexte lié inaccessible"
+        },
+        "interested_parties": {
+            "CONTEXT_002": "Partie intéressée introuvable",
+            "CONTEXT_005": "Enregistrement du contexte lié inaccessible"
+        },
+        "contractors": {
+            "CONTRACTOR_001": "Entrepreneur introuvable",
+            "CONTRACTOR_002": "Un entrepreneur avec ce nom existe déjà",
+            "CONTRACTOR_003": "La date d'expiration WSIB doit être à la date de début ou après",
+            "CONTRACTOR_004": "Contact introuvable",
+            "CONTRACTOR_005": "Un seul contact principal est autorisé par entrepreneur",
+            "CONTRACTOR_006": "Un ou plusieurs sites sont invalides ou inactifs",
+            "CONTRACTOR_007": "Type de certificat invalide",
+            "CONTRACTOR_008": "Échec du téléversement du certificat"
+        },
+        "gap": {
+            "GAP_001": "Scale not found",
+            "GAP_002": "Built-in scale cannot be changed",
+            "GAP_003": "Built-in scale cannot be deleted",
+            "GAP_004": "A scale needs at least two levels",
+            "GAP_005": "A scale may have only one not-applicable level",
+            "GAP_006": "Score percent must be between 0 and 100",
+            "GAP_007": "Gap template not found",
+            "GAP_008": "Built-in template cannot be changed",
+            "GAP_009": "Built-in template cannot be deleted",
+            "GAP_010": "Only published templates can start assessments",
+            "GAP_011": "Template is not editable in this status",
+            "GAP_012": "Template question not found",
+            "GAP_013": "Gap assessment not found",
+            "GAP_014": "Only draft assessments can be deleted",
+            "GAP_015": "Completed gap assessments are read-only",
+            "GAP_016": "Gap item not found",
+            "GAP_017": "Evidence must be a record link or an uploaded file",
+            "GAP_018": "Evidence record type is not registered",
+            "GAP_019": "Gap item evidence not found",
+            "GAP_020": "Item is not fully scored",
+            "GAP_021": "Gap item is missing required gap fields",
+            "GAP_022": "Not applicable requires a justification",
+            "GAP_023": "Level does not belong to the template scale",
+            "GAP_024": "Clause does not belong to the template standard version",
+            "GAP_025": "Invalid template status transition",
+            "GAP_026": "Standard version not found",
+            "GAP_027": "Site or team is invalid",
+            "GAP_028": "Interviewee role is required",
+            "GAP_029": "Lead assessor is invalid"
         },
         "legal": {
             "LEGAL_001": "Invalid jurisdiction",
@@ -4229,6 +4960,45 @@
             "non_conformity": "Non-conformité"
         }
     },
+    "evidenceBinder": {
+        "title": "Classeur de preuves",
+        "subtitle": "Documents de maîtrise, enregistrements, résultats d'audit et candidats de cartographie par clause.",
+        "version_label": "Version de norme",
+        "filter_stale": "Clauses obsolètes seulement",
+        "filter_no_owner": "Sans propriétaire seulement",
+        "load_button": "Charger le classeur",
+        "stale_badge": "Obsolète",
+        "settings": {
+            "open": "Paramètres du classeur",
+            "title": "Paramètres du classeur de preuves",
+            "stale_months_label": "Obsolète après (mois sans preuve datée)"
+        },
+        "table": {
+            "clause": "Clause",
+            "owner": "Propriétaire",
+            "documents": "Documents",
+            "records": "Enregistrements",
+            "last_evidence": "Dernière preuve",
+            "audit": "Résultat d'audit",
+            "open_ncs": "NC ouvertes",
+            "stale": "Obsolète",
+            "candidates": "Candidats"
+        },
+        "drawer": {
+            "title": "Clause {number}",
+            "owner": "Propriétaire",
+            "owner_placeholder": "Choisir un propriétaire",
+            "save_owner": "Enregistrer le propriétaire",
+            "controlling_documents": "Documents de maîtrise",
+            "records": "Enregistrements",
+            "audit_result": "Dernier audit interne",
+            "open_ncs": "Non-conformités ouvertes",
+            "candidates": "Candidats de cartographie",
+            "accept_candidate": "Accepter",
+            "dismiss_candidate": "Rejeter",
+            "none": "Aucun"
+        }
+    },
     "purge": {
         "title": "Purge",
         "subtitle": "Supprimer définitivement les enregistrements supprimés. Les agents ne doivent pas purger.",
@@ -4261,6 +5031,530 @@
             "hazards": "Dangers",
             "risk_assessments": "Évaluations des risques",
             "reminder_rules": "Règles de rappel"
+        }
+    },
+    "imports": {
+        "title": "Importations",
+        "subtitle": "Téléversez un CSV, prévisualisez chaque ligne, corrigez les erreurs, puis validez toutes les lignes ou aucune.",
+        "kind_label": "Type d'import",
+        "columns_help": "Colonnes du modèle (obligatoires marquées *) :",
+        "template_button": "Télécharger le modèle CSV",
+        "file_label": "Fichier CSV",
+        "commit_button": "Valider l'import",
+        "discard_button": "Annuler l'aperçu",
+        "kinds": {
+            "sites": "Sites",
+            "site_areas": "Zones de site",
+            "job_roles": "Rôles métier",
+            "people": "Personnes",
+            "hours_worked": "Heures travaillées"
+        },
+        "preview": {
+            "summary": "{file} : {rows} lignes, {errors} erreurs",
+            "col_row": "Ligne",
+            "col_column": "Colonne",
+            "col_message": "Message",
+            "row_ok": "Aucun problème"
+        },
+        "commit": {
+            "summary": "Résultat : {created} créées, {updated} mises à jour, {unchanged} inchangées",
+            "success": "Import validé."
+        },
+        "discard": {
+            "success": "Aperçu annulé."
+        }
+    },
+    "context": {
+        "profile": {
+            "title": "Profil de l'organisation",
+            "subtitle": "Champs pour la certification et le COR. Les sites se gèrent séparément.",
+            "breadcrumb": "Profil",
+            "legal_name": "Nom légal",
+            "legal_name_required": "Le nom légal est obligatoire",
+            "operating_name": "Nom d'exploitation",
+            "wsib_firm_number": "Numéro d'entreprise CNESST",
+            "wsib_firm_invalid": "Le numéro doit contenir uniquement des chiffres",
+            "wsib_rate_groups": "Groupes tarifaires",
+            "add_rate_group": "Ajouter un groupe",
+            "remove_rate_group": "Retirer le groupe",
+            "rate_group_number": "Numéro du groupe",
+            "rate_group_description": "Description",
+            "wsib_rate_group_invalid": "Chaque groupe exige un numéro de 1 à 6 chiffres et une description",
+            "effective_headcount": "Effectif",
+            "sector": "Secteur",
+            "naics_code": "Code SCIAN",
+            "risk_complexity": "Complexité des risques SST",
+            "risk_complexity_placeholder": "Choisir la complexité",
+            "main_contact": "Contact SST principal",
+            "main_contact_placeholder": "Choisir un utilisateur",
+            "active_sites_title": "Sites actifs",
+            "active_sites_hint": "Gérés dans Admin → Sites",
+            "no_active_sites": "Aucun site actif",
+            "validation_failed": "Corrigez les champs avant d'enregistrer",
+            "toast_saved": "Profil enregistré",
+            "toast_save_failed": "Impossible d'enregistrer le profil",
+            "toast_load_failed": "Impossible de charger le profil"
+        },
+        "scope": {
+            "title": "Périmètre du système SST",
+            "subtitle": "Énoncé, activités, sites et exclusions liés à la clause 4.3",
+            "breadcrumb": "Périmètre",
+            "statement": "Énoncé du périmètre",
+            "statement_required": "L'énoncé est obligatoire",
+            "activities": "Activités",
+            "activities_required": "Les activités sont obligatoires",
+            "boundaries": "Limites",
+            "controlled_document": "Document maître du périmètre",
+            "document_placeholder": "Rechercher un document",
+            "covered_sites": "Sites couverts",
+            "sites_placeholder": "Choisir des sites",
+            "sites_required": "Choisissez au moins un site",
+            "exclusions": "Exclusions",
+            "add_exclusion": "Ajouter une exclusion",
+            "remove_exclusion": "Retirer l'exclusion",
+            "exclusion_description": "Description de l'exclusion",
+            "exclusion_justification": "Justification (min. 10 caractères)",
+            "exclusion_fields_required": "Chaque exclusion exige une description et une justification",
+            "exclusion_justification_min": "La justification doit comporter au moins 10 caractères",
+            "no_published_version_warning": "Le document lié n'a pas encore de version publiée.",
+            "published_version": "Version publiée {version}",
+            "toast_saved": "Périmètre enregistré",
+            "toast_save_failed": "Impossible d'enregistrer le périmètre",
+            "toast_load_failed": "Impossible de charger le périmètre"
+        },
+        "issues": {
+            "breadcrumb": "Enjeux du contexte",
+            "add_button": "Ajouter un enjeu",
+            "entity_name": "Enjeu du contexte",
+            "search_placeholder": "Rechercher des enjeux…",
+            "team_filter_placeholder": "Toutes les équipes",
+            "kind_filter_placeholder": "Tous les types",
+            "all_teams": "Toutes les équipes",
+            "all_kinds": "Tous les types",
+            "col_kind": "Type",
+            "col_owner": "Responsable",
+            "col_review_date": "Date de révision",
+            "col_status": "Statut",
+            "climate_warning_label": "Détermination climatique manquante.",
+            "climate_warning": "L'amendement 1 de l'ISO 45001 exige une détermination documentée sur les changements climatiques.",
+            "climate_create_button": "Créer la détermination",
+            "delete_confirm": "Supprimer cet enjeu ?",
+            "toast_deleted": "Enjeu supprimé",
+            "toast_delete_failed": "Impossible de supprimer l'enjeu",
+            "toast_fetch_failed": "Impossible de charger les enjeux",
+            "kinds": {
+                "issue": "Enjeu",
+                "climate_change_determination": "Détermination climatique"
+            },
+            "statuses": {
+                "active": "Actif",
+                "archived": "Archivé"
+            }
+        },
+        "issue_form": {
+            "title_add": "Ajouter un enjeu",
+            "title_edit": "Modifier l'enjeu",
+            "breadcrumb_add": "Ajouter",
+            "breadcrumb_edit": "Modifier",
+            "kind": "Type",
+            "kind_placeholder": "Choisir le type",
+            "team": "Équipe",
+            "team_placeholder": "Choisir une équipe",
+            "team_required": "L'équipe est obligatoire",
+            "title": "Titre",
+            "title_required": "Le titre est obligatoire",
+            "description_required": "La description est obligatoire",
+            "issue_type": "Type d'enjeu",
+            "issue_type_placeholder": "Interne ou externe",
+            "issue_type_required": "Le type d'enjeu est obligatoire",
+            "climate_relevant": "Pertinent pour le climat",
+            "climate_relevant_placeholder": "Le climat est-il pertinent ?",
+            "climate_relevant_required": "La pertinence climatique est obligatoire pour la détermination",
+            "climate_relevant_not_allowed": "La pertinence climatique ne s'applique qu'à la détermination climatique",
+            "category": "Catégorie",
+            "category_placeholder": "Catégorie optionnelle",
+            "effect": "Effet",
+            "effect_placeholder": "Risque, opportunité ou neutre",
+            "owner": "Responsable",
+            "owner_placeholder": "Choisir le responsable",
+            "owner_required": "Le responsable est obligatoire",
+            "review_date": "Date de révision",
+            "review_date_required": "La date de révision est obligatoire",
+            "status": "Statut",
+            "toast_saved": "Enjeu enregistré",
+            "toast_save_failed": "Impossible d'enregistrer l'enjeu",
+            "toast_load_failed": "Impossible de charger l'enjeu",
+            "issue_types": {
+                "internal": "Interne",
+                "external": "Externe"
+            },
+            "categories": {
+                "political": "Politique",
+                "economic": "Économique",
+                "social": "Social",
+                "technological": "Technologique",
+                "legal": "Juridique",
+                "environmental": "Environnemental",
+                "organizational": "Organisationnel",
+                "workforce": "Main-d'œuvre",
+                "other": "Autre"
+            },
+            "effects": {
+                "risk": "Risque",
+                "opportunity": "Opportunité",
+                "both": "Risque et opportunité",
+                "neutral": "Neutre"
+            }
+        },
+        "view_issue": {
+            "title": "Enjeu",
+            "toast_load_failed": "Impossible de charger l'enjeu"
+        },
+        "parties": {
+            "breadcrumb": "Parties intéressées",
+            "add_button": "Ajouter une partie",
+            "entity_name": "Partie intéressée",
+            "search_placeholder": "Rechercher…",
+            "team_filter_placeholder": "Toutes les équipes",
+            "all_teams": "Toutes les équipes",
+            "col_type": "Type",
+            "col_category": "Catégorie",
+            "col_owner": "Responsable",
+            "col_review_date": "Date de révision",
+            "col_status": "Statut",
+            "delete_confirm": "Supprimer cette partie ?",
+            "toast_deleted": "Partie supprimée",
+            "toast_delete_failed": "Impossible de supprimer la partie",
+            "toast_fetch_failed": "Impossible de charger les parties",
+            "party_types": {
+                "internal": "Interne",
+                "external": "Externe"
+            },
+            "categories": {
+                "workers": "Travailleurs",
+                "worker_representatives": "Représentants des travailleurs",
+                "jhsc": "CPPP",
+                "management": "Direction",
+                "contractors": "Entrepreneurs",
+                "suppliers": "Fournisseurs",
+                "customers": "Clients",
+                "regulators": "Régulateurs",
+                "insurers": "Assureurs",
+                "unions": "Syndicats",
+                "community": "Communauté",
+                "emergency_services": "Services d'urgence",
+                "other": "Autre"
+            }
+        },
+        "party_form": {
+            "title_add": "Ajouter une partie intéressée",
+            "title_edit": "Modifier la partie",
+            "breadcrumb_add": "Ajouter",
+            "breadcrumb_edit": "Modifier",
+            "team": "Équipe",
+            "team_placeholder": "Choisir une équipe",
+            "team_required": "L'équipe est obligatoire",
+            "name": "Nom",
+            "name_required": "Le nom est obligatoire",
+            "party_type": "Type de partie",
+            "party_type_placeholder": "Interne ou externe",
+            "party_type_required": "Le type est obligatoire",
+            "category": "Catégorie",
+            "category_placeholder": "Choisir une catégorie",
+            "category_required": "La catégorie est obligatoire",
+            "needs_expectations": "Besoins et attentes",
+            "needs_expectations_required": "Les besoins et attentes sont obligatoires",
+            "legal_requirement": "Exigence légale",
+            "legal_requirement_placeholder": "Oui, non ou pourrait le devenir",
+            "legal_requirement_required": "L'exigence légale est obligatoire",
+            "how_addressed": "Comment traité",
+            "owner": "Responsable",
+            "owner_placeholder": "Choisir le responsable",
+            "owner_required": "Le responsable est obligatoire",
+            "review_date": "Date de révision",
+            "review_date_required": "La date de révision est obligatoire",
+            "status": "Statut",
+            "toast_saved": "Partie enregistrée",
+            "toast_save_failed": "Impossible d'enregistrer la partie",
+            "toast_load_failed": "Impossible de charger la partie",
+            "legal_requirements": {
+                "yes": "Oui",
+                "no": "Non",
+                "could_become": "Pourrait le devenir"
+            }
+        },
+        "view_party": {
+            "title": "Partie intéressée",
+            "toast_load_failed": "Impossible de charger la partie"
+        }
+    },
+    "hours_worked": {
+        "main": {
+            "title": "Heures travaillées",
+            "year_label": "Année",
+            "col_site": "Site",
+            "col_row_total": "Total ligne",
+            "col_column_total": "Total mois",
+            "import_button": "Importer CSV",
+            "saved": "Heures enregistrées",
+            "cell_aria": "Modifier les heures pour {site}, {period}"
+        },
+        "dialog": {
+            "title_add": "Ajouter des heures",
+            "title_edit": "Modifier les heures",
+            "site_label": "Site",
+            "period_label": "Mois",
+            "employee_hours_label": "Heures employés",
+            "contractor_hours_label": "Heures entrepreneurs",
+            "note_label": "Note",
+            "note_placeholder": "Note facultative",
+            "hours_placeholder": "0,00",
+            "hours_required": "Saisissez des heures avec au plus deux décimales",
+            "hours_decimals": "Utilisez au plus deux décimales"
+        }
+    },
+    "contractors": {
+        "certificate_status": {
+            "valid": "Valide",
+            "expiring": "Expire bientôt",
+            "expired": "Expiré",
+            "missing": "Manquant"
+        },
+        "status": {
+            "active": "Actif",
+            "inactive": "Inactif"
+        },
+        "cor_status": {
+            "cor_certified": "COR certified",
+            "iso_45001_certified": "ISO 45001 certified",
+            "other_equivalent": "Other equivalent",
+            "in_progress": "In progress",
+            "none": "None",
+            "unknown": "Unknown"
+        },
+        "prequalification_result": {
+            "not_assessed": "Not assessed",
+            "approved": "Approved",
+            "approved_with_conditions": "Approved with conditions",
+            "not_approved": "Not approved"
+        },
+        "main": {
+            "breadcrumb": "Entrepreneurs",
+            "entity_name": "Entrepreneur",
+            "add_button": "Ajouter un entrepreneur",
+            "search_placeholder": "Search contractors…",
+            "col_trade": "Trade",
+            "col_prequalification": "Prequalification",
+            "col_status": "Status",
+            "col_certificates": "Certificates",
+            "insurance_short": "Insurance",
+            "na": "—",
+            "site_filter_placeholder": "Filter by site",
+            "prequal_filter_placeholder": "Prequalification result",
+            "cert_status_filter_placeholder": "Certificate status",
+            "status_filter_placeholder": "Status",
+            "all_sites": "All sites",
+            "all_prequal": "All results",
+            "all_cert_status": "Any certificate status",
+            "all_status": "All statuses",
+            "delete_confirm": "Delete this contractor from the register?",
+            "toast_fetch_failed": "Could not load contractors.",
+            "toast_deleted": "Contractor deleted.",
+            "toast_delete_failed": "Could not delete contractor."
+        },
+        "form": {
+            "title_add": "Add contractor",
+            "title_edit": "Edit contractor",
+            "name": "Company name",
+            "name_required": "Company name is required.",
+            "legal_name": "Legal name",
+            "trade": "Trade",
+            "owner": "Internal owner",
+            "owner_required": "Owner is required.",
+            "owner_placeholder": "Choose owner",
+            "status": "Status",
+            "wsib_section": "WSIB clearance",
+            "wsib_account": "WSIB account number",
+            "wsib_clearance_number": "WSIB clearance number",
+            "wsib_valid_from": "WSIB valid from",
+            "wsib_expires": "WSIB expires on",
+            "insurance_section": "Insurance",
+            "insurer": "Insurer",
+            "insurance_policy": "Policy number",
+            "insurance_liability": "Liability amount (CAD)",
+            "insurance_expires": "Insurance expires on",
+            "cor_section": "COR or equivalent",
+            "cor_status": "COR status",
+            "cor_certificate_number": "Certificate number",
+            "cor_expires": "COR expires on",
+            "prequal_section": "Prequalification",
+            "prequalification_result": "Prequalification result",
+            "prequalified_on": "Prequalified on",
+            "prequalification_notes": "Prequalification notes",
+            "toast_saved": "Contractor saved.",
+            "toast_save_failed": "Could not save contractor.",
+            "toast_load_failed": "Could not load contractor."
+        },
+        "view": {
+            "title": "Contractor",
+            "tab_details": "Details",
+            "tab_contacts": "Contacts",
+            "tab_certificates": "Certificates",
+            "tab_sites": "Sites",
+            "tab_clauses": "Clauses",
+            "toast_load_failed": "Could not load contractor."
+        },
+        "contacts": {
+            "entity_name": "Contact",
+            "add_button": "Add contact",
+            "search_placeholder": "Search contacts…",
+            "name_label": "Name",
+            "role_label": "Role",
+            "email_label": "Email",
+            "phone_label": "Phone",
+            "primary_label": "Primary contact",
+            "add_title": "Add contact",
+            "edit_title": "Edit contact",
+            "name_required": "Contact name is required.",
+            "delete_confirm": "Remove this contact?",
+            "toast_saved": "Contact saved.",
+            "toast_save_failed": "Could not save contact.",
+            "toast_deleted": "Contact removed.",
+            "toast_delete_failed": "Could not remove contact."
+        },
+        "certificates": {
+            "wsib_title": "WSIB clearance",
+            "insurance_title": "Insurance",
+            "cor_title": "COR or equivalent",
+            "file_label": "Certificate file",
+            "file_on_record": "A file is already stored for this certificate.",
+            "upload_button": "Upload certificate file",
+            "uploaded": "Certificate file uploaded.",
+            "upload_failed": "Could not upload certificate file.",
+            "file_required": "Choose a file to upload."
+        },
+        "sites": {
+            "label": "Sites this contractor works at",
+            "placeholder": "Choose sites",
+            "save_button": "Save sites",
+            "empty": "No sites linked yet.",
+            "toast_saved": "Sites updated.",
+            "toast_save_failed": "Could not update sites."
+        }
+    },
+    "gap": {
+        "status": {
+            "draft": "Draft",
+            "in_progress": "In progress",
+            "completed": "Completed"
+        },
+        "template_status": {
+            "draft": "Draft",
+            "published": "Published",
+            "retired": "Retired"
+        },
+        "priority": {
+            "high": "High",
+            "medium": "Medium",
+            "low": "Low"
+        },
+        "main": {
+            "breadcrumb": "Évaluations d'écarts",
+            "add_button": "Start gap assessment",
+            "templates_link": "Templates",
+            "entity_name": "Gap assessment",
+            "search_placeholder": "Search gap assessments…",
+            "col_title": "Title",
+            "col_status": "Status",
+            "col_team": "Team",
+            "status_filter": "Status",
+            "all_statuses": "All statuses",
+            "toast_fetch_failed": "Could not load gap assessments.",
+            "toast_deleted": "Gap assessment deleted.",
+            "toast_delete_failed": "Could not delete gap assessment."
+        },
+        "form": {
+            "title": "Title",
+            "title_add": "Start gap assessment",
+            "template": "Template",
+            "template_placeholder": "Choose a published template",
+            "team": "Team",
+            "team_placeholder": "Choose team",
+            "site": "Site (optional)",
+            "site_placeholder": "Choose site",
+            "lead_assessor": "Lead assessor",
+            "lead_placeholder": "Choose lead assessor",
+            "save": "Create assessment",
+            "validation_required": "Fill in title, template, team, and lead assessor.",
+            "toast_templates_failed": "Could not load templates.",
+            "toast_created": "Gap assessment created.",
+            "toast_create_failed": "Could not create gap assessment."
+        },
+        "view": {
+            "complete": "Complete assessment",
+            "toast_completed": "Gap assessment completed.",
+            "toast_complete_failed": "Could not complete — score every item and fill gap fields.",
+            "toast_load_failed": "Could not load gap assessment."
+        },
+        "item": {
+            "clause": "Clause",
+            "documented": "Documented information",
+            "implemented": "Implementation",
+            "result": "Result",
+            "level_placeholder": "Choose level",
+            "na_justification": "Not applicable justification",
+            "gap_description": "Gap description",
+            "recommended_action": "Recommended action",
+            "owner": "Owner",
+            "priority_placeholder": "Choisir la priorité",
+            "save": "Save item",
+            "toast_saved": "Item saved.",
+            "toast_save_failed": "Could not save item."
+        },
+        "templates": {
+            "breadcrumb": "Gap templates",
+            "scales_link": "Scales",
+            "open": "Open",
+            "copy": "Copy template",
+            "toast_load_failed": "Could not load templates.",
+            "toast_copied": "Template copied.",
+            "toast_copy_failed": "Could not copy template."
+        },
+        "editor": {
+            "scale": "Scale",
+            "scale_placeholder": "Choisir l'échelle",
+            "two_part": "Two-part scoring (documented + implemented)",
+            "questions": "Questions",
+            "toast_load_failed": "Could not load template."
+        },
+        "scales": {
+            "breadcrumb": "Gap scales",
+            "builtin": "Built-in",
+            "col_label": "Level",
+            "col_score": "Score %",
+            "col_gap": "Gap?",
+            "na": "N/A",
+            "yes": "Yes",
+            "no": "No",
+            "toast_load_failed": "Could not load scales.",
+            "conformity": {
+                "conforming": "Conforming",
+                "partially_conforming": "Partially conforming",
+                "nonconforming": "Nonconforming",
+                "not_applicable": "Not applicable"
+            },
+            "maturity": {
+                "not_addressed": "Not addressed",
+                "informal": "Informal",
+                "defined": "Defined",
+                "implemented": "Implemented",
+                "effective_improving": "Effective and improving",
+                "not_applicable": "Not applicable"
+            }
+        },
+        "clauseRefs": {
+            "question": "Gap template question",
+            "item": "Gap assessment item"
         }
     },
     "legalRegister": {

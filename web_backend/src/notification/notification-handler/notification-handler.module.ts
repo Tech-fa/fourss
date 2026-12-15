@@ -12,6 +12,10 @@ import { RiskModule } from "../../risk/risk.module";
 import { RiskService } from "../../risk/risk.service";
 import { LegalModule } from "../../legal/legal.module";
 import { LegalService } from "../../legal/legal.service";
+import { GapModule } from "../../gap/gap.module";
+import { GapService } from "../../gap/gap.service";
+import { ActionsModule } from "../../common/actions/actions.module";
+import { ActionChangeRequestService } from "../../common/actions/action-change-request.service";
 import { UsersService } from "../../user/user.service";
 import { PermissionService } from "../../permissions/permission.service";
 import { TeamService } from "../../teams/team.service";
@@ -28,6 +32,8 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
     DocumentModule,
     RiskModule,
     LegalModule,
+    GapModule,
+    ActionsModule,
   ],
   providers: [
     NotificationHandlerService,
@@ -40,6 +46,8 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         teamService: TeamService,
         riskService: RiskService,
         legalService: LegalService,
+        gapService: GapService,
+        actionChangeRequestService: ActionChangeRequestService,
       ) => ({
         documents: documentService,
         user: usersService,
@@ -47,6 +55,8 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         teams: teamService,
         risk: riskService,
         legal: legalService,
+        gap_assessments: gapService,
+        actions: actionChangeRequestService,
       }),
       inject: [
         DocumentService,
@@ -55,6 +65,8 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         TeamService,
         RiskService,
         LegalService,
+        GapService,
+        ActionChangeRequestService,
       ],
     },
   ],

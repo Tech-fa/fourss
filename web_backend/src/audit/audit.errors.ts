@@ -150,6 +150,95 @@ export const AUDIT_ERROR_MAP = {
   },
   AUDIT_083: { message: 'Choose a file to attach' },
   AUDIT_084: { message: 'That file was not found.' },
+  AUDIT_085: { message: 'One or more clause links are invalid' },
+  AUDIT_086: {
+    message:
+      'A nonconformity must cite a clause or a legal requirement',
+  },
+  AUDIT_087: { message: 'A nonconformity requires a statement' },
+  AUDIT_088: {
+    message:
+      'A nonconformity requires objective evidence in the text field or as uploaded evidence',
+  },
+  AUDIT_089: { message: 'Built-in finding grades cannot be deleted' },
+  AUDIT_090: {
+    message:
+      'At least one active finding grade must remain in this category',
+  },
+  AUDIT_091: { message: 'Finding grade not found' },
+  AUDIT_092: {
+    message: 'Only a nonconformity finding can raise a nonconformity',
+  },
+  AUDIT_093: { message: 'Finding grade is required' },
+  AUDIT_094: { message: 'Classification is set from the finding grade' },
+  AUDIT_095: {
+    message:
+      'Objective, scope and criteria are required before this audit leaves Scheduled',
+  },
+  AUDIT_096: { message: 'Sample size cannot exceed population size' },
+  AUDIT_097: {
+    message:
+      'When sample method is All, sample size must equal population size',
+  },
+  AUDIT_098: { message: 'Too many sample record identifiers (maximum 200)' },
+  AUDIT_099: {
+    message: 'Each sample record identifier must be at most 100 characters',
+  },
+  AUDIT_100: { message: 'A reason is required for this status change' },
+  AUDIT_101: {
+    message: 'A new start date later than today is required to postpone',
+  },
+  AUDIT_102: { message: 'This status transition is not allowed' },
+  AUDIT_103: {
+    message: 'Report issued status can only be set by issuing the audit report',
+  },
+  AUDIT_104: {
+    message:
+      'Cannot close the audit while a non-conformity raised from its findings is still open',
+  },
+  AUDIT_105: {
+    message: 'Fieldwork must be complete before issuing the audit report',
+  },
+  AUDIT_106: {
+    message: 'An issued audit report cannot change its file or recipients',
+  },
+  AUDIT_107: { message: 'At least one report recipient is required to issue' },
+  AUDIT_108: { message: 'Selected auditee team was not found' },
+  AUDIT_109: { message: 'Selected user was not found' },
+  AUDIT_110: { message: 'Standard version not found' },
+  AUDIT_111: { message: 'One or more planned clauses are invalid for this version' },
+  AUDIT_112: { message: 'No frequency suggestion exists for this subject' },
+  AUDIT_113: { message: 'Site is required for a site frequency decision' },
+  AUDIT_114: { message: 'Process name is required for a process frequency decision' },
+  AUDIT_115: { message: 'A reason is required when overriding the suggested interval' },
+  AUDIT_116: { message: 'Interval in months is required when overriding' },
+  AUDIT_117: { message: 'Interval must be between 1 and 60 months' },
+  AUDIT_118: { message: 'Decision must be accepted or overridden' },
+  AUDIT_119: { message: 'Selected site was not found or is not active' },
+  AUDIT_120: {
+    message:
+      'One or more auditors have impartiality conflicts. Provide a reason for each conflicted member before saving.',
+  },
+  AUDIT_121: {
+    message:
+      'This auditor cannot be assigned as lead because they are not competent as lead on the audit start date',
+  },
+  AUDIT_122: {
+    message:
+      'Impartiality reason must be between 3 and 2000 characters for each conflicted team member',
+  },
+  AUDIT_123: {
+    message:
+      'Impartiality reason was provided for a team member who has no impartiality conflict',
+  },
+  AUDIT_124: { message: 'Auditor competence record not found' },
+  AUDIT_125: {
+    message: 'Evaluation records require a result of satisfactory, needs_improvement or unsatisfactory',
+  },
+  AUDIT_126: { message: 'Invalid auditor competence record kind' },
+  AUDIT_127: { message: 'That file type is not allowed for competence records' },
+  AUDIT_128: { message: 'Competence record title is required' },
+  AUDIT_129: { message: 'Failed to save auditor competence record' },
 } as const;
 
 export type AuditErrorCode = keyof typeof AUDIT_ERROR_MAP;

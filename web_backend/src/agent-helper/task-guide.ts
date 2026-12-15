@@ -4,8 +4,13 @@ import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
+import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
+import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
+import { CONTEXT_REGISTER_GUIDE } from './context-register'
+import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
+import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -29,7 +34,14 @@ const procedures: Procedure[] = [
             /schedule entr(?:y|ies)/.test(intent) ||
             /audit checklists?/.test(intent) ||
             /checklist definitions?/.test(intent) ||
+            /clause links?/.test(intent) ||
+            /add clause/.test(intent) ||
             /audit personnel/.test(intent) ||
+            /auditor competence/.test(intent) ||
+            /competence records?/.test(intent) ||
+            /lead auditor certificate/.test(intent) ||
+            /auditor certificate/.test(intent) ||
+            /impartiality/.test(intent) ||
             /audit roles?/.test(intent) ||
             /audit types?/.test(intent) ||
             /internal audits?/.test(intent) ||
@@ -37,7 +49,12 @@ const procedures: Procedure[] = [
             /planned audits?/.test(intent) ||
             /\b(?:create|build|make|draft|schedule|plan|add|start|write|run|set up|setup)(?:\s+\S+){0,6}\s+audits?(?!\s+trail|\s+log)/.test(
                 intent
-            )
+            ) ||
+            /issue(?:\s+\S+){0,8}\s+audit reports?/.test(intent) ||
+            /audit reports?/.test(intent) ||
+            (/audit program(?:me)?/.test(intent) &&
+                /not covered/.test(intent)) ||
+            /which ISO 45001 clauses/.test(intent)
     },
     {
         guide: NON_CONFORMITY_GUIDE,
@@ -76,6 +93,14 @@ const procedures: Procedure[] = [
             /organizational?\s+(?:profile|structure)/.test(intent)
     },
     {
+        guide: IMPORT_GUIDE,
+        matches: (intent) =>
+            /\/admin\/imports/.test(intent) ||
+            /import people from csv/.test(intent) ||
+            /import(?:\s+\S+){0,6}\s+(?:people|sites|job\s*roles|site\s*areas)/.test(intent) ||
+            /bulk import(?:\s+\S+){0,4}\s+(?:people|sites)/.test(intent)
+    },
+    {
         guide: STANDARDS_LIBRARY_GUIDE,
         matches: (intent) =>
             /standards?\s+library/.test(intent) ||
@@ -86,13 +111,52 @@ const procedures: Procedure[] = [
             /standard_library/.test(intent)
     },
     {
+        guide: EVIDENCE_BINDER_GUIDE,
+        matches: (intent) =>
+            /evidence\s+binder/.test(intent) ||
+            /evidence\s+for\s+clause/.test(intent) ||
+            /stale\s+clauses?/.test(intent) ||
+            /candidate\s+evidence/.test(intent) ||
+            /no\s+evidence\s+in\s+the\s+last\s+(?:year|12\s+months?)/.test(intent) ||
+            /clauses?\s+with\s+no\s+evidence/.test(intent)
+    },
+    {
         guide: EVIDENCE_LINKS_GUIDE,
         matches: (intent) =>
-            /evidence\s+links?/.test(intent) ||
-            /clause\s+links?/.test(intent) ||
-            /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
-            /evidence\s+rules?/.test(intent) ||
-            /mapping\s+rules?/.test(intent)
+            (/evidence\s+links?/.test(intent) ||
+                /clause\s+links?/.test(intent) ||
+                /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
+                /evidence\s+rules?/.test(intent) ||
+                /mapping\s+rules?/.test(intent)) &&
+            !/evidence\s+binder/.test(intent) &&
+            !/stale\s+clauses?/.test(intent)
+    },
+    {
+        guide: CONTEXT_REGISTER_GUIDE,
+        matches: (intent) =>
+            /context(?:\s+of\s+the)?\s+organization/.test(intent) ||
+            /context\s+register/.test(intent) ||
+            /interested\s+part(?:y|ies)/.test(intent) ||
+            /climate\s+change\s+determination/.test(intent) ||
+            /oh&s\s+scope/.test(intent) ||
+            /organization\s+profile/.test(intent)
+    },
+    {
+        guide: STANDARD_TRANSITION_GUIDE,
+        matches: (intent) =>
+            /crosswalk/.test(intent) ||
+            /transition/.test(intent) ||
+            /new version of the standard/.test(intent) ||
+            /cor equivalency/.test(intent) ||
+            /map the cor questions to iso 45001 clauses/.test(intent)
+    },
+    {
+        guide: GAP_ASSESSMENT_GUIDE,
+        matches: (intent) =>
+            /gap assessments?/.test(intent) ||
+            /gap analysis/.test(intent) ||
+            /iso 45001 gap/.test(intent) ||
+            /\/check\/gap-assessments/.test(intent)
     },
     {
         guide: LEGAL_REGISTER_GUIDE,

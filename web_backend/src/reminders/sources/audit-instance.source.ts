@@ -28,15 +28,29 @@ type AuditLike = {
   endDate?: number | string | null;
   auditProgramId?: string;
   auditProgram?: { title?: string | null; deleted?: boolean } | null;
+  scheduledByUserId?: string;
   auditTeamMembers?: Array<{
+    auditRole?: { name?: string | null } | null;
     auditPersonnel?: {
+      userId?: string | null;
       email?: string | null;
       firstName?: string | null;
       lastName?: string | null;
       deleted?: boolean;
     } | null;
   } | null>;
+  siteId?: string | null;
 };
+
+function ownerUserIdForAudit(instance: AuditLike): string | null {
+  for (const member of instance.auditTeamMembers ?? []) {
+    const roleName = member?.auditRole?.name?.toLowerCase() ?? '';
+    if (roleName.includes('lead') && member?.auditPersonnel?.userId) {
+      return member.auditPersonnel.userId;
+    }
+  }
+  return instance.scheduledByUserId ?? null;
+}
 
 export function auditMatches(
   instances: AuditLike[],
@@ -66,6 +80,8 @@ export function auditMatches(
       linkPath: `/check/audits/${instance.auditProgramId}/instances/${instance.id}`,
       anchorAt,
       recipients,
+      ownerUserId: ownerUserIdForAudit(instance),
+      siteId: instance.siteId ?? null,
     });
   }
   return matches;
@@ -111,6 +127,22 @@ export class AuditInstanceReminderSource implements ReminderSource {
       key: AuditInstanceStatus.ON_HOLD,
       labelKey: 'reminders.statuses.on_hold',
     },
+    {
+      key: AuditInstanceStatus.POSTPONED,
+      labelKey: 'reminders.statuses.postponed',
+    },
+    {
+      key: AuditInstanceStatus.REPORT_ISSUED,
+      labelKey: 'reminders.statuses.report_issued',
+    },
+    {
+      key: AuditInstanceStatus.FOLLOW_UP,
+      labelKey: 'reminders.statuses.follow_up',
+    },
+    {
+      key: AuditInstanceStatus.CLOSED,
+      labelKey: 'reminders.statuses.closed',
+    },
   ];
   defaultRecipientKeys = ['team'];
   defaultStatusKeys = [AuditInstanceStatus.SCHEDULED];
@@ -132,6 +164,7 @@ export class AuditInstanceReminderSource implements ReminderSource {
       .innerJoinAndSelect('auditInstance.auditProgram', 'auditProgram')
       .leftJoinAndSelect('auditInstance.auditTeamMembers', 'member')
       .leftJoinAndSelect('member.auditPersonnel', 'personnel')
+      .leftJoinAndSelect('member.auditRole', 'auditRole')
       .where('auditInstance.deleted = :deleted', { deleted: false })
       .andWhere('auditProgram.deleted = :programDeleted', {
         programDeleted: false,

@@ -163,7 +163,8 @@ const openRcaCauseEffectModal = (type: 'Effect' | 'Cause', categoryIdx?: number)
                     )
                     if (originalIdx !== -1) {
                         rcaCeCategories.value[originalIdx].causes.push({
-                            text: data.label
+                            text: data.label,
+                            causeCategoryId: data.causeCategoryId ?? null,
                         })
                     }
                 }
@@ -224,7 +225,10 @@ const sendRcaCeCategories = async (skipFetch?: boolean) => {
             id: cat.id,
             name: cat.name,
             causes: (cat.causes || []).map((cause) => ({
-                text: cause.text
+                id: cause.id,
+                text: cause.text,
+                causeCategoryId: (cause as RCACeCause & { causeCategoryId?: string })
+                    .causeCategoryId,
             }))
         }))
     }

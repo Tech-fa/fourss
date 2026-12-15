@@ -78,6 +78,7 @@ import {
   NotificationRecipient,
 } from '../notification/notification-handler/dto';
 import { SitesService } from '../sites/sites.service';
+import { ContextService } from '../organization/context.service';
 
 import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 import { EvidenceLinkService } from '../evidence/evidence-link.service';
@@ -128,6 +129,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
     private readonly sitesService: SitesService,
     private readonly evidenceLinkService: EvidenceLinkService,
     private readonly legalLinkRegistry: LegalLinkRegistry,
+    private readonly contextService: ContextService,
   ) {
     this.riskActionConfig = {
       parentType: 'risk',
@@ -770,6 +772,25 @@ export class RiskService implements NotificationInfo, OnModuleInit {
     return { id: activity.id };
   }
 
+  private async resolveContextLinks(
+    dto: RiskAssessmentDto,
+    user: UserRequest,
+  ): Promise<{ issueId: string | null; interestedPartyId: string | null }> {
+    let issueId: string | null = dto.issueId ?? null;
+    let interestedPartyId: string | null = dto.interestedPartyId ?? null;
+    if (issueId) {
+      await this.contextService.assertIssueReadable(issueId, user, dto.teamId);
+    }
+    if (interestedPartyId) {
+      await this.contextService.assertPartyReadable(
+        interestedPartyId,
+        user,
+        dto.teamId,
+      );
+    }
+    return { issueId, interestedPartyId };
+  }
+
   private presentAssessment(row: RiskAssessment): RiskAssessment {
     const site = this.sitesService.formatSiteRef(row.site);
     const siteArea = row.siteArea
@@ -779,7 +800,15 @@ export class RiskService implements NotificationInfo, OnModuleInit {
           code: null as string | null,
         }
       : null;
-    return Object.assign(row, { site, siteArea });
+    const issue =
+      row.issue && !row.issue.deleted
+        ? { id: row.issue.id, name: row.issue.title }
+        : null;
+    const interestedParty =
+      row.interestedParty && !row.interestedParty.deleted
+        ? { id: row.interestedParty.id, name: row.interestedParty.name }
+        : null;
+    return Object.assign(row, { site, siteArea, issue, interestedParty });
   }
 
   async findAllRiskAssessments(
@@ -846,6 +875,8 @@ export class RiskService implements NotificationInfo, OnModuleInit {
         'hazardLinks.hazard',
         'site',
         'siteArea',
+        'issue',
+        'interestedParty',
       ],
     });
     if (!row || !this.accessibleTeamIds(user).includes(row.teamId)) {
@@ -882,6 +913,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
       dto.siteId ?? null,
       dto.siteAreaId ?? null,
     );
+    const contextLinks = await this.resolveContextLinks(dto, user);
     const now = this.now();
     const assessment = this.riskAssessmentRepository.create({
       id: this.newId(),
@@ -894,6 +926,8 @@ export class RiskService implements NotificationInfo, OnModuleInit {
       riskTypeId: riskType?.id ?? null,
       siteId: dto.siteId ?? null,
       siteAreaId: dto.siteAreaId ?? null,
+      issueId: contextLinks.issueId,
+      interestedPartyId: contextLinks.interestedPartyId,
       createdById: user.id,
       createdAt: now,
       updatedAt: now,
@@ -945,6 +979,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
       dto.siteId ?? null,
       dto.siteAreaId ?? null,
     );
+    const contextLinks = await this.resolveContextLinks(dto, user);
     existing.name = dto.name.trim();
     existing.activityId = String(dto.activity.id);
     existing.riskSettingId = String(dto.riskSetting.id);
@@ -957,6 +992,8 @@ export class RiskService implements NotificationInfo, OnModuleInit {
     existing.riskTypeId = riskType?.id ?? null;
     existing.siteId = dto.siteId ?? null;
     existing.siteAreaId = dto.siteAreaId ?? null;
+    existing.issueId = contextLinks.issueId;
+    existing.interestedPartyId = contextLinks.interestedPartyId;
     existing.updatedAt = this.now();
     await this.riskAssessmentRepository.save(existing);
     if (dto.hazardIds !== undefined) {

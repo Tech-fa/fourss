@@ -3,6 +3,7 @@ import { RootCauseAnalysis } from './root-cause-analysis.entity';
 
 export interface FishboneCause {
     text: string;
+    causeCategoryId?: string;
     children?: FishboneCause[];
 }
 

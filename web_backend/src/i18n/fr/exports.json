@@ -27,6 +27,30 @@
       "correctiveActionsOpen": "Actions correctives ouvertes",
       "createdAt": "Créé le"
     },
+    "contextIssue": {
+      "kind": "Nature",
+      "title": "Titre",
+      "issueType": "Type",
+      "category": "Catégorie",
+      "effect": "Effet",
+      "climateRelevant": "Pertinent pour le climat",
+      "team": "Équipe",
+      "owner": "Responsable",
+      "reviewDate": "Date de révision",
+      "status": "Statut"
+    },
+    "interestedParty": {
+      "name": "Nom",
+      "partyType": "Type",
+      "category": "Catégorie",
+      "needsExpectations": "Besoins et attentes",
+      "legalRequirement": "Exigence légale",
+      "howAddressed": "Comment traité",
+      "team": "Équipe",
+      "owner": "Responsable",
+      "reviewDate": "Date de révision",
+      "status": "Statut"
+    },
     "hazard": {
       "name": "Nom",
       "hazardType": "Type de danger",
@@ -34,6 +58,33 @@
       "linkedAssessmentsCount": "Évaluations liées",
       "createdBy": "Créé par",
       "createdAt": "Créé le"
+    },
+    "hoursWorked": {
+      "siteName": "Site",
+      "siteCode": "Code du site",
+      "period": "Mois",
+      "employeeHours": "Heures employés",
+      "contractorHours": "Heures entrepreneurs",
+      "totalHours": "Heures totales",
+      "source": "Source",
+      "note": "Note"
+    },
+    "contractor": {
+      "name": "Nom de l'entreprise",
+      "trade": "Métier",
+      "status": "Statut",
+      "sites": "Sites",
+      "wsibClearanceNumber": "Numéro de clearance CNESST",
+      "wsibExpiry": "Expiration CNESST",
+      "wsibStatus": "Statut CNESST",
+      "insurer": "Assureur",
+      "insuranceExpiry": "Expiration assurance",
+      "insuranceStatus": "Statut assurance",
+      "corStatus": "Statut REC",
+      "corExpiry": "Expiration REC",
+      "prequalificationResult": "Résultat de préqualification",
+      "owner": "Responsable",
+      "primaryContact": "Contact principal"
     }
   },
   "enums": {
@@ -53,13 +104,91 @@
       "APPLIED": "Appliqué",
       "VERIFIED": "Vérifié",
       "CLOSED": "Fermé"
+    },
+    "certificateStatus": {
+      "valid": "Valide",
+      "expiring": "Expire bientôt",
+      "expired": "Expiré",
+      "missing": "Manquant"
+    },
+    "cor_status": {
+      "cor_certified": "REC certifié",
+      "iso_45001_certified": "ISO 45001 certifié",
+      "other_equivalent": "Autre équivalent",
+      "in_progress": "En cours",
+      "none": "Aucun",
+      "unknown": "Inconnu"
+    },
+    "prequalification_result": {
+      "not_assessed": "Non évalué",
+      "approved": "Approuvé",
+      "approved_with_conditions": "Approuvé avec conditions",
+      "not_approved": "Non approuvé"
     }
   },
   "sheet": {
     "nonConformities": "Non-conformités",
-    "hazards": "Dangers"
+    "hazards": "Dangers",
+    "contextIssues": "Enjeux du contexte",
+    "interestedParties": "Parties intéressées",
+    "hoursWorked": "Heures travaillées",
+    "contractors": "Entrepreneurs"
+  },
+  "crosswalk": {
+    "transition": {
+      "side": "Côté",
+      "number": "Numéro de clause",
+      "title": "Titre",
+      "classification": "Classification",
+      "new_number": "Nouveau numéro",
+      "sheet": "Transition"
+    },
+    "references": {
+      "checklist_question": "Questions de liste",
+      "evidence_link": "Liens de preuve"
+    }
   },
   "report": {
+    "audit": {
+      "title": "Rapport d'audit interne",
+      "header": "Rapport d'audit",
+      "issue": "Émission",
+      "plan": "Plan d'audit",
+      "objective": "Objectif",
+      "scope": "Portée",
+      "criteria": "Critères",
+      "method": "Méthode",
+      "auditeeTeams": "Équipes auditées",
+      "auditeeUsers": "Auditeurs",
+      "workerReps": "Représentants des travailleurs",
+      "workerRepInvolvement": "Participation des représentants",
+      "team": "Équipe d'audit",
+      "teamMember": "Membre",
+      "teamRole": "Rôle",
+      "conclusions": "Conclusions",
+      "conclusionConformity": "Conformité",
+      "conclusionEffectiveness": "Efficacité",
+      "findings": "Constats",
+      "grade": "Catégorie",
+      "citation": "Citation",
+      "statement": "Énoncé",
+      "evidence": "Preuve",
+      "sampling": "Échantillonnage",
+      "question": "Question",
+      "population": "Population",
+      "populationSize": "Taille de la population",
+      "sampleSize": "Taille de l'échantillon",
+      "sampleMethod": "Méthode d'échantillonnage",
+      "recordIds": "Identifiants",
+      "samplingLimitations": "Limites d'échantillonnage",
+      "distribution": "Distribution",
+      "recipient": "Destinataire",
+      "email": "Courriel",
+      "followUp": "Suivi",
+      "followUpSummary": "Résumé du suivi",
+      "nc": "Non-conformité",
+      "ncStatus": "Statut NC"
+    },
     "nc": {
       "title": "Rapport de non-conformité",
       "details": "Détails",

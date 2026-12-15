@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditFinding } from '../audit/entities/audit-finding.entity';
 import { AuditInstance } from '../audit/entities/audit-instance.entity';
+import { AuditReport } from '../audit/entities/audit-report.entity';
 import { File } from '../common/file.entity';
 import { Document } from '../document/document.entity';
 import { DocumentVersion } from '../document/document-version.entity';
@@ -25,6 +26,7 @@ import { NonConformityEvidenceRegistration } from './registrations/non-conformit
 import { RiskAssessmentEvidenceRegistration } from './registrations/risk-assessment.evidence-registration';
 import { LegalRequirement } from '../legal/entities/legal-requirement.entity';
 import { LegalRequirementEvidenceRegistration } from '../legal/legal-requirement.evidence-registration';
+import { AuditReportEvidenceRegistration } from './registrations/audit-report.evidence-registration';
 
 @Global()
 @Module({
@@ -43,6 +45,7 @@ import { LegalRequirementEvidenceRegistration } from '../legal/legal-requirement
       RiskAssessment,
       NonConformity,
       LegalRequirement,
+      AuditReport,
     ]),
   ],
   controllers: [EvidenceController],
@@ -58,6 +61,7 @@ import { LegalRequirementEvidenceRegistration } from '../legal/legal-requirement
     RiskAssessmentEvidenceRegistration,
     NonConformityEvidenceRegistration,
     LegalRequirementEvidenceRegistration,
+    AuditReportEvidenceRegistration,
   ],
   exports: [EvidenceRecordRegistry, EvidenceLinkService],
 })

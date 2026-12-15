@@ -6,8 +6,13 @@ import { API_ACCESS_DESCRIPTION } from './api-access'
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
+import { CONTEXT_REGISTER_GUIDE } from './context-register'
+import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
+import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
+import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
+import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import {
     AGENT_SERVER_NAME,
@@ -81,6 +86,22 @@ describe('agent helper confirmation', () => {
 
         const serverGuide = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/audit-program.ts'), 'utf8')
         expect(serverGuide).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(serverGuide).toContain('clauseIds')
+        expect(serverGuide).toContain('competence-records')
+        expect(serverGuide).toContain('impartialityReasons')
+        expect(serverGuide).toContain('coverage')
+        expect(AUDIT_PROGRAM_GUIDE).toContain('coverage')
+        expect(serverGuide).toContain(AUDIT_PROGRAM_GUIDE)
+        const dashboardGuide = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'audit-program.ts'),
+            'utf8'
+        )
+        expect(dashboardGuide).toBe(serverGuide)
+        const taskGuideSource = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/task-guide.ts'),
+            'utf8'
+        )
+        expect(taskGuideSource).toContain('/add clause/')
         const serverNonConformity = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/non-conformity.ts'),
             'utf8'
@@ -93,6 +114,10 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(serverOrganization).toContain(ORGANIZATION_SETUP_GUIDE)
+        const serverImports = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/imports.ts'), 'utf8')
+        expect(serverImports).toContain(IMPORT_GUIDE)
+        const dashboardImports = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'imports.ts'), 'utf8')
+        expect(dashboardImports).toContain(IMPORT_GUIDE)
         const serverEvidence = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/evidence-links.ts'),
             'utf8'
@@ -109,5 +134,46 @@ describe('agent helper confirmation', () => {
         expect(serverLegal).toContain(LEGAL_REGISTER_GUIDE)
         expect(dashboardLegal).toContain(LEGAL_REGISTER_GUIDE)
         expect(serverLegal).toBe(dashboardLegal)
+        const serverBinder = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/evidence-binder.ts'),
+            'utf8'
+        )
+        expect(serverBinder).toContain(EVIDENCE_BINDER_GUIDE)
+        const dashboardBinder = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'evidence-binder.ts'),
+            'utf8'
+        )
+        expect(dashboardBinder).toBe(serverBinder)
+        const serverContext = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/context-register.ts'),
+            'utf8'
+        )
+        expect(serverContext).toContain(CONTEXT_REGISTER_GUIDE)
+        const dashboardContext = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'context-register.ts'),
+            'utf8'
+        )
+        expect(dashboardContext).toContain(CONTEXT_REGISTER_GUIDE)
+        const serverTransition = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/standard-transition.ts'),
+            'utf8'
+        )
+        expect(serverTransition).toContain(STANDARD_TRANSITION_GUIDE)
+        const dashboardTransition = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'standard-transition.ts'),
+            'utf8'
+        )
+        expect(dashboardTransition).toBe(serverTransition)
+
+        const serverGap = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/gap-assessment.ts'),
+            'utf8',
+        )
+        expect(serverGap).toContain(GAP_ASSESSMENT_GUIDE)
+        const dashboardGap = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'gap-assessment.ts'),
+            'utf8',
+        )
+        expect(dashboardGap).toBe(serverGap)
     })
 })

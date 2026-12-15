@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPostFormData, apiPut } from '@/util/api'
+import { apiDelete, apiGet, apiPost, apiPostFormData, apiPut } from '@/util/api'
 
 interface AuthStore {
     logout: Function
@@ -80,6 +80,11 @@ export function fetchClause(clauseId: string, auth: AuthStore) {
     return apiGet<PublicClause>(`/standards/clauses/${clauseId}`, auth)
 }
 
+export function searchClauses(query: string, auth: AuthStore, limit = 25) {
+    const params = new URLSearchParams({ q: query, limit: String(limit) })
+    return apiGet<PublicClause[]>(`/standards/clauses/search?${params.toString()}`, auth)
+}
+
 export function importStandardFile(body: Record<string, unknown>, auth: AuthStore) {
     return apiPost<ImportStandardResult>('/standards/import', body, auth)
 }
@@ -116,4 +121,89 @@ export function importCorQuestions(file: File, auth: AuthStore) {
         formData,
         auth
     )
+}
+
+export type CrosswalkRow = {
+    id: string
+    sourceClauseId: string
+    sourceNumber: string
+    sourceTitle: string
+    targetClauseId: string
+    targetNumber: string
+    targetTitle: string
+    relation: string
+    note: string | null
+    origin: string
+}
+
+export function fetchCrosswalks(sourceVersionId: string, targetVersionId: string, auth: AuthStore) {
+    const params = new URLSearchParams({ sourceVersionId, targetVersionId })
+    return apiGet<CrosswalkRow[]>(`/standards/crosswalks?${params.toString()}`, auth)
+}
+
+export function createCrosswalk(
+    body: {
+        sourceClauseId: string
+        targetClauseId: string
+        relation: string
+        note?: string
+    },
+    auth: AuthStore
+) {
+    return apiPost<CrosswalkRow>('/standards/crosswalks', body, auth)
+}
+
+export function deleteCrosswalk(id: string, auth: AuthStore) {
+    return apiDelete(`/standards/crosswalks/${id}`, auth)
+}
+
+export function importCrosswalkCsv(
+    file: File,
+    sourceVersionId: string,
+    targetVersionId: string,
+    auth: AuthStore
+) {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('sourceVersionId', sourceVersionId)
+    formData.append('targetVersionId', targetVersionId)
+    return apiPostFormData<{ created: CrosswalkRow[]; skipped: { row: number; reason: string }[] }>(
+        '/standards/crosswalks/import',
+        formData,
+        auth
+    )
+}
+
+export type TransitionReport = {
+    fromVersionId: string
+    toVersionId: string
+    fromVersionLabel: string
+    toVersionLabel: string
+    rows: {
+        side: string
+        clauseId: string
+        number: string
+        title: string
+        classification: string
+        newNumber: string | null
+        referenceCounts: Record<string, number>
+    }[]
+}
+
+export function fetchTransitionReport(fromVersionId: string, toVersionId: string, auth: AuthStore) {
+    const params = new URLSearchParams({ fromVersionId })
+    return apiGet<TransitionReport>(
+        `/standards/versions/${encodeURIComponent(toVersionId)}/transition?${params.toString()}`,
+        auth
+    )
+}
+
+export function createTransitionPlan(fromVersionId: string, toVersionId: string, auth: AuthStore) {
+    return apiPost<{ id: string }>('/standards/transitions', { fromVersionId, toVersionId }, auth)
+}
+
+export function fetchCorEquivalency(auth: AuthStore) {
+    return apiGet<{
+        slots: { kind: string; status: string; document: { id: string; documentTitle: string } | null }[]
+    }>('/standards/cor-equivalency', auth)
 }

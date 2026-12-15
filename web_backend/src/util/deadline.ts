@@ -4,6 +4,51 @@ import { addDays, addHours as dfAddHours } from 'date-fns';
 export const DEFAULT_TIME_ZONE = 'America/Toronto';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+export const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+export function parseYearMonth(
+  period: string,
+): { year: number; month: number } | null {
+  if (!YEAR_MONTH.test(period)) {
+    return null;
+  }
+  const [year, month] = period.split('-').map((part) => parseInt(part, 10));
+  return { year, month };
+}
+
+export function currentYearMonth(tz: string = DEFAULT_TIME_ZONE): string {
+  const d = new TZDate(Date.now(), tz);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export function compareYearMonth(a: string, b: string): number {
+  return a.localeCompare(b);
+}
+
+export function startOfYearMonth(period: string, tz: string): number {
+  const parsed = parseYearMonth(period);
+  if (!parsed) {
+    throw new Error(`Invalid year-month period: ${period}`);
+  }
+  return new TZDate(
+    parsed.year,
+    parsed.month - 1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    tz,
+  ).getTime();
+}
+
+export function endOfYearMonthExclusive(period: string, tz: string): number {
+  const parsed = parseYearMonth(period);
+  if (!parsed) {
+    throw new Error(`Invalid year-month period: ${period}`);
+  }
+  return new TZDate(parsed.year, parsed.month, 1, 0, 0, 0, 0, tz).getTime();
+}
 
 export function isValidTimeZone(tz: string): boolean {
   if (!tz || typeof tz !== 'string') {

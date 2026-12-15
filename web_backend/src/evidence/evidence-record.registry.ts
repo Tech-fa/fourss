@@ -7,6 +7,10 @@ export type EvidenceRecordDefinition = {
   title: (recordId: string) => Promise<string | null>;
   date: (recordId: string) => Promise<number | null>;
   teamOf: (recordId: string) => Promise<number | null>;
+  /** Batch team resolution; defaults to per-id teamOf when omitted. */
+  teamsOf?: (ids: string[]) => Promise<Map<string, number | null>>;
+  /** Batch evidence dates; defaults to per-id date when omitted. */
+  datesOf?: (ids: string[]) => Promise<Map<string, number | null>>;
   defaultClauses: string[];
   permissionSubject: string;
   link: (recordId: string) => string;
@@ -49,5 +53,41 @@ export class EvidenceRecordRegistry {
     return [...this.defs.values()].sort((a, b) =>
       a.type.localeCompare(b.type),
     );
+  }
+
+  async teamsOf(
+    type: string,
+    ids: string[],
+  ): Promise<Map<string, number | null>> {
+    const def = this.require(type);
+    if (ids.length === 0) {
+      return new Map();
+    }
+    if (def.teamsOf) {
+      return def.teamsOf(ids);
+    }
+    const map = new Map<string, number | null>();
+    for (const id of ids) {
+      map.set(id, await def.teamOf(id));
+    }
+    return map;
+  }
+
+  async datesOf(
+    type: string,
+    ids: string[],
+  ): Promise<Map<string, number | null>> {
+    const def = this.require(type);
+    if (ids.length === 0) {
+      return new Map();
+    }
+    if (def.datesOf) {
+      return def.datesOf(ids);
+    }
+    const map = new Map<string, number | null>();
+    for (const id of ids) {
+      map.set(id, await def.date(id));
+    }
+    return map;
   }
 }

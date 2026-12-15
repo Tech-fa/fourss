@@ -298,7 +298,9 @@ export interface DocumentVersion {
     content: string
     createdAt: number
     file: string
-    changes?: string
+    changes?: string | null
+    reasonForChange?: string | null
+    revisionKind?: 'major' | 'minor'
     changeRequest?: ChangeRequest
     status: DocumentStatus
     createdBy: User
@@ -346,17 +348,6 @@ export interface DocumentApprover {
     user: User
     roleType: string
     order?: number
-}
-export interface DocumentVersion {
-    id: number
-    versionNumber: number
-    createdAt: number
-    content: string
-    file: string
-    document: Document
-    changes?: string
-    status: DocumentStatus
-    diagrams?: Record<string, unknown> | null
 }
 
 export enum DocumentStatus {
@@ -1059,6 +1050,7 @@ export interface AuditTeamMember {
     auditRole: AuditRole
     assignedAt?: number
     assignedBy?: User
+    impartialityReason?: string
 }
 
 // API response structure that matches backend format
@@ -1105,7 +1097,11 @@ export enum AuditInstanceStatus {
     COMPLETED = 'COMPLETED',
     CANCELLED = 'CANCELLED',
     ON_HOLD = 'ON_HOLD',
-    DRAFT = 'DRAFT'
+    DRAFT = 'DRAFT',
+    POSTPONED = 'POSTPONED',
+    REPORT_ISSUED = 'REPORT_ISSUED',
+    FOLLOW_UP = 'FOLLOW_UP',
+    CLOSED = 'CLOSED'
 }
 
 export const AUDIT_INSTANCE_STATUS_OPTIONS: StatusOption[] = [
@@ -1113,8 +1109,16 @@ export const AUDIT_INSTANCE_STATUS_OPTIONS: StatusOption[] = [
     { id: AuditInstanceStatus.IN_PROGRESS, name: 'In Progress' },
     { id: AuditInstanceStatus.COMPLETED, name: 'Completed' },
     { id: AuditInstanceStatus.CANCELLED, name: 'Cancelled' },
-    { id: AuditInstanceStatus.ON_HOLD, name: 'On Hold' }
+    { id: AuditInstanceStatus.ON_HOLD, name: 'On Hold' },
+    { id: AuditInstanceStatus.POSTPONED, name: 'Postponed' },
+    { id: AuditInstanceStatus.REPORT_ISSUED, name: 'Report issued' },
+    { id: AuditInstanceStatus.FOLLOW_UP, name: 'Follow-up' },
+    { id: AuditInstanceStatus.CLOSED, name: 'Closed' }
 ]
+
+export type AuditMethod = 'on_site' | 'remote'
+
+export type AuditSampleMethod = 'random' | 'systematic' | 'judgemental' | 'all' | 'other'
 
 export interface AuditInstance {
     id: string
@@ -1132,11 +1136,24 @@ export interface AuditInstance {
     status: AuditInstanceStatus
     scheduledBy: User
     scheduledByUserId: string
+    siteId?: string | null
     location?: string
     scope?: string
     objective?: string
     criteria?: string
     auditSummary?: string
+    auditMethod?: AuditMethod | null
+    workerRepInvolvement?: string | null
+    conclusionConformity?: string | null
+    conclusionEffectiveness?: string | null
+    samplingLimitations?: string | null
+    followUpSummary?: string | null
+    distributeToJhsc?: boolean
+    statusReason?: string | null
+    postponedFrom?: number | null
+    auditeeTeamIds?: number[]
+    auditeeUserIds?: string[]
+    workerRepUserIds?: string[]
     createdAt: number
     updatedAt: number
     teamMembers?: AuditTeamMemberResponse[]
@@ -1185,6 +1202,9 @@ export interface AuditInstanceResponse {
     }
     location?: string
     auditSummary?: string
+    conclusionConformity?: string | null
+    conclusionEffectiveness?: string | null
+    distributeToJhsc?: boolean
     createdAt: number
     updatedAt: number
     teamMembers?: AuditTeamMemberResponse[]
@@ -1294,6 +1314,8 @@ export interface AuditProgram {
         criteria?: string
     }[]
     scheduleEntries?: AuditProgramScheduleEntry[]
+    workerConsultationAt?: number | null
+    workerConsultationNotes?: string | null
 }
 
 export interface AuditProgramScheduleEntry {
@@ -1305,6 +1327,8 @@ export interface AuditProgramScheduleEntry {
     isUnplanned?: boolean
     amendmentReason?: string
     auditInstanceId?: string
+    siteId?: string | null
+    clauseIds?: string[]
     auditInstance?: {
         id: string
         auditId?: string
@@ -1348,7 +1372,25 @@ export const AUDIT_STATUS_OPTIONS: StatusOption[] = [
 export enum AuditFindingClassification {
     NON_CONFORMITY = 'NON_CONFORMITY',
     OBSERVATION = 'OBSERVATION',
-    OPPORTUNITY = 'OPPORTUNITY_FOR_IMPROVEMENT'
+    OPPORTUNITY = 'OPPORTUNITY_FOR_IMPROVEMENT',
+    POSITIVE_PRACTICE = 'POSITIVE_PRACTICE'
+}
+
+export interface ChecklistClauseLink {
+    id: string
+    number: string
+    title: string
+    standardVersionId?: string
+}
+
+export interface AuditFindingGrade {
+    id: string
+    code: string
+    name: string
+    category: string
+    colour: string
+    sortOrder: number
+    isDefault: boolean
 }
 
 export enum AuditFindingSeverity {
@@ -1388,12 +1430,21 @@ export interface Evidence {
 }
 
 export interface Finding {
+    id?: string
     title: string
     description: string
-    classification: string
+    classification?: string
+    gradeId?: string
+    clauseId?: string | null
+    legalReference?: string | null
+    objectiveEvidence?: string | null
     severity?: string | null
     evidences?: Evidence[]
     files?: File[]
+    questionId?: string
+    auditInstanceId?: string
+    raisedNc?: boolean
+    linkedNcId?: string | null
 }
 
 export interface AuditFindingDetailResponseDTO {
@@ -1401,6 +1452,12 @@ export interface AuditFindingDetailResponseDTO {
     title: string
     description: string
     classification: AuditFindingClassification
+    gradeId?: string
+    grade?: AuditFindingGrade | null
+    clauseId?: string | null
+    clause?: { id: string; number: string; title: string } | null
+    legalReference?: string | null
+    objectiveEvidence?: string | null
     severity?: AuditFindingSeverity | null
     linkedNcId?: string | null
     ncName?: string | null
@@ -1423,6 +1480,10 @@ export interface AuditFindingResponseDTO {
     title: string
     questionText: string | null
     classification: AuditFindingClassification
+    gradeId?: string
+    grade?: AuditFindingGrade | null
+    clauseId?: string | null
+    clause?: { id: string; number: string; title: string } | null
     severity?: AuditFindingSeverity | null
     numberOfEvidences: number
     auditTeamMember: {
@@ -2175,6 +2236,7 @@ export interface FishboneResponseDTO {
 
 export interface FishboneCauseDto {
     text: string
+    causeCategoryId?: string | null
     children?: FishboneCauseDto[]
 }
 
@@ -2419,6 +2481,7 @@ export const OFI_STATUS: StatusOption[] = [
 export interface RCACeCause {
     id?: string
     text: string
+    causeCategoryId?: string | null
 }
 export interface RCACeCategory {
     id?: string

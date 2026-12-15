@@ -276,6 +276,18 @@
                         </p>
                     </div>
 
+                    <div class="space-y-2" test-id="instance-site-field">
+                        <label class="block text-sm">{{ t('audit.schedule_instance.site_label') }}</label>
+                        <Select2
+                            v-model="selectedSite"
+                            :values="siteOptions"
+                            :display="displaySiteOption"
+                            :placeholder="t('audit.schedule_instance.site_placeholder')"
+                            optional
+                            test-id="instance-site-select"
+                        />
+                    </div>
+
                     <!-- Location -->
                     <div class="space-y-2" test-id="location-meeting-link-field">
                         <label class="block text-sm">{{ t('audit.schedule_instance.location_label') }}</label>
@@ -365,6 +377,86 @@
                 </p>
             </section>
 
+            <section id="audit-plan" class="mb-8 border rounded-lg p-6 bg-white" test-id="audit-plan-section">
+                <h2 class="text-xl mb-4">{{ t('audit.plan.section_title') }}</h2>
+                <div class="space-y-6">
+                    <div class="space-y-2" test-id="audit-method-field">
+                        <label class="block text-sm">{{ t('audit.plan.audit_method_label') }}</label>
+                        <Select2
+                            v-model="planForm.auditMethod"
+                            :values="auditMethodOptions"
+                            :display="(m: string) => t(`audit.plan.audit_method.${m}`)"
+                            :placeholder="t('audit.plan.audit_method_placeholder')"
+                            test-id="instance-audit-method-select"
+                        />
+                    </div>
+                    <div class="space-y-2" test-id="auditee-teams-field">
+                        <label class="block text-sm">{{ t('audit.plan.auditee_teams_label') }}</label>
+                        <SearcheableMultiSelect
+                            v-model="selectedAuditeeTeams"
+                            :results="orgTeams"
+                            :display="(team: OrganizationUnit) => team?.name || ''"
+                            :placeholder="t('audit.plan.auditee_teams_placeholder')"
+                            test-id="instance-auditee-teams-select"
+                        />
+                    </div>
+                    <div class="space-y-2" test-id="auditee-users-field">
+                        <label class="block text-sm">{{ t('audit.plan.auditee_users_label') }}</label>
+                        <SearcheableMultiSelect
+                            v-model="selectedAuditeeUsers"
+                            :results="orgUsers"
+                            :display="(user: User) => `${user.fname} ${user.lname}`.trim()"
+                            :placeholder="t('audit.plan.auditee_users_placeholder')"
+                            test-id="instance-auditee-users-select"
+                        />
+                    </div>
+                    <div
+                        v-if="teamImpartialityRows.length"
+                        class="space-y-4 rounded-md border border-amber-200 bg-amber-50/60 p-4"
+                        test-id="team-impartiality-reasons"
+                    >
+                        <p class="text-sm font-medium text-amber-900">
+                            {{ t('audit.impartiality.warning_title') }}
+                        </p>
+                        <p class="text-xs text-amber-800">{{ t('audit.impartiality.help') }}</p>
+                        <div
+                            v-for="row in teamImpartialityRows"
+                            :key="row.member.id"
+                            class="rounded-md border border-amber-200 bg-white p-3 space-y-2"
+                        >
+                            <p class="text-sm font-medium text-neutral-900">
+                                {{ row.member.auditPersonnel.firstName }}
+                                {{ row.member.auditPersonnel.lastName }}
+                            </p>
+                            <AuditImpartialityFields
+                                :conflicts="row.conflicts"
+                                :reason="row.member.impartialityReason ?? ''"
+                                :org-teams="orgTeams"
+                                :show-heading="false"
+                                @update:reason="(v) => setMemberImpartialityReason(row.member.id, v)"
+                            />
+                        </div>
+                    </div>
+                    <div class="space-y-2" test-id="worker-reps-field">
+                        <label class="block text-sm">{{ t('audit.plan.worker_reps_label') }}</label>
+                        <SearcheableMultiSelect
+                            v-model="selectedWorkerReps"
+                            :results="orgUsers"
+                            :display="(user: User) => `${user.fname} ${user.lname}`.trim()"
+                            :placeholder="t('audit.plan.worker_reps_placeholder')"
+                            test-id="instance-worker-reps-select"
+                        />
+                    </div>
+                    <AppTextareaForm
+                        name="workerRepInvolvement"
+                        :label="t('audit.plan.worker_rep_involvement_label')"
+                        :value="planForm.workerRepInvolvement"
+                        :placeholder="t('audit.plan.worker_rep_involvement_placeholder')"
+                        test-id="instance-worker-rep-involvement"
+                    />
+                </div>
+            </section>
+
             <!-- Action Buttons -->
             <div class="flex justify-end gap-4">
                 <AppButton button-style="secondary" type="button" @click="cancel" test-id="cancel-instance-button"> {{ t('common.cancel') }} </AppButton>
@@ -397,9 +489,23 @@ import AppTextareaForm from '../AppTextareaForm.vue'
 import { apiGet, apiPost, apiPut } from '@/util/api'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
-import type { AuditProgram, ChecklistDefinition, AuditTeamMember, TeamMember, AuditInstance, AuditProgramScheduleEntry } from '@/util/interfaces'
+import type {
+    AuditProgram,
+    ChecklistDefinition,
+    AuditTeamMember,
+    TeamMember,
+    AuditInstance,
+    AuditProgramScheduleEntry,
+    OrganizationUnit,
+    User,
+    AuditMethod
+} from '@/util/interfaces'
+import { getOrgUnits } from '@/components/common/endpoints'
+import { getSiteOptions, type SiteSummary } from '@/components/sites/endpoints'
 
 import AddTeamMemberModal from './add-team-member-modal.vue'
+import AuditImpartialityFields from './audit-impartiality-fields.vue'
+import { conflictsFor, teamIdsForUser } from '@/util/audit-impartiality'
 import AddAndReload from '../AddAndReload.vue'
 import { useDialog } from '@/stores/dialog'
 import ConfirmDialog from '../ConfirmDialog.vue'
@@ -433,6 +539,10 @@ const selectedChecklists = ref<ChecklistDefinition[]>([])
 const selectedStatus = ref<string>('SCHEDULED')
 const selectedAuditProgram = ref<AuditProgram>()
 const selectedScheduleEntry = ref<AuditProgramScheduleEntry>()
+const siteOptions = ref<SiteSummary[]>([])
+const selectedSite = ref<SiteSummary>()
+
+const displaySiteOption = (site?: SiteSummary) => site?.name || ''
 const isUnplannedAudit = ref(false)
 const selectedUnplannedProcess = ref('')
 const unplannedReason = ref('')
@@ -449,6 +559,72 @@ const scheduleForm = ref({
     scope: '',
     objective: '',
     criteria: '',
+})
+
+const planForm = ref({
+    auditMethod: '' as AuditMethod | '',
+    workerRepInvolvement: ''
+})
+const auditMethodOptions: AuditMethod[] = ['on_site', 'remote']
+const orgTeams = ref<OrganizationUnit[]>([])
+const orgUsers = ref<User[]>([])
+const selectedAuditeeTeams = ref<OrganizationUnit[]>([])
+const selectedAuditeeUsers = ref<User[]>([])
+const selectedWorkerReps = ref<User[]>([])
+
+const auditeeTeamIds = computed(() => selectedAuditeeTeams.value.map((team) => team.id))
+const auditeeUserIds = computed(() => selectedAuditeeUsers.value.map((user) => user.id))
+
+const personnelUserId = (personnel: AuditTeamMember['auditPersonnel']) =>
+    personnel.userId ?? personnel.user?.id ?? null
+
+const teamImpartialityRows = computed(() =>
+    auditTeam.value
+        .map((member) => {
+            const conflicts = conflictsFor(
+                personnelUserId(member.auditPersonnel),
+                auditeeTeamIds.value,
+                auditeeUserIds.value,
+                teamIdsForUser(personnelUserId(member.auditPersonnel), orgTeams.value),
+            )
+            return { member, conflicts }
+        })
+        .filter((row) => row.conflicts.length > 0),
+)
+
+const setMemberImpartialityReason = (memberId: string, reason: string) => {
+    const member = auditTeam.value.find((m) => m.id === memberId)
+    if (member) {
+        member.impartialityReason = reason
+    }
+}
+
+const impartialityContextProps = () => ({
+    auditeeTeamIds: auditeeTeamIds.value,
+    auditeeUserIds: auditeeUserIds.value,
+    orgTeams: orgTeams.value,
+})
+
+const impartialityReasonsPayload = () => {
+    const impartialityReasons = auditTeam.value
+        .filter((m) => m.impartialityReason?.trim())
+        .map((m) => ({
+            auditPersonnelId: String(m.auditPersonnel.id),
+            reason: m.impartialityReason!.trim(),
+        }))
+    return impartialityReasons.length ? { impartialityReasons } : {}
+}
+
+const planPayload = (values?: Record<string, unknown>) => ({
+    auditMethod: planForm.value.auditMethod || undefined,
+    workerRepInvolvement:
+        (typeof values?.workerRepInvolvement === 'string'
+            ? values.workerRepInvolvement
+            : planForm.value.workerRepInvolvement
+        )?.trim() || undefined,
+    auditeeTeamIds: selectedAuditeeTeams.value.map((t) => t.id),
+    auditeeUserIds: selectedAuditeeUsers.value.map((u) => u.id),
+    workerRepUserIds: selectedWorkerReps.value.map((u) => u.id)
 })
 
 // Validation errors and form-level flags
@@ -777,6 +953,9 @@ const fetchAuditInstance = async () => {
         unplannedReason.value = response.scheduleEntry?.isUnplanned
             ? response.scheduleEntry.amendmentReason || ''
             : ''
+        if (response.siteId) {
+            selectedSite.value = siteOptions.value.find((s) => s.id === response.siteId)
+        }
         scheduleForm.value.location = response.location || ''
         scheduleForm.value.scope = response.scope || ''
         scheduleForm.value.objective = response.objective || ''
@@ -802,6 +981,24 @@ const fetchAuditInstance = async () => {
             }
         }
 
+        planForm.value.auditMethod = (response.auditMethod as AuditMethod) || ''
+        planForm.value.workerRepInvolvement = response.workerRepInvolvement || ''
+        if (response.auditeeTeamIds?.length && orgTeams.value.length) {
+            selectedAuditeeTeams.value = orgTeams.value.filter((team) =>
+                response.auditeeTeamIds?.includes(team.id)
+            )
+        }
+        if (response.auditeeUserIds?.length && orgUsers.value.length) {
+            selectedAuditeeUsers.value = orgUsers.value.filter((user) =>
+                response.auditeeUserIds?.includes(user.id)
+            )
+        }
+        if (response.workerRepUserIds?.length && orgUsers.value.length) {
+            selectedWorkerReps.value = orgUsers.value.filter((user) =>
+                response.workerRepUserIds?.includes(user.id)
+            )
+        }
+
         // Populate audit team members if available
         if (response.teamMembers && response.teamMembers.length > 0) {
             // Map the API response structure to frontend structure
@@ -815,12 +1012,14 @@ const fetchAuditInstance = async () => {
                     employeeId: member.auditPersonnel.employeeId,
                     isExternal: member.auditPersonnel.isExternal,
                     isActive: member.auditPersonnel.isActive,
+                    userId: (member.auditPersonnel as { userId?: string }).userId,
                     createdBy: member.auditPersonnel.createdBy,
                     deleted: member.auditPersonnel.deleted
                 },
                 auditRole: member.auditRole,
                 assignedAt: member.assignedAt,
-                assignedBy: member.assignedBy
+                assignedBy: member.assignedBy,
+                impartialityReason: (member as { impartialityReason?: string }).impartialityReason,
             }))
         }
 
@@ -906,6 +1105,7 @@ const removeTeamMember = (member: TeamMember) => {
 const openAddTeamMemberModal = (id?: string) => {
     dialog.openDialog(AddTeamMemberModal, {
         existingMembers: auditTeam.value,
+        ...impartialityContextProps(),
         onSave: (teamMember: AuditTeamMember) => {
             // Double-check to prevent duplicates
             const existingMember = auditTeam.value.find(
@@ -932,6 +1132,7 @@ const openAddTeamMemberModal = (id?: string) => {
 const editTeamMember = (member: TeamMember) => {
     dialog.openDialog(AddTeamMemberModal, {
         existingMembers: auditTeam.value,
+        ...impartialityContextProps(),
         editingMember: member,
         onSave: (updatedMember: AuditTeamMember) => {
             // Find and update the member in the array
@@ -963,6 +1164,7 @@ const scheduleInstance = async (values: any) => {
                 endDate: new Date(scheduleForm.value.endDateTime).getTime(),
                 assignedChecklistDefinitionIds: selectedChecklists.value.map((c) => c.id),
                 location: scheduleForm.value.location,
+                siteId: selectedSite.value?.id ?? null,
                 scope: scheduleForm.value.scope,
                 objective: scheduleForm.value.objective,
                 criteria: scheduleForm.value.criteria,
@@ -973,6 +1175,8 @@ const scheduleInstance = async (values: any) => {
                     ? unplannedReason.value
                     : requiresAmendment.value ? values.amendmentReason?.trim() : undefined,
                 status: selectedStatus.value || 'SCHEDULED',
+                ...planPayload(values),
+                ...impartialityReasonsPayload(),
                 teamMembers: auditTeam.value.map(member => ({
                     id: !member.id.includes('temp_') ? member.id : undefined,
                     auditPersonnel: {
@@ -997,6 +1201,7 @@ const scheduleInstance = async (values: any) => {
                 endDate: new Date(scheduleForm.value.endDateTime).getTime(),
                 checklistDefinitionIds: selectedChecklists.value.map((c) => c.id),
                 location: scheduleForm.value.location,
+                siteId: selectedSite.value?.id ?? null,
                 scope: scheduleForm.value.scope,
                 objective: scheduleForm.value.objective,
                 criteria: scheduleForm.value.criteria,
@@ -1007,6 +1212,8 @@ const scheduleInstance = async (values: any) => {
                     ? unplannedReason.value
                     : requiresAmendment.value ? values.amendmentReason?.trim() : undefined,
                 status: selectedStatus.value || 'SCHEDULED',
+                ...planPayload(values),
+                ...impartialityReasonsPayload(),
                 teamMembers: auditTeam.value.map(member => ({
                     auditPersonnel: {
                         id: member.auditPersonnel.id.toString(),
@@ -1047,6 +1254,11 @@ watch(selectedChecklists, (newVal) => {
     }
 }, { immediate: true, deep: true })
 
+watch(selectedScheduleEntry, (entry) => {
+    if (!entry?.siteId || selectedSite.value) return
+    selectedSite.value = siteOptions.value.find((s) => s.id === entry.siteId)
+})
+
 watch(isUnplannedAudit, (newVal) => {
     if (newVal) {
         selectedScheduleEntry.value = undefined
@@ -1058,8 +1270,18 @@ watch(isUnplannedAudit, (newVal) => {
 })
 
 // Lifecycle
+const fetchPlanLookups = async () => {
+    try {
+        orgTeams.value = (await getOrgUnits('audit_instances', authStore)) || []
+        orgUsers.value = (await apiGet<User[]>('/users', authStore)) || []
+        siteOptions.value = (await getSiteOptions(authStore)) || []
+    } catch (error) {
+        console.error('Error loading plan lookups:', error)
+    }
+}
+
 onMounted(async () => {
-    await fetchAuditPrograms()
+    await Promise.all([fetchAuditPrograms(), fetchPlanLookups()])
     if (isEditMode.value) {
         await fetchAuditInstance()
     } else {
