@@ -238,6 +238,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - `RiskService` uses `ImmediateActionCommonService`; register it in `risk.module.ts` with `TypeOrmModule.forFeature` for `ImmediateAction`, `ImmediateActionEvidence`, and `ImmediateActionComment` (same pattern as `non-conformity.module.ts`).
 - Risk assessment list filters: dashboard uses `getOrgUnits` → `POST permissions/teams/user` (not 4es `permissions/org-unit/user`) and passes `team=` for org-unit filtering (`web_dashboard/src/components/risks/main.vue`).
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
+- Paginated list queries with `innerJoin`, a partial `.select([...])`, and `orderBy` on a joined property need `.addSelect()` for each ORDER BY expression (e.g. `instrument.title`, `r.section`) or MySQL errors with `distinctAlias.<column>` (see FS-12 / `LegalService.listRequirements`).
 - Nullable UUID FK columns typed as `string | null` need `@Column({ type: 'varchar', length: 36, nullable: true })` or `migration:run` fails with `DataTypeNotSupportedError` (reflect-metadata emits `Object` for unions). `npm run migration:validate-metadata` checks all entities the same way as the CLI without a live DB.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
@@ -343,6 +344,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- FS-12: `GET /legal/requirements` list query adds ORDER BY columns to the SELECT so TypeORM paginated distinct subqueries work when sorting by instrument title.
 - FS-9: Data residency report uses cloud instance metadata for hosting region and country instead of `HOSTING_REGION` / `HOSTING_COUNTRY` env vars (`HostingLocationService`).
 - WI-2016: Unified inbox API (`InboxSource` registry, six built-in sources, `inbox:read` migration), dashboard `/inbox` with overdue nav badge, and `/tasks` redirect.
 - WI-2099: Canadian data residency report, SMTP/minimal email, AI cross-border acknowledgement, admin residency page, and deployment guide.
