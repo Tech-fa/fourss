@@ -206,16 +206,36 @@ export class NonConformity {
   })
   source: NcSource;
 
-  @Column({ name: 'source_record_type', nullable: true, length: 64 })
+  @Column({
+    name: 'source_record_type',
+    type: 'varchar',
+    length: 64,
+    nullable: true,
+  })
   sourceRecordType: string | null;
 
-  @Column({ name: 'source_record_id', nullable: true, length: 36 })
+  @Column({
+    name: 'source_record_id',
+    type: 'varchar',
+    length: 36,
+    nullable: true,
+  })
   sourceRecordId: string | null;
 
-  @Column({ name: 'source_reference', nullable: true, length: 255 })
+  @Column({
+    name: 'source_reference',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
   sourceReference: string | null;
 
-  @Column({ name: 'legal_reference', nullable: true, length: 500 })
+  @Column({
+    name: 'legal_reference',
+    type: 'varchar',
+    length: 500,
+    nullable: true,
+  })
   legalReference: string | null;
 
   @ManyToOne(() => Site, { nullable: true })
