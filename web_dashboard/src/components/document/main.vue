@@ -40,6 +40,16 @@
                         iconClass="fa-solid fa-eye"
                     />
                 </Can>
+                <Can subject="documents" :actions="['read']">
+                    <IconTooltipButton
+                        buttonStyle="secondary"
+                        class="flex items-center gap-2"
+                        href="/plan/documents/review-report"
+                        test-id="document-review-report-button"
+                        :text="t('document.review.report.nav')"
+                        iconClass="fa-solid fa-calendar-check"
+                    />
+                </Can>
                 <Can subject="documents" :actions="['create','update']">
                     <IconTooltipButton
                         buttonStyle="secondary"
@@ -98,6 +108,36 @@
                             :placeholder="t('document.main.filter_all_organization_units')" @update:modelValue="
                                 (val) => handleFilterChange(val, 'organizationUnit')
                             " test-id="organization-unit-filter" />
+                    </span>
+                    <span style="min-width: 160px">
+                        <Select2
+                            v-model="filterData.reviewStatus"
+                            :values="filterData.reviewStatuses || []"
+                            :display="reviewStatusFilterDisplay"
+                            :placeholder="t('document.review.filter_all_statuses')"
+                            @update:modelValue="(val) => handleFilterChange(val, 'reviewStatus')"
+                            test-id="document-review-status-filter"
+                        />
+                    </span>
+                    <span style="min-width: 160px">
+                        <Select2
+                            v-model="filterData.owner"
+                            :values="filterData.owners || []"
+                            :display="ownerFilterDisplay"
+                            :placeholder="t('document.review.filter_all_owners')"
+                            @update:modelValue="(val) => handleFilterChange(val, 'owner')"
+                            test-id="document-owner-filter"
+                        />
+                    </span>
+                    <span style="min-width: 160px">
+                        <Select2
+                            v-model="filterData.site"
+                            :values="filterData.sites || []"
+                            :display="siteFilterDisplay"
+                            :placeholder="t('document.review.filter_all_sites')"
+                            @update:modelValue="(val) => handleFilterChange(val, 'site')"
+                            test-id="document-site-filter"
+                        />
                     </span>
                     <template v-if="embedded">
                         <Can subject="documents" :actions="['create']">
@@ -164,13 +204,17 @@ import { ContentType, DocumentStatus, type Document, type PaginatedResponse } fr
 import AppButton from '../AppButton.vue'
 import IconTooltipButton from '../IconTooltipButton.vue'
 import Table from '../Table.vue'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, h, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useRoute, useRouter } from 'vue-router'
 import { apiGet, apiPost } from '@/util/api'
 import { TEAMS_FEATURE_ENABLED } from '@/util/teams-feature'
-import { formatLocalDate, formatApiErrorMessage, mapDocumentStatus, generatePdfFromHtml } from '@/util/util'
+import { formatDateToDay, formatLocalDate, formatApiErrorMessage, mapDocumentStatus, generatePdfFromHtml } from '@/util/util'
+import { getUsersWithPermissions } from '@/components/common/endpoints'
+import { getSites } from '@/components/sites/endpoints'
+import type { DocumentReviewStatus } from '@/util/interfaces'
+import DocumentReviewStatusChip from './DocumentReviewStatusChip.vue'
 import Breadcrumb from '../breadCrums.vue'
 import Select2 from '../Select2.vue'
 import { useToast } from '@/stores/notification'
@@ -211,7 +255,9 @@ const columnLabels = computed(() => ({
     Status: t('document.main.main_table_columns.status'),
     'Upload Date': t('document.main.main_table_columns.upload_date'),
     Version: t('document.main.main_table_columns.version'),
-    'New Version': t('document.main.main_table_columns.new_version')
+    'New Version': t('document.main.main_table_columns.new_version'),
+    'Next review': t('document.review.columns.next_review'),
+    'Review status': t('document.review.columns.review_status'),
 }))
 
 const documentStatusLabel = (status: string) => {
@@ -250,7 +296,9 @@ const columns = [
     'Status',
     'Upload Date',
     'Version',
-    'New Version'
+    'New Version',
+    'Next review',
+    'Review status',
 ]
 const documents = ref<PaginatedResponse<Document>>({
     data: [],
@@ -287,7 +335,13 @@ const mapRows = (documents: Document[]) => {
         Version: doc.currentVersion,
         'New Version': documentStatusLabel(
             (doc as { newVersions?: { status: string }[] }).newVersions?.[0]?.status || 'none'
-        )
+        ),
+        'Next review': doc.nextReviewDate
+            ? formatDateToDay(Number(doc.nextReviewDate))
+            : t('document.review.not_scheduled'),
+        'Review status': doc.reviewStatus
+            ? h(DocumentReviewStatusChip, { status: doc.reviewStatus as DocumentReviewStatus })
+            : h(DocumentReviewStatusChip, { status: 'not_scheduled' }),
     }))
 }
 
@@ -313,6 +367,15 @@ const fetchDocuments = async () => {
         const organizationUnitParam = filterData.value.organizationUnit?.id
             ? `&team=${filterData.value.organizationUnit.id}`
             : ''
+        const reviewStatusParam = filterData.value.reviewStatus?.id
+            ? `&reviewStatus=${encodeURIComponent(filterData.value.reviewStatus.id)}`
+            : ''
+        const ownerParam = filterData.value.owner?.id
+            ? `&ownerId=${encodeURIComponent(filterData.value.owner.id)}`
+            : ''
+        const siteParam = filterData.value.site?.id
+            ? `&siteId=${encodeURIComponent(filterData.value.site.id)}`
+            : ''
         const processParam = props.processId ? `&processId=${props.processId}` : ''
         const sortParams =
             sortBy.value && sortDir.value
@@ -320,7 +383,7 @@ const fetchDocuments = async () => {
                 : ''
 
         const response = await apiGet<PaginatedResponse<Document>>(
-            `/documents?perPage=${perPage.value}&page=${currentPage.value}${searchParam}${statusParam}${categoryParam}${organizationUnitParam}${processParam}${sortParams}`,
+            `/documents?perPage=${perPage.value}&page=${currentPage.value}${searchParam}${statusParam}${categoryParam}${organizationUnitParam}${reviewStatusParam}${ownerParam}${siteParam}${processParam}${sortParams}`,
             authStore
         )
         rows.value = mapRows(response.data)
@@ -346,7 +409,7 @@ const fetchFilterOptions = async () => {
     loading.value = true
     error.value = null
     try {
-        const [categories, organizationUnits] = await Promise.all([
+        const [categories, organizationUnits, owners, sites] = await Promise.all([
             apiGet<any>('/documents/types', authStore),
             apiPost<any>(
                 'permissions/teams/user',
@@ -355,6 +418,8 @@ const fetchFilterOptions = async () => {
                 },
                 authStore
             ),
+            getUsersWithPermissions('documents', authStore),
+            getSites(authStore, { perPage: 200 }),
         ])
 
         //flatten organization units
@@ -380,7 +445,27 @@ const fetchFilterOptions = async () => {
             organizationUnit: {
                 id: '',
                 name: t('document.main.filter_all_organization_units')
-            }
+            },
+            reviewStatuses: [
+                { id: '', name: '' },
+                ...(['overdue', 'due_soon', 'current', 'in_revision', 'not_scheduled'] as DocumentReviewStatus[]).map(
+                    (id) => ({ id, name: '' })
+                ),
+            ],
+            reviewStatus: { id: '', name: '' },
+            owners: [
+                { id: '', name: t('document.review.filter_all_owners') },
+                ...owners.map((u) => ({
+                    id: u.id,
+                    name: `${u.fname || ''} ${u.lname || ''}`.trim() || u.email || u.id,
+                })),
+            ],
+            owner: { id: '', name: t('document.review.filter_all_owners') },
+            sites: [
+                { id: '', name: t('document.review.filter_all_sites') },
+                ...sites.data.map((s) => ({ id: s.id, name: s.name })),
+            ],
+            site: { id: '', name: t('document.review.filter_all_sites') },
         }
         applyOrganizationUnitFromQuery()
     } catch (err: any) {
@@ -433,7 +518,25 @@ const handleSuccess = () => {
     fetchDocuments()
 }
 
-const handleFilterChange = (value: any, type: 'category' | 'status' | 'organizationUnit') => {
+const reviewStatusFilterDisplay = (item?: { id?: string }) => {
+    if (item == null || item.id === '') return t('document.review.filter_all_statuses')
+    return t(`document.review.status.${item.id}`)
+}
+
+const ownerFilterDisplay = (item?: { id?: string; name?: string }) => {
+    if (item == null || item.id === '') return t('document.review.filter_all_owners')
+    return item.name || ''
+}
+
+const siteFilterDisplay = (item?: { id?: string; name?: string }) => {
+    if (item == null || item.id === '') return t('document.review.filter_all_sites')
+    return item.name || ''
+}
+
+const handleFilterChange = (
+    value: any,
+    type: 'category' | 'status' | 'organizationUnit' | 'reviewStatus' | 'owner' | 'site',
+) => {
     if (value) {
         filterData.value[type] = value
     } else if (type === 'organizationUnit') {
@@ -443,6 +546,12 @@ const handleFilterChange = (value: any, type: 'category' | 'status' | 'organizat
         }
     } else if (type === 'category') {
         filterData.value[type] = { id: '', name: t('document.main.filter_all_categories') }
+    } else if (type === 'reviewStatus') {
+        filterData.value[type] = { id: '', name: '' }
+    } else if (type === 'owner') {
+        filterData.value[type] = { id: '', name: t('document.review.filter_all_owners') }
+    } else if (type === 'site') {
+        filterData.value[type] = { id: '', name: t('document.review.filter_all_sites') }
     } else {
         filterData.value[type] = { id: '', name: '' }
     }

@@ -41,29 +41,6 @@
                 :disabled="loading"
             />
 
-            <div class="space-y-4" test-id="create-new-version-expiry">
-                <ToggleSwitch
-                    v-model="neverExpires"
-                    :label="neverExpires ? t('document.form.never_expires') : t('document.form.expires')"
-                    active-color="bg-blue-600"
-                    test-id="create-version-never-expires-toggle"
-                    @update:modelValue="onNeverExpiresChange"
-                />
-                <div v-if="!neverExpires">
-                    <label class="block text-sm mb-1">{{ t('document.form.valid_until') }}</label>
-                    <AppInput
-                        name="dueDate"
-                        :label="t('document.form.due_date')"
-                        type="date"
-                        :placeholder="t('document.form.due_date_placeholder')"
-                        v-model="dueDate"
-                        :hide-icon="true"
-                        :disabled="loading"
-                        test-id="create-version-due-date-input"
-                    />
-                </div>
-            </div>
-
             <div class="border-t pt-4 flex justify-end gap-3" test-id="create-new-version-actions">
                 <AppButton
                     type="button"
@@ -105,18 +82,16 @@ import {
     validateVersionChangeFields
 } from './document-version-change-validate'
 import { computed } from 'vue'
-import ToggleSwitch from '../ToggleSwitch.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { apiPostFormData } from '@/util/api'
-import { appendDocumentDueDate, documentDueDateFormState, formatApiErrorMessage } from '@/util/util'
+import { formatApiErrorMessage } from '@/util/util'
 
 const { t } = useI18n()
 
 const props = defineProps<{
     documentId: string
     currentVersion?: number
-    dueDate?: number | string | null
     onConfirm: () => void
     onCancel: () => void
 }>()
@@ -124,7 +99,6 @@ const props = defineProps<{
 const authStore = useAuthStore()
 const toast = useToast()
 
-const initialDueDate = documentDueDateFormState(props.dueDate)
 const file = ref<File | null>(null)
 const reasonForChange = ref('')
 const changes = ref('')
@@ -133,13 +107,6 @@ const loading = ref(false)
 
 const nextVersionNumber = computed(() => (props.currentVersion ?? 1) + 1)
 const requiresVersionMetadata = computed(() => nextVersionNumber.value >= 2)
-const neverExpires = ref(initialDueDate.neverExpires)
-const dueDate = ref(initialDueDate.dueDate)
-
-const onNeverExpiresChange = (value: boolean) => {
-    if (value) dueDate.value = ''
-}
-
 const handleCancel = () => {
     if (!loading.value) {
         props.onCancel()
@@ -171,8 +138,6 @@ const handleSubmit = async () => {
             changes: changes.value,
             revisionKind: revisionKind.value
         })
-        appendDocumentDueDate(formData, dueDate.value, neverExpires.value)
-
         await apiPostFormData(`/documents/${props.documentId}/versions`, formData, authStore)
         props.onConfirm()
     } catch (error: any) {

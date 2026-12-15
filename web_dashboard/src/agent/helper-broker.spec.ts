@@ -15,6 +15,7 @@ import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { CLAUSE_SUGGESTION_GUIDE } from './clause-suggestions'
 import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
+import { DOCUMENT_REVIEW_GUIDE } from './document-review'
 import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { PSYCHOSOCIAL_SURVEY_GUIDE } from './psychosocial-survey'
@@ -168,6 +169,8 @@ describe('clause suggestion task guide', () => {
             'utf8'
         )
         expect(guideSource).toContain('CLAUSE_SUGGESTION_GUIDE')
+        expect(guideSource).toContain('DOCUMENT_REVIEW_GUIDE')
+        expect(guideSource).toContain('record the annual review')
         expect(guideSource).toContain('suggest\\s+clauses?\\s+for\\s+this\\s+record')
         expect(guideSource).toContain('which\\s+cor\\s+questions?')
         const serverConcerns = readFileSync(
@@ -186,6 +189,16 @@ describe('clause suggestion task guide', () => {
         expect(serverLegal).toContain(LEGAL_REGISTER_GUIDE)
         expect(dashboardLegal).toContain(LEGAL_REGISTER_GUIDE)
         expect(serverLegal).toBe(dashboardLegal)
+        const serverDocumentReview = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/document-review.ts'),
+            'utf8',
+        )
+        const dashboardDocumentReview = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'document-review.ts'),
+            'utf8',
+        )
+        expect(serverDocumentReview).toContain(DOCUMENT_REVIEW_GUIDE)
+        expect(dashboardDocumentReview).toBe(serverDocumentReview)
         const serverBinder = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/evidence-binder.ts'),
             'utf8'

@@ -15,6 +15,7 @@ import { NO_PROCEDURE, procedureForIntent } from './task-guide'
 import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 import { AgentHelperBroker, type HelperHttpRequest, type HelperHttpResponse } from './helper-broker'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
+import { DOCUMENT_REVIEW_GUIDE } from './document-review'
 
 function signal() {
     return new AbortController().signal
@@ -268,6 +269,12 @@ describe('agent helper broker', () => {
         expect(procedureForIntent('ohsa compliance obligations')).toContain(
             LEGAL_REGISTER_GUIDE
         )
+    })
+
+    it('returns DOCUMENT_REVIEW_GUIDE for periodic document review intents', () => {
+        const intent = 'record the annual review of the harassment policy'
+        expect(procedureForIntent(intent)).toContain(DOCUMENT_REVIEW_GUIDE)
+        expect(procedureForIntent(intent)).not.toContain(LEGAL_REGISTER_GUIDE)
     })
 
     it('refuses submit_form without asking the page to click', async () => {

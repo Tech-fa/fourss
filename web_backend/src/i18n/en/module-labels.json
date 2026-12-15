@@ -138,5 +138,6 @@
   "imports": "Imports",
   "gap_assessments": "Gap assessments",
   "gap_templates": "Gap templates",
-  "consultation_records": "Consultation record"
+  "consultation_records": "Consultation record",
+  "review": "Record periodic review"
 }

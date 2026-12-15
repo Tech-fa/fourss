@@ -815,7 +815,21 @@ const navigations = computed<NavItem[]>(() => [
         name: t('nav.documents'),
         path: '/plan/documents',
         subject: 'documents',
-        icon: h('i', { class: 'fa-solid fa-file-lines text-neutral-700 ' })
+        icon: h('i', { class: 'fa-solid fa-file-lines text-neutral-700 ' }),
+        menuItems: [
+            {
+                name: t('nav.documents'),
+                path: '/plan/documents',
+                subject: 'documents',
+                icon: h('i', { class: 'fa-solid fa-file-lines text-neutral-700 ' }),
+            },
+            {
+                name: t('nav.documentReviewReport'),
+                path: '/plan/documents/review-report',
+                subject: 'documents',
+                icon: h('i', { class: 'fa-solid fa-calendar-check text-neutral-700 ' }),
+            },
+        ],
     },
     {
         name: t('nav.audit'),

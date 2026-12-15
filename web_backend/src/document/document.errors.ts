@@ -248,6 +248,26 @@ export const DOCUMENT_ERROR_MAP = {
       'The document owner does not need to be added as a contributor',
   },
   DOC_129: { message: 'This person is not a contributor on this document' },
+  DOC_130: {
+    message: 'Periodic review requires the current document version to be published',
+  },
+  DOC_131: {
+    message: 'This document already has an active change request',
+  },
+  DOC_132: { message: 'Review comment is required' },
+  DOC_133: {
+    message: 'Only the document owner or a reviewer on the document team may record a periodic review',
+  },
+  DOC_134: {
+    message: 'Another document is already flagged for this OHSA policy type',
+  },
+  DOC_135: {
+    message: 'OHSA policy documents must use a review frequency of 12 months',
+  },
+  DOC_136: { message: 'A reason is required when the review outcome is revise' },
+  DOC_137: { message: 'Document owner must be an active user' },
+  DOC_138: { message: 'Site must be an active site' },
+  DOC_139: { message: 'Review frequency must be between 1 and 60 months' },
   DOC_150: { message: 'Reason for change is required (3 to 2000 characters)' },
   DOC_151: { message: 'Change summary is required (3 to 4000 characters)' },
   DOC_152: {

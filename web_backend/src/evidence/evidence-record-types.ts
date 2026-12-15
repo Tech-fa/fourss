@@ -16,3 +16,4 @@ export const EVIDENCE_RECORD_GAP_ASSESSMENT = 'gap_assessment';
 export const EVIDENCE_RECORD_CONSULTATION = 'consultation_record';
 export const EVIDENCE_RECORD_OHS_OPPORTUNITY = 'ohs_opportunity';
 export const EVIDENCE_RECORD_OHS_MEETING = 'ohs_meeting';
+export const EVIDENCE_RECORD_DOCUMENT_REVIEW = 'document_review';

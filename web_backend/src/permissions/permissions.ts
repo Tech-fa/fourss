@@ -117,7 +117,7 @@ export const changeRequestPermission = {
 export const DocumentPermission = {
   subject: "documents",
   label: "Document",
-  actions: [...actions, "override_approve","read_text"],
+  actions: [...actions, "override_approve", "read_text", "review"],
   submodules: [
     DocumentTypePermission,
     approvalStrategyPermission,

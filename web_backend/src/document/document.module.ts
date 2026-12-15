@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { Document } from "./document.entity";
 import { DocumentType } from "./document-type.entity";
@@ -19,10 +19,8 @@ import { DocumentContentContributor } from "./document-content-contributor.entit
 import { DocumentAction } from "./document-action.entity";
 import { ChangeRequest } from "./change-request.entity";
 import { ChangeRequestDocument } from "./change-request-document.entity";
-import { HistoryModule } from "../history/history.module";
 import { QueueModule } from "../queue/queue.module";
 import { PermissionModule } from "../permissions/permission.module";
-import { DocumentCronService } from "./document-cron";
 import { DocumentTemplate } from "./document-template.entity";
 import { DocumentDraft } from "./document-draft.entity";
 import { TeamMember } from "../teams/team-member.entity";
@@ -34,6 +32,13 @@ import { AgentRulesService } from "./agent-rules.service";
 import { SignaturesModule } from "../signatures/signatures.module";
 import { AiModule } from "../ai/ai.module";
 import { DocumentConsultationRegistration } from "./consultation-record.registration";
+import { DocumentReview } from "./document-review.entity";
+import { DocumentReviewService } from "./document-review.service";
+import { DocumentReviewController } from "./document-review.controller";
+import { SitesModule } from "../sites/sites.module";
+import { InboxModule } from "../inbox/inbox.module";
+import { DocumentReviewInboxRegistration } from "./document-review.inbox-registration";
+import { DocumentReviewEvidenceRegistration } from "./document-review.evidence-registration";
 
 @Module({
   imports: [
@@ -58,6 +63,7 @@ import { DocumentConsultationRegistration } from "./consultation-record.registra
       DocumentChecklist,
       DocumentChecklistQuestion,
       DocumentAiSource,
+      DocumentReview,
     ]),
     UsersModule,
     TeamModule,
@@ -65,16 +71,20 @@ import { DocumentConsultationRegistration } from "./consultation-record.registra
     QueueModule,
     PermissionModule,
     SignaturesModule,
-    AiModule,
+  forwardRef(() => AiModule),
+    SitesModule,
+    InboxModule,
   ],
-  controllers: [DocumentController],
+  controllers: [DocumentController, DocumentReviewController],
   providers: [
     DocumentService,
-    DocumentCronService,
+    DocumentReviewService,
     DocumentAiIndexService,
     AgentRulesService,
     DocumentConsultationRegistration,
+    DocumentReviewInboxRegistration,
+    DocumentReviewEvidenceRegistration,
   ],
-  exports: [DocumentService, DocumentAiIndexService],
+  exports: [DocumentService, DocumentReviewService, DocumentAiIndexService],
 })
 export class DocumentModule {}

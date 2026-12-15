@@ -5,6 +5,7 @@
         "permissionGroups": "مجموعات الصلاحيات",
         "organizationTree": "الفرق",
         "documents": "المستندات",
+        "documentReviewReport": "تقرير المراجعة",
         "playground": "ساحة التجربة",
         "integrations": "التكاملات",
         "standards": "المعايير",
@@ -453,6 +454,72 @@
             "toast_no_published_pdf": "لا يتوفر إصدار منشور للتنزيل بعد.",
             "toast_no_content_document": "لم يتم العثور على محتوى لهذا المستند",
             "toast_failed_generate_pdf": "فشل إنشاء ملف PDF"
+        },
+        "review": {
+            "not_scheduled": "غير مجدولة",
+            "next_review_date": "المراجعة القادمة",
+            "record_button": "تسجيل المراجعة الدورية",
+            "history_title": "سجل المراجعات",
+            "filter_all_statuses": "جميع حالات المراجعة",
+            "filter_all_owners": "جميع المالكين",
+            "filter_all_sites": "جميع المواقع",
+            "columns": {
+                "next_review": "المراجعة القادمة",
+                "review_status": "حالة المراجعة"
+            },
+            "status": {
+                "not_scheduled": "غير مجدولة",
+                "in_revision": "قيد المراجعة",
+                "overdue": "متأخرة",
+                "due_soon": "قريبة الاستحقاق",
+                "current": "سارية"
+            },
+            "form": {
+                "frequency_months": "تكرار المراجعة (أشهر)",
+                "owner": "المالك",
+                "owner_placeholder": "ابحث عن مستخدم…",
+                "site": "الموقع",
+                "site_placeholder": "بدون موقع",
+                "ohsa_policy": "سياسة قانون الصحة والسلامة",
+                "ohsa_policy_none": "ليس مستند سياسة LSST"
+            },
+            "ohsa_policy": {
+                "ohs_policy": "سياسة الصحة والسلامة",
+                "workplace_violence_policy": "سياسة العنف في مكان العمل",
+                "workplace_harassment_policy": "سياسة التحرش في مكان العمل"
+            },
+            "dialog": {
+                "title": "تسجيل المراجعة الدورية",
+                "outcome_label": "النتيجة",
+                "outcome_no_change": "تمت المراجعة — بدون تغيير",
+                "outcome_revise": "مراجعة عبر التحكم في التغيير",
+                "comment_label": "تعليق المراجعة",
+                "reason_label": "سبب المراجعة",
+                "comment_required": "أدخل تعليق المراجعة.",
+                "reason_required": "أدخل سببًا عند طلب المراجعة.",
+                "submit": "تسجيل المراجعة",
+                "success": "تم تسجيل المراجعة.",
+                "failed": "تعذر تسجيل المراجعة."
+            },
+            "report": {
+                "title": "تقرير مراجعة المستندات",
+                "nav": "تقرير المراجعة",
+                "filter_owner": "المالك",
+                "filter_owner_all": "جميع المالكين",
+                "filter_site": "الموقع",
+                "filter_site_all": "جميع المواقع",
+                "ohsa_only": "سياسات LSST فقط",
+                "refresh": "تحديث",
+                "by_owner": "حسب المالك",
+                "by_site": "حسب الموقع",
+                "empty": "لا مستندات في هذه الفئة.",
+                "load_failed": "تعذر تحميل تقرير المراجعة.",
+                "bucket_overdue": "متأخرة",
+                "bucket_0_30": "مستحقة خلال 0–30 يومًا",
+                "bucket_31_60": "مستحقة خلال 31–60 يومًا",
+                "bucket_61_90": "مستحقة خلال 61–90 يومًا",
+                "bucket_91_180": "مستحقة خلال 91–180 يومًا"
+            }
         },
         "drafts": {
             "my_drafts": "مسوداتي",

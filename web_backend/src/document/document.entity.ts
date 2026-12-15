@@ -19,6 +19,8 @@ import { DocumentContentContributor } from "./document-content-contributor.entit
 import { ExcludeField, TrackChanges } from "../history/track-changes.decorator";
 import { ChangeRequestDocument } from "./change-request-document.entity";
 import { DocumentTemplate } from "./document-template.entity";
+import { Site } from "../sites/entities/site.entity";
+import { OhsaPolicyKind } from "./document-ohsa-policy.enum";
 
 export enum ContentType {
   FILE = "FILE",
@@ -39,8 +41,39 @@ export class Document {
   @Column({ type: "text" })
   description: string;
 
-  @Column({ name: "due_date", type: "bigint", nullable: true })
-  dueDate: number;
+  @Column({ name: "next_review_date", type: "bigint", nullable: true })
+  nextReviewDate: number | null;
+
+  @Column({ name: "review_frequency_months", type: "int", default: 12 })
+  reviewFrequencyMonths: number;
+
+  @Column({ name: "last_reviewed_at", type: "bigint", nullable: true })
+  lastReviewedAt: number | null;
+
+  @Column({ name: "owner_id", nullable: true })
+  ownerId: string | null;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: "owner_id" })
+  owner: User | null;
+
+  @Column({ name: "site_id", type: "varchar", length: 36, nullable: true })
+  siteId: string | null;
+
+  @ManyToOne(() => Site, { nullable: true })
+  @JoinColumn({ name: "site_id" })
+  site: Site | null;
+
+  @Column({
+    name: "ohsa_policy",
+    type: "enum",
+    enum: OhsaPolicyKind,
+    nullable: true,
+  })
+  ohsaPolicy: OhsaPolicyKind | null;
+
+  @Column({ name: "requires_posting", type: "tinyint", default: 0 })
+  requiresPosting: boolean;
 
   @Column({ name: "document_code" })
   documentCode: string;

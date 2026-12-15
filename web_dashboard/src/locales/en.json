@@ -7,6 +7,7 @@
         "integrations": "Integrations",
         "organizationTree": "Teams",
         "documents": "Documents",
+        "documentReviewReport": "Review report",
         "standards": "Standards",
         "notifications": "Notifications",
         "profile": "Profile",
@@ -453,6 +454,72 @@
             "toast_no_published_pdf": "No published version available to download yet.",
             "toast_no_content_document": "No content found for this document",
             "toast_failed_generate_pdf": "Failed to generate PDF"
+        },
+        "review": {
+            "not_scheduled": "Not scheduled",
+            "next_review_date": "Next review",
+            "record_button": "Record periodic review",
+            "history_title": "Review history",
+            "filter_all_statuses": "All review statuses",
+            "filter_all_owners": "All owners",
+            "filter_all_sites": "All sites",
+            "columns": {
+                "next_review": "Next review",
+                "review_status": "Review status"
+            },
+            "status": {
+                "not_scheduled": "Not scheduled",
+                "in_revision": "In revision",
+                "overdue": "Overdue",
+                "due_soon": "Due soon",
+                "current": "Current"
+            },
+            "form": {
+                "frequency_months": "Review frequency (months)",
+                "owner": "Owner",
+                "owner_placeholder": "Search users…",
+                "site": "Site",
+                "site_placeholder": "No site",
+                "ohsa_policy": "OHSA policy",
+                "ohsa_policy_none": "Not an OHSA policy document"
+            },
+            "ohsa_policy": {
+                "ohs_policy": "OH&S policy",
+                "workplace_violence_policy": "Workplace violence policy",
+                "workplace_harassment_policy": "Workplace harassment policy"
+            },
+            "dialog": {
+                "title": "Record periodic review",
+                "outcome_label": "Outcome",
+                "outcome_no_change": "Reviewed — no change",
+                "outcome_revise": "Revise through change control",
+                "comment_label": "Review comment",
+                "reason_label": "Reason for revision",
+                "comment_required": "Enter a review comment.",
+                "reason_required": "Enter a reason when requesting revision.",
+                "submit": "Record review",
+                "success": "Review recorded.",
+                "failed": "Could not record the review."
+            },
+            "report": {
+                "title": "Document review report",
+                "nav": "Review report",
+                "filter_owner": "Owner",
+                "filter_owner_all": "All owners",
+                "filter_site": "Site",
+                "filter_site_all": "All sites",
+                "ohsa_only": "OHSA policies only",
+                "refresh": "Refresh",
+                "by_owner": "By owner",
+                "by_site": "By site",
+                "empty": "No documents in this bucket.",
+                "load_failed": "Could not load the review report.",
+                "bucket_overdue": "Overdue",
+                "bucket_0_30": "Due in 0–30 days",
+                "bucket_31_60": "Due in 31–60 days",
+                "bucket_61_90": "Due in 61–90 days",
+                "bucket_91_180": "Due in 91–180 days"
+            }
         },
         "drafts": {
             "my_drafts": "My drafts",
