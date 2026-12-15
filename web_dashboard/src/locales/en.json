@@ -2972,7 +2972,54 @@
             "rejected": "Rejected"
         }
     },
+    "signatures": {
+        "pad": {
+            "heading": "Signature pad",
+            "tabsLabel": "Signature method",
+            "tabDraw": "Draw",
+            "tabType": "Type",
+            "drawLabel": "Draw your signature",
+            "typeLabel": "Type your full name",
+            "clear": "Clear",
+            "confirm": "Confirm signature"
+        },
+        "list": {
+            "heading": "Signatures",
+            "loading": "Loading signatures…",
+            "empty": "No signatures yet.",
+            "loadError": "Could not load signatures.",
+            "version": "Version {version}",
+            "drawnAlt": "Drawn signature by {name}"
+        },
+        "meanings": {
+            "approved": "Approved",
+            "reviewed": "Reviewed",
+            "acknowledged": "Acknowledged",
+            "attended": "Attended",
+            "completed": "Completed",
+            "verified": "Verified",
+            "witnessed": "Witnessed",
+            "reported": "Reported"
+        },
+        "methods": {
+            "click": "Click approval",
+            "typed": "Typed",
+            "drawn": "Drawn"
+        }
+    },
     "errors": {
+        "signatures": {
+            "SIGNATURE_001": "Signatures cannot be changed or removed",
+            "SIGNATURE_002": "Signature not found",
+            "SIGNATURE_003": "Drawn signatures must be a PNG data URL",
+            "SIGNATURE_004": "Drawn signature image is too large",
+            "SIGNATURE_005": "Typed signatures require a name",
+            "SIGNATURE_006": "Unknown signature record type",
+            "SIGNATURE_007": "Meaning is not allowed for this record type",
+            "SIGNATURE_008": "Direct signing is not allowed for this record type",
+            "SIGNATURE_009": "Signer not found",
+            "SIGNATURE_010": "Record not found"
+        },
         "document": {
             "DOC_119": "The default approval strategy cannot be deleted"
         },

@@ -26,6 +26,15 @@ import {
 } from "../notification/notification-handler/dto";
 import { LocalFileService } from "./local-file.service";
 import { ApiProperty } from "@nestjs/swagger";
+import {
+  RECORD_TYPE_IMMEDIATE_ACTION,
+  SignatureService,
+} from "../signatures/signature.service";
+import {
+  SignatureMeaning,
+  SignatureMethod,
+} from "../signatures/signature.entity";
+import { DataSource } from "typeorm";
 
 export interface ParentEntityConfig {
   repository: Repository<any>;
@@ -120,6 +129,8 @@ export class ImmediateActionCommonService {
     @InjectRepository(ImmediateActionComment)
     private readonly commentRepository: Repository<ImmediateActionComment>,
     private readonly s3Service: LocalFileService,
+    private readonly signatureService: SignatureService,
+    private readonly dataSource: DataSource,
   ) {}
 
   async createImmediateAction(
@@ -479,8 +490,15 @@ export class ImmediateActionCommonService {
       );
     }
 
+    const recordVersionBefore = action.updatedAt ?? action.createdAt;
+    let verificationPending = false;
+    let previousStatus = action.status;
+
     if (request.status !== undefined) {
-      const previousStatus = action.status;
+      previousStatus = action.status;
+      verificationPending =
+        request.status === ImmediateActionStatus.VERIFIED &&
+        previousStatus === ImmediateActionStatus.READY_FOR_VERIFICATION;
       action.status = request.status as ImmediateActionStatus;
 
       const now = Date.now();
@@ -541,7 +559,28 @@ export class ImmediateActionCommonService {
       action.rejectionExplanation = request.rejectionExplanation;
     }
 
-    await this.immediateActionRepository.save(action);
+    await this.dataSource.transaction(async (manager) => {
+      await manager.save(action);
+      if (verificationPending) {
+        await this.signatureService.sign(
+          {
+            recordType: RECORD_TYPE_IMMEDIATE_ACTION,
+            recordId: action.id,
+            recordVersion: `updated:${recordVersionBefore}`,
+            meaning: SignatureMeaning.VERIFIED,
+            signerId: user.id,
+            method: SignatureMethod.CLICK,
+            content: {
+              description: action.description,
+              dueDate: action.dueDate ?? null,
+              ownerId: action.assignedTo?.id ?? null,
+              verificationNote: null,
+            },
+          },
+          manager,
+        );
+      }
+    });
 
     if (
       request.status === ImmediateActionStatus.REJECTED &&
