@@ -1223,7 +1223,7 @@ export class DocumentController {
         Number(versionId),
         req.user,
         files?.[0],
-        dto.changes,
+        dto,
       ),
       res,
       "File uploaded successfully",

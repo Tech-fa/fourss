@@ -724,7 +724,10 @@
             "toast_file_uploaded": "Fichier téléchargé",
             "toast_new_version_ok": "Nouvelle version créée",
             "toast_no_published_view": "Aucune version publiée n'est encore disponible.",
-            "document_comment_notice": "Cliquez sur la zone surlignée pour voir les commentaires. Sélectionnez un texte ou un paragraphe pour ajouter des commentaires."
+            "document_comment_notice": "Cliquez sur la zone surlignée pour voir les commentaires. Sélectionnez un texte ou un paragraphe pour ajouter des commentaires.",
+            "compare_with_previous": "Comparer avec la version précédente",
+            "compare_with_previous_aria": "Comparer la version {n} à la version précédente",
+            "compare_with_previous_title": "Ouvrir la comparaison entre la version {n} et la version précédente"
         },
         "upload_version": {
             "title": "Téléchargez le fichier pour la version {n}",
@@ -740,7 +743,8 @@
             "label_changes": "Résumé des modifications",
             "no_changes": "Aucun résumé des modifications n'a été enregistré pour cette version.",
             "close": "Fermer",
-            "close_aria": "Fermer"
+            "close_aria": "Fermer",
+            "no_reason": "Aucun motif n'a été enregistré pour cette version."
         },
         "version_acknowledgements": {
             "title": "Accusés de réception — version {n}",
@@ -780,7 +784,11 @@
             "toast_compare_failed": "Impossible de comparer ces versions",
             "toast_document_not_found": "Le document n'a pas pu être chargé",
             "breadcrumb": "Comparer les versions",
-            "current_badge": "Actuel"
+            "current_badge": "Actuel",
+            "author_label": "Auteur",
+            "version_a_meta": "Version {n}",
+            "version_b_meta": "Version {n}",
+            "redline_unavailable_note": "Le contrôle des modifications SuperDoc complet n'est disponible que lorsque les deux versions sont en DOCX. Les changements de paragraphes sont affichés ci-dessous."
         },
         "create_version": {
             "title": "Créer une nouvelle version",
@@ -1219,6 +1227,22 @@
                     "toast_load_failed": "Échec du chargement du modèle"
                 }
             }
+        },
+        "version_change": {
+            "reason_label": "Motif du changement",
+            "reason_placeholder": "Pourquoi cette version est-elle créée ou mise à jour ?",
+            "summary_label": "Résumé des changements",
+            "summary_placeholder": "Qu'est-ce qui a changé dans cette version ?",
+            "revision_kind_label": "Type de révision",
+            "revision_major": "Majeure",
+            "revision_minor": "Mineure",
+            "initial_issue": "Émission initiale",
+            "validation_reason_required": "Le motif du changement est obligatoire (3 à 2000 caractères).",
+            "validation_reason_min": "Le motif doit comporter au moins 3 caractères.",
+            "validation_reason_max": "Le motif ne doit pas dépasser 2000 caractères.",
+            "validation_summary_required": "Le résumé des changements est obligatoire (3 à 4000 caractères).",
+            "validation_summary_min": "Le résumé doit comporter au moins 3 caractères.",
+            "validation_summary_max": "Le résumé ne doit pas dépasser 4000 caractères."
         }
     },
     "auth": {
@@ -2993,7 +3017,12 @@
             "PG_029": "Cette route n'est pas valide"
         },
         "document": {
-            "DOC_119": "La stratégie d'approbation par défaut ne peut pas être supprimée"
+            "DOC_119": "La stratégie d'approbation par défaut ne peut pas être supprimée",
+            "DOC_150": "Reason for change is required (3 to 2000 characters)",
+            "DOC_151": "Change summary is required (3 to 4000 characters)",
+            "DOC_152": "Reason for change or change summary is too long",
+            "DOC_153": "Reason for change must be at least 3 characters after trimming",
+            "DOC_154": "Change summary must be at least 3 characters after trimming"
         },
         "user": {
             "USER_022": "Vous ne pouvez pas supprimer votre propre utilisateur"

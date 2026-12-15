@@ -64,8 +64,14 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
+## Documents (WI-2019)
+
+- `document_versions.revision_kind` (`major` \| `minor`, default `major`). From v2 onward, `reason_for_change` and `changes` (change summary) are required before a version enters review (POST `/documents/:id/versions` and first content upload on pending versions). Errors `DOC_150`–`DOC_154`.
+- Dashboard: reason, change summary, and revision kind on new-version flows; version list revision chip and **Compare with previous**; compare page supports `?a=` / `?b=` query params, version metadata, and legacy HTML paragraph diff (`web_dashboard/src/components/document/version-paragraphs.ts`).
+
 ## Changelog
 
+- WI-2019: Document version reason, change summary, revision kind, and compare-page redline for legacy HTML versions.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.
 - FS-3: Registered `ImmediateActionCommonService` in `RiskModule`; skill documents post-ticket backend/dashboard verification.

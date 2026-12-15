@@ -295,7 +295,9 @@ export interface DocumentVersion {
     content: string
     createdAt: number
     file: string
-    changes?: string
+    changes?: string | null
+    reasonForChange?: string | null
+    revisionKind?: 'major' | 'minor'
     changeRequest?: ChangeRequest
     status: DocumentStatus
     createdBy: User
@@ -343,17 +345,6 @@ export interface DocumentApprover {
     user: User
     roleType: string
     order?: number
-}
-export interface DocumentVersion {
-    id: number
-    versionNumber: number
-    createdAt: number
-    content: string
-    file: string
-    document: Document
-    changes?: string
-    status: DocumentStatus
-    diagrams?: Record<string, unknown> | null
 }
 
 export enum DocumentStatus {

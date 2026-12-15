@@ -600,7 +600,10 @@
             "toast_file_uploaded": "تم رفع الملف",
             "toast_new_version_ok": "تم إنشاء إصدار جديد",
             "toast_no_published_view": "لا يتوفر إصدار منشور للعرض بعد.",
-            "document_comment_notice": "اضغط على المنطقة المميزة لعرض التعليقات. اختر نصًا أو فقرة لإضافة تعليقات."
+            "document_comment_notice": "اضغط على المنطقة المميزة لعرض التعليقات. اختر نصًا أو فقرة لإضافة تعليقات.",
+            "compare_with_previous": "مقارنة مع السابق",
+            "compare_with_previous_aria": "مقارنة الإصدار {n} بالإصدار السابق",
+            "compare_with_previous_title": "فتح مقارنة بين الإصدار {n} والإصدار السابق"
         },
         "upload_version": {
             "title": "رفع ملف للإصدار {n}",
@@ -616,7 +619,8 @@
             "label_changes": "ملخص التغييرات",
             "no_changes": "لم يُحفظ ملخص تغييرات لهذا الإصدار.",
             "close": "إغلاق",
-            "close_aria": "إغلاق"
+            "close_aria": "إغلاق",
+            "no_reason": "لم يُسجَّل سبب لهذا الإصدار."
         },
         "version_acknowledgements": {
             "title": "الإقرارات — الإصدار {n}",
@@ -656,7 +660,11 @@
             "toast_compare_failed": "تعذّرت مقارنة هذين الإصدارين",
             "toast_document_not_found": "تعذّر تحميل المستند",
             "breadcrumb": "مقارنة الإصدارات",
-            "current_badge": "الحالي"
+            "current_badge": "الحالي",
+            "author_label": "المؤلف",
+            "version_a_meta": "الإصدار {n}",
+            "version_b_meta": "الإصدار {n}",
+            "redline_unavailable_note": "المقارنة الكاملة في SuperDoc متاحة فقط عندما يكون كل إصدار مخزَّنًا كـ DOCX. تُعرض تغييرات الفقرات أدناه."
         },
         "create_version": {
             "title": "إصدار جديد",
@@ -1095,6 +1103,22 @@
                     "toast_load_failed": "فشل تحميل القالب"
                 }
             }
+        },
+        "version_change": {
+            "reason_label": "سبب التغيير",
+            "reason_placeholder": "لماذا يتم إنشاء هذا الإصدار أو تحديثه؟",
+            "summary_label": "ملخص التغيير",
+            "summary_placeholder": "ما الذي تغيّر في هذا الإصدار؟",
+            "revision_kind_label": "نوع المراجعة",
+            "revision_major": "رئيسي",
+            "revision_minor": "ثانوي",
+            "initial_issue": "الإصدار الأول",
+            "validation_reason_required": "سبب التغيير مطلوب (من 3 إلى 2000 حرفًا).",
+            "validation_reason_min": "يجب أن يكون سبب التغيير 3 أحرف على الأقل.",
+            "validation_reason_max": "يجب ألا يتجاوز سبب التغيير 2000 حرف.",
+            "validation_summary_required": "ملخص التغيير مطلوب (من 3 إلى 4000 حرف).",
+            "validation_summary_min": "يجب أن يكون الملخص 3 أحرف على الأقل.",
+            "validation_summary_max": "يجب ألا يتجاوز الملخص 4000 حرف."
         }
     },
     "auth": {
@@ -3001,7 +3025,12 @@
             "PG_029": "هذا المسار غير صالح"
         },
         "document": {
-            "DOC_119": "لا يمكن حذف استراتيجية الاعتماد الافتراضية"
+            "DOC_119": "لا يمكن حذف استراتيجية الاعتماد الافتراضية",
+            "DOC_150": "Reason for change is required (3 to 2000 characters)",
+            "DOC_151": "Change summary is required (3 to 4000 characters)",
+            "DOC_152": "Reason for change or change summary is too long",
+            "DOC_153": "Reason for change must be at least 3 characters after trimming",
+            "DOC_154": "Change summary must be at least 3 characters after trimming"
         },
         "user": {
             "USER_022": "لا يمكنك حذف المستخدم الخاص بك"

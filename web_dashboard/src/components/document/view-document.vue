@@ -621,6 +621,12 @@
                                                         :class="versionStatusBadgeClass(version.status)">
                                                         {{ documentStatusLabel(version.status) }}
                                                     </span>
+                                                    <span
+                                                        class="text-xs px-2 py-1 rounded-full bg-neutral-200 text-neutral-800"
+                                                        :test-id="`version-revision-kind-${version.versionNumber}`"
+                                                    >
+                                                        {{ revisionKindLabel(version.revisionKind) }}
+                                                    </span>
                                                     <span v-if="
                                                         documentData?.currentVersion ===
                                                         version.versionNumber
@@ -665,6 +671,29 @@
                                                 </div>
                                             </div>
                                             <div class="flex items-center gap-2" @click.stop>
+                                                <IconTooltipButton
+                                                    v-if="
+                                                        documentData?.contentType === ContentType.EDITOR &&
+                                                        version.versionNumber > 1
+                                                    "
+                                                    buttonStyle="secondary"
+                                                    class="px-2 py-1 text-sm"
+                                                    :href="compareWithPreviousHref(version.versionNumber)"
+                                                    :aria-label="
+                                                        t('document.view.compare_with_previous_aria', {
+                                                            n: version.versionNumber
+                                                        })
+                                                    "
+                                                    :title="
+                                                        t('document.view.compare_with_previous_title', {
+                                                            n: version.versionNumber
+                                                        })
+                                                    "
+                                                    test-id="compare-with-previous-button"
+                                                    icon-class="fa-solid fa-code-compare"
+                                                    :text="t('document.view.compare_with_previous')"
+                                                    tooltip-placement="right"
+                                                />
                                                 <IconTooltipButton
                                                     v-if="version.status === DocumentStatus.PUBLISHED"
                                                     buttonStyle="secondary"
@@ -1007,6 +1036,12 @@ const goToCompareVersions = () => {
     router.push(`/plan/documents/${documentId}/compare`)
 }
 
+const compareWithPreviousHref = (versionNumber: number) =>
+    `/plan/documents/${documentId}/compare?a=${versionNumber - 1}&b=${versionNumber}`
+
+const revisionKindLabel = (kind?: string | null) =>
+    kind === 'minor' ? t('document.version_change.revision_minor') : t('document.version_change.revision_major')
+
 const createNewVersion = () => {
     if (documentData.value?.contentType === ContentType.EDITOR) {
         router.push(`/plan/documents/${documentId}/new-version`)
@@ -1020,6 +1055,7 @@ const createNewVersion = () => {
     }
     dialogStore.openDialog(CreateNewVersionDialog, {
         documentId: String(documentId),
+        currentVersion: documentData.value?.currentVersion,
         dueDate: documentData.value?.dueDate,
         onConfirm: async () => {
             dialogStore.closeDialog()

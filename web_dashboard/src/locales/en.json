@@ -600,7 +600,10 @@
             "toast_file_uploaded": "File uploaded",
             "toast_new_version_ok": "New version created",
             "toast_no_published_view": "No published version is available to view yet.",
-            "document_comment_notice": "Click on highlighted area to see comments. Select a text or paragraph to add comments."
+            "document_comment_notice": "Click on highlighted area to see comments. Select a text or paragraph to add comments.",
+            "compare_with_previous": "Compare with previous",
+            "compare_with_previous_aria": "Compare version {n} with the previous version",
+            "compare_with_previous_title": "Open comparison between version {n} and the previous version"
         },
         "upload_version": {
             "title": "Upload file for version {n}",
@@ -616,7 +619,8 @@
             "label_changes": "Change summary",
             "no_changes": "No change summary was recorded for this version.",
             "close": "Close",
-            "close_aria": "Close"
+            "close_aria": "Close",
+            "no_reason": "No reason was recorded for this version."
         },
         "version_acknowledgements": {
             "title": "Acknowledgements — version {n}",
@@ -656,7 +660,11 @@
             "toast_compare_failed": "Could not compare these versions",
             "toast_document_not_found": "Document could not be loaded",
             "breadcrumb": "Compare versions",
-            "current_badge": "Current"
+            "current_badge": "Current",
+            "author_label": "Author",
+            "version_a_meta": "Version {n}",
+            "version_b_meta": "Version {n}",
+            "redline_unavailable_note": "Full SuperDoc redline is available only when both versions are stored as DOCX. Paragraph changes are shown below."
         },
         "create_version": {
             "title": "Create new version",
@@ -1095,6 +1103,22 @@
                     "toast_load_failed": "Failed to load template"
                 }
             }
+        },
+        "version_change": {
+            "reason_label": "Reason for change",
+            "reason_placeholder": "Why is this version being created or updated?",
+            "summary_label": "Change summary",
+            "summary_placeholder": "What changed in this version?",
+            "revision_kind_label": "Revision kind",
+            "revision_major": "Major",
+            "revision_minor": "Minor",
+            "initial_issue": "Initial issue",
+            "validation_reason_required": "Reason for change is required (3 to 2000 characters).",
+            "validation_reason_min": "Reason for change must be at least 3 characters.",
+            "validation_reason_max": "Reason for change must be at most 2000 characters.",
+            "validation_summary_required": "Change summary is required (3 to 4000 characters).",
+            "validation_summary_min": "Change summary must be at least 3 characters.",
+            "validation_summary_max": "Change summary must be at most 4000 characters."
         }
     },
     "auth": {
@@ -2974,7 +2998,12 @@
     },
     "errors": {
         "document": {
-            "DOC_119": "The default approval strategy cannot be deleted"
+            "DOC_119": "The default approval strategy cannot be deleted",
+            "DOC_150": "Reason for change is required (3 to 2000 characters)",
+            "DOC_151": "Change summary is required (3 to 4000 characters)",
+            "DOC_152": "Reason for change or change summary is too long",
+            "DOC_153": "Reason for change must be at least 3 characters after trimming",
+            "DOC_154": "Change summary must be at least 3 characters after trimming"
         },
         "user": {
             "USER_022": "You cannot delete your own user"
