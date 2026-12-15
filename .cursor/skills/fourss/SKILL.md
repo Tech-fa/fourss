@@ -239,6 +239,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - `RiskService` uses `ImmediateActionCommonService`; register it in `risk.module.ts` with `TypeOrmModule.forFeature` for `ImmediateAction`, `ImmediateActionEvidence`, and `ImmediateActionComment` (same pattern as `non-conformity.module.ts`).
 - Risk assessment list filters: dashboard uses `getOrgUnits` → `POST permissions/teams/user` (not 4es `permissions/org-unit/user`) and passes `team=` for org-unit filtering (`web_dashboard/src/components/risks/main.vue`).
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
+- Paginated list queries with `innerJoin`, a partial `.select([...])`, and `orderBy` on a joined property need `.addSelect()` for each ORDER BY expression (e.g. `instrument.title`, `r.section`) or MySQL errors with `distinctAlias.<column>` (see FS-12 / `LegalService.listRequirements`).
 - Nullable UUID FK columns typed as `string | null` need `@Column({ type: 'varchar', length: 36, nullable: true })` or `migration:run` fails with `DataTypeNotSupportedError` (reflect-metadata emits `Object` for unions). `npm run migration:validate-metadata` checks all entities the same way as the CLI without a live DB.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
@@ -255,6 +256,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Backend:** `web_backend/src/worker-concerns/` — `POST/GET /worker-concerns` (handlers), self-service `POST /worker-concerns`, `GET /worker-concerns/my`, `POST /worker-concerns/track`; settings `GET/PUT /worker-concerns/settings`. Anonymous create suppresses history actor (`RequestContextService.setHistoryActorSuppressed`); tracking code SHA-256 only in DB.
 - **Action / evidence:** parent type `worker_concern`; evidence type `worker_concern` with default clause `iso-45001:5.4`.
 - **Dashboard:** `/do/concerns/new`, `/my`, `/track`, `/do/concerns`, `/do/concerns/:id`, `/settings` under `web_dashboard/src/components/worker-concerns/`. Home nav entry for submit has no permission subject; handler list uses `worker_concerns`.
+- **Router:** Self-service concern routes declare `meta.actions` for agent-helper specs but no `subject`; `web_dashboard/src/router/permission-meta.ts` skips `hasPermissions` when no subject is set (login-only gate).
 - **Agent helper:** `WORKER_CONCERNS_GUIDE` in `web_backend/src/agent-helper/worker-concerns.ts` and `web_dashboard/src/agent/worker-concerns.ts`; intents include suggestion(s), concern(s), raise a concern, anonymous report.
 
 ## Documents (WI-2019)
@@ -346,6 +348,8 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 ## Changelog
 
 - FS-13: Fixed Nest controller registration order so fixed-path GETs (`gap-assessments/scales|templates`, `documents/review-report|ohsa-policies`) are not shadowed by `GET :id`; added `fixed-get-route-shadow.spec.ts`.
+- FS-12: `GET /legal/requirements` list query adds ORDER BY columns to the SELECT so TypeORM paginated distinct subqueries work when sorting by instrument title.
+- FS-10: Router permission guard ignores routes with `meta.actions` but no subject so Report a concern no longer redirects signed-in users to Login.
 - FS-9: Data residency report uses cloud instance metadata for hosting region and country instead of `HOSTING_REGION` / `HOSTING_COUNTRY` env vars (`HostingLocationService`).
 - WI-2016: Unified inbox API (`InboxSource` registry, six built-in sources, `inbox:read` migration), dashboard `/inbox` with overdue nav badge, and `/tasks` redirect.
 - WI-2099: Canadian data residency report, SMTP/minimal email, AI cross-border acknowledgement, admin residency page, and deployment guide.

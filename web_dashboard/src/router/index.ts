@@ -34,6 +34,7 @@ import { contractorsRoutes } from "@/components/contractors/routes";
 import { gapRoutes } from "@/components/gap/routes";
 import { ohsOpportunitiesRoutes } from "@/components/ohs-opportunities/routes";
 import { ohsMeetingsRoutes } from "@/components/ohs-meetings/routes";
+import { routePermissionSubjects, routeRequiresPermissionCheck } from "@/router/permission-meta";
 
 export const isRouteChanging = ref(false);
 
@@ -119,14 +120,12 @@ router.beforeEach(async (to) => {
       query: { redirect: to.fullPath },
     };
   }
-  if (to.meta.actions) {
-    const subjects = (to.meta.subjects as string[]) || [
-      to.meta.subject as string,
-    ];
+  if (routeRequiresPermissionCheck(to.meta)) {
+    const subjects = routePermissionSubjects(to.meta);
     if (
       !subjects.some((subject) =>
         authStore.hasPermissions({
-          subject: subject as string,
+          subject,
           actions: to.meta.actions as string[],
         }),
       )

@@ -33,6 +33,8 @@ function expectLegalCode(error: unknown, code: string): void {
 type ServiceBundle = ReturnType<typeof buildService>;
 
 let currentListQuery: Record<string, unknown> = {};
+/** Last query builder from requirementRepository.createQueryBuilder (for list ordering checks). */
+let lastRequirementListQueryChain: Record<string, jest.Mock> | undefined;
 
 function buildService(overrides: Record<string, unknown> = {}) {
   const instruments: LegalInstrument[] = [];
@@ -195,6 +197,8 @@ function buildService(overrides: Record<string, unknown> = {}) {
     ),
     createQueryBuilder: jest.fn(() => {
       const filters: Record<string, unknown> = { teamIds: [] as number[] };
+      let skipOffset = 0;
+      let takeLimit: number | undefined;
       const chain: Record<string, jest.Mock> = {};
       chain.innerJoin = jest.fn(() => chain);
       chain.where = jest.fn((_k, p) => {
@@ -225,18 +229,37 @@ function buildService(overrides: Record<string, unknown> = {}) {
         return chain;
       });
       chain.select = jest.fn(() => chain);
+      chain.addSelect = jest.fn(() => chain);
       chain.orderBy = jest.fn(() => chain);
       chain.addOrderBy = jest.fn(() => chain);
-      chain.skip = jest.fn(() => chain);
-      chain.take = jest.fn(() => chain);
+      chain.skip = jest.fn((offset: number) => {
+        skipOffset = offset;
+        return chain;
+      });
+      chain.take = jest.fn((limit: number) => {
+        takeLimit = limit;
+        return chain;
+      });
       chain.getCount = jest.fn(async () => {
         return requirements.filter((r) => matchRequirement(r, filters)).length;
       });
-      chain.getMany = jest.fn(async () =>
-        requirements
+      chain.getMany = jest.fn(async () => {
+        const sorted = requirements
           .filter((r) => matchRequirement(r, filters))
-          .map((r) => ({ id: r.id })),
-      );
+          .sort((a, b) => {
+            const instA = instruments.find((i) => i.id === a.instrumentId);
+            const instB = instruments.find((i) => i.id === b.instrumentId);
+            const byTitle = (instA?.title ?? '').localeCompare(instB?.title ?? '');
+            if (byTitle !== 0) return byTitle;
+            return a.section.localeCompare(b.section);
+          });
+        const slice = sorted.slice(
+          skipOffset,
+          takeLimit === undefined ? undefined : skipOffset + takeLimit,
+        );
+        return slice.map((r) => ({ id: r.id }));
+      });
+      lastRequirementListQueryChain = chain;
       return chain;
 
       function matchRequirement(r: LegalRequirement, f: Record<string, unknown>) {
@@ -1223,6 +1246,83 @@ describe('LegalService pack review (AC-4, AC-5)', () => {
     });
     expect(bundle.requirements[0].reviewStatus).toBe(
       LegalRequirementReviewStatus.PENDING,
+    );
+  });
+});
+
+describe('LegalService listRequirements ordering (FS-12)', () => {
+  it('selects order columns, orders by instrument title then section, and pages', async () => {
+    const bundle = buildService();
+    const instB = await bundle.service.createInstrument(
+      {
+        jurisdiction: LegalJurisdiction.ONTARIO,
+        instrumentType: LegalInstrumentType.ACT,
+        title: 'Bravo Act',
+        citation: 'B-1',
+      },
+      { id: 'u1', teamIds: [1] },
+    );
+    const instA = await bundle.service.createInstrument(
+      {
+        jurisdiction: LegalJurisdiction.ONTARIO,
+        instrumentType: LegalInstrumentType.ACT,
+        title: 'Alpha Act',
+        citation: 'A-1',
+      },
+      { id: 'u1', teamIds: [1] },
+    );
+    const mk = (id: string, instrumentId: string, section: string) => {
+      bundle.requirements.push({
+        id,
+        instrumentId,
+        section,
+        summary: 'S',
+        topicId: 'topic-1',
+        applicability: LegalApplicability.APPLICABLE,
+        applicabilityRationale: null,
+        allSites: true,
+        ownerId: 'owner-1',
+        teamId: 1,
+        complianceMethod: null,
+        evidenceExpected: null,
+        createdById: 'u1',
+        createdAt: 1,
+        updatedAt: 1,
+        deleted: false,
+        reviewStatus: LegalRequirementReviewStatus.ACCEPTED,
+      } as LegalRequirement);
+    };
+    mk('req-b2', instB.id, 's.2');
+    mk('req-a1', instA.id, 's.1');
+    mk('req-b1', instB.id, 's.1');
+    mk('req-a2', instA.id, 's.2');
+
+    const page1 = await bundle.service.listRequirements(
+      { id: 'u1', teamIds: [1] },
+      { page: 1, perPage: 2 },
+    );
+    expect(page1.totalCount).toBe(4);
+    expect(page1.data.map((r) => r.id)).toEqual(['req-a1', 'req-a2']);
+
+    const page2 = await bundle.service.listRequirements(
+      { id: 'u1', teamIds: [1] },
+      { page: 2, perPage: 2 },
+    );
+    expect(page2.data.map((r) => r.id)).toEqual(['req-b1', 'req-b2']);
+
+    expect(lastRequirementListQueryChain?.addSelect).toHaveBeenCalledWith(
+      'instrument.title',
+    );
+    expect(lastRequirementListQueryChain?.addSelect).toHaveBeenCalledWith(
+      'r.section',
+    );
+    expect(lastRequirementListQueryChain?.orderBy).toHaveBeenCalledWith(
+      'instrument.title',
+      'ASC',
+    );
+    expect(lastRequirementListQueryChain?.addOrderBy).toHaveBeenCalledWith(
+      'r.section',
+      'ASC',
     );
   });
 });
