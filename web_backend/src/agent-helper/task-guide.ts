@@ -8,6 +8,7 @@ import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
+import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -134,6 +135,14 @@ const procedures: Procedure[] = [
             /new version of the standard/.test(intent) ||
             /cor equivalency/.test(intent) ||
             /map the cor questions to iso 45001 clauses/.test(intent)
+    },
+    {
+        guide: GAP_ASSESSMENT_GUIDE,
+        matches: (intent) =>
+            /gap assessments?/.test(intent) ||
+            /gap analysis/.test(intent) ||
+            /iso 45001 gap/.test(intent) ||
+            /\/check\/gap-assessments/.test(intent)
     }
 ]
 

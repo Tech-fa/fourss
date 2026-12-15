@@ -10,6 +10,8 @@ import { DocumentModule } from "../../document/document.module";
 import { DocumentService } from "../../document/document.service";
 import { RiskModule } from "../../risk/risk.module";
 import { RiskService } from "../../risk/risk.service";
+import { GapModule } from "../../gap/gap.module";
+import { GapService } from "../../gap/gap.service";
 import { ActionsModule } from "../../common/actions/actions.module";
 import { ActionChangeRequestService } from "../../common/actions/action-change-request.service";
 import { UsersService } from "../../user/user.service";
@@ -27,6 +29,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
     TeamModule,
     DocumentModule,
     RiskModule,
+    GapModule,
     ActionsModule,
   ],
   providers: [
@@ -39,6 +42,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         permissionService: PermissionService,
         teamService: TeamService,
         riskService: RiskService,
+        gapService: GapService,
         actionChangeRequestService: ActionChangeRequestService,
       ) => ({
         documents: documentService,
@@ -46,6 +50,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         permission: permissionService,
         teams: teamService,
         risk: riskService,
+        gap_assessments: gapService,
         actions: actionChangeRequestService,
       }),
       inject: [
@@ -54,6 +59,7 @@ import { SERVICE_MAP } from "../../service-mapping/service.map";
         PermissionService,
         TeamService,
         RiskService,
+        GapService,
         ActionChangeRequestService,
       ],
     },

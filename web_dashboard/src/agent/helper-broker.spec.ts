@@ -8,6 +8,7 @@ import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
+import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
@@ -140,5 +141,16 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(dashboardTransition).toBe(serverTransition)
+
+        const serverGap = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/gap-assessment.ts'),
+            'utf8',
+        )
+        expect(serverGap).toContain(GAP_ASSESSMENT_GUIDE)
+        const dashboardGap = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'gap-assessment.ts'),
+            'utf8',
+        )
+        expect(dashboardGap).toBe(serverGap)
     })
 })

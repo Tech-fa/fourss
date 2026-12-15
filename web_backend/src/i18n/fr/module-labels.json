@@ -118,5 +118,7 @@
   "evidence_links": "Lien de preuve",
   "evidence_rules": "Règles de preuve",
   "purge": "Purge",
-  "imports": "Importations"
+  "imports": "Importations",
+  "gap_assessments": "Évaluations d'écarts",
+  "gap_templates": "Modèles d'écarts"
 }

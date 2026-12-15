@@ -3,6 +3,7 @@ import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
+import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 import { IMPORT_GUIDE } from './imports'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { DOCUMENT_EDITOR_RULE, HELPER_OFF_MESSAGE, LEAVE_CONFIRMATION_TO_THE_USER, PLATFORM_CONTEXT, STAY_ON_PAGE_RULE, SUBMIT_FORM_REFUSAL, TASK_GUIDE_DESCRIPTION, TASK_GUIDE_RULE } from './instructions'
@@ -201,6 +202,11 @@ describe('agent helper broker', () => {
         expect(resultBody(both).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
         expect(resultBody(both).content[0].text).toContain(NON_CONFORMITY_GUIDE)
         expect(resultBody(both).content[0].text).not.toContain('A connection is one row')
+
+        const gapGuide = await broker.handle(
+            mcp('task_guide', { intent: 'Start a gap assessment against ISO 45001.' }),
+        )
+        expect(resultBody(gapGuide).content[0].text).toContain(GAP_ASSESSMENT_GUIDE)
 
         const missing = await broker.handle(mcp('task_guide', {}))
         expect(resultBody(missing).isError).toBe(true)

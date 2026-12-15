@@ -118,5 +118,7 @@
   "evidence_links": "Evidence Link",
   "evidence_rules": "Evidence Rules",
   "purge": "Purge",
-  "imports": "Imports"
+  "imports": "Imports",
+  "gap_assessments": "Gap assessments",
+  "gap_templates": "Gap templates"
 }

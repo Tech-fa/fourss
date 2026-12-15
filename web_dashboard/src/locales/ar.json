@@ -30,7 +30,8 @@
         "organization": "المنظمة",
         "hoursWorked": "ساعات العمل",
         "operations": "العمليات",
-        "contractors": "المقاولون"
+        "contractors": "المقاولون",
+        "gapAssessments": "تقييمات الفجوات"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -4011,6 +4012,37 @@
             "CONTRACTOR_006": "موقع واحد أو أكثر غير صالح أو غير نشط",
             "CONTRACTOR_007": "نوع شهادة غير صالح",
             "CONTRACTOR_008": "فشل رفع ملف الشهادة"
+        },
+        "gap": {
+            "GAP_001": "Scale not found",
+            "GAP_002": "Built-in scale cannot be changed",
+            "GAP_003": "Built-in scale cannot be deleted",
+            "GAP_004": "A scale needs at least two levels",
+            "GAP_005": "A scale may have only one not-applicable level",
+            "GAP_006": "Score percent must be between 0 and 100",
+            "GAP_007": "Gap template not found",
+            "GAP_008": "Built-in template cannot be changed",
+            "GAP_009": "Built-in template cannot be deleted",
+            "GAP_010": "Only published templates can start assessments",
+            "GAP_011": "Template is not editable in this status",
+            "GAP_012": "Template question not found",
+            "GAP_013": "Gap assessment not found",
+            "GAP_014": "Only draft assessments can be deleted",
+            "GAP_015": "Completed gap assessments are read-only",
+            "GAP_016": "Gap item not found",
+            "GAP_017": "Evidence must be a record link or an uploaded file",
+            "GAP_018": "Evidence record type is not registered",
+            "GAP_019": "Gap item evidence not found",
+            "GAP_020": "Item is not fully scored",
+            "GAP_021": "Gap item is missing required gap fields",
+            "GAP_022": "Not applicable requires a justification",
+            "GAP_023": "Level does not belong to the template scale",
+            "GAP_024": "Clause does not belong to the template standard version",
+            "GAP_025": "Invalid template status transition",
+            "GAP_026": "Standard version not found",
+            "GAP_027": "Site or team is invalid",
+            "GAP_028": "Interviewee role is required",
+            "GAP_029": "Lead assessor is invalid"
         }
     },
     "legal": {
@@ -5218,6 +5250,121 @@
             "empty": "No sites linked yet.",
             "toast_saved": "Sites updated.",
             "toast_save_failed": "Could not update sites."
+        }
+    },
+    "gap": {
+        "status": {
+            "draft": "Draft",
+            "in_progress": "In progress",
+            "completed": "Completed"
+        },
+        "template_status": {
+            "draft": "Draft",
+            "published": "Published",
+            "retired": "Retired"
+        },
+        "priority": {
+            "high": "High",
+            "medium": "Medium",
+            "low": "Low"
+        },
+        "main": {
+            "breadcrumb": "تقييمات الفجوات",
+            "add_button": "Start gap assessment",
+            "templates_link": "Templates",
+            "entity_name": "Gap assessment",
+            "search_placeholder": "Search gap assessments…",
+            "col_title": "Title",
+            "col_status": "Status",
+            "col_team": "Team",
+            "status_filter": "Status",
+            "all_statuses": "All statuses",
+            "toast_fetch_failed": "Could not load gap assessments.",
+            "toast_deleted": "Gap assessment deleted.",
+            "toast_delete_failed": "Could not delete gap assessment."
+        },
+        "form": {
+            "title": "Title",
+            "title_add": "Start gap assessment",
+            "template": "Template",
+            "template_placeholder": "Choose a published template",
+            "team": "Team",
+            "team_placeholder": "Choose team",
+            "site": "Site (optional)",
+            "site_placeholder": "Choose site",
+            "lead_assessor": "Lead assessor",
+            "lead_placeholder": "Choose lead assessor",
+            "save": "Create assessment",
+            "validation_required": "Fill in title, template, team, and lead assessor.",
+            "toast_templates_failed": "Could not load templates.",
+            "toast_created": "Gap assessment created.",
+            "toast_create_failed": "Could not create gap assessment."
+        },
+        "view": {
+            "complete": "Complete assessment",
+            "toast_completed": "Gap assessment completed.",
+            "toast_complete_failed": "Could not complete — score every item and fill gap fields.",
+            "toast_load_failed": "Could not load gap assessment."
+        },
+        "item": {
+            "clause": "Clause",
+            "documented": "Documented information",
+            "implemented": "Implementation",
+            "result": "Result",
+            "level_placeholder": "Choose level",
+            "na_justification": "Not applicable justification",
+            "gap_description": "Gap description",
+            "recommended_action": "Recommended action",
+            "owner": "Owner",
+            "priority_placeholder": "اختر الأولوية",
+            "save": "Save item",
+            "toast_saved": "Item saved.",
+            "toast_save_failed": "Could not save item."
+        },
+        "templates": {
+            "breadcrumb": "Gap templates",
+            "scales_link": "Scales",
+            "open": "Open",
+            "copy": "Copy template",
+            "toast_load_failed": "Could not load templates.",
+            "toast_copied": "Template copied.",
+            "toast_copy_failed": "Could not copy template."
+        },
+        "editor": {
+            "scale": "Scale",
+            "scale_placeholder": "اختر المقياس",
+            "two_part": "Two-part scoring (documented + implemented)",
+            "questions": "Questions",
+            "toast_load_failed": "Could not load template."
+        },
+        "scales": {
+            "breadcrumb": "Gap scales",
+            "builtin": "Built-in",
+            "col_label": "Level",
+            "col_score": "Score %",
+            "col_gap": "Gap?",
+            "na": "N/A",
+            "yes": "Yes",
+            "no": "No",
+            "toast_load_failed": "Could not load scales.",
+            "conformity": {
+                "conforming": "Conforming",
+                "partially_conforming": "Partially conforming",
+                "nonconforming": "Nonconforming",
+                "not_applicable": "Not applicable"
+            },
+            "maturity": {
+                "not_addressed": "Not addressed",
+                "informal": "Informal",
+                "defined": "Defined",
+                "implemented": "Implemented",
+                "effective_improving": "Effective and improving",
+                "not_applicable": "Not applicable"
+            }
+        },
+        "clauseRefs": {
+            "question": "Gap template question",
+            "item": "Gap assessment item"
         }
     }
 }
