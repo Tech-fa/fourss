@@ -71,6 +71,9 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 
 ## Commands (ticket runner `--test-cmd`)
 
+Required build command: `cd web_backend && npm run build`
+Required build command: `cd web_dashboard && npm run build`
+
 | What | Command |
 |------|---------|
 | Agent helper gate | `php tests/run.php` (needs `npm ci` in both apps first) |
