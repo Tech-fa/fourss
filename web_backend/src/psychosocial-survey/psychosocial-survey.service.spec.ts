@@ -135,7 +135,10 @@ function buildService(overrides: Partial<Record<string, any>> = {}) {
     } as any,
     {
       delete: jest.fn(),
-      save: jest.fn(),
+      save: jest.fn(async (v) => {
+        stores.signals.push(v);
+        return v;
+      }),
       findOne: jest.fn(async () => ({ id: 'sig1' })),
       createQueryBuilder: repo('signals').createQueryBuilder,
     } as any,
@@ -419,7 +422,8 @@ describe('PsychosocialSurveyService', () => {
   });
 
   it('finalizeClose persists signals for a closed survey', async () => {
-    const { service, stores } = buildService();
+    const { service } = buildService();
+    const signalRepo = (service as any).signalRepo as { save: jest.Mock };
     jest.spyOn(service, 'getSurvey').mockResolvedValue({
       id: 's1',
       templateId: 't1',
@@ -435,20 +439,26 @@ describe('PsychosocialSurveyService', () => {
         },
       ],
     } as any);
-    stores.responses = [
-      { id: 'r1', surveyId: 's1', siteId: 1, teamId: 1, submittedOn: '2026-01-01' },
-      { id: 'r2', surveyId: 's1', siteId: 1, teamId: 1, submittedOn: '2026-01-01' },
-      { id: 'r3', surveyId: 's1', siteId: 1, teamId: 1, submittedOn: '2026-01-01' },
-      { id: 'r4', surveyId: 's1', siteId: 1, teamId: 1, submittedOn: '2026-01-01' },
-      { id: 'r5', surveyId: 's1', siteId: 1, teamId: 1, submittedOn: '2026-01-01' },
-    ];
-    stores.answers = stores.responses.map((r) => ({
-      responseId: r.id,
-      questionId: 'q1',
-      value: 5,
-    }));
+    jest.spyOn(service as any, 'responseRepo', 'get').mockReturnValue({
+      find: jest.fn(async () => [
+        { id: 'r1', surveyId: 's1', siteId: 1, teamId: 1 },
+        { id: 'r2', surveyId: 's1', siteId: 1, teamId: 1 },
+        { id: 'r3', surveyId: 's1', siteId: 1, teamId: 1 },
+        { id: 'r4', surveyId: 's1', siteId: 1, teamId: 1 },
+        { id: 'r5', surveyId: 's1', siteId: 1, teamId: 1 },
+      ]),
+    });
+    jest.spyOn(service as any, 'answerRepo', 'get').mockReturnValue({
+      find: jest.fn(async () =>
+        ['r1', 'r2', 'r3', 'r4', 'r5'].map((id) => ({
+          responseId: id,
+          questionId: 'q1',
+          value: 5,
+        })),
+      ),
+    });
     await (service as any).finalizeClose('s1');
-    expect(stores.signals.length).toBeGreaterThan(0);
+    expect(signalRepo.save).toHaveBeenCalled();
   });
 
   it('closes due surveys in batch', async () => {
