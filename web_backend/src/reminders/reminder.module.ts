@@ -38,8 +38,6 @@ import { OhsOpportunity } from '../ohs-opportunity/entities/ohs-opportunity.enti
 import { OhsOpportunityReminderSource } from './sources/ohs-opportunity.source';
 import { OhsMeeting } from '../ohs-meetings/entities/ohs-meeting.entity';
 import { OhsMeetingReminderSource } from '../ohs-meetings/sources/ohs-meeting.source';
-import { OhsMeeting } from '../ohs-meetings/entities/ohs-meeting.entity';
-import { OhsMeetingReminderSource } from '../ohs-meetings/sources/ohs-meeting.source';
 
 @Module({
   imports: [

@@ -504,7 +504,9 @@ export class ImmediateActionCommonService {
         parentType: action.parentType,
         relationField,
         entityName: action.parentType,
-        repository: { findOne: async () => ({ id: action.parentId }) },
+        repository: {
+          findOne: async () => ({ id: action.parentId }),
+        } as unknown as Repository<ImmediateAction>,
       },
       permissionChecker,
     );

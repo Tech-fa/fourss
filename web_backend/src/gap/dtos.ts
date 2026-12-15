@@ -76,7 +76,7 @@ export class UpdateGapScaleDto extends CreateGapScaleDto {}
 export class GapScaleLevelResponseDto extends GapScaleLevelDto {
   @ApiProperty()
   @IsUUID()
-  id: string;
+  declare id: string;
 }
 
 export class GapScaleResponseDto {

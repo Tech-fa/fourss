@@ -647,7 +647,9 @@ export class LegalService implements NotificationInfo {
       dto.applicabilityRationale !== undefined
         ? dto.applicabilityRationale
         : row.applicabilityRationale;
-    this.validateApplicability(applicability, rationale);
+    if (applicability != null) {
+      this.validateApplicability(applicability, rationale);
+    }
     if (dto.ownerId) await this.loadActiveOwner(dto.ownerId);
     if (dto.topicId) await this.loadActiveTopic(dto.topicId);
     if (dto.section !== undefined) {

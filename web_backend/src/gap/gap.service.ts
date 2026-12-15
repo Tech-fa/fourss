@@ -20,11 +20,11 @@ import { User } from '../user/user.entity';
 import { EvidenceRecordRegistry } from '../evidence/evidence-record.registry';
 import { ClauseEvidenceLink } from '../evidence/entities/clause-evidence-link.entity';
 import {
-  NotificationInfo,
   NotificationInfoParam,
   NotificationInfoResponse,
   NotificationRecipient,
 } from '../notification/notification-handler/dto';
+import { NotificationInfo } from '../notification/notification-handler/notification.interface';
 import {
   CreateGapAssessmentDto,
   CreateGapItemEvidenceDto,
@@ -166,7 +166,7 @@ export class GapService implements NotificationInfo, OnModuleInit {
       data: rows.map((r) => this.mapAssessment(r)),
       currentPage: page,
       perPage,
-      total,
+      totalCount: total,
     };
   }
 
@@ -202,7 +202,7 @@ export class GapService implements NotificationInfo, OnModuleInit {
       throw new BadRequestException(gapHttpError('GAP_029'));
     }
     if (dto.siteId) {
-      await this.sitesService.assertSiteLink(dto.siteId);
+      await this.sitesService.assertSiteLink(dto.siteId, null);
     }
     const questions = await this.questionRepository.find({
       where: { templateId: template.id, deleted: false },
@@ -283,7 +283,7 @@ export class GapService implements NotificationInfo, OnModuleInit {
     }
     if (dto.siteId !== undefined) {
       if (dto.siteId) {
-        await this.sitesService.assertSiteLink(dto.siteId);
+        await this.sitesService.assertSiteLink(dto.siteId, null);
       }
       row.siteId = dto.siteId;
     }

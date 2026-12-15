@@ -7,7 +7,7 @@ import {
 } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
-import { HierarchyLevel } from '../../common/actions/hierarchy';
+import { type HierarchyLevel } from '../../common/actions/hierarchy';
 import { Risk } from './risk.entity';
 
 @Entity('risk_controls')

@@ -138,7 +138,6 @@ import {
   type NonConformityErrorCode,
 } from './non-conformity.errors';
 import { CorrectiveActionQueryDto } from './non-conformity.responses';
-import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 import { EvidenceLinkService } from '../evidence/evidence-link.service';
 import { EVIDENCE_RECORD_NON_CONFORMITY } from '../evidence/evidence-record-types';
 import { NcCapaService } from './nc-capa.service';
@@ -1223,8 +1222,9 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_015'));
         assigneeUserId: immediateActionDto.assigned_to_id,
         verifierUserId: immediateActionDto.verifier_id,
         dueDate: immediateActionDto.due_date,
-        priority: immediateActionDto.priority,
-        hierarchyLevel: immediateActionDto.hierarchy_level,
+        priority: immediateActionDto.priority as CreateImmediateActionRequest['priority'],
+        hierarchyLevel:
+          immediateActionDto.hierarchy_level as CreateImmediateActionRequest['hierarchyLevel'],
         hierarchyJustification: immediateActionDto.hierarchy_justification,
       };
 
@@ -2861,7 +2861,11 @@ throw new BadRequestException(nonConformityHttpError('NON_CONFORMITY_034'));
       }
 
       const closeInvestigation =
-        investigations.length > 0 ? investigations[0] : null;
+        investigations.length > 0
+          ? await this.investigationRepository.findOne({
+              where: { id: investigations[0].id },
+            })
+          : null;
       await this.ncCapaService.assertCloseRules(
         nonConformity,
         closeInvestigation,

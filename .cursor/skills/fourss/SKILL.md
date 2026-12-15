@@ -220,6 +220,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Gotchas
 
+- `nest build` type-checks the whole backend; Jest does not. Run `cd web_backend && npm run build` on every ticket (see build-check skill). Decorated constructor parameters need `import type` (or a namespace import) for interface types — TS1272.
 - `helper-broker.spec.ts` resolves `web_backend` via `webBackendRoot()` (supports `fourss/`, `WI-2001/`, or repo root layouts).
 - `tests/run.php` runs scoped agent-helper Vitest and Jest suites only.
 - `RiskService` uses `ImmediateActionCommonService`; register it in `risk.module.ts` with `TypeOrmModule.forFeature` for `ImmediateAction`, `ImmediateActionEvidence`, and `ImmediateActionComment` (same pattern as `non-conformity.module.ts`).
@@ -362,6 +363,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-4: Risk assessment list uses fourss team filter API and `team` query param; list API joins `createdBy` and accepts `organizationUnit` as a team alias.
 - FS-5: Risk assessment and risk list queries order by `createdAt` property paths so TypeORM list pagination does not crash.
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
+- FS-7: Repaired ~138 `nest build` TypeScript errors accumulated on `main` (import type for decorators, merged duplicate symbols, updated callers to current service signatures); backend `npm test` uses `--forceExit` so Jest closes after suites; no runtime or OpenAPI behaviour change.
 - WI-2027: Evidence binder API and `/check/evidence-binder` UI with crosswalk candidates, stale months setting, and `EVIDENCE_BINDER_GUIDE` for the agent helper.
 - WI-2004: ISO 45001 + Amd 1:2024 and COR 2020 seed trees, COR question import API/template, dashboard COR import dialog and clause tree scoring badges.
 - WI-2040: Legal register backend module, migrations and topic seed, dashboard `/plan/legal-register`, link registry and panels, permissions `legal_register`, agent helper guide.

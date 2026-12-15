@@ -268,7 +268,7 @@ export async function fetchUserLinkedRecords(
         .take(ITEM_LIMIT)
         .getMany();
 
-      const items = [];
+      const items: UserLinkedRecordDto[] = [];
       for (const action of rows) {
         if (!actionParentRegistry) continue;
         const def = actionParentRegistry.get(action.parentType);

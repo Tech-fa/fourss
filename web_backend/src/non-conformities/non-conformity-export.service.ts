@@ -216,7 +216,7 @@ export class NonConformityExportService {
       }
       if (rca.rcaCeCategories?.length) {
         for (const cat of rca.rcaCeCategories) {
-          for (const cause of cat.causes ?? []) {
+          for (const cause of cat.rcaCeCauses ?? []) {
             if ((cause as RCACeCause).text?.trim()) {
               rootCauses.push((cause as RCACeCause).text.trim());
             }

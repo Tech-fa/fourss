@@ -349,7 +349,7 @@ export class ConsultationService {
     }
 
     const scopedTeamIds = teamIds.filter((id) => access.teamIds.includes(id));
-    const rows = [];
+    const rows: ParticipationReportResponseDto['rows'] = [];
 
     for (const def of this.registry.participationTrackedTypes()) {
       const parents = await def.listInPeriod({
