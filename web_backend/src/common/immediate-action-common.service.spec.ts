@@ -15,6 +15,7 @@ describe('ImmediateActionCommonService risk parent (AC-9)', () => {
   };
 
   const riskConfig = {
+    parentType: 'risk',
     repository: { findOne: jest.fn() },
     relationField: 'risk' as const,
     entityName: 'Risk',
@@ -34,22 +35,34 @@ describe('ImmediateActionCommonService risk parent (AC-9)', () => {
       save: jest.fn(async (a) => a),
       create: jest.fn((a) => ({ id: 'action-1', ...a })),
     };
-    const signatureService = { sign: jest.fn(async () => ({ id: 'sig-1' })) };
-    const dataSource = {
-      transaction: jest.fn(async (cb: (manager: { save: jest.Mock }) => unknown) =>
-        cb({ save: jest.fn(async (row) => row) }),
-      ),
+    const actionService = {
+      createAction: jest.fn(),
+      updateAction: jest.fn(),
+      verifyAction: jest.fn(),
+      loadAction: jest.fn(),
+      formatResponse: jest.fn(async (a) => ({
+        id: a.id,
+        parentType: 'risk',
+        parentId: 'risk-1',
+        description: a.description,
+        assignedTo: a.assignedTo,
+        createdBy: a.createdBy,
+        status: a.status,
+        priority: 'medium',
+        evidenceType: 'file',
+        createdAt: a.createdAt,
+        evidences: [],
+        comments: [],
+      })),
+      teamIdForAction: jest.fn(),
     };
     service = new ImmediateActionCommonService(
       immediateActionRepository as any,
       { save: jest.fn() } as any,
       { save: jest.fn(), delete: jest.fn() } as any,
       { deleteFile: jest.fn() } as any,
-      signatureService as any,
-      dataSource as any,
+      actionService as any,
     );
-    (service as any).__signatureService = signatureService;
-    (service as any).__dataSource = dataSource;
   });
 
   const actionForStatusFlow = (
@@ -81,51 +94,29 @@ describe('ImmediateActionCommonService risk parent (AC-9)', () => {
     expect(info.recipients[0].user.id).toBe('assignee');
   });
 
-  it('notifies creator when assignee submits ready for verification', () => {
+  it('notifies verifier when assignee submits ready for verification', () => {
     const action = actionForStatusFlow(
       ImmediateActionStatus.READY_FOR_VERIFICATION,
+      {
+        verifier: {
+          id: 'verifier',
+          email: 'v@example.com',
+          fname: 'V',
+          lname: 'R',
+        },
+      },
     );
     const info = service.buildImmediateActionNotificationInfo({
       method: 'updateRiskImmediateActionStatus',
       action: action as ImmediateAction,
       route: 'ra-1/risks/risk-1',
     });
-    expect(info.recipients.some((r) => r.user.id === 'creator')).toBe(true);
-  });
-
-  it('writes a verified signature with content hash (AC-5)', async () => {
-    const action = actionForStatusFlow(
-      ImmediateActionStatus.READY_FOR_VERIFICATION,
-      { updatedAt: 1_600_000_000_000, createdAt: 1_500_000_000_000 },
-    );
-    immediateActionRepository.findOne.mockResolvedValue(action);
-    await service.updateImmediateAction(
-      'action-1',
-      { status: ImmediateActionStatus.VERIFIED },
-      { id: 'verifier-1' },
-      riskConfig as any,
-    );
-    const signatureService = (service as any).__signatureService as {
-      sign: jest.Mock;
-    };
-    expect(signatureService.sign).toHaveBeenCalledWith(
-      expect.objectContaining({
-        recordType: 'immediate_action',
-        recordId: 'action-1',
-        recordVersion: 'updated:1600000000000',
-        meaning: 'verified',
-        method: 'click',
-        content: expect.objectContaining({
-          description: 'Fix guard',
-          ownerId: 'assignee',
-        }),
-      }),
-      expect.anything(),
-    );
+    expect(info.recipients.some((r) => r.user.id === 'verifier')).toBe(true);
   });
 
   it('blocks updates on monitored risks', async () => {
-    immediateActionRepository.findOne.mockResolvedValue(
+    const actionService = (service as any).actionService;
+    actionService.loadAction.mockResolvedValue(
       actionForStatusFlow(ImmediateActionStatus.OPEN, {
         risk: {
           id: 'risk-1',
@@ -134,6 +125,7 @@ describe('ImmediateActionCommonService risk parent (AC-9)', () => {
         },
       }),
     );
+    actionService.updateAction.mockRejectedValue(new BadRequestException('monitored'));
     await expect(
       service.updateImmediateAction(
         'action-1',

@@ -21,7 +21,6 @@ import { CaChangeRequest } from './entities/ca_change_request.entity';
 import { ImmediateAction } from "../common/immediate-action.entity";
 import { ImmediateActionEvidence } from "../common/evidence.entity";
 import { ImmediateActionComment } from "../common/immediate-action-comment.entity";
-import { ImmediateActionCommonService } from "../common/immediate-action-common.service";
 import { Evidence } from "./entities/evidence.entity";
 import { RootCauseAnalysis } from "./entities/root-cause-analysis.entity";
 import { Investigation } from "./entities/investigation.entity";
@@ -36,8 +35,6 @@ import { RCAFishbone } from './entities/rca-fishbone.entity';
 import { NCCorrectiveActionCauses } from './entities/nc-corrective-action-causes.entity';
 import { RootCauseAnalysisPerformer } from './entities/root-cause-analysis-performer.entity';
 import { User } from '../user/user.entity';
-import { SignaturesModule } from '../signatures/signatures.module';
-
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -75,10 +72,9 @@ import { SignaturesModule } from '../signatures/signatures.module';
     CommonModule,
     UsersModule,
     QueueModule,
-    SignaturesModule,
     ],
     controllers: [NonConformityController],
-    providers: [NonConformityService, ImmediateActionCommonService],
+    providers: [NonConformityService],
     exports: [NonConformityService],
 })
 export class NonConformityModule {}

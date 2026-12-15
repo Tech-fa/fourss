@@ -1,43 +1,50 @@
-# WI-2006 signatures skill
+# WI-2005 — Register an action parent type
 
-## Append-only rows
+In your module `onModuleInit`, inject `ActionParentRegistry` and call `register`:
 
-- Table `signatures` has no `updated_at` or `deleted`.
-- `SignatureService.sign()` inserts only; there is no update or delete API.
-- `SignatureImmutabilitySubscriber` blocks TypeORM update/remove/softRemove.
-
-## Server-side signing
-
-```ts
-await signatureService.sign({
-  recordType: 'document_version',
-  recordId: String(documentVersionId),
-  recordVersion: String(versionNumber),
-  meaning: SignatureMeaning.APPROVED,
-  signerId: user.id,
-  method: SignatureMethod.CLICK,
-}, manager);
-```
-
-Idempotent on `(record_type, record_id, record_version, signer_id, meaning)`.
-
-## Register a record type
-
-```ts
-signatureService.registerRecordType({
-  type: 'training_session',
-  permissionSubject: 'trainings',
-  teamOf: async (recordId) => /* team id or null */,
-  currentVersion: async (recordId) => ({ version: '1', content?: {...} }),
-  meanings: [SignatureMeaning.ATTENDED],
-  allowDirect: true,
+```typescript
+this.actionParentRegistry.register({
+  type: 'your_register', // snake_case, unique
+  permissionSubject: 'your_permission_subject',
+  teamOf: async (parentId) => { /* team id or null if missing/deleted */ },
+  title: async (parentId) => { /* short title or null */ },
+  link: (parentId, actionId) => `/path/to/${parentId}`,
+  isHighRisk: async (parentId) => false, // optional; D7 justification rule
+  maxDueDate: async (parentId) => null, // optional
+  assertMutable: async (parentId) => { /* throw if parent is closed */ },
 });
 ```
 
-`GET /signatures` needs `signatures:read` plus read on the subject for the record team.
-`POST /signatures` needs `signatures:create`, `allowDirect: true`, and an allowed meaning.
+Embed `web_dashboard/src/components/common/immediate-actions.vue` with `parent-type` and `parent-id`. Actions use `POST /actions` and shared verification rules.
 
-## Dashboard
+---
 
-- `SignaturePad.vue` emits typed or drawn payloads for POST `/signatures`.
-- `SignatureList.vue` calls GET `/signatures?recordType=&recordId=`.
+# WI-2003 — Standards clause model
+
+## Import format (D6)
+
+JSON file (max 5 MB): `standard`, `version`, `clauses[]` with optional `documented_information`, `scoring`, and `licensed_text` (COR questions only). Upsert by version key + clause number.
+
+## Built-in seeds (WI-2004)
+
+- `web_backend/src/standards/seed/iso-45001-2018.tree.json` — 56 ISO 45001:2018 + Amd 1:2024 clauses with paraphrased guidance and the 17 legacy documented-information keys.
+- `web_backend/src/standards/seed/cor-2020.tree.json` — COR 2020 element skeleton (554 points, no questions).
+- Migration `1795000000002-seed-iso-45001-cor-2020.ts` loads both via `ClauseTreeImporter`.
+
+## COR question import
+
+- Template: `GET /standards/cor-2020/questions/template` (`standards:read`).
+- Import: `POST /standards/cor-2020/questions/import` multipart file (`standard_library:create`).
+- Parses CSV/XLSX (max 2 MB, 1000 rows). Validates rows and element totals (rollup for elements 1, 8, 14 from sub-elements). Grand total 554.
+- Question wording → `clauses.licensed_text`; short title from file. Logic in `cor-question-import.ts`.
+
+## Public vs private clause fields
+
+- Use `ClauseService.toPublicClause()` for shares, exports, trees, and lists — strips `licensedText`.
+- `GET /standards/clauses/:id` returns licensed text for authorized readers.
+
+## Applicability
+
+- No `clause_applicability` row means applicable.
+- Not applicable requires justification (≥ 10 characters).
+- Implementation progress counts only documents on applicable clauses (custom documents always count).

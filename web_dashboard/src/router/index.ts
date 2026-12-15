@@ -15,6 +15,8 @@ import { nonConformityRoutes } from "@/components/non-conformities/routes";
 import { tasksRoutes } from "@/components/tasks/routes";
 import { riskRoutes } from "@/components/risks/routes";
 import { hazardsRoutes } from "@/components/hazards/routes";
+import { sitesRoutes } from "@/components/sites/routes";
+import { jobRolesRoutes } from "@/components/job-roles/routes";
 
 export const isRouteChanging = ref(false);
 
@@ -40,6 +42,8 @@ const router = createRouter({
         },
         ...orgUnitTypeRoutes,
         ...usersRoutes,
+        ...sitesRoutes,
+        ...jobRolesRoutes,
         ...permissionsRoutes,
         ...reminderRoutes,
         ...documentRoutes,

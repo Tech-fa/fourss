@@ -206,6 +206,12 @@ function buildHappyService() {
       { id: 'u3', email: 'c@d.com', fname: 'C', lname: 'D' },
     ]),
   };
+  const sitesService: any = {
+    assertSiteLink: jest.fn(),
+    formatSiteRef: jest.fn((site: { id: string; name: string; code?: string | null } | null) =>
+      site ? { id: site.id, name: site.name, code: site.code ?? null } : null,
+    ),
+  };
 
   const service = new RiskService(
     riskSettingRepository,
@@ -224,6 +230,8 @@ function buildHappyService() {
     immediateActionCommonService,
     hazardRiskAssessmentLinkService,
     permissionService,
+    { register: jest.fn() },
+    sitesService,
   );
 
   return {
