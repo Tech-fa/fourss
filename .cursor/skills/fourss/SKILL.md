@@ -155,6 +155,12 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** `web_dashboard/src/components/context/` under `/context-of-organization/*`; `issues/endpoints.ts` and `interested-parties/endpoints.ts` re-export list helpers for risk assessment tabs.
 - **Agent helper:** `CONTEXT_REGISTER_GUIDE` in `web_backend/src/agent-helper/context-register.ts` and `web_dashboard/src/agent/context-register.ts`.
 
+## Hours worked (WI-2014)
+
+- **Backend:** `web_backend/src/hours-worked/` — table `hours_worked`, API `/hours-worked` (list, summary, CRUD, XLSX export), `HoursWorkedService.totals()` for KPI rates (WI-2082). Import kind `hours_worked` via `HoursWorkedImportKind`. Period validation uses `util/deadline.ts` `currentYearMonth` (America/Toronto).
+- **Dashboard:** `web_dashboard/src/components/hours-worked/` at `/organization/hours-worked` — year grid, gap highlighting, dialog entry, import link to `/admin/imports?kind=hours_worked`, `ExportButton` → `GET /hours-worked/export?format=xlsx`.
+- **Migration:** `1795000000007-hours-worked.ts`.
+
 ## Reminders (WI-2010)
 
 - **Backend:** `web_backend/src/reminders/` — `ReminderService.sendDueReminders` creates in-app notifications, immediate or digest email per `users.reminder_delivery`, writes `reminder_sends`, and evaluates `reminder_escalations` via `EscalationService`. API: `/reminders/escalations`, `/reminders/sent`, `PATCH /users/me/reminder-delivery`.
@@ -164,6 +170,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2014: Monthly hours worked per site (`hours_worked`, CRUD/summary/totals, CSV import kind, XLSX export, and `/organization/hours-worked` grid).
 - WI-2013: Organization profile, OH&S scope, context and interested-party registers (API, exports, reminders, evidence), dashboard `/context-of-organization`, and risk assessment issue/party links.
 - WI-2011: Action due date and owner change requests (`action_change_requests`), decider workflow on action detail, notifications via `actions` service tag.
 - WI-2010: Reminder in-app and email delivery, daily digest preference, escalation rules, sent log, and admin UI tabs.

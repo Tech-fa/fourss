@@ -10,12 +10,15 @@ import { SitesImportKind } from './kinds/sites.kind';
 import { SiteAreasImportKind } from './kinds/site-areas.kind';
 import { JobRolesImportKind } from './kinds/job-roles.kind';
 import { PeopleImportKind } from './kinds/people.kind';
+import { HoursWorkedModule } from '../hours-worked/hours-worked.module';
+import { HoursWorkedImportKind } from '../hours-worked/hours-worked.import-kind';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([ImportBatch]),
     PermissionModule,
     QueueModule,
+    HoursWorkedModule,
   ],
   controllers: [ImportsController],
   providers: [
@@ -25,6 +28,7 @@ import { PeopleImportKind } from './kinds/people.kind';
     SiteAreasImportKind,
     JobRolesImportKind,
     PeopleImportKind,
+    HoursWorkedImportKind,
   ],
   exports: [ImportKindRegistry, CsvImportService],
 })
@@ -35,6 +39,7 @@ export class ImportsModule implements OnModuleInit {
     private readonly siteAreasKind: SiteAreasImportKind,
     private readonly jobRolesKind: JobRolesImportKind,
     private readonly peopleKind: PeopleImportKind,
+    private readonly hoursWorkedKind: HoursWorkedImportKind,
   ) {}
 
   onModuleInit() {
@@ -42,5 +47,6 @@ export class ImportsModule implements OnModuleInit {
     this.registry.register(this.siteAreasKind.buildDef());
     this.registry.register(this.jobRolesKind.buildDef());
     this.registry.register(this.peopleKind.buildDef());
+    this.registry.register(this.hoursWorkedKind.buildDef());
   }
 }

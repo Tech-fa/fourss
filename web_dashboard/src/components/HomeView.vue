@@ -718,6 +718,19 @@ const navigations = computed<NavItem[]>(() => [
         ]
     },
     {
+        name: t('nav.organization'),
+        path: '/organization/hours-worked',
+        icon: h('i', { class: 'fa-solid fa-building-columns text-neutral-700 ' }),
+        menuItems: [
+            {
+                name: t('nav.hoursWorked'),
+                path: '/organization/hours-worked',
+                subject: 'hours_worked',
+                icon: h('i', { class: 'fa-solid fa-clock text-neutral-700 ' })
+            }
+        ]
+    },
+    {
         name: t('nav.contextOfOrganization'),
         path: '/context-of-organization/profile',
         icon: h('i', { class: 'fa-solid fa-compass text-neutral-700 ' }),

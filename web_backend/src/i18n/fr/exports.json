@@ -58,6 +58,16 @@
       "linkedAssessmentsCount": "Évaluations liées",
       "createdBy": "Créé par",
       "createdAt": "Créé le"
+    },
+    "hoursWorked": {
+      "siteName": "Site",
+      "siteCode": "Code du site",
+      "period": "Mois",
+      "employeeHours": "Heures employés",
+      "contractorHours": "Heures entrepreneurs",
+      "totalHours": "Heures totales",
+      "source": "Source",
+      "note": "Note"
     }
   },
   "enums": {
@@ -83,7 +93,8 @@
     "nonConformities": "Non-conformités",
     "hazards": "Dangers",
     "contextIssues": "Enjeux du contexte",
-    "interestedParties": "Parties intéressées"
+    "interestedParties": "Parties intéressées",
+    "hoursWorked": "Heures travaillées"
   },
   "report": {
     "nc": {
