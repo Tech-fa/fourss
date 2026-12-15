@@ -51,6 +51,7 @@ import { OrganizationModule } from "./organization/organization.module";
 import { HoursWorkedModule } from "./hours-worked/hours-worked.module";
 import { ContractorsModule } from "./contractors/contractors.module";
 import { CrosswalkModule } from "./crosswalk/crosswalk.module";
+import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
 
 @Module({
   imports: [
@@ -107,6 +108,7 @@ import { CrosswalkModule } from "./crosswalk/crosswalk.module";
     HoursWorkedModule,
     ContractorsModule,
     CrosswalkModule,
+    EvidenceBinderModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

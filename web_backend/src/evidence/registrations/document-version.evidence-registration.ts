@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { DocumentVersion } from '../../document/document-version.entity';
 import { DocumentPermission } from '../../permissions/permissions';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
@@ -39,6 +39,29 @@ export class DocumentVersionEvidenceRegistration implements OnModuleInit {
           relations: ['document', 'document.team'],
         });
         return version?.document?.team?.id ?? null;
+      },
+      teamsOf: async (ids) => {
+        const map = new Map<string, number | null>();
+        for (const id of ids) {
+          map.set(id, null);
+        }
+        const numericIds = ids
+          .map((id) => Number(id))
+          .filter((n) => !Number.isNaN(n));
+        if (numericIds.length === 0) {
+          return map;
+        }
+        const versions = await this.versionRepository.find({
+          where: { id: In(numericIds) },
+          relations: ['document', 'document.team'],
+        });
+        for (const version of versions) {
+          map.set(
+            String(version.id),
+            version.document?.team?.id ?? null,
+          );
+        }
+        return map;
       },
       link: (recordId) => {
         return `/plan/documents`;

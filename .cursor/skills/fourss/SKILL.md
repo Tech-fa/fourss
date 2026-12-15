@@ -114,6 +114,15 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Users:** `primary_site_id`, `manager_id`, `user_job_roles`; risk assessments optional `site_id` / `site_area_id`.
 - **Dashboard:** `/admin/sites`, `/admin/job-roles`; shared `SiteAreaSelect.vue`, `util/site-time.ts`, `SiteDate.vue`. Agent procedure `ORGANIZATION_SETUP_GUIDE` (`organization.ts` backend + dashboard).
 
+## Evidence binder (WI-2027)
+
+- **Backend:** `web_backend/src/evidence-binder/` — `GET /evidence/binder`, clause detail, owner, candidate accept/dismiss, settings.
+- **Tables:** `clause_owners`, `evidence_binder_settings` (singleton `id=1`), `evidence_candidate_dismissals`; index `IDX_clause_evidence_clause_record_type` on `clause_evidence_links`.
+- **Hook:** `clause-findings.provider.ts` — optional `ClauseFindingsProvider` for open NCs per clause (WI-2030 registers later).
+- **Dashboard:** `/check/evidence-binder` — `web_dashboard/src/components/evidence/evidence-binder.vue` (+ drawer, settings).
+- **Permission:** `evidence_binder` (`read`, `update`), module_included.
+- **Perf:** `web_backend/scripts/perf/evidence-binder.perf.ts` (requires local MySQL 8.4 for full 100k-link run).
+
 ## Risk and hazards (WI-2001)
 
 - **Backend:** `web_backend/src/risk/`, `web_backend/src/hazard/`. API base paths `/risks` and `/hazards`.
@@ -244,6 +253,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-4: Risk assessment list uses fourss team filter API and `team` query param; list API joins `createdBy` and accepts `organizationUnit` as a team alias.
 - FS-5: Risk assessment and risk list queries order by `createdAt` property paths so TypeORM list pagination does not crash.
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
+- WI-2027: Evidence binder API and `/check/evidence-binder` UI with crosswalk candidates, stale months setting, and `EVIDENCE_BINDER_GUIDE` for the agent helper.
 - WI-2004: ISO 45001 + Amd 1:2024 and COR 2020 seed trees, COR question import API/template, dashboard COR import dialog and clause tree scoring badges.
 - WI-2002: Sites, areas, job roles, user organization fields, risk assessment site/area links, Ontario business-day deadline helper, and admin dashboard modules with site-local date display.
 - WI-2006: Append-only `signatures` table and module; immutable sign-offs for document actions and action verification; dashboard SignaturePad and SignatureList.

@@ -14,6 +14,7 @@
         "newNotification": "Nouvelle notification",
         "newNotificationMsg": "Vous avez {count} nouvelles notifications",
         "audit": "Audits",
+        "evidenceBinder": "Classeur de preuves",
         "nonConformities": "Non-conformités",
         "tasks": "Tâches",
         "reminders": "Rappels",
@@ -4775,6 +4776,45 @@
             "audit_finding": "Constat d'audit",
             "risk_assessment": "Évaluation des risques",
             "non_conformity": "Non-conformité"
+        }
+    },
+    "evidenceBinder": {
+        "title": "Classeur de preuves",
+        "subtitle": "Documents de maîtrise, enregistrements, résultats d'audit et candidats de cartographie par clause.",
+        "version_label": "Version de norme",
+        "filter_stale": "Clauses obsolètes seulement",
+        "filter_no_owner": "Sans propriétaire seulement",
+        "load_button": "Charger le classeur",
+        "stale_badge": "Obsolète",
+        "settings": {
+            "open": "Paramètres du classeur",
+            "title": "Paramètres du classeur de preuves",
+            "stale_months_label": "Obsolète après (mois sans preuve datée)"
+        },
+        "table": {
+            "clause": "Clause",
+            "owner": "Propriétaire",
+            "documents": "Documents",
+            "records": "Enregistrements",
+            "last_evidence": "Dernière preuve",
+            "audit": "Résultat d'audit",
+            "open_ncs": "NC ouvertes",
+            "stale": "Obsolète",
+            "candidates": "Candidats"
+        },
+        "drawer": {
+            "title": "Clause {number}",
+            "owner": "Propriétaire",
+            "owner_placeholder": "Choisir un propriétaire",
+            "save_owner": "Enregistrer le propriétaire",
+            "controlling_documents": "Documents de maîtrise",
+            "records": "Enregistrements",
+            "audit_result": "Dernier audit interne",
+            "open_ncs": "Non-conformités ouvertes",
+            "candidates": "Candidats de cartographie",
+            "accept_candidate": "Accepter",
+            "dismiss_candidate": "Rejeter",
+            "none": "Aucun"
         }
     },
     "purge": {

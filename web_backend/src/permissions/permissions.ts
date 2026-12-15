@@ -447,6 +447,15 @@ export const evidenceRulesPermission = {
   base_route: "admin/evidence-rules",
 };
 
+export const evidenceBinderPermission = {
+  subject: "evidence_binder",
+  label: "Evidence Binder",
+  actions: ["read", "update"],
+  service_tag: "evidence",
+  base_route: "check/evidence-binder",
+  module_included: true,
+};
+
 export const immediateActionEvidencePermission = {
   subject: "immediate_action_evidence",
   label: "Immediate Action Evidence",
@@ -701,6 +710,7 @@ export const permissions: {
   signaturesPermission,
   evidenceLinksPermission,
   evidenceRulesPermission,
+  evidenceBinderPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
@@ -743,6 +753,7 @@ export const processOwnerModules: PermissionTree[] = [
   playgroundsPermission,
   signaturesPermission,
   evidenceLinksPermission,
+  evidenceBinderPermission,
 ];
 
 export const defaultRoles = [

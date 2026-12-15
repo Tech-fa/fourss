@@ -32,6 +32,13 @@ export class AuditInstanceEvidenceRegistration implements OnModuleInit {
         return row?.startDate ?? null;
       },
       teamOf: async (recordId) => this.resolveTeamId(recordId),
+      teamsOf: async (ids) => {
+        const map = new Map<string, number | null>();
+        for (const id of ids) {
+          map.set(id, await this.resolveTeamId(id));
+        }
+        return map;
+      },
       link: (recordId) => `/check/audits/${recordId}`,
     });
   }
