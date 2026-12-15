@@ -12,6 +12,7 @@ export const useAiStatusStore = defineStore('aiStatus', () => {
     const agentHelper = computed(() => status.value?.agent_helper ?? false)
     const documentText = computed(() => status.value?.document_text ?? false)
     const clauseSuggestions = computed(() => status.value?.clause_suggestions ?? false)
+    const readinessScan = computed(() => status.value?.readiness_scan ?? false)
     const envLocked = computed(() => status.value?.envLocked ?? false)
 
     async function fetchStatus() {
@@ -44,6 +45,7 @@ export const useAiStatusStore = defineStore('aiStatus', () => {
         agentHelper,
         documentText,
         clauseSuggestions,
+        readinessScan,
         envLocked,
         fetchStatus,
         reset,

@@ -102,7 +102,12 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const toast = useToast()
 
-const featureKeys: AiFeatureKey[] = ['agent_helper', 'document_text', 'clause_suggestions']
+const featureKeys: AiFeatureKey[] = [
+    'agent_helper',
+    'document_text',
+    'clause_suggestions',
+    'readiness_scan',
+]
 
 const crumbs = computed(() => [
     {
@@ -126,6 +131,7 @@ const featureOn = reactive<Record<AiFeatureKey, boolean>>({
     agent_helper: true,
     document_text: true,
     clause_suggestions: true,
+    readiness_scan: true,
 })
 
 const canUpdate = computed(() =>

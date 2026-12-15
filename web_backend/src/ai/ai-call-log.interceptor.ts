@@ -10,7 +10,10 @@ import { v4 as uuidv4 } from 'uuid';
 import type { Request } from 'express';
 import { UserRequest } from '../permissions/dto';
 import { AiCallLogService } from './ai-call-log.service';
-import { AI_FEATURE_METADATA } from './ai-feature.decorator';
+import {
+  AI_FEATURE_METADATA,
+  type AiFeatureMetadata,
+} from './ai-feature.decorator';
 import { AiFeatureKey } from './ai-features';
 import { AiCallLogOutcome } from './entities/ai-call-log.entity';
 
@@ -22,13 +25,16 @@ export class AiCallLogInterceptor implements NestInterceptor {
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const feature = this.reflector.get<AiFeatureKey | undefined>(
+    const featureMeta = this.reflector.get<AiFeatureMetadata | undefined>(
       AI_FEATURE_METADATA,
       context.getHandler(),
     );
-    if (!feature) {
+    if (!featureMeta) {
       return next.handle();
     }
+    const feature = (
+      Array.isArray(featureMeta) ? featureMeta[0] : featureMeta
+    ) as AiFeatureKey;
     const request = context.switchToHttp().getRequest<
       Request & {
         user?: UserRequest;

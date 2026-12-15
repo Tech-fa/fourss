@@ -4226,6 +4226,22 @@
             "GAP_028": "Interviewee role is required",
             "GAP_029": "Lead assessor is invalid"
         },
+        "readiness_scan": {
+            "READINESS_001": "لم يُعثر على فحص الجاهزية",
+            "READINESS_002": "لا يقبل هذا الفحص نتائج في حالته الحالية",
+            "READINESS_003": "120 نتيجة كحد أقصى لكل طلب",
+            "READINESS_004": "النتيجة المقترحة ليست على مقياس القالب",
+            "READINESS_005": "كل نتيجة تحتاج اقتباساً موثقاً أو أدنى قيمة مع المصادر التي تم البحث فيها",
+            "READINESS_006": "تعذّر التحقق من الاقتباس",
+            "READINESS_007": "نتائج التنفيذ تحتاج اقتباس سجل ضمن نافذة التنفيذ",
+            "READINESS_008": "اقتباسات PDF يجب أن تتضمن رقم الصفحة",
+            "READINESS_009": "عنصر الفجوة ليس جزءاً من التقييم",
+            "READINESS_010": "تم البت بالفعل في نتيجة لهذا العنصر والجانب",
+            "READINESS_011": "أكمل الفحص بعد أن يكون لكل عنصر نتائج للجانبين",
+            "READINESS_012": "هذه النتيجة لم تعد معلّقة",
+            "READINESS_013": "وثيقة أو أكثر غير متاحة لهذا الفريق",
+            "READINESS_014": "يجب أن يكون القالب منشوراً ومطابقاً لإصدار المعيار"
+        },
         "legal": {
             "LEGAL_001": "Invalid jurisdiction",
             "LEGAL_002": "Invalid instrument type",
@@ -5169,7 +5185,8 @@
         "features": {
             "agent_helper": "مساعد الوكيل",
             "document_text": "نص المستند للذكاء الاصطناعي",
-            "clause_suggestions": "اقتراحات البنود"
+            "clause_suggestions": "اقتراحات البنود",
+            "readiness_scan": "فحص الجاهزية"
         },
         "settings": {
             "nav": "الذكاء الاصطناعي",
@@ -5738,6 +5755,38 @@
             "empty": "No sites linked yet.",
             "toast_saved": "Sites updated.",
             "toast_save_failed": "Could not update sites."
+        }
+    },
+    "readiness_scan": {
+        "main": { "start_button": "بدء فحص الجاهزية" },
+        "start": {
+            "title": "بدء فحص الجاهزية",
+            "scan_title": "عنوان الفحص",
+            "team": "الفريق",
+            "team_placeholder": "اختر الفريق",
+            "template": "قالب الفجوة",
+            "template_placeholder": "اختر قالباً منشوراً",
+            "documents": "الوثائق للقراءة",
+            "documents_placeholder": "ابحث عن وثائق متاحة للذكاء الاصطناعي",
+            "submit": "بدء الفحص"
+        },
+        "panel": {
+            "title": "نتائج الذكاء الاصطناعي",
+            "proposed": "النتيجة المقترحة",
+            "page": "صفحة {page}",
+            "no_page": "بلا صفحة",
+            "citation_aria": "فتح الاقتباس لـ {title} صفحة {page}",
+            "accept": "قبول",
+            "reject": "رفض",
+            "accept_aria": "قبول نتيجة {aspect} من الذكاء الاصطناعي",
+            "reject_aria": "رفض نتيجة {aspect} من الذكاء الاصطناعي"
+        },
+        "view": {
+            "crumb": "فحص الجاهزية",
+            "status": "الحالة: {status}",
+            "summary": "{pending} معلّقة، {accepted} مقبولة، {rejected} مرفوضة · {sources} مصادر مقروءة",
+            "open_assessment": "فتح تقييم الفجوة",
+            "details_link": "تفاصيل الفحص"
         }
     },
     "gap": {

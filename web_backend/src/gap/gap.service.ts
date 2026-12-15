@@ -752,4 +752,112 @@ export class GapService implements NotificationInfo, OnModuleInit {
       return none();
     }
   }
+
+  /** Used by AI readiness scan: same rows as manual createAssessment. */
+  async createAssessmentFromTemplate(
+    user: UserRequest,
+    input: {
+      title: string;
+      teamId: number;
+      templateId: string;
+    },
+  ): Promise<GapAssessmentResponseDto> {
+    return this.createAssessment(user, {
+      title: input.title,
+      teamId: input.teamId,
+      templateId: input.templateId,
+      leadAssessorId: user.id,
+    });
+  }
+
+  /** Apply an accepted AI finding to documented/implemented result, notes and evidence. */
+  async applyReadinessAcceptedFinding(
+    user: UserRequest,
+    itemId: string,
+    input: {
+      aspect: 'documented' | 'implemented';
+      levelId: string;
+      noteLine: string;
+      evidence: Array<{
+        recordType: string | null;
+        recordId: string | null;
+        recordVersionId: string | null;
+        fileId: string | null;
+      }>;
+    },
+  ): Promise<void> {
+    const item = await this.itemRepository.findOne({
+      where: { id: itemId },
+      relations: ['assessment'],
+    });
+    if (!item?.assessment || item.assessment.deleted) {
+      throw new NotFoundException(gapHttpError('GAP_016'));
+    }
+    await this.assertTeamAccess(user, item.assessment.teamId);
+    if (item.assessment.status === GapAssessmentStatus.COMPLETED) {
+      throw new BadRequestException(gapHttpError('GAP_015'));
+    }
+    const template = await this.templateRepository.findOne({
+      where: { id: item.assessment.templateId },
+    });
+    if (!template) {
+      throw new NotFoundException(gapHttpError('GAP_007'));
+    }
+    const documentedLevelId =
+      input.aspect === 'documented' ? input.levelId : item.documentedLevelId;
+    const implementedLevelId =
+      input.aspect === 'implemented' ? input.levelId : item.implementedLevelId;
+    const { documented, implemented } = await this.resolveLevels(
+      template.scaleId,
+      documentedLevelId,
+      implementedLevelId,
+    );
+    item.documentedLevelId = documentedLevelId;
+    if (!documented?.isNotApplicable) {
+      item.implementedLevelId = implementedLevelId;
+    }
+    const existingNotes = item.gapDescription?.trim() ?? '';
+    item.gapDescription = existingNotes
+      ? `${existingNotes}\n\n${input.noteLine}`
+      : input.noteLine;
+    const score = computeGapItemScore({
+      twoPart: template.twoPart,
+      documented: this.levelInput(documented),
+      implemented: documented?.isNotApplicable
+        ? this.levelInput(documented)
+        : this.levelInput(implemented),
+    });
+    item.scorePercent =
+      score.scorePercent === null ? null : String(score.scorePercent);
+    item.isGap = score.isGap;
+    const now = Date.now();
+    item.assessedById = user.id;
+    item.assessedAt = now;
+    item.updatedAt = now;
+    await this.itemRepository.save(item);
+    for (const ev of input.evidence) {
+      await this.evidenceRepository.save(
+        this.evidenceRepository.create({
+          id: uuidv4(),
+          gapItemId: itemId,
+          recordType: ev.recordType,
+          recordId: ev.recordId,
+          recordVersionId: ev.recordVersionId,
+          fileId: ev.fileId,
+          note: null,
+          createdById: user.id,
+          createdAt: now,
+          deleted: false,
+        }),
+      );
+    }
+    if (item.assessment.status === GapAssessmentStatus.DRAFT) {
+      item.assessment.status = GapAssessmentStatus.IN_PROGRESS;
+      if (!item.assessment.startedAt) {
+        item.assessment.startedAt = now;
+      }
+      item.assessment.updatedAt = now;
+      await this.assessmentRepository.save(item.assessment);
+    }
+  }
 }

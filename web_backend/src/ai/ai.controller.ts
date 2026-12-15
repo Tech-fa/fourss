@@ -131,7 +131,10 @@ export class AiController {
   @ApiOkResponse({ type: RecordContextResponseDto })
   @ApiForbiddenResponse({ type: CatalogErrorResponseDto })
   @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
-  @AiFeature(AiFeatureKey.CLAUSE_SUGGESTIONS)
+  @AiFeature([
+    AiFeatureKey.CLAUSE_SUGGESTIONS,
+    AiFeatureKey.READINESS_SCAN,
+  ])
   @UseGuards(AiFeatureGuard)
   @UseInterceptors(AiCallLogInterceptor)
   @hasPermission({

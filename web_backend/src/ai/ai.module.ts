@@ -3,11 +3,21 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DocumentModule } from '../document/document.module';
 import { Document } from '../document/document.entity';
 import { DocumentAiSource } from '../document/document-ai-source.entity';
+import { GapModule } from '../gap/gap.module';
+import { GapItem } from '../gap/entities/gap-item.entity';
+import { GapQuestion } from '../gap/entities/gap-question.entity';
+import { GapScaleLevel } from '../gap/entities/gap-scale-level.entity';
+import { GapTemplate } from '../gap/entities/gap-template.entity';
 import { PermissionModule } from '../permissions/permission.module';
 import { QueueModule } from '../queue/queue.module';
 import { StandardsModule } from '../standards/standards.module';
 import { Clause } from '../standards/entities/clause.entity';
+import { User } from '../user/user.entity';
 import { AiController } from './ai.controller';
+import { ReadinessScanController } from './readiness-scan.controller';
+import { ReadinessScanService } from './readiness-scan.service';
+import { AiReadinessScan } from './entities/ai-readiness-scan.entity';
+import { AiGapFinding } from './entities/ai-gap-finding.entity';
 import { AiService } from './ai.service';
 import { AiSettingsService } from './ai-settings.service';
 import { AiCallLogService } from './ai-call-log.service';
@@ -27,18 +37,27 @@ import { AiClauseSuggestion } from './entities/ai-clause-suggestion.entity';
       AiCallLog,
       AiCitation,
       AiClauseSuggestion,
+      AiReadinessScan,
+      AiGapFinding,
       Document,
       DocumentAiSource,
       Clause,
+      GapItem,
+      GapQuestion,
+      GapTemplate,
+      GapScaleLevel,
+      User,
     ]),
+    GapModule,
     PermissionModule,
     QueueModule,
     StandardsModule,
     forwardRef(() => DocumentModule),
   ],
-  controllers: [AiController],
+  controllers: [AiController, ReadinessScanController],
   providers: [
     AiService,
+    ReadinessScanService,
     AiSettingsService,
     AiCallLogService,
     AiCitationService,

@@ -30,6 +30,9 @@ export class AiStatusResponseDto {
 
   @ApiProperty()
   clause_suggestions: boolean;
+
+  @ApiProperty()
+  readiness_scan: boolean;
 }
 
 export class AiSettingsResponseDto {

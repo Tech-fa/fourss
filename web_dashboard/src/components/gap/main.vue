@@ -10,6 +10,14 @@
                         :text="t('gap.main.add_button')"
                         iconClass="fa-solid fa-plus"
                     />
+                    <IconTooltipButton
+                        v-if="aiStatus.readinessScan"
+                        buttonStyle="secondary"
+                        test-id="gap-readiness-scan-button"
+                        :text="t('readiness_scan.main.start_button')"
+                        iconClass="fa-solid fa-robot"
+                        @click="readinessOpen = true"
+                    />
                 </Can>
                 <Can subject="gap_templates" :actions="['read']">
                     <IconTooltipButton
@@ -60,6 +68,7 @@
                 </template>
             </Table>
         </main>
+        <StartReadinessScanDialog :open="readinessOpen" @close="readinessOpen = false" />
     </div>
 </template>
 
@@ -72,6 +81,8 @@ import Table from '../Table.vue'
 import Can from '../Can.vue'
 import IconTooltipButton from '../IconTooltipButton.vue'
 import Select2 from '../Select2.vue'
+import StartReadinessScanDialog from '@/components/ai/readiness-scan/StartReadinessScanDialog.vue'
+import { useAiStatusStore } from '@/components/ai/store/useAiStatus'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { formatApiErrorMessage } from '@/util/util'
@@ -89,6 +100,8 @@ type StatusOpt = { id: GapAssessmentStatus | ''; label: string }
 const { t } = useI18n()
 const router = useRouter()
 const authStore = useAuthStore()
+const aiStatus = useAiStatusStore()
+const readinessOpen = ref(false)
 const toast = useToast()
 
 const assessments = ref<GapAssessment[]>([])
@@ -197,5 +210,8 @@ watch(statusFilter, () => {
     fetchAssessments()
 })
 
-onMounted(fetchAssessments)
+onMounted(() => {
+    void aiStatus.fetchStatus()
+    void fetchAssessments()
+})
 </script>

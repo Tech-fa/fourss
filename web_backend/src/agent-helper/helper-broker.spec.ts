@@ -4,6 +4,7 @@ import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
+import { READINESS_SCAN_GUIDE } from './readiness-scan'
 import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { IMPORT_GUIDE } from './imports'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
@@ -246,6 +247,11 @@ describe('agent helper broker', () => {
             mcp('task_guide', { intent: 'Start a gap assessment against ISO 45001.' }),
         )
         expect(resultBody(gapGuide).content[0].text).toContain(GAP_ASSESSMENT_GUIDE)
+
+        const readiness = await broker.handle(
+            mcp('task_guide', { intent: 'run a readiness scan on our OH&S manual' }),
+        )
+        expect(resultBody(readiness).content[0].text).toContain(READINESS_SCAN_GUIDE)
 
         const missing = await broker.handle(mcp('task_guide', {}))
         expect(resultBody(missing).isError).toBe(true)
