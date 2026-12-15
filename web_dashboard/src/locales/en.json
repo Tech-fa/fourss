@@ -26,7 +26,9 @@
         "contextProfile": "Organization profile",
         "contextScope": "OH&S scope",
         "contextIssues": "Context issues",
-        "contextInterestedParties": "Interested parties"
+        "contextInterestedParties": "Interested parties",
+        "organization": "Organization",
+        "hoursWorked": "Hours worked"
     },
     "reminders": {
         "title": "Reminders",
@@ -3260,6 +3262,17 @@
             "USER_030": "A person cannot be their own manager",
             "USER_031": "The manager chain cannot loop"
         },
+        "hours_worked": {
+            "HOURS_001": "Hours worked entry not found",
+            "HOURS_002": "Period must be YYYY-MM",
+            "HOURS_003": "Period cannot be later than the current calendar month",
+            "HOURS_004": "The site is not active during this month",
+            "HOURS_005": "Hours must be zero or greater",
+            "HOURS_006": "Hours allow at most two decimal places",
+            "HOURS_007": "Hours cannot exceed 10,000,000",
+            "HOURS_008": "An entry already exists for this site and month",
+            "HOURS_009": "The from month must be on or before the to month"
+        },
         "sites": {
             "SITE_001": "Site not found",
             "SITE_002": "A site with this name already exists",
@@ -4418,7 +4431,8 @@
             "sites": "Sites",
             "site_areas": "Site areas",
             "job_roles": "Job roles",
-            "people": "People"
+            "people": "People",
+            "hours_worked": "Hours worked"
         },
         "preview": {
             "summary": "{file}: {rows} rows, {errors} errors",
@@ -4657,6 +4671,31 @@
         "view_party": {
             "title": "Interested party",
             "toast_load_failed": "Could not load interested party"
+        }
+    },
+    "hours_worked": {
+        "main": {
+            "title": "Hours worked",
+            "year_label": "Year",
+            "col_site": "Site",
+            "col_row_total": "Row total",
+            "col_column_total": "Month total",
+            "import_button": "Import CSV",
+            "saved": "Hours saved",
+            "cell_aria": "Edit hours for {site}, {period}"
+        },
+        "dialog": {
+            "title_add": "Add hours",
+            "title_edit": "Edit hours",
+            "site_label": "Site",
+            "period_label": "Month",
+            "employee_hours_label": "Employee hours",
+            "contractor_hours_label": "Contractor hours",
+            "note_label": "Note",
+            "note_placeholder": "Optional note",
+            "hours_placeholder": "0.00",
+            "hours_required": "Enter hours with at most two decimals",
+            "hours_decimals": "Use at most two decimal places"
         }
     }
 }

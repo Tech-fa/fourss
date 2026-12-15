@@ -289,6 +289,15 @@ export const sitesPermission = {
   module_included: true,
 };
 
+export const hoursWorkedPermission = {
+  subject: "hours_worked",
+  label: "Hours Worked",
+  actions: actions,
+  service_tag: "hours_worked",
+  base_route: "organization/hours-worked",
+  module_included: true,
+};
+
 export const jobRolesPermission = {
   subject: "job_roles",
   label: "Job Role",
@@ -630,6 +639,7 @@ export const permissions: {
   riskManagementPermission,
   hazardsPermission,
   sitesPermission,
+  hoursWorkedPermission,
   jobRolesPermission,
   organizationProfilePermission,
   ohsScopePermission,
@@ -672,6 +682,7 @@ export const permissionTree: {
   riskManagementPermission,
   hazardsPermission,
   sitesPermission,
+  hoursWorkedPermission,
   jobRolesPermission,
   organizationProfilePermission,
   ohsScopePermission,

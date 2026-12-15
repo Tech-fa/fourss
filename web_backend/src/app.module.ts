@@ -48,6 +48,7 @@ import { PurgeModule } from "./purge/purge.module";
 import { ImportsModule } from "./imports/imports.module";
 import { EvidenceModule } from "./evidence/evidence.module";
 import { OrganizationModule } from "./organization/organization.module";
+import { HoursWorkedModule } from "./hours-worked/hours-worked.module";
 
 @Module({
   imports: [
@@ -101,6 +102,7 @@ import { OrganizationModule } from "./organization/organization.module";
     ImportsModule,
     EvidenceModule,
     OrganizationModule,
+    HoursWorkedModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

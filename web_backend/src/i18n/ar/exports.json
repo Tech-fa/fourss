@@ -58,6 +58,16 @@
       "linkedAssessmentsCount": "التقييمات المرتبطة",
       "createdBy": "أنشئ بواسطة",
       "createdAt": "تاريخ الإنشاء"
+    },
+    "hoursWorked": {
+      "siteName": "الموقع",
+      "siteCode": "رمز الموقع",
+      "period": "الشهر",
+      "employeeHours": "ساعات الموظفين",
+      "contractorHours": "ساعات المتعاقدين",
+      "totalHours": "إجمالي الساعات",
+      "source": "المصدر",
+      "note": "ملاحظة"
     }
   },
   "enums": {
@@ -83,7 +93,8 @@
     "nonConformities": "حالات عدم المطابقة",
     "hazards": "المخاطر",
     "contextIssues": "قضايا السياق",
-    "interestedParties": "الأطراف المعنية"
+    "interestedParties": "الأطراف المعنية",
+    "hoursWorked": "ساعات العمل"
   },
   "report": {
     "nc": {

@@ -26,7 +26,9 @@
         "contextProfile": "Profil de l'organisation",
         "contextScope": "Périmètre SST",
         "contextIssues": "Enjeux du contexte",
-        "contextInterestedParties": "Parties intéressées"
+        "contextInterestedParties": "Parties intéressées",
+        "organization": "Organisation",
+        "hoursWorked": "Heures travaillées"
     },
     "reminders": {
         "title": "Rappels",
@@ -3271,6 +3273,17 @@
             "USER_030": "Une personne ne peut pas être son propre gestionnaire",
             "USER_031": "La chaîne de gestion ne peut pas boucler"
         },
+        "hours_worked": {
+            "HOURS_001": "Entrée d’heures introuvable",
+            "HOURS_002": "Le mois doit être AAAA-MM",
+            "HOURS_003": "Le mois ne peut pas être postérieur au mois calendaire en cours",
+            "HOURS_004": "Le site n’est pas actif pendant ce mois",
+            "HOURS_005": "Les heures doivent être nulles ou positives",
+            "HOURS_006": "Deux décimales au plus pour les heures",
+            "HOURS_007": "Les heures ne peuvent pas dépasser 10 000 000",
+            "HOURS_008": "Une entrée existe déjà pour ce site et ce mois",
+            "HOURS_009": "Le mois de début doit être antérieur ou égal au mois de fin"
+        },
         "sites": {
             "SITE_001": "Site introuvable",
             "SITE_002": "Un site porte déjà ce nom",
@@ -4418,7 +4431,8 @@
             "sites": "Sites",
             "site_areas": "Zones de site",
             "job_roles": "Rôles métier",
-            "people": "Personnes"
+            "people": "Personnes",
+            "hours_worked": "Heures travaillées"
         },
         "preview": {
             "summary": "{file} : {rows} lignes, {errors} erreurs",
@@ -4657,6 +4671,31 @@
         "view_party": {
             "title": "Partie intéressée",
             "toast_load_failed": "Impossible de charger la partie"
+        }
+    },
+    "hours_worked": {
+        "main": {
+            "title": "Heures travaillées",
+            "year_label": "Année",
+            "col_site": "Site",
+            "col_row_total": "Total ligne",
+            "col_column_total": "Total mois",
+            "import_button": "Importer CSV",
+            "saved": "Heures enregistrées",
+            "cell_aria": "Modifier les heures pour {site}, {period}"
+        },
+        "dialog": {
+            "title_add": "Ajouter des heures",
+            "title_edit": "Modifier les heures",
+            "site_label": "Site",
+            "period_label": "Mois",
+            "employee_hours_label": "Heures employés",
+            "contractor_hours_label": "Heures entrepreneurs",
+            "note_label": "Note",
+            "note_placeholder": "Note facultative",
+            "hours_placeholder": "0,00",
+            "hours_required": "Saisissez des heures avec au plus deux décimales",
+            "hours_decimals": "Utilisez au plus deux décimales"
         }
     }
 }

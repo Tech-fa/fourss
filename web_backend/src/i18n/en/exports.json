@@ -58,6 +58,16 @@
       "linkedAssessmentsCount": "Linked assessments",
       "createdBy": "Created by",
       "createdAt": "Created at"
+    },
+    "hoursWorked": {
+      "siteName": "Site",
+      "siteCode": "Site code",
+      "period": "Month",
+      "employeeHours": "Employee hours",
+      "contractorHours": "Contractor hours",
+      "totalHours": "Total hours",
+      "source": "Source",
+      "note": "Note"
     }
   },
   "enums": {
@@ -83,7 +93,8 @@
     "nonConformities": "Non-conformities",
     "hazards": "Hazards",
     "contextIssues": "Context issues",
-    "interestedParties": "Interested parties"
+    "interestedParties": "Interested parties",
+    "hoursWorked": "Hours worked"
   },
   "report": {
     "nc": {
