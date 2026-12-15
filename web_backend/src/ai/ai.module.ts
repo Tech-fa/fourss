@@ -1,5 +1,6 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CommonModule } from '../common/common.module';
 import { DocumentModule } from '../document/document.module';
 import { Document } from '../document/document.entity';
 import { DocumentAiSource } from '../document/document-ai-source.entity';
@@ -48,6 +49,7 @@ import { AiClauseSuggestion } from './entities/ai-clause-suggestion.entity';
       GapScaleLevel,
       User,
     ]),
+    CommonModule,
     GapModule,
     PermissionModule,
     QueueModule,
