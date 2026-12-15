@@ -15,4 +15,6 @@ Job roles. Open /admin/job-roles or POST /job-roles with name, optional descript
 
 People. PUT /users/:id/organization with primarySiteId, managerId, and jobRoleIds (array). A person cannot be their own manager; the manager chain must not loop.
 
-Assign a primary site, manager, and job roles to each person, then file risk assessments with siteId and siteAreaId when the Sites column and filter are enabled.`
+Assign a primary site, manager, and job roles to each person, then file risk assessments with siteId and siteAreaId when the Sites column and filter are enabled.
+
+Hours worked. Open /organization/hours-worked or POST /hours-worked with siteId, period YYYY-MM (not after the current month in America/Toronto), employee_hours, contractor_hours, optional note. GET /hours-worked/summary?from=&to= aggregates totals; import kind hours_worked at /admin/imports?kind=hours_worked.`;

@@ -107,7 +107,11 @@
                 <div class="mt-6">
                     <!-- Details Tab -->
                     <div v-if="currentTab === 0" class="space-y-6">
-                        <NonConformitiesDetails :nonConformity="nonConformity" />
+                        <NonConformitiesDetails
+                            :nonConformity="nonConformity"
+                            :can-edit="canMutate"
+                            @refresh="fetchNonConformity"
+                        />
                     </div>
 
                     <!-- Immediate Actions Tab -->

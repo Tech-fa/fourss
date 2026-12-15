@@ -116,6 +116,22 @@ export class ClauseService {
     return clauses.map((clause) => this.toPublicClause(clause));
   }
 
+  async search(query: string, limit = 25): Promise<PublicClause[]> {
+    const term = query.trim();
+    if (!term) return [];
+    const clauses = await this.clauseRepository
+      .createQueryBuilder("clause")
+      .where("clause.deleted = :deleted", { deleted: false })
+      .andWhere(
+        "(clause.number LIKE :term OR clause.title LIKE :term)",
+        { term: `%${term}%` },
+      )
+      .orderBy("clause.sortOrder", "ASC")
+      .take(Math.min(Math.max(limit, 1), 50))
+      .getMany();
+    return clauses.map((clause) => this.toPublicClause(clause));
+  }
+
   async getClause(
     clauseId: string,
     options?: { includeLicensedText?: boolean },

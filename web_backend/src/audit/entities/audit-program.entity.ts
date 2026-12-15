@@ -69,6 +69,12 @@ export class AuditProgram {
   @Column({ name: 'updated_at', type: 'bigint' })
   updatedAt: number;
 
+  @Column({ name: 'worker_consultation_at', type: 'bigint', nullable: true })
+  workerConsultationAt?: number | null;
+
+  @Column({ name: 'worker_consultation_notes', type: 'text', nullable: true })
+  workerConsultationNotes?: string | null;
+
   @Column({ name: 'deleted', type: 'boolean', default: false })
   deleted: boolean;
 

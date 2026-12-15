@@ -1,10 +1,16 @@
 <template>
     <BreadCrums :crumbs="crums">
         <div>
-            <Can subject="audit_instances" :actions="['generate_report']">
-                <AppButton @click="downloadPDF" :loading="downloading" button-style="secondary" test-id="download-audit-report-button">
+            <Can subject="audit_instances" :actions="['preview_report']">
+                <AppButton @click="previewPdf" :loading="downloading" button-style="secondary" test-id="preview-audit-report-button">
                     <i class="fa-solid fa-file-pdf"></i>
-                    {{ t('audit.generated_report.download') }}
+                    {{ t('audit.generated_report.preview') }}
+                </AppButton>
+            </Can>
+            <Can subject="audit_instances" :actions="['issue_report']">
+                <AppButton @click="issueReport" :loading="issuing" button-style="primary" test-id="issue-audit-report-button">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    {{ t('audit.generated_report.issue') }}
                 </AppButton>
             </Can>
         </div>
@@ -171,7 +177,7 @@
                                             <tr class="TableHeader">
                                                 <th style="width: 20%">{{ t('audit.generated_report.col_finding_title') }}</th>
                                                 <th style="width: 20%">{{ t('audit.generated_report.col_related_question') }}</th>
-                                                <th style="width: 12%">{{ t('audit.generated_report.col_classification') }}</th>
+                                                <th style="width: 12%">{{ t('audit.generated_report.col_grade') }}</th>
                                                 <th style="width: 10%">{{ t('audit.generated_report.col_nc_raised') }}</th>
                                                 <th style="width: 10%">{{ t('audit.generated_report.col_evidence_count') }}</th>
                                                 <th style="width: 15%">{{ t('audit.generated_report.col_recorded_by') }}</th>
@@ -184,7 +190,7 @@
                                             >
                                                 <td>{{ finding.title || t('audit.generated_report.not_provided') }}</td>
                                                 <td>{{ finding.questionText || t('audit.all_findings.question_general') }}</td>
-                                                <td>{{ formatLabelList(finding.classification) }}</td>
+                                                <td>{{ findingGradeLabel(finding) }}</td>
                                                 <td>{{ finding.raisedNc ? t('common.yes') : t('common.no') }}</td>
                                                 <td>{{ finding.numberOfEvidences ?? 0 }}</td>
                                                 <td>{{ finding.auditTeamMember ? `${finding.auditTeamMember.fname || ''} ${finding.auditTeamMember.lname || ''}`.trim() || t('audit.instance_page.na') : t('audit.instance_page.na') }}</td>
@@ -261,7 +267,8 @@
 import { ref, onMounted, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { apiGet, apiPost } from '@/util/api'
+import { apiGet, apiPut } from '@/util/api'
+import { issueAuditReport, previewAuditReportPdf } from './endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import BreadCrums from '../breadCrums.vue'
@@ -269,10 +276,8 @@ import { snakeToCamelCase, formatDateToDay, formatDate, sanitizeFileName, format
 import AppButton from '../AppButton.vue'
 import Spinner from '../Spinner.vue'
 import type { AuditReportData, AuditInstanceResponse, AuditFindingResponseDTO } from '@/util/interfaces'
-import { AuditReportType } from '@/util/interfaces'
+import { gradeDisplayName } from '@/util/audit-grades'
 import Can from '../Can.vue'
-import jsPDF from 'jspdf'
-import html2canvas from 'html2canvas'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -291,9 +296,21 @@ const auditData = ref<AuditReportData>()
 const loading = ref(true)
 const error = ref<string | null>(null)
 const downloading = ref(false)
+const issuing = ref(false)
+const recipientName = ref('')
+const recipientEmail = ref('')
+const conclusionConformity = ref('')
+const conclusionEffectiveness = ref('')
+const distributeToJhsc = ref(false)
+
+const findingGradeLabel = (finding: AuditFindingResponseDTO) => {
+    if (finding.grade) return gradeDisplayName(finding.grade, t)
+    return formatLabelList(finding.classification)
+}
 
 const translateCatalogValue = (value: string) => {
     const candidates = [
+        `audit.grades.${value}`,
         `audit.finding_classification.${value}`,
         `audit.finding_severity.${value}`,
         `audit.evidence_type.${value}`,
@@ -507,129 +524,81 @@ const fetchAuditData = async () => {
         allNonConformities,
         auditSummary: instance?.auditSummary
     } as AuditReportData
+
+    conclusionConformity.value = instance?.conclusionConformity ?? ''
+    conclusionEffectiveness.value = instance?.conclusionEffectiveness ?? ''
+    distributeToJhsc.value = !!instance?.distributeToJhsc
 }
 
-const downloadPDF = async () => {
-    if (!auditData.value) {
-        toast.showToast(t('common.error'), t('audit.generated_report.toast_no_data_download'), 'error')
-        return
-    }
+const saveReportFields = async () => {
+    await apiPut(
+        `/audits/instances/${auditInstanceId}`,
+        {
+            conclusionConformity: conclusionConformity.value,
+            conclusionEffectiveness: conclusionEffectiveness.value,
+            distributeToJhsc: distributeToJhsc.value
+        },
+        authStore
+    )
+}
 
+const previewPdf = async () => {
     downloading.value = true
-
     try {
-        const reportElement = document.getElementById('audit-report-content')
-        if (!reportElement) {
-            throw new Error('Report content element not found')
-        }
-
-        const canvas = await html2canvas(reportElement, {
-            scale: 1.3,
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: '#ffffff',
-            width: reportElement.scrollWidth,
-            height: reportElement.scrollHeight,
-            scrollX: 0,
-            scrollY: 0,
-            windowWidth: reportElement.scrollWidth,
-            windowHeight: reportElement.scrollHeight,
-            logging: false,
-            removeContainer: true
-        })
-
-        const imgWidth = 210
-        const pageHeight = 297
-        const imgHeight = (canvas.height * imgWidth) / canvas.width
-        let heightLeft = imgHeight
-
-        const pdf = new jsPDF('p', 'mm', 'a4')
-        let position = 0
-
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, position, imgWidth, imgHeight)
-        heightLeft -= pageHeight
-
-        while (heightLeft >= 0) {
-            position = heightLeft - imgHeight
-            pdf.addPage()
-            pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, position, imgWidth, imgHeight)
-            heightLeft -= pageHeight
-        }
-
-        const filename = `${sanitizeFileName(auditData.value.auditId)}.pdf`
-
-        // Get PDF blob first
-        const pdfBlob = pdf.output('blob')
-
-        // Check file size limit (10MB)
-        const maxSize = 10 * 1024 * 1024 // 10MB in bytes
-        if (pdfBlob.size > maxSize) {
-            toast.showToast(
-                t('common.error'),
-                t('audit.generated_report.toast_pdf_too_large', {
-                    size: (pdfBlob.size / 1024 / 1024).toFixed(1)
-                }),
-                'error'
-            )
-            return
-        }
-
-        // Create File object for upload
-        const pdfFile = new File([pdfBlob], filename, {
-            type: 'application/pdf'
-        })
-
-        // Download the PDF immediately 
-        pdf.save(filename)
+        await saveReportFields()
+        const blob = await previewAuditReportPdf(auditInstanceId, authStore)
+        const filename = `${sanitizeFileName(auditData.value?.auditId || 'audit-report')}.pdf`
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = filename
+        link.click()
+        URL.revokeObjectURL(url)
         toast.showToast(t('common.success'), t('audit.generated_report.toast_pdf_downloaded'), 'success')
-
-        // Store in backend 
-        storePDFInBackend(pdfFile)
-
-        downloading.value = false
-
-    } catch (error: any) {
-        console.error('Error generating PDF:', error)
-        toast.showToast(
-            t('common.error'),
-            formatApiErrorMessage(error?.response?.data, t, 'errors.audit') || t('audit.generated_report.toast_pdf_download_failed'),
-            'error'
-        )
-        downloading.value = false
-    }
-}
-
-// async function to store PDF in backend
-const storePDFInBackend = async (pdfFile: File) => {
-    try {
-
-        const uploadFormData = new FormData()
-        uploadFormData.append('file', pdfFile)
-        uploadFormData.append(
-            'title',
-            `Audit Report - ${auditData.value?.auditProgramTitle || 'Audit Report'}`
-        )
-        uploadFormData.append('type', AuditReportType.GENERATED)
-        uploadFormData.append(
-            'description',
-            `Generated audit report for ${auditData.value?.auditProgramTitle}`
-        )
-        uploadFormData.append('originalDate', Date.now().toString())
-
-         await apiPost(
-            `/audits/instances/${auditInstanceId}/reports`,
-            uploadFormData,
-            authStore
-        )
-
     } catch (error: any) {
         toast.showToast(
             t('common.error'),
-            formatApiErrorMessage(error?.response?.data, t, 'errors.audit') || t('audit.generated_report.toast_pdf_save_failed'),
+            formatApiErrorMessage(error?.response?.data, t, 'errors.audit') ||
+                t('audit.generated_report.toast_pdf_download_failed'),
             'error'
         )
     } finally {
         downloading.value = false
+    }
+}
+
+const issueReport = async () => {
+    const name = recipientName.value.trim()
+    if (!name) {
+        toast.showToast(t('common.error'), t('audit.generated_report.recipient_required'), 'error')
+        return
+    }
+    issuing.value = true
+    try {
+        await saveReportFields()
+        await issueAuditReport(
+            auditInstanceId,
+            {
+                recipients: [
+                    {
+                        name,
+                        email: recipientEmail.value.trim() || undefined
+                    }
+                ]
+            },
+            authStore
+        )
+        toast.showToast(t('common.success'), t('audit.generated_report.toast_issued'), 'success')
+        await fetchAuditData()
+    } catch (error: any) {
+        toast.showToast(
+            t('common.error'),
+            formatApiErrorMessage(error?.response?.data, t, 'errors.audit') ||
+                t('audit.generated_report.toast_issue_failed'),
+            'error'
+        )
+    } finally {
+        issuing.value = false
     }
 }
 </script>

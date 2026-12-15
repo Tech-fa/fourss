@@ -241,6 +241,106 @@ export class UpdateActionStatusDto {
   status: ImmediateActionStatus.OPEN | ImmediateActionStatus.READY_FOR_VERIFICATION;
 }
 
+export enum ActionChangeRequestTypeDto {
+  DUE_DATE = 'due_date',
+  OWNER = 'owner',
+}
+
+export enum ActionChangeRequestStatusDto {
+  PENDING = 'pending',
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+  CANCELLED = 'cancelled',
+}
+
+export class CreateActionChangeRequestDto {
+  @ApiProperty({ enum: ActionChangeRequestTypeDto })
+  @IsEnum(ActionChangeRequestTypeDto)
+  type: ActionChangeRequestTypeDto;
+
+  @ApiPropertyOptional({ description: 'Required when type is due_date (epoch ms).' })
+  @IsNumber()
+  @IsOptional()
+  proposedDueDate?: number;
+
+  @ApiPropertyOptional({ description: 'Required when type is owner.' })
+  @IsString()
+  @IsOptional()
+  proposedOwnerId?: string;
+
+  @ApiProperty({ minLength: 10 })
+  @IsString()
+  @MinLength(10)
+  reason: string;
+}
+
+export class ActionChangeRequestResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ format: 'uuid' })
+  actionId: string;
+
+  @ApiProperty({ enum: ActionChangeRequestTypeDto })
+  type: ActionChangeRequestTypeDto;
+
+  @ApiProperty({ type: () => BaseUserDTO })
+  requestedBy: BaseUserDTO;
+
+  @ApiPropertyOptional()
+  proposedDueDate?: number | null;
+
+  @ApiPropertyOptional({ type: () => BaseUserDTO })
+  proposedOwner?: BaseUserDTO | null;
+
+  @ApiPropertyOptional()
+  previousDueDate?: number | null;
+
+  @ApiPropertyOptional()
+  previousOwnerId?: string | null;
+
+  @ApiProperty()
+  reason: string;
+
+  @ApiProperty({ enum: ActionChangeRequestStatusDto })
+  status: ActionChangeRequestStatusDto;
+
+  @ApiPropertyOptional({ type: () => BaseUserDTO })
+  decidedBy?: BaseUserDTO | null;
+
+  @ApiPropertyOptional()
+  decidedAt?: number | null;
+
+  @ApiPropertyOptional()
+  decisionNote?: string | null;
+
+  @ApiProperty()
+  createdAt: number;
+}
+
+export class ListActionChangeRequestsQueryDto {
+  @ApiPropertyOptional({ enum: ActionChangeRequestStatusDto })
+  @IsEnum(ActionChangeRequestStatusDto)
+  @IsOptional()
+  status?: ActionChangeRequestStatusDto;
+
+  @ApiPropertyOptional({ enum: ['me'] })
+  @IsIn(['me'])
+  @IsOptional()
+  decider?: 'me';
+}
+
+export class DecideActionChangeRequestDto {
+  @ApiProperty({ enum: ['approved', 'rejected'] })
+  @IsIn(['approved', 'rejected'])
+  decision: 'approved' | 'rejected';
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  note?: string;
+}
+
 export class VerifyActionDto {
   @ApiProperty({ enum: [ImmediateActionStatus.VERIFIED, ImmediateActionStatus.REJECTED] })
   @IsIn([ImmediateActionStatus.VERIFIED, ImmediateActionStatus.REJECTED])

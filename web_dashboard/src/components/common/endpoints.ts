@@ -7,6 +7,49 @@ import type {
 } from '@/util/interfaces'
 
 export const IMMEDIATE_ACTION_ERROR_I18N_PREFIX = 'errors.immediate_action' as const
+export const ACTION_CHANGE_REQUEST_ERROR_I18N_PREFIX =
+    'errors.action_change_request' as const
+
+export type ActionChangeRequestType = 'due_date' | 'owner'
+export type ActionChangeRequestStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
+
+export interface ActionChangeRequestResponse {
+    id: string
+    actionId: string
+    type: ActionChangeRequestType
+    requestedBy: User
+    proposedDueDate?: number | null
+    proposedOwner?: User | null
+    reason: string
+    status: ActionChangeRequestStatus
+    decidedBy?: User | null
+    decidedAt?: number | null
+    decisionNote?: string | null
+    createdAt: number
+}
+
+export const listActionChangeRequests = async (actionId: string, authStore: AuthStore) =>
+    apiGet<ActionChangeRequestResponse[]>(`/actions/${actionId}/change-requests`, authStore)
+
+export const createActionChangeRequest = async (
+    actionId: string,
+    body: {
+        type: ActionChangeRequestType
+        reason: string
+        proposedDueDate?: number
+        proposedOwnerId?: string
+    },
+    authStore: AuthStore
+) => apiPost(`/actions/${actionId}/change-requests`, body, authStore)
+
+export const decideActionChangeRequest = async (
+    requestId: string,
+    body: { decision: 'approved' | 'rejected'; note?: string },
+    authStore: AuthStore
+) => apiPut(`/actions/change-requests/${requestId}/decision`, body, authStore)
+
+export const cancelActionChangeRequest = async (requestId: string, authStore: AuthStore) =>
+    apiPut(`/actions/change-requests/${requestId}/cancel`, {}, authStore)
 
 export const listActions = async (
     authStore: AuthStore,

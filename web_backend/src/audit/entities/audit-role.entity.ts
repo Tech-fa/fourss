@@ -28,4 +28,7 @@ export class AuditRole {
 
   @Column({ name: 'is_default', type: 'boolean', default: false })
   isDefault: boolean;
+
+  @Column({ name: 'is_lead', type: 'boolean', default: false })
+  isLead: boolean;
 } 

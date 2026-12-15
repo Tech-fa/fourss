@@ -22,7 +22,27 @@ import { EvidenceLinkService } from '../evidence/evidence-link.service';
 import {
   EVIDENCE_RECORD_AUDIT_FINDING,
   EVIDENCE_RECORD_AUDIT_INSTANCE,
+  EVIDENCE_RECORD_AUDIT_REPORT,
 } from '../evidence/evidence-record-types';
+import { ExportService } from '../export/export.service';
+import { SitesService } from '../sites/sites.service';
+import { AuditScheduleEntryClause } from './entities/audit-schedule-entry-clause.entity';
+import { auditReportTemplate } from './templates/audit-report.template';
+import { buildAuditReportData } from './audit-report.builder';
+import { canTransition, isFieldworkFrozen } from './audit-status';
+import { validateSampleFields } from './audit-sampling';
+import { AuditInstanceAuditeeTeam } from './entities/audit-instance-auditee-team.entity';
+import { AuditInstanceAuditee } from './entities/audit-instance-auditee.entity';
+import { AuditInstanceWorkerRep } from './entities/audit-instance-worker-rep.entity';
+import { AuditReportRecipient } from './entities/audit-report-recipient.entity';
+import { AuditMethod } from './entities/audit-instance.entity';
+import { NCStatus } from '../non-conformities/entities/non-conformity.entity';
+import { getLocalStartOfDay } from '../util/helper-util';
+import { v4 as uuidv4 } from 'uuid';
+import {
+  ChangeAuditInstanceStatusDto,
+  IssueAuditReportDto,
+} from './dtos';
 import { storedEvidenceUrl } from './evidence-file';
 import { AuditPersonnel } from './entities/audit-personnel.entity';
 import { AuditRole } from './entities/audit-role.entity';
@@ -95,7 +115,10 @@ import { AuditReport, AuditReportType } from './entities/audit-report.entity';
 import { PermissionService } from '../permissions/permission.service';
 import { auditProgramPermission } from '../permissions/permissions';
 import { LocalFileService } from '../common/local-file.service';
-import { AuditFinding } from './entities/audit-finding.entity';
+import {
+  AuditFinding,
+  AuditFindingClassification,
+} from './entities/audit-finding.entity';
 import {
   AuditFindingEvidence,
   AuditFindingEvidenceType,
@@ -125,7 +148,27 @@ import {
   type DefaultAuditConfigItem,
 } from './audit.config';
 import { AuditPersonnelQueryDto } from './audit.responses';
-
+import { AuditFindingGradeService } from './audit-finding-grade.service';
+import { AuditChecklistClausesService } from './audit-checklist-clauses.service';
+import { ChecklistReferenceConverter } from './checklist-reference';
+import {
+  assertCanRaiseNc,
+  assertNonConformityFindingRules,
+  classificationForGradeCategory,
+} from './audit-finding-rules';
+import { AuditCompetenceService } from './audit-competence.service';
+import {
+  assertImpartialityReasons,
+  findImpartialityViolations,
+  impartialityPayloadForMember,
+  impartialityReasonMap,
+  ImpartialityGuardError,
+  LeadCompetenceGuardError,
+  leadCompetenceWarnings,
+  resolveAuditeeScope,
+  type LeadCompetenceWarning,
+} from './audit-instance-guards';
+import type { ImpartialityReasonEntryDto } from './dtos';
 type DefaultAuditCatalogRow = {
   id: string;
   name: string;
@@ -181,6 +224,14 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly checklistDefinitionTeamRepository: Repository<ChecklistDefinitionTeam>,
     @InjectRepository(AuditTeamMember)
     private readonly auditTeamMemberRepository: Repository<AuditTeamMember>,
+    @InjectRepository(AuditInstanceAuditeeTeam)
+    private readonly auditInstanceAuditeeTeamRepository: Repository<AuditInstanceAuditeeTeam>,
+    @InjectRepository(AuditInstanceAuditee)
+    private readonly auditInstanceAuditeeRepository: Repository<AuditInstanceAuditee>,
+    @InjectRepository(AuditInstanceWorkerRep)
+    private readonly auditInstanceWorkerRepRepository: Repository<AuditInstanceWorkerRep>,
+    @InjectRepository(AuditReportRecipient)
+    private readonly auditReportRecipientRepository: Repository<AuditReportRecipient>,
     private readonly teamService: TeamService,
     private readonly permissionService: PermissionService,
     private readonly fileService: LocalFileService,
@@ -188,10 +239,17 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly usersService: UsersService,
     private readonly standardsCatalogService: StandardsCatalogService,
     private readonly evidenceLinkService: EvidenceLinkService,
+    private readonly auditFindingGradeService: AuditFindingGradeService,
+    private readonly auditChecklistClausesService: AuditChecklistClausesService,
+    private readonly checklistReferenceConverter: ChecklistReferenceConverter,
+    private readonly exportService: ExportService,
+    private readonly auditCompetenceService: AuditCompetenceService,
+    private readonly sitesService: SitesService,
   ) {}
 
   async onModuleInit() {
     await this.ensureAuditDefaults();
+    await this.auditFindingGradeService.ensureSeeded();
   }
 
   private async ensureAuditDefaults(): Promise<void> {
@@ -220,6 +278,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           updatedAt: timestamp,
           deleted: false,
           isDefault: true,
+          isLead: item.name === 'Lead Auditor',
         }),
     );
     this.auditDefaultsReady = typesReady && rolesReady;
@@ -432,6 +491,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       updatedAt: Date.now(),
       createdBy: { id: user.id },
       isDefault: false,
+      isLead: auditRoleData.isLead ?? false,
     });
     return this.auditRoleRepository.save(auditRole);
   }
@@ -467,6 +527,9 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     existingRole.name = auditRoleData.name ?? existingRole.name;
     existingRole.description =
       auditRoleData.description ?? existingRole.description;
+    if (auditRoleData.isLead !== undefined) {
+      existingRole.isLead = auditRoleData.isLead;
+    }
     existingRole.updatedAt = Date.now();
     await this.auditRoleRepository.save(existingRole);
     const updated = await this.findOne(id);
@@ -1369,6 +1432,19 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       scheduleEntry.createdAt = entryDto.createdAt || Date.now();
       scheduleEntry.updatedAt = Date.now();
       scheduleEntry.deleted = false;
+      if (entryDto.siteId) {
+        await this.sitesService.assertSiteLink(entryDto.siteId, null);
+        scheduleEntry.siteId = entryDto.siteId;
+      }
+      if (entryDto.clauseIds?.length) {
+        scheduleEntry.plannedClauses = entryDto.clauseIds.map(
+          (clauseId: string) =>
+            ({
+              clauseId,
+              createdAt: Date.now(),
+            }) as AuditScheduleEntryClause,
+        );
+      }
       scheduleEntries.push(scheduleEntry);
     }
 
@@ -1596,12 +1672,19 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         id: auditProgramDto.auditActivityTypeId,
       } as AuditActivityType;
       auditProgram.startDate = Number(auditProgramDto.startDate);
-      auditProgram.duration = Number(auditProgramDto.duration);
+      auditProgram.duration = Number(auditProgramDto.duration ?? 3);
       this.assertProgramPeriod(auditProgram.startDate, auditProgram.duration);
       auditProgram.status = auditProgramDto.status;
       auditProgram.createdBy = { id: user.id } as any;
       auditProgram.createdAt = new Date().valueOf();
       auditProgram.updatedAt = new Date().valueOf();
+      if (auditProgramDto.workerConsultationAt !== undefined) {
+        auditProgram.workerConsultationAt = auditProgramDto.workerConsultationAt;
+      }
+      if (auditProgramDto.workerConsultationNotes !== undefined) {
+        auditProgram.workerConsultationNotes =
+          auditProgramDto.workerConsultationNotes;
+      }
 
       auditProgram.standards = (auditProgramDto.standardIds || []).map(
         (standardId) => {
@@ -1798,6 +1881,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           notes: entry.notes,
           isUnplanned: entry.isUnplanned,
           amendmentReason: entry.amendmentReason,
+          siteId: entry.siteId ?? null,
+          clauseIds: entry.plannedClauses?.map((link) => link.clauseId) ?? [],
           auditInstanceId: entry.auditInstanceId,
           auditInstance: entry.auditInstance
             ? {
@@ -1813,6 +1898,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
               }
             : undefined,
         })) || [],
+      workerConsultationAt: auditProgram.workerConsultationAt ?? null,
+      workerConsultationNotes: auditProgram.workerConsultationNotes ?? null,
     };
   }
 
@@ -1842,6 +1929,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         .leftJoinAndSelect(
           'scheduleEntries.auditInstance',
           'scheduleAuditInstance',
+        )
+        .leftJoinAndSelect(
+          'scheduleEntries.plannedClauses',
+          'scheduleEntryClauses',
         )
         .andWhere('auditProgram.id = :id', { id: id })
         .andWhere('auditProgram.deleted = false');
@@ -1898,6 +1989,13 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         auditProgram.scope = auditProgramDto.scope;
       if (auditProgramDto.objective !== undefined)
         auditProgram.objective = auditProgramDto.objective;
+      if (auditProgramDto.workerConsultationAt !== undefined) {
+        auditProgram.workerConsultationAt = auditProgramDto.workerConsultationAt;
+      }
+      if (auditProgramDto.workerConsultationNotes !== undefined) {
+        auditProgram.workerConsultationNotes =
+          auditProgramDto.workerConsultationNotes;
+      }
       if (auditProgramDto.startDate !== undefined)
         auditProgram.startDate = Number(auditProgramDto.startDate);
       if (auditProgramDto.duration !== undefined)
@@ -2341,6 +2439,16 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         'subsectionQuestions.createdBy',
         'subsectionQuestionCreatedBy',
       )
+      .leftJoinAndSelect('questions.clauseLinks', 'questionClauseLinks')
+      .leftJoinAndSelect('questionClauseLinks.clause', 'questionClause')
+      .leftJoinAndSelect(
+        'subsectionQuestions.clauseLinks',
+        'subsectionQuestionClauseLinks',
+      )
+      .leftJoinAndSelect(
+        'subsectionQuestionClauseLinks.clause',
+        'subsectionQuestionClause',
+      )
       .where('checklistDefinition.id = :id', { id })
       .andWhere('checklistDefinition.deleted = false');
 
@@ -2451,6 +2559,9 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       reference: question.reference,
       guidanceNotes: question.guidanceNotes,
       orderIndex: question.orderIndex,
+      clauses: this.auditChecklistClausesService.formatClauses(
+        question.clauseLinks,
+      ),
       createdBy: question.createdBy
         ? {
             id: question.createdBy.id,
@@ -2826,7 +2937,35 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     await this.checklistDefinitionRepository.save(existingChecklistDefinition);
     // Persist draftVersion changes if any
     if (draftVersion) {
-      await this.checklistDefinitionVersionRepository.save(draftVersion);
+      const savedDraft =
+        await this.checklistDefinitionVersionRepository.save(draftVersion);
+      if (
+        checklistDefinitionData.sections &&
+        checklistDefinitionData.sections.length > 0
+      ) {
+        await this.auditChecklistClausesService.syncFromNestedSections(
+          savedDraft.id,
+          checklistDefinitionData.sections,
+        );
+      } else if (
+        !checklistDefinitionData.sections ||
+        checklistDefinitionData.sections.length === 0
+      ) {
+        const latestSource =
+          await this.checklistDefinitionVersionRepository.findOne({
+            where: {
+              checklistDefinitionId: existingChecklistDefinition.id,
+              id: Not(savedDraft.id),
+            },
+            order: { createdAt: 'DESC' },
+          });
+        if (latestSource) {
+          await this.auditChecklistClausesService.cloneLinksBetweenVersions(
+            latestSource.id,
+            savedDraft.id,
+          );
+        }
+      }
     }
 
     return {
@@ -2994,11 +3133,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         });
       }
 
-      // Prevent creating findings when audit is ON_HOLD or COMPLETED
-      if (
-        auditInstance.status === AuditInstanceStatus.ON_HOLD ||
-        auditInstance.status === AuditInstanceStatus.COMPLETED
-      ) {
+      if (auditInstance.status === AuditInstanceStatus.ON_HOLD) {
+        throw new BadRequestException(auditHttpError('AUDIT_060'));
+      }
+      if (isFieldworkFrozen(auditInstance.status)) {
         throw new BadRequestException({
           message:
             'Cannot create audit findings when the audit is on hold or completed',
@@ -3117,11 +3255,24 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         );
       }
 
+      const evidenceCount = Array.isArray(auditFindingDto.evidences)
+        ? auditFindingDto.evidences.length
+        : 0;
+      const gradeFields = await this.resolveFindingGradeInput(auditFindingDto, {
+        evidenceCount,
+        questionDefinitionId:
+          (auditFindingDto as any).questionDefinitionId ?? null,
+      });
+
       const auditFinding = queryRunner.manager.create(AuditFinding, {
         title: auditFindingDto.title,
         auditInstance: { id: auditFindingDto.auditInstanceId } as AuditInstance,
         description: auditFindingDto.description,
-        classification: auditFindingDto.classification,
+        classification: gradeFields.classification,
+        gradeId: gradeFields.gradeId,
+        clauseId: gradeFields.clauseId,
+        legalReference: gradeFields.legalReference,
+        objectiveEvidence: gradeFields.objectiveEvidence,
         createdAt: new Date().valueOf(),
         auditTeamMember: auditFindingDto.auditTeamMemberId
           ? ({ id: auditFindingDto.auditTeamMemberId } as AuditTeamMember)
@@ -3213,6 +3364,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           'questionDefinition',
         )
         .leftJoinAndSelect('auditTeamMember.auditPersonnel', 'auditPersonnel')
+        .leftJoinAndSelect('auditFinding.grade', 'findingGrade')
+        .leftJoinAndSelect('auditFinding.clause', 'findingClause')
         .andWhere('auditFinding.audit_instance_id = :auditInstanceId', {
           auditInstanceId: filter.auditInstanceId,
         });
@@ -3241,6 +3394,18 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         });
       }
 
+      if (filter.gradeId) {
+        auditFindings.andWhere('auditFinding.gradeId = :gradeId', {
+          gradeId: filter.gradeId,
+        });
+      }
+
+      if (filter.clauseId) {
+        auditFindings.andWhere('auditFinding.clauseId = :clauseId', {
+          clauseId: filter.clauseId,
+        });
+      }
+
       if (filter.search) {
         auditFindings.andWhere('LOWER(auditFinding.title) LIKE :search', {
           search: `%${filter.search}%`,
@@ -3256,6 +3421,24 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           finding.auditChecklistResponse?.questionDefinition?.questionText ||
           null,
         classification: finding.classification,
+        gradeId: finding.gradeId,
+        grade: finding.grade
+          ? {
+              id: finding.grade.id,
+              code: finding.grade.code,
+              name: finding.grade.name,
+              category: finding.grade.category,
+              colour: finding.grade.colour,
+            }
+          : null,
+        clauseId: finding.clauseId,
+        clause: finding.clause
+          ? {
+              id: finding.clause.id,
+              number: finding.clause.number,
+              title: finding.clause.title,
+            }
+          : null,
         numberOfEvidences: finding.auditFindingEvidences?.length || 0,
         auditTeamMember: finding.auditTeamMember
           ? {
@@ -3320,6 +3503,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         .leftJoinAndSelect('auditFindingEvidences.document', 'document')
         .leftJoinAndSelect('auditFinding.auditTeamMember', 'auditTeamMember')
         .leftJoinAndSelect('auditFinding.nonConformity', 'nonConformity')
+        .leftJoinAndSelect('auditFinding.grade', 'findingGrade')
+        .leftJoinAndSelect('auditFinding.clause', 'findingClause')
         .leftJoinAndSelect(
           'auditFinding.auditChecklistResponse',
           'auditChecklistResponse',
@@ -3343,6 +3528,26 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         title: finding.title,
         description: finding.description,
         classification: finding.classification,
+        gradeId: finding.gradeId,
+        grade: finding.grade
+          ? {
+              id: finding.grade.id,
+              code: finding.grade.code,
+              name: finding.grade.name,
+              category: finding.grade.category,
+              colour: finding.grade.colour,
+            }
+          : null,
+        clauseId: finding.clauseId,
+        clause: finding.clause
+          ? {
+              id: finding.clause.id,
+              number: finding.clause.number,
+              title: finding.clause.title,
+            }
+          : null,
+        legalReference: finding.legalReference,
+        objectiveEvidence: finding.objectiveEvidence,
         linkedNcId: finding.nonConformity?.id || null,
         ncName: finding.nonConformity?.name || null,
         nonConformity: finding.nonConformity,
@@ -3436,8 +3641,37 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       }
       if (auditFindingDto.description)
         existingFinding.description = auditFindingDto.description;
-      if (auditFindingDto.classification)
-        existingFinding.classification = auditFindingDto.classification;
+
+      const mergedGradeDto = {
+        ...auditFindingDto,
+        gradeId: auditFindingDto.gradeId ?? existingFinding.gradeId,
+        clauseId:
+          auditFindingDto.clauseId !== undefined
+            ? auditFindingDto.clauseId
+            : existingFinding.clauseId,
+        legalReference:
+          auditFindingDto.legalReference !== undefined
+            ? auditFindingDto.legalReference
+            : existingFinding.legalReference,
+        objectiveEvidence:
+          auditFindingDto.objectiveEvidence !== undefined
+            ? auditFindingDto.objectiveEvidence
+            : existingFinding.objectiveEvidence,
+        description:
+          auditFindingDto.description ?? existingFinding.description ?? '',
+      };
+      const postDeleteEvidenceCount =
+        (existingFinding.auditFindingEvidences?.length ?? 0) -
+        (auditFindingDto.deleteEvidenceIds?.length ?? 0) +
+        (auditFindingDto.evidences?.length ?? 0);
+      const gradeFields = await this.resolveFindingGradeInput(mergedGradeDto, {
+        evidenceCount: Math.max(postDeleteEvidenceCount, 0),
+      });
+      existingFinding.classification = gradeFields.classification;
+      existingFinding.gradeId = gradeFields.gradeId;
+      existingFinding.clauseId = gradeFields.clauseId;
+      existingFinding.legalReference = gradeFields.legalReference;
+      existingFinding.objectiveEvidence = gradeFields.objectiveEvidence;
 
       const linkedNcId = this.resolvedLinkedNcId(auditFindingDto);
       if (linkedNcId) {
@@ -3712,6 +3946,29 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           );
         }
         case 'audit_instances': {
+          if (method === 'issueAuditReport') {
+            const report = await this.auditReportRepository.findOne({
+              where: { id: String(entityId) },
+              relations: [
+                'auditInstance',
+                'auditInstance.auditProgram',
+              ],
+            });
+            if (!report?.auditInstance?.auditProgram) return none();
+            const storedRecipients =
+              await this.auditReportRecipientRepository.find({
+                where: { auditReportId: report.id },
+                relations: ['user'],
+              });
+            const users = storedRecipients
+              .map((r) => r.user)
+              .filter(Boolean) as User[];
+            const message = this.mapAuditInstanceMessage(method);
+            return this.notificationResult(
+              `reports/${report.id}`,
+              this.recipientsFor(users, message, userId),
+            );
+          }
           const auditInstance = await this.auditInstanceRepository.findOne({
             where: { id: String(entityId) },
             relations: [
@@ -3864,6 +4121,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         return 'deleted an audit instance';
       case 'changeAuditInstanceStatus':
         return 'changed audit instance status';
+      case 'issueAuditReport':
+        return 'issued an audit report';
       default:
         return 'modified an audit instance';
     }
@@ -3926,7 +4185,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
   async createAuditInstance(
     auditInstanceDto: CreateAuditInstanceDto,
     user: UserRequest,
-  ): Promise<{ id: string }> {
+  ): Promise<{ id: string; leadCompetenceWarnings?: LeadCompetenceWarning[] }> {
     // Validate that audit program exists and belongs to the user's client
     const auditProgram = await this.auditProgramRepository.findOne({
       where: { id: auditInstanceDto.auditProgramId },
@@ -3970,22 +4229,29 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       this.auditInstanceRepository.manager,
     );
 
+    const now = Date.now();
+    if (auditInstanceDto.siteId) {
+      await this.sitesService.assertSiteLink(auditInstanceDto.siteId, null);
+    }
+    const teamDto = auditInstanceDto.teamMembers ?? [];
+    const auditeeScope = resolveAuditeeScope(auditInstanceDto);
+    const teamGuard = await this.runInstanceTeamGuards(
+      teamDto,
+      auditeeScope,
+      auditInstanceDto.impartialityReasons,
+      scheduledTimestamp,
+      user,
+    );
+
     const auditInstance = this.auditInstanceRepository.create({
       ...auditInstanceDto,
       scheduledByUserId: user.id,
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
+      createdAt: now,
+      updatedAt: now,
       auditId: computedAuditId,
       criteria: auditInstanceDto.criteria?.trim() || null,
-      auditTeamMembers: auditInstanceDto.teamMembers?.map(
-        (teamMember) =>
-          ({
-            auditPersonnelId: teamMember.auditPersonnel.id,
-            auditRoleId: teamMember.auditRole.id,
-            createdById: user.id,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          }) as AuditTeamMember,
+      auditTeamMembers: teamDto.map((teamMember) =>
+        this.mapTeamMemberEntity(teamMember, teamGuard, user, now),
       ),
     });
 
@@ -4022,12 +4288,20 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       auditProgram,
       auditInstanceDto.teamMembers?.map((tm) => tm.auditPersonnel.id) || [],
     );
+    this.applyInstancePlanFields(savedAuditInstance, auditInstanceDto);
+    await this.auditInstanceRepository.save(savedAuditInstance);
+    await this.syncInstancePlanLinks(savedAuditInstance.id, auditInstanceDto);
     await this.evidenceLinkService.applyRules(
       EVIDENCE_RECORD_AUDIT_INSTANCE,
       savedAuditInstance.id,
       user.id,
     );
-    return { id: savedAuditInstance.id };
+    return {
+      id: savedAuditInstance.id,
+      leadCompetenceWarnings: teamGuard.leadWarnings.length
+        ? teamGuard.leadWarnings
+        : undefined,
+    };
   }
 
   async findAllAuditInstances(
@@ -4173,7 +4447,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     id: string,
     auditInstanceDto: UpdateAuditInstanceDto,
     user: UserRequest,
-  ): Promise<{ id: string }> {
+  ): Promise<{ id: string; leadCompetenceWarnings?: LeadCompetenceWarning[] }> {
     const existingAuditInstance = await this.auditInstanceRepository.findOne({
       where: { id },
       relations: ['auditTeamMembers', 'auditProgram'],
@@ -4276,48 +4550,81 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     if (auditInstanceDto.auditSummary !== undefined) {
       existingAuditInstance.auditSummary = auditInstanceDto.auditSummary;
     }
+    this.applyInstancePlanFields(existingAuditInstance, auditInstanceDto);
 
-    // Handle team members update if provided
-    if (auditInstanceDto.teamMembers !== undefined) {
-      // Find newly added personnel by diffing incoming against existing
-      const existingPersonnelIdsSet = new Set(
-        (existingAuditInstance.auditTeamMembers || [])
-          .map((tm: any) => tm.auditPersonnelId || tm.auditPersonnel?.id)
-          .filter(Boolean),
+    const auditeeExisting = await this.loadAuditeeIds(existingAuditInstance.id);
+    const auditeeScope = resolveAuditeeScope(auditInstanceDto, auditeeExisting);
+    const auditeeChanging =
+      auditInstanceDto.auditeeTeamIds !== undefined ||
+      auditInstanceDto.auditeeUserIds !== undefined;
+    const teamChanging = auditInstanceDto.teamMembers !== undefined;
+  const referenceDate =
+      auditInstanceDto.startDate ??
+      existingAuditInstance.startDate ??
+      Date.now();
+    let leadWarnings: LeadCompetenceWarning[] | undefined;
+    if (teamChanging || auditeeChanging) {
+      const teamDto: AuditTeamMemberDTO[] =
+        auditInstanceDto.teamMembers ??
+        (existingAuditInstance.auditTeamMembers || []).map((tm) => ({
+          id: tm.id,
+          auditPersonnel: { id: tm.auditPersonnelId },
+          auditRole: { id: tm.auditRoleId },
+        }));
+      const teamGuard = await this.runInstanceTeamGuards(
+        teamDto,
+        auditeeScope,
+        auditInstanceDto.impartialityReasons,
+        referenceDate,
+        user,
       );
-      const incomingPersonnelIds = auditInstanceDto.teamMembers.map(
-        (tm) => tm.auditPersonnel.id,
-      );
-      const newlyAddedPersonnelIds = incomingPersonnelIds.filter(
-        (id) => !existingPersonnelIdsSet.has(id),
-      );
-
-      // Assign new team members
-      existingAuditInstance.auditTeamMembers = auditInstanceDto.teamMembers.map(
-        (teamMember) =>
-          ({
-            id: teamMember.id,
-            auditPersonnelId: teamMember.auditPersonnel.id,
-            auditRoleId: teamMember.auditRole.id,
-            createdById: user.id,
-            createdAt: Date.now(),
-            updatedAt: Date.now(),
-          }) as AuditTeamMember,
-      );
-
-      // Notify only newly added members
-      if (newlyAddedPersonnelIds.length > 0) {
-        await this.notifyAuditPersonnelIfScheduled(
-          existingAuditInstance,
-          existingAuditInstance.auditProgram,
-          newlyAddedPersonnelIds,
+      leadWarnings = teamGuard.leadWarnings;
+      const now = Date.now();
+      if (teamChanging) {
+        const existingPersonnelIdsSet = new Set(
+          (existingAuditInstance.auditTeamMembers || [])
+            .map((tm) => tm.auditPersonnelId || tm.auditPersonnel?.id)
+            .filter(Boolean),
         );
+        const incomingPersonnelIds = auditInstanceDto.teamMembers!.map(
+          (tm) => tm.auditPersonnel.id,
+        );
+        const newlyAddedPersonnelIds = incomingPersonnelIds.filter(
+          (pid) => !existingPersonnelIdsSet.has(pid),
+        );
+        existingAuditInstance.auditTeamMembers =
+          auditInstanceDto.teamMembers!.map((teamMember) =>
+            this.mapTeamMemberEntity(teamMember, teamGuard, user, now),
+          );
+        if (newlyAddedPersonnelIds.length > 0) {
+          await this.notifyAuditPersonnelIfScheduled(
+            existingAuditInstance,
+            existingAuditInstance.auditProgram,
+            newlyAddedPersonnelIds,
+          );
+        }
+      } else {
+        for (const tm of existingAuditInstance.auditTeamMembers ?? []) {
+          const payload = impartialityPayloadForMember(
+            teamGuard.violations,
+            tm.auditPersonnelId,
+            teamGuard.reasonByPersonnel,
+            user.id,
+            now,
+          );
+          tm.impartialityConflicts = payload.impartialityConflicts;
+          tm.impartialityReason = payload.impartialityReason;
+          tm.impartialityConfirmedBy = payload.impartialityConfirmedBy;
+          tm.impartialityConfirmedAt = payload.impartialityConfirmedAt;
+          tm.updatedAt = now;
+        }
       }
     }
 
     existingAuditInstance.updatedAt = Date.now();
 
     await this.auditInstanceRepository.save(existingAuditInstance);
+    await this.syncInstancePlanLinks(existingAuditInstance.id, auditInstanceDto);
 
     if (auditInstanceDto.isUnplanned) {
       await this.linkAuditInstanceToUnplannedScheduleEntry(
@@ -4333,7 +4640,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       );
     }
 
-    return { id: existingAuditInstance.id };
+    return {
+      id: existingAuditInstance.id,
+      leadCompetenceWarnings: leadWarnings?.length ? leadWarnings : undefined,
+    };
   }
 
   async deleteAuditInstance(
@@ -4363,9 +4673,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
 
   async changeAuditInstanceStatus(
     id: string,
-    status: string,
+    dto: ChangeAuditInstanceStatusDto,
     user: UserRequest,
   ): Promise<AuditInstanceResponseDto> {
+    const status = dto.status;
     const auditInstance = await this.auditInstanceRepository.findOne({
       where: { id },
       relations: [
@@ -4397,8 +4708,61 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       throw new NotFoundException(auditHttpError('AUDIT_030'));
     }
 
+    const fromStatus = auditInstance.status;
+    if (status === AuditInstanceStatus.REPORT_ISSUED) {
+      throw new BadRequestException(auditHttpError('AUDIT_103'));
+    }
+    if (!canTransition(fromStatus, status)) {
+      throw new BadRequestException(auditHttpError('AUDIT_102'));
+    }
+
+    const reason = dto.reason?.trim() || '';
+  const requiresReason =
+      status === AuditInstanceStatus.POSTPONED ||
+      status === AuditInstanceStatus.CANCELLED ||
+      (fromStatus === AuditInstanceStatus.COMPLETED &&
+        status === AuditInstanceStatus.IN_PROGRESS);
+    if (requiresReason && !reason) {
+      throw new BadRequestException(auditHttpError('AUDIT_100'));
+    }
+
+    if (status === AuditInstanceStatus.POSTPONED) {
+      const newStart = dto.newStartDate;
+      if (newStart == null) {
+        throw new BadRequestException(auditHttpError('AUDIT_101'));
+      }
+      if (newStart <= getLocalStartOfDay(Date.now())) {
+        throw new BadRequestException(auditHttpError('AUDIT_101'));
+      }
+      auditInstance.postponedFrom = auditInstance.startDate ?? null;
+      auditInstance.startDate = newStart;
+      if (dto.newEndDate !== undefined) {
+        auditInstance.endDate = dto.newEndDate;
+      }
+      auditInstance.statusReason = reason;
+    } else if (
+      status === AuditInstanceStatus.CANCELLED ||
+      (fromStatus === AuditInstanceStatus.COMPLETED &&
+        status === AuditInstanceStatus.IN_PROGRESS)
+    ) {
+      auditInstance.statusReason = reason;
+    }
+
+    if (status === AuditInstanceStatus.CLOSED) {
+      const openNc = await this.auditFindingRepository
+        .createQueryBuilder('finding')
+        .innerJoin('finding.nonConformity', 'nc')
+        .where('finding.audit_instance_id = :id', { id })
+        .andWhere('nc.status = :open', { open: NCStatus.OPEN })
+        .getCount();
+      if (openNc > 0) {
+        throw new BadRequestException(auditHttpError('AUDIT_104'));
+      }
+    }
+
     // Prevent starting an audit instance without any assigned checklists
     if (status === AuditInstanceStatus.IN_PROGRESS) {
+      this.assertAuditPlanComplete(auditInstance);
       const hasChecklists =
         (auditInstance.checklistVersions &&
           auditInstance.checklistVersions.length > 0) ||
@@ -4456,12 +4820,355 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       }
     }
 
-    auditInstance.status = status as any;
+    auditInstance.status = status;
     auditInstance.updatedAt = Date.now();
 
     const updatedInstance =
       await this.auditInstanceRepository.save(auditInstance);
     return this.formatAuditInstanceResponse(updatedInstance);
+  }
+
+  private assertAuditPlanComplete(auditInstance: AuditInstance): void {
+    const objective = auditInstance.objective?.trim();
+    const scope = auditInstance.scope?.trim();
+    const criteria = auditInstance.criteria?.trim();
+    if (!objective || !scope || !criteria) {
+      throw new BadRequestException(auditHttpError('AUDIT_095'));
+    }
+  }
+
+  private sampleValidationError(
+    code: ReturnType<typeof validateSampleFields>,
+  ): void {
+    if (!code) return;
+    const key =
+      code === 'SAMPLE_SIZE_EXCEEDS_POPULATION'
+        ? 'AUDIT_096'
+        : code === 'SAMPLE_ALL_SIZE_MISMATCH'
+          ? 'AUDIT_097'
+          : code === 'SAMPLE_RECORD_IDS_TOO_MANY'
+            ? 'AUDIT_098'
+            : 'AUDIT_099';
+    throw new BadRequestException(auditHttpError(key));
+  }
+
+  private async syncInstancePlanLinks(
+    auditInstanceId: string,
+    dto: {
+      auditeeTeamIds?: number[];
+      auditeeUserIds?: string[];
+      workerRepUserIds?: string[];
+    },
+  ): Promise<void> {
+    const now = Date.now();
+    if (dto.auditeeTeamIds !== undefined) {
+      await this.auditInstanceAuditeeTeamRepository.delete({
+        auditInstanceId,
+      });
+      for (const teamId of dto.auditeeTeamIds) {
+        const team = await this.teamService.findById(teamId);
+        if (!team) {
+          throw new NotFoundException(auditHttpError('AUDIT_108'));
+        }
+        await this.auditInstanceAuditeeTeamRepository.save({
+          id: uuidv4(),
+          auditInstanceId,
+          teamId,
+          createdAt: now,
+        });
+      }
+    }
+    if (dto.auditeeUserIds !== undefined) {
+      await this.auditInstanceAuditeeRepository.delete({ auditInstanceId });
+      for (const userId of dto.auditeeUserIds) {
+        const found = await this.userRepository.findOne({ where: { id: userId } });
+        if (!found) {
+          throw new NotFoundException(auditHttpError('AUDIT_109'));
+        }
+        await this.auditInstanceAuditeeRepository.save({
+          id: uuidv4(),
+          auditInstanceId,
+          userId,
+          createdAt: now,
+        });
+      }
+    }
+    if (dto.workerRepUserIds !== undefined) {
+      await this.auditInstanceWorkerRepRepository.delete({ auditInstanceId });
+      for (const userId of dto.workerRepUserIds) {
+        const found = await this.userRepository.findOne({ where: { id: userId } });
+        if (!found) {
+          throw new NotFoundException(auditHttpError('AUDIT_109'));
+        }
+        await this.auditInstanceWorkerRepRepository.save({
+          id: uuidv4(),
+          auditInstanceId,
+          userId,
+          createdAt: now,
+        });
+      }
+    }
+  }
+
+  private applyInstancePlanFields(
+    target: AuditInstance,
+    dto: {
+      auditMethod?: AuditMethod;
+      workerRepInvolvement?: string;
+      conclusionConformity?: string;
+      conclusionEffectiveness?: string;
+      samplingLimitations?: string;
+      followUpSummary?: string;
+      distributeToJhsc?: boolean;
+    },
+  ): void {
+    if (dto.auditMethod !== undefined) {
+      target.auditMethod = dto.auditMethod;
+    }
+    if (dto.workerRepInvolvement !== undefined) {
+      target.workerRepInvolvement = dto.workerRepInvolvement;
+    }
+    if (dto.conclusionConformity !== undefined) {
+      target.conclusionConformity = dto.conclusionConformity;
+    }
+    if (dto.conclusionEffectiveness !== undefined) {
+      target.conclusionEffectiveness = dto.conclusionEffectiveness;
+    }
+    if (dto.samplingLimitations !== undefined) {
+      target.samplingLimitations = dto.samplingLimitations;
+    }
+    if (dto.followUpSummary !== undefined) {
+      target.followUpSummary = dto.followUpSummary;
+    }
+    if (dto.distributeToJhsc !== undefined) {
+      target.distributeToJhsc = dto.distributeToJhsc;
+    }
+  }
+
+  async previewAuditReportPdf(
+    auditInstanceId: string,
+    user: UserRequest,
+    locale: string,
+  ): Promise<Buffer> {
+    const { data } = await this.buildAuditReportPayload(
+      auditInstanceId,
+      [],
+      undefined,
+    );
+    return this.exportService.pdf(auditReportTemplate, data, {
+      locale,
+      generatedBy: `${user.fname ?? ''} ${user.lname ?? ''}`.trim(),
+    });
+  }
+
+  async issueAuditReport(
+    auditInstanceId: string,
+    dto: IssueAuditReportDto,
+    user: UserRequest,
+    locale: string,
+  ): Promise<{ id: string; issueNumber: number }> {
+    if (!dto.recipients?.length) {
+      throw new BadRequestException(auditHttpError('AUDIT_107'));
+    }
+    const instance = await this.auditInstanceRepository.findOne({
+      where: { id: auditInstanceId },
+    });
+    if (!instance) {
+      throw new NotFoundException(auditHttpError('AUDIT_030'));
+    }
+    const allowedForIssue = [
+      AuditInstanceStatus.COMPLETED,
+      AuditInstanceStatus.REPORT_ISSUED,
+      AuditInstanceStatus.FOLLOW_UP,
+    ];
+    if (!allowedForIssue.includes(instance.status)) {
+      throw new BadRequestException(auditHttpError('AUDIT_105'));
+    }
+
+    const recipientRows = dto.recipients.map((r) => ({
+      name: r.name.trim(),
+      email: r.email?.trim() || null,
+      userId: r.userId?.trim() || null,
+      isJhsc: false,
+    }));
+
+    const issueNumber = await this.nextAuditReportIssueNumber(auditInstanceId);
+    const { data, instance: loaded } = await this.buildAuditReportPayload(
+      auditInstanceId,
+      recipientRows,
+      issueNumber,
+    );
+
+    const pdf = await this.exportService.pdf(auditReportTemplate, data, {
+      locale,
+      generatedBy: `${user.fname ?? ''} ${user.lname ?? ''}`.trim(),
+    });
+    const title =
+      dto.title?.trim() ||
+      `${loaded.auditId ?? 'Audit'} report issue ${issueNumber}`;
+    const savedFile = await this.fileService.saveBytes(
+      `${title}.pdf`,
+      pdf,
+      'application/pdf',
+    );
+
+    const issuedAt = Date.now();
+    const report = this.auditReportRepository.create({
+      auditInstanceId,
+      filePath: savedFile.fileId,
+      type: AuditReportType.GENERATED,
+      title,
+      createdAt: issuedAt,
+      updatedAt: issuedAt,
+      createdBy: { id: user.id } as User,
+      issueNumber,
+      issuedAt,
+      issuedBy: user.id,
+    });
+    const savedReport = await this.auditReportRepository.save(report);
+
+    for (const r of recipientRows) {
+      await this.auditReportRecipientRepository.save({
+        auditReportId: savedReport.id,
+        userId: r.userId,
+        name: r.name,
+        email: r.email,
+        isJhsc: r.isJhsc,
+      });
+    }
+
+    loaded.status = AuditInstanceStatus.REPORT_ISSUED;
+    loaded.updatedAt = issuedAt;
+    await this.auditInstanceRepository.save(loaded);
+
+    await this.evidenceLinkService.applyRules(
+      EVIDENCE_RECORD_AUDIT_REPORT,
+      savedReport.id,
+      user.id,
+    );
+
+    return { id: savedReport.id, issueNumber };
+  }
+
+  private async nextAuditReportIssueNumber(
+    auditInstanceId: string,
+  ): Promise<number> {
+    const row = await this.auditReportRepository
+      .createQueryBuilder('report')
+      .select('MAX(report.issueNumber)', 'max')
+      .where('report.auditInstanceId = :auditInstanceId', { auditInstanceId })
+      .andWhere('report.type = :type', { type: AuditReportType.GENERATED })
+      .getRawOne<{ max: string | null }>();
+    const current = row?.max ? Number(row.max) : 0;
+    return current + 1;
+  }
+
+  private async buildAuditReportPayload(
+    auditInstanceId: string,
+    recipients: Array<{
+      name: string;
+      email: string | null;
+      userId: string | null;
+      isJhsc: boolean;
+    }>,
+    issueNumberOverride?: number,
+  ) {
+    const instance = await this.auditInstanceRepository.findOne({
+      where: { id: auditInstanceId },
+      relations: [
+        'auditTeamMembers',
+        'auditTeamMembers.auditPersonnel',
+        'auditTeamMembers.auditRole',
+        'auditeeTeams',
+        'auditeeTeams.team',
+        'auditees',
+        'auditees.user',
+        'workerReps',
+        'workerReps.user',
+        'auditChecklistResponses',
+        'auditChecklistResponses.questionDefinition',
+      ],
+    });
+    if (!instance) {
+      throw new NotFoundException(auditHttpError('AUDIT_030'));
+    }
+
+    const findings = await this.auditFindingRepository.find({
+      where: { auditInstance: { id: auditInstanceId } },
+      relations: ['grade', 'clause', 'nonConformity'],
+    });
+
+    const nonConformities = findings
+      .filter((f) => f.nonConformity)
+      .map((f) => f.nonConformity!)
+      .filter(
+        (nc, index, arr) => arr.findIndex((x) => x.id === nc.id) === index,
+      );
+
+    const issueNumber =
+      issueNumberOverride ??
+      (await this.nextAuditReportIssueNumber(auditInstanceId));
+
+    const data = buildAuditReportData({
+      auditId: instance.auditId ?? instance.id,
+      issueNumber,
+      objective: instance.objective,
+      scope: instance.scope,
+      criteria: instance.criteria ?? null,
+      auditMethod: instance.auditMethod ?? null,
+      workerRepInvolvement: instance.workerRepInvolvement ?? null,
+      conclusionConformity: instance.conclusionConformity ?? null,
+      conclusionEffectiveness: instance.conclusionEffectiveness ?? null,
+      samplingLimitations: instance.samplingLimitations ?? null,
+      followUpSummary: instance.followUpSummary ?? null,
+      distributeToJhsc: instance.distributeToJhsc,
+      auditeeTeams: (instance.auditeeTeams ?? []).map((t) => ({
+        name: t.team?.name ?? '',
+      })),
+      auditeeUsers: (instance.auditees ?? []).map((a) => ({
+        fname: a.user?.fname ?? '',
+        lname: a.user?.lname ?? '',
+      })),
+      workerReps: (instance.workerReps ?? []).map((w) => ({
+        fname: w.user?.fname ?? '',
+        lname: w.user?.lname ?? '',
+      })),
+      teamMembers: (instance.auditTeamMembers ?? []).map((tm) => ({
+        personnel: {
+          firstName: tm.auditPersonnel?.firstName ?? '',
+          lastName: tm.auditPersonnel?.lastName ?? '',
+        },
+        role: { name: tm.auditRole?.name ?? '' },
+      })),
+      findings: findings.map((f) => ({
+        title: f.title,
+        description: f.description,
+        objectiveEvidence: f.objectiveEvidence,
+        legalReference: f.legalReference,
+        clause: f.clause
+          ? { code: f.clause.number, title: f.clause.title }
+          : null,
+        grade: {
+          name: f.grade?.name ?? '',
+          sortOrder: f.grade?.sortOrder ?? 0,
+        },
+      })),
+      responses: (instance.auditChecklistResponses ?? []).map((r) => ({
+        questionText: r.questionDefinition?.questionText ?? '',
+        samplePopulation: r.samplePopulation ?? null,
+        samplePopulationSize: r.samplePopulationSize ?? null,
+        sampleSize: r.sampleSize ?? null,
+        sampleMethod: r.sampleMethod ?? null,
+        sampleRecordIds: r.sampleRecordIds ?? null,
+      })),
+      recipients,
+      nonConformities: nonConformities.map((nc) => ({
+        name: nc.name,
+        status: nc.status,
+      })),
+    });
+
+    return { data, instance };
   }
 
   private formatAuditInstanceResponse(
@@ -4540,6 +5247,21 @@ export class AuditService implements NotificationInfo, OnModuleInit {
             auditInstanceId: auditInstance.id,
           }
         : undefined,
+      auditMethod: auditInstance.auditMethod ?? null,
+      auditeeTeamIds:
+        auditInstance.auditeeTeams?.map((row) => row.teamId) ?? undefined,
+      auditeeUserIds:
+        auditInstance.auditees?.map((row) => row.userId) ?? undefined,
+      workerRepUserIds:
+        auditInstance.workerReps?.map((row) => row.userId) ?? undefined,
+      workerRepInvolvement: auditInstance.workerRepInvolvement ?? null,
+      conclusionConformity: auditInstance.conclusionConformity ?? null,
+      conclusionEffectiveness: auditInstance.conclusionEffectiveness ?? null,
+      samplingLimitations: auditInstance.samplingLimitations ?? null,
+      followUpSummary: auditInstance.followUpSummary ?? null,
+      distributeToJhsc: auditInstance.distributeToJhsc,
+      statusReason: auditInstance.statusReason ?? null,
+      postponedFrom: auditInstance.postponedFrom ?? null,
       // Include checklist responses and nested data for frontend-driven report composition
       auditChecklistResponses: (auditInstance as any).auditChecklistResponses
         ? (auditInstance as any).auditChecklistResponses.map(
@@ -4803,6 +5525,16 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       throw new NotFoundException(auditHttpError('AUDIT_056'));
     }
 
+    if (existingReport.issuedAt != null) {
+      const allowed = ['title', 'notes'];
+      const keys = Object.keys(auditReportDto).filter(
+        (k) => (auditReportDto as any)[k] !== undefined,
+      );
+      if (keys.some((k) => !allowed.includes(k))) {
+        throw new BadRequestException(auditHttpError('AUDIT_106'));
+      }
+    }
+
     Object.assign(existingReport, auditReportDto);
     existingReport.updatedAt = Date.now();
 
@@ -4841,6 +5573,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       },
       createdAt: report.createdAt,
       updatedAt: report.updatedAt,
+      issueNumber: report.issueNumber ?? null,
+      issuedAt: report.issuedAt ?? null,
     };
   }
 
@@ -5290,11 +6024,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         throw new NotFoundException(auditHttpError('AUDIT_030'));
       }
 
-      // Prevent updates when audit is ON_HOLD or COMPLETED
-      if (
-        auditInstance.status === AuditInstanceStatus.ON_HOLD ||
-        auditInstance.status === AuditInstanceStatus.COMPLETED
-      ) {
+      if (auditInstance.status === AuditInstanceStatus.ON_HOLD) {
+        throw new BadRequestException(auditHttpError('AUDIT_060'));
+      }
+      if (isFieldworkFrozen(auditInstance.status)) {
         throw new BadRequestException(auditHttpError('AUDIT_060'));
       }
 
@@ -5330,10 +6063,24 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           );
           continue;
         }
+        this.sampleValidationError(
+          validateSampleFields({
+            samplePopulation: responseItem.samplePopulation,
+            samplePopulationSize: responseItem.samplePopulationSize,
+            sampleSize: responseItem.sampleSize,
+            sampleMethod: responseItem.sampleMethod,
+            sampleRecordIds: responseItem.sampleRecordIds,
+          }),
+        );
         if (
           !responseItem.responseAnswer &&
           !responseItem.auditorObservation &&
-          !responseItem.finding
+          !responseItem.finding &&
+          responseItem.samplePopulation == null &&
+          responseItem.samplePopulationSize == null &&
+          responseItem.sampleSize == null &&
+          !responseItem.sampleMethod &&
+          !(responseItem.sampleRecordIds?.length)
         ) {
           continue;
         }
@@ -5367,6 +6114,22 @@ export class AuditService implements NotificationInfo, OnModuleInit {
               ? ({ id: responseItem.respondedByTeamMemberId } as any)
               : undefined;
           existingResponse.respondedAt = Date.now();
+          if (responseItem.samplePopulation !== undefined) {
+            existingResponse.samplePopulation = responseItem.samplePopulation;
+          }
+          if (responseItem.samplePopulationSize !== undefined) {
+            existingResponse.samplePopulationSize =
+              responseItem.samplePopulationSize;
+          }
+          if (responseItem.sampleSize !== undefined) {
+            existingResponse.sampleSize = responseItem.sampleSize;
+          }
+          if (responseItem.sampleMethod !== undefined) {
+            existingResponse.sampleMethod = responseItem.sampleMethod;
+          }
+          if (responseItem.sampleRecordIds !== undefined) {
+            existingResponse.sampleRecordIds = responseItem.sampleRecordIds;
+          }
           const savedResponse =
             await queryRunner.manager.save(existingResponse);
           updated++;
@@ -5392,6 +6155,11 @@ export class AuditService implements NotificationInfo, OnModuleInit {
               ? { id: responseItem.respondedByTeamMemberId }
               : undefined,
             respondedAt: Date.now(),
+            samplePopulation: responseItem.samplePopulation,
+            samplePopulationSize: responseItem.samplePopulationSize,
+            sampleSize: responseItem.sampleSize,
+            sampleMethod: responseItem.sampleMethod,
+            sampleRecordIds: responseItem.sampleRecordIds,
           });
           const savedResponse = await queryRunner.manager.save(newResponse);
           created++;
@@ -5489,7 +6257,29 @@ export class AuditService implements NotificationInfo, OnModuleInit {
 
         // Update the existing finding
         existingAuditFinding.description = findingData.description;
-        existingAuditFinding.classification = findingData.classification;
+        const responseQuestionId =
+          (response as any).questionDefinition?.id ??
+          (await queryRunner.manager.findOne(AuditChecklistResponse, {
+            where: { id: response.id },
+            relations: ['questionDefinition'],
+          }))?.questionDefinition?.id ??
+          null;
+        const updatedGradeFields = await this.resolveFindingGradeInput(
+          {
+            ...findingData,
+            gradeId: findingData.gradeId ?? existingAuditFinding.gradeId,
+          },
+          {
+            evidenceCount: findingData.evidences?.length ?? 0,
+            questionDefinitionId: responseQuestionId,
+          },
+        );
+        existingAuditFinding.classification = updatedGradeFields.classification;
+        existingAuditFinding.gradeId = updatedGradeFields.gradeId;
+        existingAuditFinding.clauseId = updatedGradeFields.clauseId;
+        existingAuditFinding.legalReference = updatedGradeFields.legalReference;
+        existingAuditFinding.objectiveEvidence =
+          updatedGradeFields.objectiveEvidence;
         existingAuditFinding.auditTeamMember = findingData.auditTeamMemberId
           ? ({ id: findingData.auditTeamMemberId } as any)
           : null;
@@ -5567,11 +6357,27 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       );
     }
 
+    const responseQuestionId =
+      (response as any).questionDefinition?.id ??
+      (await queryRunner.manager.findOne(AuditChecklistResponse, {
+        where: { id: response.id },
+        relations: ['questionDefinition'],
+      }))?.questionDefinition?.id ??
+      null;
+    const gradeFields = await this.resolveFindingGradeInput(findingData, {
+      evidenceCount: findingData.evidences?.length ?? 0,
+      questionDefinitionId: responseQuestionId,
+    });
+
     // Create the audit finding
     const auditFinding = queryRunner.manager.create(AuditFinding, {
       title: findingData.title,
       description: findingData.description,
-      classification: findingData.classification,
+      classification: gradeFields.classification,
+      gradeId: gradeFields.gradeId,
+      clauseId: gradeFields.clauseId,
+      legalReference: gradeFields.legalReference,
+      objectiveEvidence: gradeFields.objectiveEvidence,
       auditInstance: { id: findingData.auditInstanceId } as AuditInstance,
       auditChecklistResponse: { id: response.id } as AuditChecklistResponse,
       auditTeamMember: findingData.auditTeamMemberId
@@ -5743,5 +6549,269 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       await queryRunner.manager.save(auditFindingEvidence);
     }
     return fileIndex; // Return the number of files consumed
+  }
+
+  convertChecklistReferences(standardVersionId?: string) {
+    return this.checklistReferenceConverter.convert(standardVersionId);
+  }
+
+  listFindingGrades() {
+    return this.auditFindingGradeService.list();
+  }
+
+  createFindingGrade(input: {
+    name: string;
+    category: import("./entities/audit-finding-grade.entity").AuditFindingGradeCategory;
+    colour: string;
+    sortOrder?: number;
+  }) {
+    return this.auditFindingGradeService.create(input);
+  }
+
+  updateFindingGrade(
+    id: string,
+    input: { name?: string; colour?: string; sortOrder?: number },
+  ) {
+    return this.auditFindingGradeService.update(id, input);
+  }
+
+  deleteFindingGrade(id: string) {
+    return this.auditFindingGradeService.remove(id);
+  }
+
+  private async resolveFindingGradeInput(
+    dto: {
+      gradeId?: string;
+      clauseId?: string | null;
+      legalReference?: string | null;
+      objectiveEvidence?: string | null;
+      description?: string;
+      classification?: AuditFindingClassification;
+      raisedNc?: string | boolean;
+      linkedNcId?: string | null;
+    },
+    options: {
+      evidenceCount: number;
+      questionDefinitionId?: string | null;
+    },
+  ): Promise<{
+    gradeId: string;
+    clauseId: string | null;
+    legalReference: string | null;
+    objectiveEvidence: string | null;
+    classification: AuditFindingClassification;
+  }> {
+    if (dto.classification) {
+      throw new BadRequestException(auditHttpError('AUDIT_094'));
+    }
+    if (!dto.gradeId) {
+      throw new BadRequestException(auditHttpError('AUDIT_093'));
+    }
+    const grade = await this.auditFindingGradeService.getById(dto.gradeId);
+    let clauseId = dto.clauseId?.trim() || null;
+    const legalReference = dto.legalReference?.trim() || null;
+    const objectiveEvidence = dto.objectiveEvidence?.trim() || null;
+
+    if (!clauseId && options.questionDefinitionId) {
+      clauseId =
+        (await this.auditChecklistClausesService.defaultClauseIdForQuestion(
+          options.questionDefinitionId,
+        )) ?? null;
+    }
+    if (clauseId) {
+      await this.auditChecklistClausesService.validateClauseIds([clauseId]);
+    }
+    assertNonConformityFindingRules(grade, {
+      description: dto.description,
+      clauseId,
+      legalReference,
+      objectiveEvidence,
+      evidenceCount: options.evidenceCount,
+    });
+    const wantsNc =
+      !!dto.linkedNcId?.trim() ||
+      dto.raisedNc === 'true' ||
+      dto.raisedNc === true;
+    if (wantsNc) {
+      assertCanRaiseNc(grade);
+    }
+    return {
+      gradeId: grade.id,
+      clauseId,
+      legalReference,
+      objectiveEvidence,
+      classification: classificationForGradeCategory(grade.category),
+    };
+  }
+
+  getAuditSettings() {
+    return this.auditCompetenceService.getAuditSettings();
+  }
+
+  updateAuditSettings(
+    dto: Parameters<AuditCompetenceService['updateAuditSettings']>[0],
+    user: UserRequest,
+  ) {
+    return this.auditCompetenceService.updateAuditSettings(dto, user);
+  }
+
+  getPersonnelCompetence(personnelId: string) {
+    return this.auditCompetenceService.getPersonnelCompetence(personnelId);
+  }
+
+  createCompetenceRecord(
+    personnelId: string,
+    dto: Parameters<AuditCompetenceService['createCompetenceRecord']>[1],
+    user: UserRequest,
+    file?: Express.Multer.File,
+  ) {
+    return this.auditCompetenceService.createCompetenceRecord(
+      personnelId,
+      dto,
+      user,
+      file,
+    );
+  }
+
+  updateCompetenceRecord(
+    personnelId: string,
+    recordId: string,
+    dto: Parameters<AuditCompetenceService['updateCompetenceRecord']>[2],
+    user: UserRequest,
+    file?: Express.Multer.File,
+  ) {
+    return this.auditCompetenceService.updateCompetenceRecord(
+      personnelId,
+      recordId,
+      dto,
+      user,
+      file,
+    );
+  }
+
+  deleteCompetenceRecord(personnelId: string, recordId: string) {
+    return this.auditCompetenceService.deleteCompetenceRecord(
+      personnelId,
+      recordId,
+    );
+  }
+
+  private async loadAuditeeIds(auditInstanceId: string): Promise<{
+    auditeeTeamIds: number[];
+    auditeeUserIds: string[];
+  }> {
+    const teams = await this.auditInstanceAuditeeTeamRepository.find({
+      where: { auditInstanceId },
+    });
+    const users = await this.auditInstanceAuditeeRepository.find({
+      where: { auditInstanceId },
+    });
+    return {
+      auditeeTeamIds: teams.map((t) => t.teamId),
+      auditeeUserIds: users.map((u) => u.userId),
+    };
+  }
+
+  private async runInstanceTeamGuards(
+    teamMembers: AuditTeamMemberDTO[],
+    auditee: { auditeeTeamIds: number[]; auditeeUserIds: string[] },
+    impartialityReasons: ImpartialityReasonEntryDto[] | undefined,
+    referenceDate: number,
+    user: UserRequest,
+  ): Promise<{
+    violations: ReturnType<typeof findImpartialityViolations>;
+    reasonByPersonnel: Map<string, string>;
+    leadWarnings: LeadCompetenceWarning[];
+  }> {
+    const plan = await this.auditCompetenceService.buildTeamMemberPlan(
+      teamMembers,
+    );
+    const violations = findImpartialityViolations(
+      plan,
+      auditee.auditeeTeamIds,
+      auditee.auditeeUserIds,
+    );
+    try {
+      assertImpartialityReasons(violations, impartialityReasons);
+    } catch (error) {
+      if (error instanceof ImpartialityGuardError) {
+        if (error.code === 'spurious_reason') {
+          throw new BadRequestException(auditHttpError('AUDIT_123'));
+        }
+        if (error.code === 'invalid_reason') {
+          throw new BadRequestException(auditHttpError('AUDIT_122'));
+        }
+        throw new BadRequestException(
+          auditHttpError('AUDIT_120', {
+            params: {
+              members: JSON.stringify(
+                violations.map((v) => ({
+                  auditPersonnelId: v.auditPersonnelId,
+                  conflicts: v.conflicts,
+                })),
+              ),
+            },
+          }),
+        );
+      }
+      throw error;
+    }
+    const recordsByPersonnel =
+      await this.auditCompetenceService.loadCompetenceByPersonnelIds(
+        plan.map((p) => p.auditPersonnelId),
+      );
+    const recordsMap = new Map(
+      [...recordsByPersonnel.entries()].map(([id, rows]) => [id, rows]),
+    );
+    const leadRequires =
+      await this.auditCompetenceService.leadRequiresCompetence();
+    try {
+      const leadWarnings = leadCompetenceWarnings(
+        plan,
+        recordsMap,
+        referenceDate,
+        leadRequires,
+      );
+      return {
+        violations,
+        reasonByPersonnel: impartialityReasonMap(impartialityReasons),
+        leadWarnings,
+      };
+    } catch (error) {
+      if (error instanceof LeadCompetenceGuardError) {
+        throw new BadRequestException(auditHttpError('AUDIT_121'));
+      }
+      throw error;
+    }
+  }
+
+  private mapTeamMemberEntity(
+    teamMember: AuditTeamMemberDTO,
+    guard: {
+      violations: ReturnType<typeof findImpartialityViolations>;
+      reasonByPersonnel: Map<string, string>;
+    },
+    user: UserRequest,
+    now: number,
+  ): AuditTeamMember {
+    const payload = impartialityPayloadForMember(
+      guard.violations,
+      teamMember.auditPersonnel.id,
+      guard.reasonByPersonnel,
+      user.id,
+      now,
+    );
+    return {
+      id: teamMember.id,
+      auditPersonnelId: teamMember.auditPersonnel.id,
+      auditRoleId: teamMember.auditRole.id,
+      createdById: user.id,
+      createdAt: now,
+      updatedAt: now,
+      impartialityConflicts: payload.impartialityConflicts,
+      impartialityReason: payload.impartialityReason,
+      impartialityConfirmedBy: payload.impartialityConfirmedBy,
+      impartialityConfirmedAt: payload.impartialityConfirmedAt,
+    } as AuditTeamMember;
   }
 }

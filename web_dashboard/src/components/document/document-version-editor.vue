@@ -64,6 +64,21 @@
         </header>
 
         <div
+            v-if="showVersionChangeFields"
+            class="shrink-0 border-b border-neutral-200 bg-white px-4 py-3"
+            test-id="document-version-editor-change-fields"
+        >
+            <VersionChangeFields
+                v-model:reason-for-change="formData.reasonForChange"
+                v-model:changes="formData.changes"
+                v-model:revision-kind="formData.revisionKind"
+                :require-reason="requireReasonField"
+                :require-summary="requireSummaryField"
+                :disabled="isSubmitting || isDraftSubmitting"
+            />
+        </div>
+
+        <div
             v-if="showExpiryFields"
             class="shrink-0 border-b border-neutral-200 bg-white px-4 py-3 space-y-3"
             test-id="document-version-editor-expiry"
@@ -166,6 +181,11 @@ import {
     readReadyDocument,
     writeEditorMarkdown
 } from '@/agent/document-bridge'
+import VersionChangeFields from './VersionChangeFields.vue'
+import {
+    appendVersionChangeFormData,
+    validateVersionChangeFields
+} from './document-version-change-validate'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -205,7 +225,9 @@ const newVersionPublishedBaselineSource = ref<File | Blob | string | null>(null)
 
 const formData = ref({
     title: '',
+    reasonForChange: '',
     changes: '',
+    revisionKind: 'major' as 'major' | 'minor',
     selectedTemplateId: null as string | null
 })
 const neverExpires = ref(true)
@@ -219,6 +241,27 @@ const isCreateNewVersionDraft = computed(
 )
 
 const showExpiryFields = computed(() => isCreateNewVersionDraft.value)
+
+const targetVersionNumber = computed(() => {
+    if (fillPendingVersionId.value != null && pendingVersion.value) {
+        return pendingVersion.value.versionNumber
+    }
+    return (fetchedDocument.value?.currentVersion ?? 0) + 1
+})
+
+const showVersionChangeFields = computed(
+    () => isCreateNewVersionDraft.value || fillPendingVersionId.value != null
+)
+
+const reasonPrefilledOnPending = computed(() =>
+    Boolean(pendingVersion.value?.reasonForChange?.trim())
+)
+
+const requireReasonField = computed(
+    () => targetVersionNumber.value >= 2 && !reasonPrefilledOnPending.value
+)
+
+const requireSummaryField = computed(() => targetVersionNumber.value >= 2)
 
 const onNeverExpiresChange = (value: boolean) => {
     if (value) dueDate.value = ''
@@ -509,9 +552,15 @@ const fetchDocument = async () => {
             }
         }
 
+        const fillPending =
+            fillPendingVersionId.value != null
+                ? document.versions?.find((v) => v.id === fillPendingVersionId.value)
+                : null
         formData.value = {
             title: document.title || '',
-            changes: '',
+            reasonForChange: fillPending?.reasonForChange ?? '',
+            changes: fillPending?.changes ?? '',
+            revisionKind: fillPending?.revisionKind ?? 'major',
             selectedTemplateId: document.documentTemplate?.id ?? null
         }
         const expiry = documentDueDateFormState(document.dueDate)
@@ -782,6 +831,19 @@ const handleCancel = () => {
 const handleSubmit = async () => {
     if (!(await validateEditorContent())) return
 
+    const validationKey = validateVersionChangeFields({
+        nextVersionNumber: targetVersionNumber.value,
+        reasonForChange: formData.value.reasonForChange,
+        changes: formData.value.changes,
+        reasonPrefilled: reasonPrefilledOnPending.value,
+        requireSummaryOnly:
+            fillPendingVersionId.value != null && reasonPrefilledOnPending.value
+    })
+    if (validationKey) {
+        toast.showToast(t('common.error'), t(validationKey), 'error')
+        return
+    }
+
     isSubmitting.value = true
     try {
         if (fillPendingVersionId.value != null) {
@@ -800,9 +862,18 @@ const handleSubmit = async () => {
             const uploadForm = new FormData()
             uploadForm.append('file', docxFile)
             appendDiagrams(uploadForm, editorDiagrams())
-            if (formData.value.changes?.trim()) {
-                uploadForm.append('changes', formData.value.changes.trim())
-            }
+            appendVersionChangeFormData(
+                uploadForm,
+                {
+                    reasonForChange: formData.value.reasonForChange,
+                    changes: formData.value.changes,
+                    revisionKind: formData.value.revisionKind
+                },
+                {
+                    includeReason: !reasonPrefilledOnPending.value,
+                    includeSummary: true
+                }
+            )
             if (linkedDraftId.value) {
                 uploadForm.append('documentDraftId', linkedDraftId.value)
             }
@@ -844,9 +915,11 @@ const handleSubmit = async () => {
         const versionForm = new FormData()
         versionForm.append('file', docxFile)
         appendDiagrams(versionForm, editorDiagrams())
-        if (formData.value.changes?.trim()) {
-            versionForm.append('changes', formData.value.changes.trim())
-        }
+        appendVersionChangeFormData(versionForm, {
+            reasonForChange: formData.value.reasonForChange,
+            changes: formData.value.changes,
+            revisionKind: formData.value.revisionKind
+        })
         if (linkedDraftId.value) {
             versionForm.append('documentDraftId', linkedDraftId.value)
         }

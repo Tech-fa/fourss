@@ -78,10 +78,16 @@ import {
   NotificationRecipient,
 } from '../notification/notification-handler/dto';
 import { SitesService } from '../sites/sites.service';
+import { ContextService } from '../organization/context.service';
 
 import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 import { EvidenceLinkService } from '../evidence/evidence-link.service';
 import { EVIDENCE_RECORD_RISK_ASSESSMENT } from '../evidence/evidence-record-types';
+import {
+  LEGAL_LINK_RISK,
+  LEGAL_LINK_RISK_ASSESSMENT,
+  LegalLinkRegistry,
+} from '../legal/legal-link.registry';
 
 @Injectable()
 export class RiskService implements NotificationInfo, OnModuleInit {
@@ -122,6 +128,8 @@ export class RiskService implements NotificationInfo, OnModuleInit {
     private readonly actionParentRegistry: ActionParentRegistry,
     private readonly sitesService: SitesService,
     private readonly evidenceLinkService: EvidenceLinkService,
+    private readonly legalLinkRegistry: LegalLinkRegistry,
+    private readonly contextService: ContextService,
   ) {
     this.riskActionConfig = {
       parentType: 'risk',
@@ -197,6 +205,50 @@ export class RiskService implements NotificationInfo, OnModuleInit {
         if (risk?.status === RiskStatus.MONITORED) {
           throw new BadRequestException(riskHttpError('RISK_036'));
         }
+      },
+    });
+    this.legalLinkRegistry.register({
+      type: LEGAL_LINK_RISK_ASSESSMENT,
+      permissionSubject: riskAssessmentPermission.subject,
+      teamOf: async (recordId) => {
+        const row = await this.riskAssessmentRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return row ? [row.teamId] : null;
+      },
+      title: async (recordId) => {
+        const row = await this.riskAssessmentRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return row?.name ?? null;
+      },
+      link: (recordId) => `/plan/risk-management/assessments/${recordId}`,
+    });
+    this.legalLinkRegistry.register({
+      type: LEGAL_LINK_RISK,
+      permissionSubject: riskPermission.subject,
+      teamOf: async (recordId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: recordId, deleted: false },
+          relations: ['riskAssessment'],
+        });
+        if (!risk?.riskAssessment || risk.riskAssessment.deleted) return null;
+        return [risk.riskAssessment.teamId];
+      },
+      title: async (recordId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return risk?.name ?? null;
+      },
+      link: async (recordId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        if (!risk?.riskAssessmentId) {
+          return '/plan/risk-management';
+        }
+        return `/plan/risk-management/assessments/${risk.riskAssessmentId}/risks/${recordId}`;
       },
     });
   }
@@ -720,6 +772,25 @@ export class RiskService implements NotificationInfo, OnModuleInit {
     return { id: activity.id };
   }
 
+  private async resolveContextLinks(
+    dto: RiskAssessmentDto,
+    user: UserRequest,
+  ): Promise<{ issueId: string | null; interestedPartyId: string | null }> {
+    let issueId: string | null = dto.issueId ?? null;
+    let interestedPartyId: string | null = dto.interestedPartyId ?? null;
+    if (issueId) {
+      await this.contextService.assertIssueReadable(issueId, user, dto.teamId);
+    }
+    if (interestedPartyId) {
+      await this.contextService.assertPartyReadable(
+        interestedPartyId,
+        user,
+        dto.teamId,
+      );
+    }
+    return { issueId, interestedPartyId };
+  }
+
   private presentAssessment(row: RiskAssessment): RiskAssessment {
     const site = this.sitesService.formatSiteRef(row.site);
     const siteArea = row.siteArea
@@ -729,7 +800,15 @@ export class RiskService implements NotificationInfo, OnModuleInit {
           code: null as string | null,
         }
       : null;
-    return Object.assign(row, { site, siteArea });
+    const issue =
+      row.issue && !row.issue.deleted
+        ? { id: row.issue.id, name: row.issue.title }
+        : null;
+    const interestedParty =
+      row.interestedParty && !row.interestedParty.deleted
+        ? { id: row.interestedParty.id, name: row.interestedParty.name }
+        : null;
+    return Object.assign(row, { site, siteArea, issue, interestedParty });
   }
 
   async findAllRiskAssessments(
@@ -796,6 +875,8 @@ export class RiskService implements NotificationInfo, OnModuleInit {
         'hazardLinks.hazard',
         'site',
         'siteArea',
+        'issue',
+        'interestedParty',
       ],
     });
     if (!row || !this.accessibleTeamIds(user).includes(row.teamId)) {
@@ -832,6 +913,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
       dto.siteId ?? null,
       dto.siteAreaId ?? null,
     );
+    const contextLinks = await this.resolveContextLinks(dto, user);
     const now = this.now();
     const assessment = this.riskAssessmentRepository.create({
       id: this.newId(),
@@ -844,6 +926,8 @@ export class RiskService implements NotificationInfo, OnModuleInit {
       riskTypeId: riskType?.id ?? null,
       siteId: dto.siteId ?? null,
       siteAreaId: dto.siteAreaId ?? null,
+      issueId: contextLinks.issueId,
+      interestedPartyId: contextLinks.interestedPartyId,
       createdById: user.id,
       createdAt: now,
       updatedAt: now,
@@ -895,6 +979,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
       dto.siteId ?? null,
       dto.siteAreaId ?? null,
     );
+    const contextLinks = await this.resolveContextLinks(dto, user);
     existing.name = dto.name.trim();
     existing.activityId = String(dto.activity.id);
     existing.riskSettingId = String(dto.riskSetting.id);
@@ -907,6 +992,8 @@ export class RiskService implements NotificationInfo, OnModuleInit {
     existing.riskTypeId = riskType?.id ?? null;
     existing.siteId = dto.siteId ?? null;
     existing.siteAreaId = dto.siteAreaId ?? null;
+    existing.issueId = contextLinks.issueId;
+    existing.interestedPartyId = contextLinks.interestedPartyId;
     existing.updatedAt = this.now();
     await this.riskAssessmentRepository.save(existing);
     if (dto.hazardIds !== undefined) {

@@ -100,6 +100,14 @@ export class User {
   @JoinColumn({ name: "manager_id" })
   manager?: User | null;
 
+  @Column({
+    name: "reminder_delivery",
+    type: "enum",
+    enum: ["immediate", "daily_digest"],
+    default: "immediate",
+  })
+  reminderDelivery: "immediate" | "daily_digest";
+
   @OneToMany(() => UserJobRole, (link) => link.user)
   userJobRoles?: UserJobRole[];
 }

@@ -169,6 +169,7 @@ import { integrationPath } from '../integrations/routes'
 import Spinner from '../Spinner.vue'
 import Can from '../Can.vue'
 import ChecklistSection from './ChecklistSection.vue'
+import { parseSampleRecordIds } from '@/util/audit-sampling'
 
 // Props
 interface Props {
@@ -210,7 +211,15 @@ const programId = computed(() => route.params.id)
 // Read-only when instance is ON_HOLD, COMPLETED, or CANCELLED
 const isReadOnly = computed(() => {
     const status = props.instanceStatus || checklistData.value?.auditInstance?.status
-    return status === 'ON_HOLD' || status === 'COMPLETED' || status === 'CANCELLED'
+    return (
+        status === 'ON_HOLD' ||
+        status === 'COMPLETED' ||
+        status === 'CANCELLED' ||
+        status === 'REPORT_ISSUED' ||
+        status === 'FOLLOW_UP' ||
+        status === 'CLOSED' ||
+        status === 'POSTPONED'
+    )
 })
 
 // Format status for display
@@ -245,8 +254,14 @@ interface ChecklistResponse {
     id?: string
     responseAnswer?: string
     auditorObservation?: string
+    samplePopulation?: string
+    samplePopulationSize?: number | null
+    sampleSize?: number | null
+    sampleMethod?: string | null
+    sampleRecordIds?: string[] | null
     auditInstanceId: string
     questionDefinitionId: string
+    respondedByTeamMemberId?: string
 }
 
 // Helper to compute display sections per checklist
@@ -287,14 +302,27 @@ const initializeSection = (section: any) => {
             questionDefinitionId: question.id,
             respondedByTeamMemberId:
                 storedResponse?.respondedByTeamMemberId ||
-                question.response?.respondedByTeamMemberId
+                question.response?.respondedByTeamMemberId,
+            samplePopulation:
+                storedResponse?.samplePopulation || question.response?.samplePopulation || '',
+            samplePopulationSize:
+                storedResponse?.samplePopulationSize ?? question.response?.samplePopulationSize ?? null,
+            sampleSize: storedResponse?.sampleSize ?? question.response?.sampleSize ?? null,
+            sampleMethod: storedResponse?.sampleMethod ?? question.response?.sampleMethod ?? null,
+            sampleRecordIds:
+                storedResponse?.sampleRecordIds ?? question.response?.sampleRecordIds ?? null
         }
 
         responses[question.id] = responseData
 
         originalResponses[question.id] = {
             responseAnswer: question.response?.responseAnswer || '',
-            auditorObservation: question.response?.auditorObservation || ''
+            auditorObservation: question.response?.auditorObservation || '',
+            samplePopulation: question.response?.samplePopulation || '',
+            samplePopulationSize: question.response?.samplePopulationSize ?? null,
+            sampleSize: question.response?.sampleSize ?? null,
+            sampleMethod: question.response?.sampleMethod ?? null,
+            sampleRecordIds: question.response?.sampleRecordIds ?? null
         }
 
         if (question.response?.auditFindings && question.response.auditFindings.length > 0) {
@@ -406,6 +434,11 @@ const getResponseModel = (questionId: string) => {
             id: null,
             responseAnswer: '',
             auditorObservation: '',
+            samplePopulation: '',
+            samplePopulationSize: null,
+            sampleSize: null,
+            sampleMethod: '',
+            sampleRecordIds: null,
             auditInstanceId: props.auditInstanceId,
             questionDefinitionId: questionId
         }
@@ -456,6 +489,16 @@ const syncFormValuesToStore = async () => {
                 const responseModel = getResponseModel(questionId)
                 responseModel.auditorObservation = formValues[fieldName] || ''
                 syncResponseToStore(questionId, responseModel)
+            } else if (fieldName.startsWith('samplePopulation_')) {
+                const questionId = fieldName.replace('samplePopulation_', '')
+                const responseModel = getResponseModel(questionId)
+                responseModel.samplePopulation = formValues[fieldName] || ''
+                syncResponseToStore(questionId, responseModel)
+            } else if (fieldName.startsWith('sampleRecordIds_')) {
+                const questionId = fieldName.replace('sampleRecordIds_', '')
+                const responseModel = getResponseModel(questionId)
+                responseModel.sampleRecordIds = parseSampleRecordIds(formValues[fieldName]) ?? null
+                syncResponseToStore(questionId, responseModel)
             }
         })
     } catch (error) {
@@ -495,7 +538,16 @@ const saveProgress = async (formValues: any) => {
                 const questionId = fieldName.replace('auditorObservation_', '')
                 const responseModel = getResponseModel(questionId)
                 responseModel.auditorObservation = formValues[fieldName]
-                // Sync to store immediately
+                syncResponseToStore(questionId, responseModel)
+            } else if (fieldName.startsWith('samplePopulation_')) {
+                const questionId = fieldName.replace('samplePopulation_', '')
+                const responseModel = getResponseModel(questionId)
+                responseModel.samplePopulation = formValues[fieldName]
+                syncResponseToStore(questionId, responseModel)
+            } else if (fieldName.startsWith('sampleRecordIds_')) {
+                const questionId = fieldName.replace('sampleRecordIds_', '')
+                const responseModel = getResponseModel(questionId)
+                responseModel.sampleRecordIds = parseSampleRecordIds(formValues[fieldName]) ?? null
                 syncResponseToStore(questionId, responseModel)
             }
         })
@@ -513,7 +565,13 @@ const saveProgress = async (formValues: any) => {
             // Check if any field has changed from its original value
             const hasChanged =
                 responseData.responseAnswer !== (originalData?.responseAnswer || '') ||
-                responseData.auditorObservation !== (originalData?.auditorObservation || '')
+                responseData.auditorObservation !== (originalData?.auditorObservation || '') ||
+                (responseData.samplePopulation || '') !== (originalData?.samplePopulation || '') ||
+                (responseData.samplePopulationSize ?? null) !== (originalData?.samplePopulationSize ?? null) ||
+                (responseData.sampleSize ?? null) !== (originalData?.sampleSize ?? null) ||
+                (responseData.sampleMethod ?? null) !== (originalData?.sampleMethod ?? null) ||
+                JSON.stringify(responseData.sampleRecordIds ?? null) !==
+                    JSON.stringify(originalData?.sampleRecordIds ?? null)
 
             // Get findings for this question from the store
             const questionFindings = getFindingsForQuestion(questionId)
@@ -526,7 +584,12 @@ const saveProgress = async (formValues: any) => {
                     questionDefinitionId: questionId,
                     responseAnswer: responseData.responseAnswer || undefined,
                     auditorObservation: responseData.auditorObservation || undefined,
-                    respondedByTeamMemberId: responseData.respondedByTeamMemberId || undefined
+                    respondedByTeamMemberId: responseData.respondedByTeamMemberId || undefined,
+                    samplePopulation: responseData.samplePopulation || undefined,
+                    samplePopulationSize: responseData.samplePopulationSize ?? undefined,
+                    sampleSize: responseData.sampleSize ?? undefined,
+                    sampleMethod: responseData.sampleMethod || undefined,
+                    sampleRecordIds: responseData.sampleRecordIds ?? undefined
                 }
 
                 // Add multiple findings for this question

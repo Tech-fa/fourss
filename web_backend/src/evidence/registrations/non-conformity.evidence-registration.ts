@@ -1,7 +1,10 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { NonConformity } from '../../non-conformities/entities/non-conformity.entity';
+import {
+  NCStatus,
+  NonConformity,
+} from '../../non-conformities/entities/non-conformity.entity';
 import { nonConformityPermission } from '../../permissions/permissions';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
 import { EVIDENCE_RECORD_NON_CONFORMITY } from '../evidence-record-types';
@@ -29,7 +32,11 @@ export class NonConformityEvidenceRegistration implements OnModuleInit {
         const row = await this.ncRepository.findOne({
           where: { id: recordId },
         });
-        return row?.createdAt ?? null;
+        if (!row) return null;
+        if (row.status === NCStatus.CLOSED && row.closedAt != null) {
+          return row.closedAt;
+        }
+        return row.dateReported ?? null;
       },
       teamOf: async (recordId) => {
         const row = await this.ncRepository.findOne({

@@ -21,11 +21,31 @@
                 />
             </div>
             <div>
+                <label class="block mb-2 text-sm">{{ t('audit.program_form.schedule_site_label') }}</label>
+                <Select2
+                    v-model="selectedSite"
+                    :values="siteOptions"
+                    :display="(s: any) => s?.name || ''"
+                    :placeholder="t('audit.program_form.schedule_site_placeholder')"
+                    optional
+                />
+            </div>
+            <div>
                 <label class="block mb-2 text-sm">{{ t('audit.program_form.schedule_process_label') }} <span class="text-red-700">*</span></label>
                 <AppInput
                     v-model="process"
                     :placeholder="t('audit.program_form.schedule_process_placeholder')"
                     hide-icon
+                />
+            </div>
+            <div>
+                <label class="block mb-2 text-sm">{{ t('audit.program_form.schedule_clauses_label') }}</label>
+                <SearcheableApiMultiSelect
+                    v-model="selectedClauses"
+                    :results="clauseSearchResults"
+                    :placeholder="t('audit.program_form.schedule_clauses_placeholder')"
+                    :display="clauseDisplay"
+                    :changeQuery="searchClauses"
                 />
             </div>
             <div>
@@ -58,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { Form } from 'vee-validate'
 import { useI18n } from 'vue-i18n'
 import type { AuditProgram } from '@/util/interfaces'
@@ -71,6 +91,10 @@ import AppButton from '../AppButton.vue'
 import AppInput from '../AppInput.vue'
 import AppTextareaForm from '../AppTextareaForm.vue'
 import Select2 from '../Select2.vue'
+import SearcheableApiMultiSelect from '../SearcheableApiMultiSelect.vue'
+import { getSiteOptions, type SiteSummary } from '@/components/sites/endpoints'
+import { searchClauses as searchClausesApi } from '@/components/standards/endpoints'
+import type { ChecklistClauseLink } from '@/util/interfaces'
 
 const props = defineProps<{
     program: AuditProgram
@@ -87,6 +111,37 @@ const selectedMonth = ref<{ id: number; name: string }>()
 const process = ref('')
 const notes = ref('')
 const loading = ref(false)
+const siteOptions = ref<SiteSummary[]>([])
+const selectedSite = ref<SiteSummary>()
+const selectedClauses = ref<ChecklistClauseLink[]>([])
+const clauseSearchResults = ref<ChecklistClauseLink[]>([])
+let clauseSearchTimeout: ReturnType<typeof setTimeout> | undefined
+
+const clauseDisplay = (item: ChecklistClauseLink) =>
+    item?.number ? `${item.number} — ${item.title}` : item?.title || ''
+
+const searchClauses = (query: string) => {
+    if (clauseSearchTimeout) clearTimeout(clauseSearchTimeout)
+    clauseSearchTimeout = setTimeout(async () => {
+        if (!query.trim()) {
+            clauseSearchResults.value = []
+            return
+        }
+        try {
+            clauseSearchResults.value = await searchClausesApi(query, authStore)
+        } catch {
+            clauseSearchResults.value = []
+        }
+    }, 250)
+}
+
+onMounted(async () => {
+    try {
+        siteOptions.value = (await getSiteOptions(authStore)) || []
+    } catch {
+        siteOptions.value = []
+    }
+})
 
 const yearOptions = computed(() =>
     programCoveredYears(props.program.startDate, props.program.duration).map((year) => ({
@@ -149,7 +204,9 @@ const handleSubmit = async (values: any) => {
                 month: selectedMonth.value.id,
                 process: process.value.trim(),
                 amendmentReason: values.amendmentReason,
-                notes: notes.value
+                notes: notes.value,
+                siteId: selectedSite.value?.id,
+                clauseIds: selectedClauses.value.map((c) => c.id)
             },
             authStore
         )

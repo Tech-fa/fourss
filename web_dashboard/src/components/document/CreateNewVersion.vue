@@ -32,23 +32,14 @@
                 </p>
             </div>
 
-            <div class="space-y-2" test-id="summary-of-changes-section">
-                <label
-                    class="block text-sm font-medium text-neutral-700"
-                    for="change-summary"
-                    test-id="summary-of-changes-label"
-                >
-                    {{ t('document.create_version.changes_label') }}
-                </label>
-                <AppInput
-                    id="change-summary"
-                    :hide-icon="true"
-                    v-model="changes"
-                    :placeholder="t('document.create_version.changes_placeholder')"
-                    :disabled="loading"
-                    test-id="summary-of-changes-input"
-                />
-            </div>
+            <VersionChangeFields
+                v-model:reason-for-change="reasonForChange"
+                v-model:changes="changes"
+                v-model:revision-kind="revisionKind"
+                :require-reason="requiresVersionMetadata"
+                :require-summary="requiresVersionMetadata"
+                :disabled="loading"
+            />
 
             <div class="space-y-4" test-id="create-new-version-expiry">
                 <ToggleSwitch
@@ -108,7 +99,12 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '../AppButton.vue'
 import FileUploader from '../FileUploader.vue'
-import AppInput from '../AppInput.vue'
+import VersionChangeFields from './VersionChangeFields.vue'
+import {
+    appendVersionChangeFormData,
+    validateVersionChangeFields
+} from './document-version-change-validate'
+import { computed } from 'vue'
 import ToggleSwitch from '../ToggleSwitch.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
@@ -119,6 +115,7 @@ const { t } = useI18n()
 
 const props = defineProps<{
     documentId: string
+    currentVersion?: number
     dueDate?: number | string | null
     onConfirm: () => void
     onCancel: () => void
@@ -129,8 +126,13 @@ const toast = useToast()
 
 const initialDueDate = documentDueDateFormState(props.dueDate)
 const file = ref<File | null>(null)
+const reasonForChange = ref('')
 const changes = ref('')
+const revisionKind = ref<'major' | 'minor'>('major')
 const loading = ref(false)
+
+const nextVersionNumber = computed(() => (props.currentVersion ?? 1) + 1)
+const requiresVersionMetadata = computed(() => nextVersionNumber.value >= 2)
 const neverExpires = ref(initialDueDate.neverExpires)
 const dueDate = ref(initialDueDate.dueDate)
 
@@ -150,13 +152,25 @@ const handleSubmit = async () => {
         return
     }
 
+    const validationKey = validateVersionChangeFields({
+        nextVersionNumber: nextVersionNumber.value,
+        reasonForChange: reasonForChange.value,
+        changes: changes.value
+    })
+    if (validationKey) {
+        toast.showToast(t('common.error'), t(validationKey), 'error')
+        return
+    }
+
     loading.value = true
     try {
         const formData = new FormData()
         formData.append('file', file.value)
-        if (changes.value.trim()) {
-            formData.append('changes', changes.value.trim())
-        }
+        appendVersionChangeFormData(formData, {
+            reasonForChange: reasonForChange.value,
+            changes: changes.value,
+            revisionKind: revisionKind.value
+        })
         appendDocumentDueDate(formData, dueDate.value, neverExpires.value)
 
         await apiPostFormData(`/documents/${props.documentId}/versions`, formData, authStore)

@@ -1,0 +1,23 @@
+/** Default legal requirement topics (D5); seed migration loads these names. */
+export const LEGAL_TOPIC_SEED_NAMES: string[] = [
+  'General duties',
+  'Joint health and safety committee and representative',
+  'Policies and programs',
+  'Workplace violence and harassment',
+  'Training and competence',
+  'Hazardous materials and WHMIS',
+  'Notices and reporting',
+  'Work refusal',
+  'First aid',
+  'Inspections and maintenance',
+  'Personal protective equipment',
+  'Noise',
+  'Confined spaces',
+  'Designated substances',
+  'Washrooms and facilities',
+  'Postings',
+  'Employment standards',
+  'Construction projects',
+  'Industrial establishments',
+  'Other',
+];
