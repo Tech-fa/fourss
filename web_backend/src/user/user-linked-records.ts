@@ -4,6 +4,7 @@ import { DataSource } from "typeorm";
 import { Document } from "../document/document.entity";
 import { DocumentContributor } from "../document/document-contributor.entity";
 import { ImmediateAction, ImmediateActionStatus } from "../common/immediate-action.entity";
+import type { ActionParentRegistry } from "../common/actions/action-parent.registry";
 import { getLocalStartOfDay } from "../util/helper-util";
 import { User } from "./user.entity";
 
@@ -226,6 +227,7 @@ export async function fetchUserLinkedRecords(
   dataSource: DataSource,
   userId: string,
   options: FetchUserLinkedRecordsOptions = {},
+  actionParentRegistry?: ActionParentRegistry,
 ): Promise<UserLinkedRecordsResponseDto> {
   const params = { userId };
   const now = options.now ?? Date.now();
@@ -239,9 +241,7 @@ export async function fetchUserLinkedRecords(
         .getRepository(ImmediateAction)
         .createQueryBuilder("action")
         .innerJoin("action.assignedTo", "assignedTo")
-        .innerJoin("action.nc", "nc")
         .where("assignedTo.id = :userId", params)
-        .andWhere("nc.deleted = false")
         .andWhere("action.status != :verified", {
           verified: ImmediateActionStatus.VERIFIED,
         });
@@ -261,26 +261,44 @@ export async function fetchUserLinkedRecords(
           "action.createdAt",
           "action.status",
           "action.dueDate",
+          "action.parentType",
+          "action.parentId",
         ])
         .orderBy("action.createdAt", "DESC")
         .take(ITEM_LIMIT)
         .getMany();
-      return rows.map((action) => {
+
+      const items = [];
+      for (const action of rows) {
+        if (!actionParentRegistry) continue;
+        const def = actionParentRegistry.get(action.parentType);
+        if (!def) continue;
+        const teamId = await def.teamOf(action.parentId);
+        if (teamId == null) continue;
         const dueDate = toMillis(action.dueDate);
-        return record(
-          "immediate_actions",
-          action.id,
-          action.description,
-          "assignee",
-          action.createdAt,
-          `/tasks/immediate-actions/${action.id}`,
-          {
-            status: action.status,
-            dueDate,
-            urgency: taskDueUrgency(dueDate, daysSoon, now),
-          },
+        const title =
+          (await def.title(action.parentId)) ?? action.description;
+        const link =
+          (await Promise.resolve(
+            def.link(action.parentId, action.id),
+          )) ?? `/tasks/immediate-actions/${action.id}`;
+        items.push(
+          record(
+            "immediate_actions",
+            action.id,
+            title || action.description,
+            "assignee",
+            action.createdAt,
+            link,
+            {
+              status: action.status,
+              dueDate,
+              urgency: taskDueUrgency(dueDate, daysSoon, now),
+            },
+          ),
         );
-      });
+      }
+      return items;
     }),
 
     safe("documents", async () => {

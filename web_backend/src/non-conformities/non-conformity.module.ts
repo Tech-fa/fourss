@@ -21,7 +21,6 @@ import { CaChangeRequest } from './entities/ca_change_request.entity';
 import { ImmediateAction } from "../common/immediate-action.entity";
 import { ImmediateActionEvidence } from "../common/evidence.entity";
 import { ImmediateActionComment } from "../common/immediate-action-comment.entity";
-import { ImmediateActionCommonService } from "../common/immediate-action-common.service";
 import { Evidence } from "./entities/evidence.entity";
 import { RootCauseAnalysis } from "./entities/root-cause-analysis.entity";
 import { Investigation } from "./entities/investigation.entity";

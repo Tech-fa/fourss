@@ -1,6 +1,80 @@
 import { BadRequestException, NotFoundException } from "@nestjs/common";
-import { ImplementationDocumentStatus } from "./standards.enums";
+import * as fs from "fs";
+import * as path from "path";
+import {
+  ImplementationDocumentStatus,
+  RequiredDocumentKind,
+} from "./standards.enums";
 import { StandardsService } from "./standards.service";
+
+const legacyPayload = JSON.parse(
+  fs.readFileSync(
+    path.join(
+      __dirname,
+      "../migrations/data/1795000000001-legacy-standards.json",
+    ),
+    "utf8",
+  ),
+) as
+  | {
+      version: { key: string; label: string; year: number };
+      standard: { short_name: string; family: string; description: string };
+      clauses: {
+        number: string;
+        documented_information?: {
+          key: string;
+          title: string;
+          kind: string;
+          description: string;
+        }[];
+      }[];
+    }[]
+  | {
+      entries: {
+        version: { key: string; label: string; year: number };
+        standard: { short_name: string; family: string; description: string };
+        clauses: {
+          number: string;
+          documented_information?: {
+            key: string;
+            title: string;
+            kind: string;
+            description: string;
+          }[];
+        }[];
+      }[];
+    };
+
+const legacyFiles = Array.isArray(legacyPayload)
+  ? legacyPayload
+  : legacyPayload.entries;
+
+function catalogEntry(versionKey: string) {
+  const file = legacyFiles.find((row) => row.version.key === versionKey);
+  if (!file) return undefined;
+  return {
+    key: file.version.key,
+    versionId: `version-${versionKey}`,
+    name: file.version.label,
+    shortName: file.standard.short_name,
+    year: file.version.year,
+    family: file.standard.family,
+    description: file.standard.description,
+    requiredDocuments: file.clauses.flatMap((clause) =>
+      (clause.documented_information ?? []).map((doc) => ({
+        key: doc.key,
+        title: doc.title,
+        clause: clause.number,
+        kind:
+          doc.kind === "record"
+            ? RequiredDocumentKind.RETAIN
+            : RequiredDocumentKind.MAINTAIN,
+        description: doc.description,
+        documentedInformationId: `${doc.key}-id`,
+      })),
+    ),
+  };
+}
 
 describe("StandardsService", () => {
   const user = { id: "user-1", fname: "Ada", lname: "Lovelace" };
@@ -21,6 +95,9 @@ describe("StandardsService", () => {
     save: jest.Mock;
   };
   let documentRepository: { findOne: jest.Mock; find: jest.Mock };
+  let catalogService: { getStandard: jest.Mock; listStandards: jest.Mock };
+  let clauseRepository: { find: jest.Mock };
+  let clauseService: { applicableClauseIds: jest.Mock };
 
   beforeEach(() => {
     implementations = [];
@@ -116,10 +193,23 @@ describe("StandardsService", () => {
           .filter(Boolean);
       }),
     };
+    const catalogService = {
+      listStandards: jest.fn(async () =>
+        legacyFiles.map((file) => catalogEntry(file.version.key)!),
+      ),
+      getStandard: jest.fn(async (key: string) => catalogEntry(key)),
+    };
+    const clauseService = {
+      applicableClauseIds: jest.fn(async () => new Set<string>()),
+    };
+    const clauseRepository = { find: jest.fn(async () => []) };
     service = new StandardsService(
       implementationRepository as any,
       implementationDocumentRepository as any,
       documentRepository as any,
+      clauseRepository as any,
+      catalogService as any,
+      clauseService as any,
     );
   });
 

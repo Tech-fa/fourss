@@ -112,7 +112,7 @@ import { auditHttpError } from './audit.errors';
 import { AuditProgramScheduleEntry } from './entities/audit-program-schedule-entry.entity';
 import { Standard } from './entities/standard.entity';
 import { StandardImplementation } from '../standards/standard-implementation.entity';
-import { getStandard } from '../standards/standards.catalog';
+import { StandardsCatalogService } from '../standards/standards-catalog.service';
 import { UsersService } from '../user/user.service';
 import {
   defaultAuditRoles,
@@ -181,6 +181,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly fileService: LocalFileService,
     private readonly queuePublisher: QueuePublisher,
     private readonly usersService: UsersService,
+    private readonly standardsCatalogService: StandardsCatalogService,
   ) {}
 
   async onModuleInit() {
@@ -542,7 +543,9 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     >,
   ): Promise<Standard> {
     const name = implementation.standardName.trim();
-    const description = getStandard(implementation.standardKey)?.description;
+    const description = (
+      await this.standardsCatalogService.getStandard(implementation.standardKey)
+    )?.description;
     const existing = await this.standardRepository
       .createQueryBuilder('standard')
       .where('LOWER(standard.name) = LOWER(:name)', { name })

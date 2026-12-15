@@ -40,6 +40,10 @@ import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
 import { ExportModule } from "./export/export.module";
+import { SignaturesModule } from "./signatures/signatures.module";
+import { ActionsModule } from "./common/actions/actions.module";
+import { SitesModule } from "./sites/sites.module";
+import { JobRolesModule } from "./job-roles/job-roles.module";
 
 @Module({
   imports: [
@@ -74,6 +78,7 @@ import { ExportModule } from "./export/export.module";
     PermissionModule,
     HistoryModule,
     CommonModule,
+    ActionsModule,
     EmailHandlerModule,
     QueueModule,
     NotificationModule,
@@ -85,6 +90,9 @@ import { ExportModule } from "./export/export.module";
     IntegrationModule,
     RiskModule,
     HazardModule,
+    SignaturesModule,
+    SitesModule,
+    JobRolesModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),
