@@ -12,7 +12,10 @@ import {
 } from '../signatures/signature.entity';
 import { BulkInviteMode } from './dtos';
 import { OhsMeetingAgendaItem } from './entities/ohs-meeting-agenda-item.entity';
-import { OhsMeetingAttendee } from './entities/ohs-meeting-attendee.entity';
+import {
+  OhsMeetingAttendee,
+  OhsMeetingAttendanceMode,
+} from './entities/ohs-meeting-attendee.entity';
 import { OhsMeetingInput } from './entities/ohs-meeting-input.entity';
 import {
   OhsMeeting,
@@ -135,14 +138,24 @@ function build() {
       }
       return row;
     }),
-    find: jest.fn(async (opts: any) =>
-      meetings.filter(
-        (m) =>
-          !m.deleted &&
-          (!opts.where?.teamId || opts.where.teamId === m.teamId) &&
-          m.deleted === (opts.where?.deleted ?? m.deleted),
-      ),
-    ),
+    find: jest.fn(async (opts: any) => {
+      const teamFilter = opts.where?.teamId;
+      const teamIds =
+        teamFilter?._value ?? teamFilter?._type === 'in'
+          ? teamFilter
+          : teamFilter;
+      return meetings.filter((m) => {
+        if (m.deleted) return false;
+        if (opts.where?.deleted === false && m.deleted) return false;
+        if (teamFilter?._type === 'in' && Array.isArray(teamFilter._value)) {
+          return teamFilter._value.includes(m.teamId);
+        }
+        if (typeof teamFilter === 'number') {
+          return m.teamId === teamFilter;
+        }
+        return true;
+      });
+    }),
     createQueryBuilder: jest.fn(() => ({
       leftJoinAndSelect: jest.fn().mockReturnThis(),
       where: jest.fn().mockReturnThis(),
@@ -203,9 +216,11 @@ function build() {
     findOne: jest.fn(async ({ where }: any) =>
       attendees.find(
         (a) =>
-          a.id === where.id &&
-          a.meetingId === where.meetingId &&
-          !a.deleted,
+          !a.deleted &&
+          (where.id === undefined || a.id === where.id) &&
+          (where.meetingId === undefined || a.meetingId === where.meetingId) &&
+          (where.userId === undefined || a.userId === where.userId) &&
+          (where.invited === undefined || a.invited === where.invited),
       ) ?? null,
     ),
   };
@@ -220,14 +235,21 @@ function build() {
     find: jest.fn(async ({ where }: any) =>
       inputs.filter((i) => i.meetingId === where.meetingId && !i.deleted),
     ),
-    findOne: jest.fn(async ({ where }: any) =>
-      inputs.find(
+    findOne: jest.fn(async (opts: any) => {
+      const where = opts.where ?? {};
+      const row = inputs.find(
         (i) =>
-          i.id === where.id &&
-          i.meetingId === where.meetingId &&
+          (where.id === undefined || i.id === where.id) &&
+          (where.meetingId === undefined || i.meetingId === where.meetingId) &&
           !i.deleted,
-      ) ?? null,
-    ),
+      );
+      if (!row) return null;
+      if (opts.relations?.includes('meeting')) {
+        const meeting = meetings.find((m) => m.id === row.meetingId);
+        return { ...row, meeting };
+      }
+      return row;
+    }),
   };
   const signatureRepository = {
     find: jest.fn(async () => signatures),
@@ -275,6 +297,8 @@ function build() {
     signatureService,
     userRepository,
     permissionService,
+    queuePublisher,
+    teamMemberRepository,
   };
 }
 
@@ -567,5 +591,136 @@ describe('OhsMeetingsService', () => {
     await expect(service.findOne('t2', user)).rejects.toBeInstanceOf(NotFoundException);
     const one = await service.findOne('t1', user);
     expect(one.id).toBe('t1');
+  });
+
+  it('supports bulk invite all, sign-in, agenda and notifications', async () => {
+    const { service, meetings, attendees, queuePublisher } = build();
+    await service.onModuleInit();
+    const past = Date.now() - 86_400_000;
+    const created = await service.create(
+      {
+        title: 'All staff',
+        meetingDate: past,
+        location: 'HQ',
+        teamId: 1,
+        format: OhsMeetingFormat.HYBRID,
+        leaderId: 'tm-1',
+      },
+      user,
+    );
+    await service.bulkInvite(
+      created.id,
+      { mode: BulkInviteMode.ALL },
+      user,
+    );
+    expect(attendees.filter((a) => a.meetingId === created.id).length).toBeGreaterThan(
+      0,
+    );
+    expect(queuePublisher.publish).toHaveBeenCalled();
+    const guest = await service.addExternalAttendee(
+      created.id,
+      { externalName: 'Contractor' },
+      user,
+    );
+    expect(guest.attendees?.some((a) => a.externalName === 'Contractor')).toBe(
+      true,
+    );
+    await service.replaceAgenda(
+      created.id,
+      [{ topic: 'Custom topic', presenter: 'CEO', minutesAllotted: 10 }],
+      user,
+    );
+    const invited = attendees.find(
+      (a) => a.meetingId === created.id && a.userId === 'u1',
+    );
+    if (invited) {
+      await service.signIn(
+        created.id,
+        {
+          method: SignatureMethod.TYPED,
+          typedName: 'User One',
+          attendanceMode: OhsMeetingAttendanceMode.VIRTUAL,
+        },
+        { id: 'u1', teamIds: [1] },
+      );
+    }
+    const notify = await service.getNotificationInfo({
+      subject: ohsMeetingsPermission.subject,
+      entityId: created.id,
+      method: 'inviteAttendees',
+      userId: user.id,
+    });
+    expect(notify.skip).toBe(false);
+    const status = await service.annualStatus(user, Date.now());
+    expect(status.entries.length).toBeGreaterThan(0);
+    await service.remove(created.id, user);
+    expect(meetings.find((m) => m.id === created.id)?.deleted).toBe(true);
+  });
+
+  it('updates meetings and bulk-invites by site and teams', async () => {
+    const {
+      service,
+      meetings,
+      attendees,
+      teamMemberRepository,
+      actionParentRegistry,
+      inputs: inputRows,
+    } = build();
+    await service.onModuleInit();
+    meetings.push({
+      id: 'm-site',
+      title: 'Site meet',
+      year: 2026,
+      meetingDate: Date.now() - 1000,
+      location: 'L',
+      siteId: 'site-a',
+      teamId: 1,
+      format: OhsMeetingFormat.IN_PERSON,
+      leaderId: 'tm-1',
+      status: OhsMeetingStatus.PLANNED,
+      minutes: 'draft',
+      createdById: 'handler',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      deleted: false,
+    } as OhsMeeting);
+    const updated = await service.update(
+      'm-site',
+      { title: 'Renamed', minutes: 'longer minutes' },
+      user,
+    );
+    expect(updated.title).toBe('Renamed');
+    await service.bulkInvite('m-site', { mode: BulkInviteMode.SITE }, user);
+    expect(attendees.filter((a) => a.meetingId === 'm-site').length).toBe(2);
+    teamMemberRepository.find.mockResolvedValueOnce([
+      { userId: 'u1', teamId: 5 },
+      { userId: 'u2', teamId: 5 },
+    ]);
+    await service.bulkInvite(
+      'm-site',
+      { mode: BulkInviteMode.TEAMS, teamIds: [5] },
+      user,
+    );
+    const list = await service.findAll(
+      user,
+      { page: 1, perPage: 10 },
+      { search: 'Rename' },
+    );
+    expect(list.data.length).toBeGreaterThan(0);
+    const siteMeeting = meetings.find((m) => m.id === 'm-site')!;
+    siteMeeting.status = OhsMeetingStatus.MINUTES_APPROVED;
+    inputRows.push({
+      id: 'inp-mutable',
+      meetingId: 'm-site',
+      input: 'x',
+      anonymous: false,
+      isWorker: true,
+      createdAt: 1,
+      updatedAt: 1,
+      deleted: false,
+    } as OhsMeetingInput);
+    await expect(
+      actionParentRegistry.get('ohs_meeting_input')!.assertMutable!('inp-mutable'),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 });

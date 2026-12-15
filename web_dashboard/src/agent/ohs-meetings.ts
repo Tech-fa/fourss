@@ -1,6 +1,6 @@
 /**
  * Annual all-employee OH&S meetings (COR 8.2).
- * The same text lives in web_backend/src/agent-helper/ohs-meetings.ts.
+ * The same text lives in web_dashboard/src/agent/ohs-meetings.ts.
  */
 export const OHS_MEETING_GUIDE = `Annual all-employee OH&S meetings.
 
