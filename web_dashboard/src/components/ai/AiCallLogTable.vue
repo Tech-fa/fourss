@@ -168,6 +168,7 @@ const featureOptions = computed(() => [
     { value: 'agent_helper', label: t('ai.features.agent_helper') },
     { value: 'document_text', label: t('ai.features.document_text') },
     { value: 'clause_suggestions', label: t('ai.features.clause_suggestions') },
+    { value: 'readiness_scan', label: t('ai.features.readiness_scan') },
 ])
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / perPage)))

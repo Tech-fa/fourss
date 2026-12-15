@@ -4215,6 +4215,22 @@
             "GAP_028": "Interviewee role is required",
             "GAP_029": "Lead assessor is invalid"
         },
+        "readiness_scan": {
+            "READINESS_001": "Analyse de préparation introuvable",
+            "READINESS_002": "Cette analyse n'accepte pas de constats dans son état actuel",
+            "READINESS_003": "Au plus 100 constats par requête",
+            "READINESS_004": "Le résultat proposé n'est pas sur l'échelle du modèle",
+            "READINESS_005": "Chaque constat exige une citation vérifiée ou la valeur la plus basse avec les sources consultées",
+            "READINESS_006": "Une citation n'a pas pu être vérifiée",
+            "READINESS_007": "Les constats « mise en œuvre » exigent une citation d'enregistrement dans la fenêtre",
+            "READINESS_008": "Les citations PDF doivent inclure un numéro de page",
+            "READINESS_009": "Cet élément d'écart n'appartient pas à l'évaluation",
+            "READINESS_010": "Un constat pour cet élément et cet aspect est déjà décidé",
+            "READINESS_011": "Terminez l'analyse seulement lorsque chaque élément applicable a des constats",
+            "READINESS_012": "Ce constat n'est plus en attente",
+            "READINESS_013": "Un ou plusieurs documents ne sont pas disponibles pour cette équipe",
+            "READINESS_014": "Le modèle doit être publié et correspondre à la version de norme"
+        },
         "legal": {
             "LEGAL_001": "Invalid jurisdiction",
             "LEGAL_002": "Invalid instrument type",
@@ -5166,7 +5182,8 @@
         "features": {
             "agent_helper": "Assistant agent",
             "document_text": "Texte de document pour l'IA",
-            "clause_suggestions": "Suggestions de clauses"
+            "clause_suggestions": "Suggestions de clauses",
+            "readiness_scan": "Analyse de préparation"
         },
         "settings": {
             "nav": "IA",
@@ -5701,6 +5718,38 @@
             "empty": "No sites linked yet.",
             "toast_saved": "Sites updated.",
             "toast_save_failed": "Could not update sites."
+        }
+    },
+    "readiness_scan": {
+        "main": { "start_button": "Démarrer une analyse de préparation" },
+        "start": {
+            "title": "Démarrer une analyse de préparation",
+            "scan_title": "Titre de l'analyse",
+            "team": "Équipe",
+            "team_placeholder": "Choisir l'équipe",
+            "template": "Modèle d'écart",
+            "template_placeholder": "Choisir un modèle publié",
+            "documents": "Documents à lire",
+            "documents_placeholder": "Rechercher des documents accessibles à l'IA",
+            "submit": "Démarrer l'analyse"
+        },
+        "panel": {
+            "title": "Constats IA",
+            "proposed": "Résultat proposé",
+            "page": "Page {page}",
+            "no_page": "sans page",
+            "citation_aria": "Ouvrir la citation pour {title} page {page}",
+            "accept": "Accepter",
+            "reject": "Rejeter",
+            "accept_aria": "Accepter le constat IA {aspect}",
+            "reject_aria": "Rejeter le constat IA {aspect}"
+        },
+        "view": {
+            "crumb": "Analyse de préparation",
+            "status": "État : {status}",
+            "summary": "{pending} en attente, {accepted} acceptés, {rejected} rejetés · {sources} sources lisibles",
+            "open_assessment": "Ouvrir l'évaluation d'écart",
+            "details_link": "Détails de l'analyse"
         }
     },
     "gap": {

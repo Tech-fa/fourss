@@ -14,16 +14,40 @@
                 <p class="text-sm text-neutral-600">{{ t(`gap.status.${assessment.status}`) }}</p>
             </header>
 
+            <div
+                v-if="scanSummary"
+                class="rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm"
+                data-testid="readiness-scan-summary"
+            >
+                {{ t('readiness_scan.view.summary', {
+                    pending: scanSummary.findingsPending ?? 0,
+                    accepted: scanSummary.findingsAccepted ?? 0,
+                    rejected: scanSummary.findingsRejected ?? 0,
+                    sources: scanSummary.sourcesReadable ?? 0,
+                }) }}
+                <a
+                    class="ml-2 text-violet-800 underline"
+                    :href="`/check/gap-assessments/${assessment.id}/readiness-scan`"
+                >
+                    {{ t('readiness_scan.view.details_link') }}
+                </a>
+            </div>
+
             <div class="grid gap-4">
-                <GapItemPanel
-                    v-for="item in items"
-                    :key="item.id"
-                    :item="item"
-                    :levels="scaleLevels"
-                    :users="users"
-                    :read-only="assessment.status === 'completed'"
-                    @saved="onItemSaved"
-                />
+                <template v-for="item in items" :key="item.id">
+                    <GapItemPanel
+                        :item="item"
+                        :levels="scaleLevels"
+                        :users="users"
+                        :read-only="assessment.status === 'completed'"
+                        @saved="onItemSaved"
+                    />
+                    <AiFindingsPanel
+                        v-if="findingsForItem(item.id).length"
+                        :findings="findingsForItem(item.id)"
+                        @decide="onFindingDecide"
+                    />
+                </template>
             </div>
         </main>
     </div>
@@ -37,6 +61,14 @@ import BreadCrums from '../breadCrums.vue'
 import AppButton from '../AppButton.vue'
 import Can from '../Can.vue'
 import GapItemPanel from './gap-item-panel.vue'
+import AiFindingsPanel from '@/components/ai/readiness-scan/AiFindingsPanel.vue'
+import {
+    decideGapFinding,
+    getReadinessScan,
+    listReadinessScans,
+    type ReadinessFinding,
+    type ReadinessScanSummary,
+} from '@/components/ai/readiness-scan/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { formatApiErrorMessage } from '@/util/util'
@@ -64,6 +96,28 @@ const items = ref<GapItem[]>([])
 const scaleLevels = ref<GapScaleLevel[]>([])
 const users = ref<{ id: string; fname?: string; lname?: string }[]>([])
 const completing = ref(false)
+const scanSummary = ref<ReadinessScanSummary | null>(null)
+const scanFindings = ref<ReadinessFinding[]>([])
+
+function findingsForItem(itemId: string) {
+    return scanFindings.value.filter((f) => f.gapItemId === itemId)
+}
+
+async function loadScan() {
+    const id = String(route.params.id)
+    const list = await listReadinessScans(authStore, { gapAssessmentId: id })
+    const scanId = list[0]?.id
+    if (!scanId) return
+    const detail = await getReadinessScan(authStore, scanId)
+    scanSummary.value = detail
+    scanFindings.value = detail.findings ?? []
+}
+
+async function onFindingDecide(findingId: string, decision: 'accepted' | 'rejected') {
+    await decideGapFinding(authStore, findingId, decision)
+    await loadScan()
+    await load()
+}
 
 const crumbs = computed(() => [
     { label: t('gap.main.breadcrumb'), path: '/check/gap-assessments' },
@@ -105,6 +159,11 @@ async function complete() {
 onMounted(async () => {
     try {
         await load()
+        try {
+            await loadScan()
+        } catch {
+            scanSummary.value = null
+        }
     } catch (e) {
         toast.showToast(
             t('common.error'),

@@ -4223,6 +4223,22 @@
             "GAP_028": "Interviewee role is required",
             "GAP_029": "Lead assessor is invalid"
         },
+        "readiness_scan": {
+            "READINESS_001": "Readiness scan was not found",
+            "READINESS_002": "This scan is not accepting findings in its current status",
+            "READINESS_003": "At most 100 findings are allowed per request",
+            "READINESS_004": "The proposed result is not on the template scale",
+            "READINESS_005": "Each finding needs a verified citation or the lowest scale value with searched sources",
+            "READINESS_006": "A citation could not be verified for this finding",
+            "READINESS_007": "Implemented findings need a record citation inside the implemented window",
+            "READINESS_008": "PDF citations must include a page number",
+            "READINESS_009": "This gap item is not part of the scan assessment",
+            "READINESS_010": "A finding for this item and aspect was already decided",
+            "READINESS_011": "Complete the scan only after every applicable item has findings",
+            "READINESS_012": "This finding is no longer pending",
+            "READINESS_013": "One or more source documents are not available for this team",
+            "READINESS_014": "Gap template must be published and match the standard version"
+        },
         "legal": {
             "LEGAL_001": "Invalid jurisdiction",
             "LEGAL_002": "Invalid instrument type",
@@ -5166,7 +5182,8 @@
         "features": {
             "agent_helper": "Agent helper",
             "document_text": "Document text for AI",
-            "clause_suggestions": "Clause suggestions"
+            "clause_suggestions": "Clause suggestions",
+            "readiness_scan": "Readiness scan"
         },
         "settings": {
             "nav": "AI",
@@ -5701,6 +5718,40 @@
             "hours_placeholder": "0.00",
             "hours_required": "Enter hours with at most two decimals",
             "hours_decimals": "Use at most two decimal places"
+        }
+    },
+    "readiness_scan": {
+        "main": {
+            "start_button": "Start readiness scan"
+        },
+        "start": {
+            "title": "Start readiness scan",
+            "scan_title": "Scan title",
+            "team": "Team",
+            "team_placeholder": "Choose team",
+            "template": "Gap template",
+            "template_placeholder": "Choose published template",
+            "documents": "Documents to read",
+            "documents_placeholder": "Search AI-accessible documents",
+            "submit": "Start scan"
+        },
+        "panel": {
+            "title": "AI findings",
+            "proposed": "Proposed result",
+            "page": "Page {page}",
+            "no_page": "no page",
+            "citation_aria": "Open citation for {title} page {page}",
+            "accept": "Accept",
+            "reject": "Reject",
+            "accept_aria": "Accept AI {aspect} finding",
+            "reject_aria": "Reject AI {aspect} finding"
+        },
+        "view": {
+            "crumb": "Readiness scan",
+            "status": "Status: {status}",
+            "summary": "{pending} pending, {accepted} accepted, {rejected} rejected · {sources} sources readable",
+            "open_assessment": "Open gap assessment",
+            "details_link": "Scan details"
         }
     },
     "gap": {

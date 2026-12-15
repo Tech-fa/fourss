@@ -4,6 +4,7 @@ import ViewGapAssessment from './view-gap-assessment.vue'
 import GapTemplates from './gap-templates.vue'
 import GapTemplateEditor from './gap-template-editor.vue'
 import GapScales from './gap-scales.vue'
+import { readinessScanRoutes } from '@/components/ai/readiness-scan/routes'
 
 export const GAP_LIST_PATH = '/check/gap-assessments'
 
@@ -68,4 +69,5 @@ export const gapRoutes = [
         },
         component: GapScales,
     },
+    ...readinessScanRoutes,
 ]
