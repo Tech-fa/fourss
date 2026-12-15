@@ -5,6 +5,7 @@ import { CommonModule } from '../common/common.module';
 import { Integration } from '../integrations/integration.entity';
 import { IntegrationRevision } from '../integrations/integration-revision.entity';
 import { Playground } from '../playground/playground.entity';
+import { HostingLocationService } from './hosting-location.service';
 import { ResidencyController } from './residency.controller';
 import { ResidencyService } from './residency.service';
 
@@ -15,7 +16,7 @@ import { ResidencyService } from './residency.service';
     TypeOrmModule.forFeature([Integration, IntegrationRevision, Playground]),
   ],
   controllers: [ResidencyController],
-  providers: [ResidencyService],
+  providers: [HostingLocationService, ResidencyService],
   exports: [ResidencyService],
 })
 export class ResidencyModule {}

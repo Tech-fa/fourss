@@ -6,7 +6,23 @@ import { EmailService } from '../common/email.service';
 import { Integration } from '../integrations/integration.entity';
 import { IntegrationRevision } from '../integrations/integration-revision.entity';
 import { Playground } from '../playground/playground.entity';
+import { HostingLocationService } from './hosting-location.service';
 import { ResidencyService } from './residency.service';
+
+function mockHosting(
+  region: string | null,
+  country: string | null,
+  provider: 'digitalocean' | 'aws' | 'unknown' = 'digitalocean',
+) {
+  return {
+    getLocation: jest.fn().mockResolvedValue({
+      provider,
+      region,
+      hostname: 'test-host',
+      country,
+    }),
+  };
+}
 
 function mockEmail(policy: ReturnType<EmailService['getResidencyEmailPolicy']>) {
   return {
@@ -52,11 +68,13 @@ describe('ResidencyService (AC-1)', () => {
     config: Record<string, string>,
     emailPolicy: ReturnType<EmailService['getResidencyEmailPolicy']>,
     aiAck: boolean,
+    hosting = mockHosting('tor1', 'CA'),
   ) {
     const module = await Test.createTestingModule({
       providers: [
         ResidencyService,
         { provide: ConfigService, useValue: env(config) },
+        { provide: HostingLocationService, useValue: hosting },
         { provide: EmailService, useValue: mockEmail(emailPolicy) },
         { provide: AiSettingsService, useValue: mockAi(aiAck) },
         { provide: getRepositoryToken(Integration), useValue: integrations },
@@ -76,7 +94,6 @@ describe('ResidencyService (AC-1)', () => {
 
   const baseEnv = {
     DATA_RESIDENCY: 'CA',
-    HOSTING_REGION: 'tor1',
     DB_HOST: 'mysql',
     FILE_STORAGE_DIR: 'storage',
     REDIS_URI: 'redis://redis:6379',
@@ -92,11 +109,12 @@ describe('ResidencyService (AC-1)', () => {
     expect(report.reasons).toEqual([]);
   });
 
-  it('fails hosting_country when region is outside Canada', async () => {
+  it('fails hosting_country when detected region is outside Canada', async () => {
     const service = await build(
-      { ...baseEnv, HOSTING_REGION: 'nyc3' },
+      baseEnv,
       compliantEmail,
       true,
+      mockHosting('nyc3', 'US'),
     );
     const report = await service.buildReport();
     expect(report.status).toBe('not_compliant');

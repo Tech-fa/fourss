@@ -1,6 +1,5 @@
 DATA_RESIDENCY=CA
-HOSTING_REGION=tor1
-HOSTING_COUNTRY=
+# Hosting region and country are detected from cloud metadata at API startup (not .env).
 EMAIL_TRANSPORT=resend
 EMAIL_MINIMAL=auto
 SMTP_HOST=
