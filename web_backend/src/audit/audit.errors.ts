@@ -150,6 +150,27 @@ export const AUDIT_ERROR_MAP = {
   },
   AUDIT_083: { message: 'Choose a file to attach' },
   AUDIT_084: { message: 'That file was not found.' },
+  AUDIT_085: { message: 'One or more clause links are invalid' },
+  AUDIT_086: {
+    message:
+      'A nonconformity must cite a clause or a legal requirement',
+  },
+  AUDIT_087: { message: 'A nonconformity requires a statement' },
+  AUDIT_088: {
+    message:
+      'A nonconformity requires objective evidence in the text field or as uploaded evidence',
+  },
+  AUDIT_089: { message: 'Built-in finding grades cannot be deleted' },
+  AUDIT_090: {
+    message:
+      'At least one active finding grade must remain in this category',
+  },
+  AUDIT_091: { message: 'Finding grade not found' },
+  AUDIT_092: {
+    message: 'Only a nonconformity finding can raise a nonconformity',
+  },
+  AUDIT_093: { message: 'Finding grade is required' },
+  AUDIT_094: { message: 'Classification is set from the finding grade' },
 } as const;
 
 export type AuditErrorCode = keyof typeof AUDIT_ERROR_MAP;

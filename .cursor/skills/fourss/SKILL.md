@@ -17,6 +17,14 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 | Locales | `web_dashboard/src/locales/{en,fr,ar}.json` |
 | OH&S spec | `docs/ohs-spec.md` |
 
+## Audit checklist clauses and finding grades (WI-2022)
+
+- **Schema:** `checklist_question_clauses`, `audit_finding_grades`, `audit_findings.grade_id` / `clause_id` / `legal_reference` / `objective_evidence`; classification includes `POSITIVE_PRACTICE`.
+- **Backend:** `web_backend/src/audit/checklist-reference.ts` (parser + converter), `audit-checklist-clauses.service.ts`, `audit-finding-grade.service.ts`, migration `1795000000002-audit-clause-links-grades.ts`; `POST /audits/checklist-definitions/convert-references`; CRUD `GET|POST|PUT|DELETE /audits/finding-grades`; `GET /standards/clauses/search?q=` for dashboard pickers; finding list/detail include `grade` and `clause`.
+- **Dashboard:** `question-modal.vue` clause multi-select, `ChecklistSection.vue` chips, settings tab 5 `finding-grades.vue` (`/check/audits/settings?tab=5`), `add-audit-finding.vue` grade/citation fields, `audit-all-findings.vue` grade filter, `audit-report-generated.vue` grade column; shared label helper `web_dashboard/src/util/audit-grades.ts`.
+- **Agent helper:** `AUDIT_PROGRAM_GUIDE` documents `clauseIds`, `gradeId`, `clauseId`; `task_guide` matches clause-link intents.
+- **Verification:** `docs/verification/WI-2022.md`.
+
 ## Standards library (WI-2003)
 
 - **Data model:** `standards` (extended), `standard_versions`, `clauses`, `clause_scoring`, `clause_documented_information`, `clause_applicability`; implementations link via `standard_version_id` and `documented_information_id`.
@@ -81,6 +89,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2022: Clause links on checklist questions, configurable finding grades, citation validation on nonconformities, clause search API, and audit dashboard/settings UI with tests.
 - WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.

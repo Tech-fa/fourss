@@ -61,6 +61,11 @@ import {
   AuditFindingDetailResponseDTO,
   AuditReportResponseDto,
   AuditInstanceAttachmentResponseDto,
+  ConvertChecklistReferencesDto,
+  ConvertChecklistReferencesResultDto,
+  AuditFindingGradeResponseDto,
+  CreateAuditFindingGradeDto,
+  UpdateAuditFindingGradeDto,
 } from './dtos';
 import {
   AuditFindingQueryDto,
@@ -94,6 +99,7 @@ import {
   auditInstancePermission,
   auditChecklistResponsePermission,
   auditFindingPermission,
+  auditFindingGradesPermission,
   auditChecklistDefinitionPermission,
 } from '../permissions/permissions';
 import type { PaginationParams } from '../common/pagination';
@@ -1026,6 +1032,110 @@ export class AuditController {
       this.auditService.publishChecklistDefinition(id, req.user),
       res,
       'Checklist definition published successfully',
+    );
+  }
+
+  @Post('checklist-definitions/convert-references')
+  @ApiOperation({
+    summary:
+      'Convert checklist question reference text into clause links for ISO 45001.',
+  })
+  @ApiBody({ type: ConvertChecklistReferencesDto })
+  @ApiOkResponse({ type: ConvertChecklistReferencesResultDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: auditChecklistDefinitionPermission.subject,
+    actions: ['update'],
+  })
+  async convertChecklistReferences(
+    @Body() body: ConvertChecklistReferencesDto,
+    @Res() res: Response,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.convertChecklistReferences(body.standardVersionId),
+      res,
+      'Checklist references converted successfully',
+    );
+  }
+
+  @Get('finding-grades')
+  @ApiOperation({ summary: 'List configurable audit finding grades.' })
+  @ApiOkResponse({ type: AuditFindingGradeResponseDto, isArray: true })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: auditFindingGradesPermission.subject,
+    actions: ['read'],
+  })
+  async listFindingGrades(@Res() res: Response) {
+    return formatResponse(
+      this.logger,
+      this.auditService.listFindingGrades(),
+      res,
+      'Finding grades fetched successfully',
+    );
+  }
+
+  @Post('finding-grades')
+  @ApiOperation({ summary: 'Create an audit finding grade.' })
+  @ApiBody({ type: CreateAuditFindingGradeDto })
+  @ApiOkResponse({ type: AuditFindingGradeResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditFindingGradesPermission.subject,
+    actions: ['create'],
+  })
+  async createFindingGrade(
+    @Body() body: CreateAuditFindingGradeDto,
+    @Res() res: Response,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.createFindingGrade(body),
+      res,
+      'Finding grade created successfully',
+    );
+  }
+
+  @Put('finding-grades/:id')
+  @ApiOperation({ summary: 'Update an audit finding grade.' })
+  @ApiBody({ type: UpdateAuditFindingGradeDto })
+  @ApiOkResponse({ type: AuditFindingGradeResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditFindingGradesPermission.subject,
+    actions: ['update'],
+  })
+  async updateFindingGrade(
+    @Param('id') id: string,
+    @Body() body: UpdateAuditFindingGradeDto,
+    @Res() res: Response,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.updateFindingGrade(id, body),
+      res,
+      'Finding grade updated successfully',
+    );
+  }
+
+  @Delete('finding-grades/:id')
+  @ApiOperation({ summary: 'Delete an audit finding grade.' })
+  @ApiOkResponse({ description: 'Finding grade deleted.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditFindingGradesPermission.subject,
+    actions: ['delete'],
+  })
+  async deleteFindingGrade(@Param('id') id: string, @Res() res: Response) {
+    return formatResponse(
+      this.logger,
+      this.auditService.deleteFindingGrade(id).then(() => undefined),
+      res,
+      'Finding grade deleted successfully',
     );
   }
 

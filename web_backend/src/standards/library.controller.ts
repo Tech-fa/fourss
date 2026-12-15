@@ -98,6 +98,30 @@ export class LibraryController {
     );
   }
 
+  @Get("clauses/search")
+  @ApiOperation({
+    summary: "Search clauses by number or title for pickers.",
+  })
+  @ApiOkResponse({ description: "Matching clauses", isArray: true })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: standardsPermission.subject,
+    actions: [PermissionEnum.READ],
+  })
+  async searchClauses(
+    @Req() req: { query?: { q?: string; limit?: string } },
+    @Res() res: Response,
+  ) {
+    const q = req.query?.q ?? "";
+    const limit = req.query?.limit ? Number(req.query.limit) : 25;
+    return formatResponse(
+      this.logger,
+      this.clauseService.search(String(q), limit),
+      res,
+      "Clauses searched successfully",
+    );
+  }
+
   @Get("clauses/:id")
   @ApiOperation({
     summary: "Get one clause including private licensed text when authorized.",

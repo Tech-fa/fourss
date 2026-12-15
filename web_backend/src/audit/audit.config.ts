@@ -1,7 +1,55 @@
+import { AuditFindingGradeCategory } from "./entities/audit-finding-grade.entity";
+
 export interface DefaultAuditConfigItem {
   name: string;
   description: string;
 }
+
+export interface DefaultAuditFindingGrade {
+  code: string;
+  name: string;
+  category: AuditFindingGradeCategory;
+  colour: string;
+  sortOrder: number;
+}
+
+export const defaultAuditFindingGrades: DefaultAuditFindingGrade[] = [
+  {
+    code: "major_nc",
+    name: "Major nonconformity",
+    category: AuditFindingGradeCategory.NON_CONFORMITY,
+    colour: "#dc2626",
+    sortOrder: 1,
+  },
+  {
+    code: "minor_nc",
+    name: "Minor nonconformity",
+    category: AuditFindingGradeCategory.NON_CONFORMITY,
+    colour: "#f97316",
+    sortOrder: 2,
+  },
+  {
+    code: "observation",
+    name: "Observation",
+    category: AuditFindingGradeCategory.OBSERVATION,
+    colour: "#eab308",
+    sortOrder: 3,
+  },
+  {
+    code: "ofi",
+    name: "Opportunity for improvement",
+    category: AuditFindingGradeCategory.OPPORTUNITY_FOR_IMPROVEMENT,
+    colour: "#3b82f6",
+    sortOrder: 4,
+  },
+  {
+    code: "positive_practice",
+    name: "Positive practice",
+    category: AuditFindingGradeCategory.POSITIVE_PRACTICE,
+    colour: "#22c55e",
+    sortOrder: 5,
+  },
+];
 
 export type DefaultAuditType = DefaultAuditConfigItem;
 export type DefaultAuditRole = DefaultAuditConfigItem;

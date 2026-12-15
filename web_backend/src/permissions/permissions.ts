@@ -448,6 +448,14 @@ export const auditFindingPermission = {
   entityName: "AuditFinding",
 };
 
+export const auditFindingGradesPermission = {
+  subject: "audit_finding_grades",
+  label: "Audit Finding Grades",
+  actions: actions,
+  service_tag: "audits",
+  base_route: "check/audits/settings",
+};
+
 export const auditProgramPermission = {
   subject: "audit_programs",
   label: "Audit Program",
@@ -466,6 +474,7 @@ export const auditProgramPermission = {
     auditInstancePermission,
     auditChecklistResponsePermission,
     auditFindingPermission,
+    auditFindingGradesPermission,
   ],
 };
 

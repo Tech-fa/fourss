@@ -90,7 +90,10 @@ import { AuditReport, AuditReportType } from './entities/audit-report.entity';
 import { PermissionService } from '../permissions/permission.service';
 import { auditProgramPermission } from '../permissions/permissions';
 import { LocalFileService } from '../common/local-file.service';
-import { AuditFinding } from './entities/audit-finding.entity';
+import {
+  AuditFinding,
+  AuditFindingClassification,
+} from './entities/audit-finding.entity';
 import {
   AuditFindingEvidence,
   AuditFindingEvidenceType,
@@ -120,7 +123,14 @@ import {
   type DefaultAuditConfigItem,
 } from './audit.config';
 import { AuditPersonnelQueryDto } from './audit.responses';
-
+import { AuditFindingGradeService } from './audit-finding-grade.service';
+import { AuditChecklistClausesService } from './audit-checklist-clauses.service';
+import { ChecklistReferenceConverter } from './checklist-reference';
+import {
+  assertCanRaiseNc,
+  assertNonConformityFindingRules,
+  classificationForGradeCategory,
+} from './audit-finding-rules';
 type DefaultAuditCatalogRow = {
   id: string;
   name: string;
@@ -182,10 +192,14 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly queuePublisher: QueuePublisher,
     private readonly usersService: UsersService,
     private readonly standardsCatalogService: StandardsCatalogService,
+    private readonly auditFindingGradeService: AuditFindingGradeService,
+    private readonly auditChecklistClausesService: AuditChecklistClausesService,
+    private readonly checklistReferenceConverter: ChecklistReferenceConverter,
   ) {}
 
   async onModuleInit() {
     await this.ensureAuditDefaults();
+    await this.auditFindingGradeService.ensureSeeded();
   }
 
   private async ensureAuditDefaults(): Promise<void> {
@@ -2335,6 +2349,16 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         'subsectionQuestions.createdBy',
         'subsectionQuestionCreatedBy',
       )
+      .leftJoinAndSelect('questions.clauseLinks', 'questionClauseLinks')
+      .leftJoinAndSelect('questionClauseLinks.clause', 'questionClause')
+      .leftJoinAndSelect(
+        'subsectionQuestions.clauseLinks',
+        'subsectionQuestionClauseLinks',
+      )
+      .leftJoinAndSelect(
+        'subsectionQuestionClauseLinks.clause',
+        'subsectionQuestionClause',
+      )
       .where('checklistDefinition.id = :id', { id })
       .andWhere('checklistDefinition.deleted = false');
 
@@ -2445,6 +2469,9 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       reference: question.reference,
       guidanceNotes: question.guidanceNotes,
       orderIndex: question.orderIndex,
+      clauses: this.auditChecklistClausesService.formatClauses(
+        question.clauseLinks,
+      ),
       createdBy: question.createdBy
         ? {
             id: question.createdBy.id,
@@ -2820,7 +2847,35 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     await this.checklistDefinitionRepository.save(existingChecklistDefinition);
     // Persist draftVersion changes if any
     if (draftVersion) {
-      await this.checklistDefinitionVersionRepository.save(draftVersion);
+      const savedDraft =
+        await this.checklistDefinitionVersionRepository.save(draftVersion);
+      if (
+        checklistDefinitionData.sections &&
+        checklistDefinitionData.sections.length > 0
+      ) {
+        await this.auditChecklistClausesService.syncFromNestedSections(
+          savedDraft.id,
+          checklistDefinitionData.sections,
+        );
+      } else if (
+        !checklistDefinitionData.sections ||
+        checklistDefinitionData.sections.length === 0
+      ) {
+        const latestSource =
+          await this.checklistDefinitionVersionRepository.findOne({
+            where: {
+              checklistDefinitionId: existingChecklistDefinition.id,
+              id: Not(savedDraft.id),
+            },
+            order: { createdAt: 'DESC' },
+          });
+        if (latestSource) {
+          await this.auditChecklistClausesService.cloneLinksBetweenVersions(
+            latestSource.id,
+            savedDraft.id,
+          );
+        }
+      }
     }
 
     return {
@@ -3111,11 +3166,24 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         );
       }
 
+      const evidenceCount = Array.isArray(auditFindingDto.evidences)
+        ? auditFindingDto.evidences.length
+        : 0;
+      const gradeFields = await this.resolveFindingGradeInput(auditFindingDto, {
+        evidenceCount,
+        questionDefinitionId:
+          (auditFindingDto as any).questionDefinitionId ?? null,
+      });
+
       const auditFinding = queryRunner.manager.create(AuditFinding, {
         title: auditFindingDto.title,
         auditInstance: { id: auditFindingDto.auditInstanceId } as AuditInstance,
         description: auditFindingDto.description,
-        classification: auditFindingDto.classification,
+        classification: gradeFields.classification,
+        gradeId: gradeFields.gradeId,
+        clauseId: gradeFields.clauseId,
+        legalReference: gradeFields.legalReference,
+        objectiveEvidence: gradeFields.objectiveEvidence,
         createdAt: new Date().valueOf(),
         auditTeamMember: auditFindingDto.auditTeamMemberId
           ? ({ id: auditFindingDto.auditTeamMemberId } as AuditTeamMember)
@@ -3202,6 +3270,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           'questionDefinition',
         )
         .leftJoinAndSelect('auditTeamMember.auditPersonnel', 'auditPersonnel')
+        .leftJoinAndSelect('auditFinding.grade', 'findingGrade')
+        .leftJoinAndSelect('auditFinding.clause', 'findingClause')
         .andWhere('auditFinding.audit_instance_id = :auditInstanceId', {
           auditInstanceId: filter.auditInstanceId,
         });
@@ -3230,6 +3300,18 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         });
       }
 
+      if (filter.gradeId) {
+        auditFindings.andWhere('auditFinding.gradeId = :gradeId', {
+          gradeId: filter.gradeId,
+        });
+      }
+
+      if (filter.clauseId) {
+        auditFindings.andWhere('auditFinding.clauseId = :clauseId', {
+          clauseId: filter.clauseId,
+        });
+      }
+
       if (filter.search) {
         auditFindings.andWhere('LOWER(auditFinding.title) LIKE :search', {
           search: `%${filter.search}%`,
@@ -3245,6 +3327,24 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           finding.auditChecklistResponse?.questionDefinition?.questionText ||
           null,
         classification: finding.classification,
+        gradeId: finding.gradeId,
+        grade: finding.grade
+          ? {
+              id: finding.grade.id,
+              code: finding.grade.code,
+              name: finding.grade.name,
+              category: finding.grade.category,
+              colour: finding.grade.colour,
+            }
+          : null,
+        clauseId: finding.clauseId,
+        clause: finding.clause
+          ? {
+              id: finding.clause.id,
+              number: finding.clause.number,
+              title: finding.clause.title,
+            }
+          : null,
         numberOfEvidences: finding.auditFindingEvidences?.length || 0,
         auditTeamMember: finding.auditTeamMember
           ? {
@@ -3309,6 +3409,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         .leftJoinAndSelect('auditFindingEvidences.document', 'document')
         .leftJoinAndSelect('auditFinding.auditTeamMember', 'auditTeamMember')
         .leftJoinAndSelect('auditFinding.nonConformity', 'nonConformity')
+        .leftJoinAndSelect('auditFinding.grade', 'findingGrade')
+        .leftJoinAndSelect('auditFinding.clause', 'findingClause')
         .leftJoinAndSelect(
           'auditFinding.auditChecklistResponse',
           'auditChecklistResponse',
@@ -3332,6 +3434,26 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         title: finding.title,
         description: finding.description,
         classification: finding.classification,
+        gradeId: finding.gradeId,
+        grade: finding.grade
+          ? {
+              id: finding.grade.id,
+              code: finding.grade.code,
+              name: finding.grade.name,
+              category: finding.grade.category,
+              colour: finding.grade.colour,
+            }
+          : null,
+        clauseId: finding.clauseId,
+        clause: finding.clause
+          ? {
+              id: finding.clause.id,
+              number: finding.clause.number,
+              title: finding.clause.title,
+            }
+          : null,
+        legalReference: finding.legalReference,
+        objectiveEvidence: finding.objectiveEvidence,
         linkedNcId: finding.nonConformity?.id || null,
         ncName: finding.nonConformity?.name || null,
         nonConformity: finding.nonConformity,
@@ -3425,8 +3547,37 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       }
       if (auditFindingDto.description)
         existingFinding.description = auditFindingDto.description;
-      if (auditFindingDto.classification)
-        existingFinding.classification = auditFindingDto.classification;
+
+      const mergedGradeDto = {
+        ...auditFindingDto,
+        gradeId: auditFindingDto.gradeId ?? existingFinding.gradeId,
+        clauseId:
+          auditFindingDto.clauseId !== undefined
+            ? auditFindingDto.clauseId
+            : existingFinding.clauseId,
+        legalReference:
+          auditFindingDto.legalReference !== undefined
+            ? auditFindingDto.legalReference
+            : existingFinding.legalReference,
+        objectiveEvidence:
+          auditFindingDto.objectiveEvidence !== undefined
+            ? auditFindingDto.objectiveEvidence
+            : existingFinding.objectiveEvidence,
+        description:
+          auditFindingDto.description ?? existingFinding.description ?? '',
+      };
+      const postDeleteEvidenceCount =
+        (existingFinding.auditFindingEvidences?.length ?? 0) -
+        (auditFindingDto.deleteEvidenceIds?.length ?? 0) +
+        (auditFindingDto.evidences?.length ?? 0);
+      const gradeFields = await this.resolveFindingGradeInput(mergedGradeDto, {
+        evidenceCount: Math.max(postDeleteEvidenceCount, 0),
+      });
+      existingFinding.classification = gradeFields.classification;
+      existingFinding.gradeId = gradeFields.gradeId;
+      existingFinding.clauseId = gradeFields.clauseId;
+      existingFinding.legalReference = gradeFields.legalReference;
+      existingFinding.objectiveEvidence = gradeFields.objectiveEvidence;
 
       const linkedNcId = this.resolvedLinkedNcId(auditFindingDto);
       if (linkedNcId) {
@@ -5473,7 +5624,29 @@ export class AuditService implements NotificationInfo, OnModuleInit {
 
         // Update the existing finding
         existingAuditFinding.description = findingData.description;
-        existingAuditFinding.classification = findingData.classification;
+        const responseQuestionId =
+          (response as any).questionDefinition?.id ??
+          (await queryRunner.manager.findOne(AuditChecklistResponse, {
+            where: { id: response.id },
+            relations: ['questionDefinition'],
+          }))?.questionDefinition?.id ??
+          null;
+        const updatedGradeFields = await this.resolveFindingGradeInput(
+          {
+            ...findingData,
+            gradeId: findingData.gradeId ?? existingAuditFinding.gradeId,
+          },
+          {
+            evidenceCount: findingData.evidences?.length ?? 0,
+            questionDefinitionId: responseQuestionId,
+          },
+        );
+        existingAuditFinding.classification = updatedGradeFields.classification;
+        existingAuditFinding.gradeId = updatedGradeFields.gradeId;
+        existingAuditFinding.clauseId = updatedGradeFields.clauseId;
+        existingAuditFinding.legalReference = updatedGradeFields.legalReference;
+        existingAuditFinding.objectiveEvidence =
+          updatedGradeFields.objectiveEvidence;
         existingAuditFinding.auditTeamMember = findingData.auditTeamMemberId
           ? ({ id: findingData.auditTeamMemberId } as any)
           : null;
@@ -5551,11 +5724,27 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       );
     }
 
+    const responseQuestionId =
+      (response as any).questionDefinition?.id ??
+      (await queryRunner.manager.findOne(AuditChecklistResponse, {
+        where: { id: response.id },
+        relations: ['questionDefinition'],
+      }))?.questionDefinition?.id ??
+      null;
+    const gradeFields = await this.resolveFindingGradeInput(findingData, {
+      evidenceCount: findingData.evidences?.length ?? 0,
+      questionDefinitionId: responseQuestionId,
+    });
+
     // Create the audit finding
     const auditFinding = queryRunner.manager.create(AuditFinding, {
       title: findingData.title,
       description: findingData.description,
-      classification: findingData.classification,
+      classification: gradeFields.classification,
+      gradeId: gradeFields.gradeId,
+      clauseId: gradeFields.clauseId,
+      legalReference: gradeFields.legalReference,
+      objectiveEvidence: gradeFields.objectiveEvidence,
       auditInstance: { id: findingData.auditInstanceId } as AuditInstance,
       auditChecklistResponse: { id: response.id } as AuditChecklistResponse,
       auditTeamMember: findingData.auditTeamMemberId
@@ -5727,5 +5916,98 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       await queryRunner.manager.save(auditFindingEvidence);
     }
     return fileIndex; // Return the number of files consumed
+  }
+
+  convertChecklistReferences(standardVersionId?: string) {
+    return this.checklistReferenceConverter.convert(standardVersionId);
+  }
+
+  listFindingGrades() {
+    return this.auditFindingGradeService.list();
+  }
+
+  createFindingGrade(input: {
+    name: string;
+    category: import("./entities/audit-finding-grade.entity").AuditFindingGradeCategory;
+    colour: string;
+    sortOrder?: number;
+  }) {
+    return this.auditFindingGradeService.create(input);
+  }
+
+  updateFindingGrade(
+    id: string,
+    input: { name?: string; colour?: string; sortOrder?: number },
+  ) {
+    return this.auditFindingGradeService.update(id, input);
+  }
+
+  deleteFindingGrade(id: string) {
+    return this.auditFindingGradeService.remove(id);
+  }
+
+  private async resolveFindingGradeInput(
+    dto: {
+      gradeId?: string;
+      clauseId?: string | null;
+      legalReference?: string | null;
+      objectiveEvidence?: string | null;
+      description?: string;
+      classification?: AuditFindingClassification;
+      raisedNc?: string | boolean;
+      linkedNcId?: string | null;
+    },
+    options: {
+      evidenceCount: number;
+      questionDefinitionId?: string | null;
+    },
+  ): Promise<{
+    gradeId: string;
+    clauseId: string | null;
+    legalReference: string | null;
+    objectiveEvidence: string | null;
+    classification: AuditFindingClassification;
+  }> {
+    if (dto.classification) {
+      throw new BadRequestException(auditHttpError('AUDIT_094'));
+    }
+    if (!dto.gradeId) {
+      throw new BadRequestException(auditHttpError('AUDIT_093'));
+    }
+    const grade = await this.auditFindingGradeService.getById(dto.gradeId);
+    let clauseId = dto.clauseId?.trim() || null;
+    const legalReference = dto.legalReference?.trim() || null;
+    const objectiveEvidence = dto.objectiveEvidence?.trim() || null;
+
+    if (!clauseId && options.questionDefinitionId) {
+      clauseId =
+        (await this.auditChecklistClausesService.defaultClauseIdForQuestion(
+          options.questionDefinitionId,
+        )) ?? null;
+    }
+    if (clauseId) {
+      await this.auditChecklistClausesService.validateClauseIds([clauseId]);
+    }
+    assertNonConformityFindingRules(grade, {
+      description: dto.description,
+      clauseId,
+      legalReference,
+      objectiveEvidence,
+      evidenceCount: options.evidenceCount,
+    });
+    const wantsNc =
+      !!dto.linkedNcId?.trim() ||
+      dto.raisedNc === 'true' ||
+      dto.raisedNc === true;
+    if (wantsNc) {
+      assertCanRaiseNc(grade);
+    }
+    return {
+      gradeId: grade.id,
+      clauseId,
+      legalReference,
+      objectiveEvidence,
+      classification: classificationForGradeCategory(grade.category),
+    };
   }
 }

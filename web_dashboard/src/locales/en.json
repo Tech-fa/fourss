@@ -1220,7 +1220,8 @@
             "tab_audit_personnel": "Audit personnel",
             "tab_checklist_definitions": "Checklist definitions",
             "tab_audit_criteria": "Audit criteria",
-            "tab_audit_programs": "Audit programs"
+            "tab_audit_programs": "Audit programs",
+            "tab_finding_grades": "Finding grades"
         },
         "months": {
             "january": "January",
@@ -1520,7 +1521,11 @@
             "guidance_placeholder": "Optional notes for the auditor",
             "submit_add": "Add question",
             "submit_edit": "Save question",
-            "cancel": "Cancel"
+            "cancel": "Cancel",
+            "reference_label": "Reference",
+            "reference_placeholder": "e.g. Clause 6.1.2 (kept as text)",
+            "clauses_label": "Linked clauses",
+            "clauses_placeholder": "Search by clause number or title…"
         },
         "program_list": {
             "title": "Audit programs",
@@ -1863,7 +1868,10 @@
             "toast_deleted": "Finding deleted",
             "toast_delete_failed": "Could not delete the finding",
             "toast_readonly_add": "This audit is read-only. Findings cannot be added.",
-            "toast_readonly_delete": "This audit is read-only. Findings cannot be deleted."
+            "toast_readonly_delete": "This audit is read-only. Findings cannot be deleted.",
+            "filter_grade": "Grade",
+            "filter_all_grades": "All grades",
+            "col_grade": "Grade"
         },
         "finding_form": {
             "breadcrumb_instance": "Audit",
@@ -1904,7 +1912,16 @@
             "toast_evidence_type_required": "Select an evidence source",
             "toast_finding_not_found": "Finding not found",
             "toast_load_finding_error": "Could not load the finding",
-            "toast_load_instance_error": "Could not load the audit"
+            "toast_load_instance_error": "Could not load the audit",
+            "grade_label": "Grade",
+            "grade_placeholder": "Select a grade",
+            "grade_required": "Select a grade",
+            "clause_label": "Clause",
+            "clause_placeholder": "Search clauses…",
+            "legal_reference_label": "Legal reference",
+            "legal_reference_placeholder": "Citation when no clause is selected",
+            "objective_evidence_label": "Objective evidence",
+            "objective_evidence_placeholder": "What was examined and observed"
         },
         "evidence_modal": {
             "title": "Add evidence",
@@ -2039,7 +2056,44 @@
             "toast_pdf_too_large": "The PDF is {size} MB, which is over the 10 MB limit.",
             "toast_pdf_downloaded": "Report downloaded",
             "toast_pdf_download_failed": "Could not download the report",
-            "toast_pdf_save_failed": "Could not save the generated report"
+            "toast_pdf_save_failed": "Could not save the generated report",
+            "col_grade": "Grade"
+        },
+        "grades": {
+            "major_nc": "Major nonconformity",
+            "minor_nc": "Minor nonconformity",
+            "observation": "Observation",
+            "ofi": "Opportunity for improvement",
+            "positive_practice": "Positive practice"
+        },
+        "finding_grades": {
+            "title": "Finding grades",
+            "subtitle": "Configure how audit findings are graded.",
+            "add_button": "Add grade",
+            "entity_name": "finding grade",
+            "col_name": "Name",
+            "col_category": "Category",
+            "col_colour": "Colour",
+            "add_title": "Add finding grade",
+            "edit_title": "Edit finding grade",
+            "field_name": "Name",
+            "field_category": "Category",
+            "field_colour": "Colour (hex)",
+            "name_required": "Enter a name",
+            "colour_required": "Enter a colour",
+            "delete_confirm": "Delete this finding grade?",
+            "toast_created": "Finding grade created",
+            "toast_updated": "Finding grade updated",
+            "toast_deleted": "Finding grade deleted",
+            "toast_create_failed": "Could not create the finding grade",
+            "toast_update_failed": "Could not update the finding grade",
+            "toast_delete_failed": "Could not delete the finding grade",
+            "category": {
+                "NON_CONFORMITY": "Nonconformity",
+                "OBSERVATION": "Observation",
+                "OPPORTUNITY_FOR_IMPROVEMENT": "Opportunity for improvement",
+                "POSITIVE_PRACTICE": "Positive practice"
+            }
         }
     },
     "pi": {
@@ -3170,7 +3224,17 @@
             "AUDIT_081": "Attachment not found",
             "AUDIT_082": "Attachments can only be changed while the audit is in progress",
             "AUDIT_083": "Choose a file to attach",
-            "AUDIT_084": "That file was not found."
+            "AUDIT_084": "That file was not found.",
+            "AUDIT_085": "One or more clause links are invalid",
+            "AUDIT_086": "A nonconformity needs a clause or legal reference",
+            "AUDIT_087": "A nonconformity needs a statement",
+            "AUDIT_088": "A nonconformity needs objective evidence",
+            "AUDIT_089": "Built-in finding grades cannot be deleted",
+            "AUDIT_090": "At least one active grade must remain in this category",
+            "AUDIT_091": "Finding grade not found",
+            "AUDIT_092": "Only nonconformity grades can raise a nonconformity",
+            "AUDIT_093": "Finding grade is required",
+            "AUDIT_094": "Classification is set from the finding grade"
         },
         "non_conformity": {
             "NON_CONFORMITY_001": "The responsible person is not on the selected team",

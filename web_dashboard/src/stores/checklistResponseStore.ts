@@ -13,7 +13,11 @@ interface Finding {
     id?: string  // Add ID field to track backend finding ID
     title: string
     description: string
-    classification: string
+    classification?: string
+    gradeId?: string
+    clauseId?: string | null
+    legalReference?: string | null
+    objectiveEvidence?: string | null
     severity?: string | null
     raisedNc?: boolean
     linkedNcId?: string | null

@@ -8,6 +8,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   ValidateIf,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -316,6 +317,12 @@ export class ChecklistQuestionDefinitionDto {
   @IsNumber()
   @IsNotEmpty()
   orderIndex: number;
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  @IsUUID('4', { each: true })
+  clauseIds?: string[];
 }
 
 export class CreateChecklistDefinitionDto {
@@ -564,6 +571,25 @@ export class ChecklistQuestionDefinitionResponseDto {
 
   @ApiProperty()
   updatedAt: number;
+
+  @ApiPropertyOptional({
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        number: { type: 'string' },
+        title: { type: 'string' },
+        standardVersionId: { type: 'string', format: 'uuid' },
+      },
+    },
+  })
+  clauses?: {
+    id: string;
+    number: string;
+    title: string;
+    standardVersionId: string;
+  }[];
 }
 
 export class AuditProgramInstanceSummaryDto {
@@ -1361,10 +1387,34 @@ export class UpdateAuditFindingDto {
   @IsOptional()
   description: string;
 
-  @ApiPropertyOptional({ enum: AuditFindingClassification })
+  @ApiPropertyOptional({
+    enum: AuditFindingClassification,
+    deprecated: true,
+    description: 'Set from the finding grade instead.',
+  })
   @IsEnum(AuditFindingClassification)
   @IsOptional()
-  classification: AuditFindingClassification;
+  classification?: AuditFindingClassification;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  gradeId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsString()
+  @IsOptional()
+  clauseId?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsString()
+  @IsOptional()
+  legalReference?: string | null;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  objectiveEvidence?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsString()
@@ -1691,10 +1741,34 @@ export class CreateAuditFindingDto {
   @IsNotEmpty()
   description: string;
 
-  @ApiProperty({ enum: AuditFindingClassification })
+  @ApiPropertyOptional({
+    enum: AuditFindingClassification,
+    deprecated: true,
+    description: 'Set from the finding grade instead.',
+  })
   @IsEnum(AuditFindingClassification)
+  @IsOptional()
+  classification?: AuditFindingClassification;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsString()
   @IsNotEmpty()
-  classification: AuditFindingClassification;
+  gradeId: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  @IsString()
+  @IsOptional()
+  clauseId?: string | null;
+
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsString()
+  @IsOptional()
+  legalReference?: string | null;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  objectiveEvidence?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsString()
@@ -1783,6 +1857,41 @@ export class AuditFindingResponseDTO {
   @ApiProperty({ enum: AuditFindingClassification })
   classification: AuditFindingClassification;
 
+  @ApiPropertyOptional({ format: 'uuid' })
+  gradeId?: string;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    properties: {
+      id: { type: 'string', format: 'uuid' },
+      code: { type: 'string' },
+      name: { type: 'string' },
+      category: { type: 'string' },
+      colour: { type: 'string' },
+    },
+  })
+  grade?: {
+    id: string;
+    code: string;
+    name: string;
+    category: string;
+    colour: string;
+  } | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  clauseId?: string | null;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    nullable: true,
+    properties: {
+      id: { type: 'string', format: 'uuid' },
+      number: { type: 'string' },
+      title: { type: 'string' },
+    },
+  })
+  clause?: { id: string; number: string; title: string } | null;
+
   @ApiProperty()
   numberOfEvidences: number;
 
@@ -1838,6 +1947,47 @@ export class AuditFindingDetailResponseDTO {
   @ApiProperty({ enum: AuditFindingClassification })
   classification: AuditFindingClassification;
 
+  @ApiProperty({ format: 'uuid' })
+  gradeId: string;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    properties: {
+      id: { type: 'string', format: 'uuid' },
+      code: { type: 'string' },
+      name: { type: 'string' },
+      category: { type: 'string' },
+      colour: { type: 'string' },
+    },
+  })
+  grade?: {
+    id: string;
+    code: string;
+    name: string;
+    category: string;
+    colour: string;
+  } | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  clauseId?: string | null;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    nullable: true,
+    properties: {
+      id: { type: 'string', format: 'uuid' },
+      number: { type: 'string' },
+      title: { type: 'string' },
+    },
+  })
+  clause?: { id: string; number: string; title: string } | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  legalReference?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  objectiveEvidence?: string | null;
+
   @ApiPropertyOptional({ format: 'uuid', nullable: true })
   linkedNcId?: string | null;
 
@@ -1869,4 +2019,84 @@ export class AuditFindingDetailResponseDTO {
 
   @ApiProperty({ type: () => [AuditFindingEvidenceDetailDto] })
   evidences: AuditFindingEvidenceDetailDto[];
+}
+
+export class ConvertChecklistReferencesDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsString()
+  standardVersionId?: string;
+}
+
+export class ConvertChecklistReferencesResultDto {
+  @ApiProperty()
+  questionsScanned: number;
+
+  @ApiProperty()
+  linksCreated: number;
+
+  @ApiProperty()
+  tokensUnmatched: number;
+}
+
+export class AuditFindingGradeResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty()
+  code: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  category: string;
+
+  @ApiProperty()
+  colour: string;
+
+  @ApiProperty()
+  sortOrder: number;
+
+  @ApiProperty()
+  isDefault: boolean;
+}
+
+export class CreateAuditFindingGradeDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  category: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  colour: string;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  sortOrder?: number;
+}
+
+export class UpdateAuditFindingGradeDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  name?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  colour?: string;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  sortOrder?: number;
 }

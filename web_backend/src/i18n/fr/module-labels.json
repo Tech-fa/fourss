@@ -49,6 +49,7 @@
   "audit_checklist_definitions": "Définition de liste de contrôle d'audit",
   "audit_checklist_responses": "Réponse de liste de contrôle d'audit",
   "audit_findings": "Constatation d'audit",
+  "audit_finding_grades": "Catégories de constatation d'audit",
   "audits": "Audit",
   "dashboards": "Tableau de bord",
   "reports": "Rapport",

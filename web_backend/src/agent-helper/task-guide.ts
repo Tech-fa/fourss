@@ -26,6 +26,8 @@ const procedures: Procedure[] = [
             /schedule entr(?:y|ies)/.test(intent) ||
             /audit checklists?/.test(intent) ||
             /checklist definitions?/.test(intent) ||
+            /clause links?/.test(intent) ||
+            /add clause/.test(intent) ||
             /audit personnel/.test(intent) ||
             /audit roles?/.test(intent) ||
             /audit types?/.test(intent) ||

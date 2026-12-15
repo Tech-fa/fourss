@@ -71,6 +71,11 @@ export function fetchClause(clauseId: string, auth: AuthStore) {
     return apiGet<PublicClause>(`/standards/clauses/${clauseId}`, auth)
 }
 
+export function searchClauses(query: string, auth: AuthStore, limit = 25) {
+    const params = new URLSearchParams({ q: query, limit: String(limit) })
+    return apiGet<PublicClause[]>(`/standards/clauses/search?${params.toString()}`, auth)
+}
+
 export function importStandardFile(body: Record<string, unknown>, auth: AuthStore) {
     return apiPost<ImportStandardResult>('/standards/import', body, auth)
 }

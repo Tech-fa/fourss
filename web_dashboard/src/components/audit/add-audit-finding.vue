@@ -37,24 +37,54 @@
                         />
                     </div>
 
-                    <div test-id="classification-field" :class="isReadOnly ? 'opacity-75 pointer-events-none' : ''">
+                    <div test-id="grade-field" :class="isReadOnly ? 'opacity-75 pointer-events-none' : ''">
                         <label class="block mb-2 text-sm"
-                            >{{ t('audit.finding_form.classification_label') }}
+                            >{{ t('audit.finding_form.grade_label') }}
                             <span class="text-red-700">*</span></label
                         >
-                        <div :class="`flex ${!selectedClassification && showClassificationError ? 'ring-1 ring-red-500 rounded-md' : ''}`">
+                        <div :class="`flex ${!selectedGrade && showGradeError ? 'ring-1 ring-red-500 rounded-md' : ''}`">
                             <Select2
-                                v-model="selectedClassification"
-                                :values="classifications"
-                                :display="classificationOptionLabel"
+                                v-model="selectedGrade"
+                                :values="gradeOptions"
+                                :display="gradeOptionLabel"
                                 :disabled="isReadOnly"
-                                :placeholder="t('audit.finding_form.classification_placeholder')"
-                                test-id="finding-classification-select"
+                                :placeholder="t('audit.finding_form.grade_placeholder')"
+                                test-id="finding-grade-select"
                             />
                         </div>
-                        <div v-if="!selectedClassification && showClassificationError" class="text-red-600 text-xs mt-1">
-                            <p>{{ t('audit.finding_form.classification_required') }}</p>
+                        <div v-if="!selectedGrade && showGradeError" class="text-red-600 text-xs mt-1">
+                            <p>{{ t('audit.finding_form.grade_required') }}</p>
                         </div>
+                    </div>
+
+                    <div v-if="requiresCitation" class="space-y-4" test-id="finding-citation-fields">
+                        <div test-id="finding-clause-field">
+                            <label class="block mb-2 text-sm">{{ t('audit.finding_form.clause_label') }}</label>
+                            <SearcheableApiSelect2
+                                v-model="selectedClause"
+                                :results="clauseResults"
+                                :disabled="isReadOnly"
+                                :placeholder="t('audit.finding_form.clause_placeholder')"
+                                :display="(c: any) => (c?.number ? `${c.number} — ${c.title}` : c?.title || '')"
+                                :changeQuery="onClauseQueryChange"
+                                test-id="finding-clause-select"
+                            />
+                        </div>
+                        <AppInputForm
+                            name="legalReference"
+                            :label="t('audit.finding_form.legal_reference_label')"
+                            :placeholder="t('audit.finding_form.legal_reference_placeholder')"
+                            :disabled="isReadOnly"
+                            test-id="finding-legal-reference-input"
+                        />
+                        <AppTextareaForm
+                            name="objectiveEvidence"
+                            :label="t('audit.finding_form.objective_evidence_label')"
+                            :placeholder="t('audit.finding_form.objective_evidence_placeholder')"
+                            :disabled="isReadOnly"
+                            rows="4"
+                            test-id="finding-objective-evidence-input"
+                        />
                     </div>
 
                     
@@ -262,14 +292,14 @@ import Spinner from '../Spinner.vue'
 import Select2 from '../Select2.vue'
 import AppInputForm from '../AppInputForm.vue'
 import AppTextareaForm from '../AppTextareaForm.vue'
-import {
-    AUDIT_FINDING_CLASSIFICATION_OPTIONS
-} from '@/util/interfaces'
+import { listFindingGrades } from './endpoints'
+import { gradeDisplayName } from '@/util/audit-grades'
+import type { AuditFindingGrade } from '@/util/interfaces'
 import AppButton from '../AppButton.vue'
 import { useDialog } from '@/stores/dialog'
 import AddEvidenceModal from './add-audit-evidence-modal.vue'
 import { useToast } from '@/stores/notification'
-import { AuditFindingClassification, type AuditFindingDetailResponseDTO, type AuditInstance } from '@/util/interfaces'
+import { type AuditFindingDetailResponseDTO, type AuditInstance } from '@/util/interfaces'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
 import { apiGet, apiPost, apiPut } from '@/util/api'
 import { useAuthStore } from '@/stores/auth'
@@ -279,16 +309,12 @@ import { getFileNameFromUrl, snakeToCamelCase, formatApiErrorMessage } from '@/u
 import DownloadButton from '../download-button.vue'
 import { useAuditFindingStore } from '@/stores/auditFindingStore'
 import SearcheableApiSelect2 from '../SearcheableApiSelect2.vue'
+import { searchClauses as searchClausesApi } from '@/components/standards/endpoints'
 
 const { t } = useI18n()
 
-const classificationOptionLabel = (item: { id?: string; name?: string } | null) => {
-    if (!item) return ''
-    if (item.id === '') return t('audit.finding_classification.all')
-    const key = `audit.finding_classification.${item.id}`
-    const translated = t(key)
-    return translated === key ? item.name ?? '' : translated
-}
+const gradeOptionLabel = (item: AuditFindingGrade | null) =>
+    item ? gradeDisplayName(item, t) : ''
 
 const checklistResponseStore = useChecklistResponseStore()
 const auditFindingStore = useAuditFindingStore()
@@ -311,7 +337,11 @@ const title = ref<string>('')
 const description = ref<string>('')
 const originalTitle = ref<string>('')
 // Derived: raised NC when a linked NC exists
-const selectedClassification = ref<any>()
+const selectedGrade = ref<AuditFindingGrade | null>(null)
+const gradeOptions = ref<AuditFindingGrade[]>([])
+const selectedClause = ref<any>(null)
+const clauseResults = ref<any[]>([])
+const clauseSearchTimeout = ref<any>(null)
  
 const selectedTeamMember = ref<any>()
 const teamMembers = ref<any[]>([])
@@ -321,7 +351,7 @@ const linkedNcId = ref<string>('')
 const selectedNC = ref<any>(null)
 const ncResults = ref<any[]>([])
 const ncSearchTimeout = ref<any>(null)
-const showClassificationError = ref(false)
+const showGradeError = ref(false)
 
 const isNCRaised = computed(() => !!linkedNcId.value)
 
@@ -346,11 +376,25 @@ const draftKey = computed(() => {
     return isGeneralAdd.value ? `general-${base}` : `checklist-${base}-${questionId || 'na'}`
 })
 
-const classifications = ref<any[]>([
-    AUDIT_FINDING_CLASSIFICATION_OPTIONS[1],
-    AUDIT_FINDING_CLASSIFICATION_OPTIONS[2],
-    AUDIT_FINDING_CLASSIFICATION_OPTIONS[3]
-])
+const requiresCitation = computed(
+    () => selectedGrade.value?.category === 'NON_CONFORMITY'
+)
+
+const onClauseQueryChange = (query: string) => {
+    if (clauseSearchTimeout.value) clearTimeout(clauseSearchTimeout.value)
+    clauseSearchTimeout.value = setTimeout(async () => {
+        if (!query.trim()) {
+            clauseResults.value = []
+            return
+        }
+        try {
+            clauseResults.value = await searchClausesApi(query, authStore)
+        } catch {
+            clauseResults.value = []
+        }
+    }, 250)
+}
+
  
 
 // Access vee-validate form values and setters
@@ -413,7 +457,7 @@ const goToCreateNC = () => {
     auditFindingStore.saveDraft(draftKey.value, {
         title: currentTitle,
         description: currentDescription,
-        classificationId: selectedClassification.value?.id,
+        gradeId: selectedGrade.value?.id,
         teamMemberId:
             selectedTeamMember.value?.id !== undefined && selectedTeamMember.value?.id !== null
                 ? String(selectedTeamMember.value?.id)
@@ -452,17 +496,17 @@ const applyLinkedNc = async (ncId?: string | null, ncName?: string | null) => {
     }
 
     selectedNC.value = { id: linkedNcId.value, name: name || linkedNcId.value }
-    // Ensure classification is Non-Conformity so linked section stays visible
     if (!isNonConformitySelected.value) {
-        selectedClassification.value = classifications.value.find(
-            (c) => c.id === AuditFindingClassification.NON_CONFORMITY
-        )
+        selectedGrade.value =
+            gradeOptions.value.find((g) => g.code === 'minor_nc') ||
+            gradeOptions.value.find((g) => g.category === 'NON_CONFORMITY') ||
+            null
     }
     auditFindingStore.saveDraft(draftKey.value, {
         linkedNcId: linkedNcId.value,
         linkedNcName: name || null,
         isNCRaised: true,
-        classificationId: selectedClassification.value?.id
+        gradeId: selectedGrade.value?.id
     })
 }
 
@@ -504,9 +548,7 @@ const removeEvidence = (index: number, evidence: any) => {
     }
 }
 
-const isNonConformitySelected = computed(() => {
-    return selectedClassification.value?.id === AuditFindingClassification.NON_CONFORMITY
-})
+const isNonConformitySelected = computed(() => requiresCitation.value)
 
 const validateForm = (values: any): boolean => {
     let isValid = true
@@ -521,11 +563,11 @@ const validateForm = (values: any): boolean => {
         isValid = false
     }
 
-    if (!selectedClassification.value?.id) {
-        showClassificationError.value = true
+    if (!selectedGrade.value?.id) {
+        showGradeError.value = true
         isValid = false
     } else {
-        showClassificationError.value = false
+        showGradeError.value = false
     }
 
     return isValid
@@ -546,7 +588,10 @@ const handleSubmit = async (values: any) => {
             formdata.append('auditInstanceId', instanceId.toString())
             formdata.append('title', values.findingTitle?.trim())
             formdata.append('description', values.description?.trim())
-            formdata.append('classification', selectedClassification.value?.id.toString())
+            formdata.append('gradeId', selectedGrade.value!.id)
+            if (selectedClause.value?.id) formdata.append('clauseId', selectedClause.value.id)
+            if (values.legalReference?.trim()) formdata.append('legalReference', values.legalReference.trim())
+            if (values.objectiveEvidence?.trim()) formdata.append('objectiveEvidence', values.objectiveEvidence.trim())
             formdata.append('linkedNcId', linkedNcId.value.toString())
             if (selectedTeamMember.value?.id)
                 formdata.append('auditTeamMemberId', selectedTeamMember.value?.id.toString())
@@ -603,7 +648,10 @@ const handleSubmit = async (values: any) => {
             formdata.append('auditInstanceId', instanceId.toString())
             formdata.append('title', values.findingTitle?.trim())
             formdata.append('description', values.description?.trim())
-            formdata.append('classification', selectedClassification.value?.id.toString())
+            formdata.append('gradeId', selectedGrade.value!.id)
+            if (selectedClause.value?.id) formdata.append('clauseId', selectedClause.value.id)
+            if (values.legalReference?.trim()) formdata.append('legalReference', values.legalReference.trim())
+            if (values.objectiveEvidence?.trim()) formdata.append('objectiveEvidence', values.objectiveEvidence.trim())
             formdata.append('linkedNcId', linkedNcId.value?.toString() || '')
             formdata.append('raisedNc', (!!linkedNcId.value).toString())
             if (questionId) {
@@ -640,7 +688,7 @@ const handleSubmit = async (values: any) => {
                 id: persistedId || `temp-${Date.now()}`,
                 title: values.findingTitle?.trim(),
                 description: values.description?.trim(),
-                classification: selectedClassification.value?.id,
+                gradeId: selectedGrade.value?.id,
                 raisedNc: !!linkedNcId.value,
                 linkedNcId: linkedNcId.value || null,
                 evidences: evidences.value.map(({ file, ...rest }) => rest) || [],
@@ -675,9 +723,18 @@ const initializeFindingData = async (finding: any) => {
     setFieldValue('findingTitle', finding.title)
     setFieldValue('description', finding.description)
     originalTitle.value = finding.title
-    selectedClassification.value = classifications.value.find(
-        (c) => c.id === finding.classification
-    )
+    if (finding.grade) {
+        selectedGrade.value = finding.grade as AuditFindingGrade
+    } else if (finding.gradeId) {
+        selectedGrade.value = gradeOptions.value.find((g) => g.id === finding.gradeId) || null
+    }
+    setFieldValue('legalReference', finding.legalReference || '')
+    setFieldValue('objectiveEvidence', finding.objectiveEvidence || '')
+    if (finding.clause) {
+        selectedClause.value = finding.clause
+    } else if (finding.clauseId) {
+        selectedClause.value = { id: finding.clauseId, number: '', title: '' }
+    }
     
     linkedNcId.value = finding.linkedNcId || ''
     // Prefill selected NC without API load
@@ -745,6 +802,7 @@ const initializeComponent = async (): Promise<void> => {
             authStore
         )
         instance.value = response
+        gradeOptions.value = await listFindingGrades(authStore)
         teamMembers.value = (instance.value?.teamMembers || []).map((tm) => ({
             id: tm.id,
             name: `${tm.auditPersonnel.fname} ${tm.auditPersonnel.lname}`
@@ -811,8 +869,17 @@ const restoreDraft = async () => {
     if (draft.title !== undefined) setFieldValue('findingTitle', draft.title || '')
     if (draft.description !== undefined) setFieldValue('description', draft.description || '')
 
-    if (draft.classificationId) {
-        selectedClassification.value = classifications.value.find((c) => c.id === draft.classificationId)
+    if (draft.gradeId) {
+        selectedGrade.value = gradeOptions.value.find((g) => g.id === draft.gradeId) || null
+    } else if ((draft as any).classificationId) {
+        const legacy = (draft as any).classificationId
+        selectedGrade.value =
+            gradeOptions.value.find(
+                (g) =>
+                    (legacy === 'NON_CONFORMITY' && g.code === 'minor_nc') ||
+                    (legacy === 'OBSERVATION' && g.code === 'observation') ||
+                    (legacy === 'OPPORTUNITY_FOR_IMPROVEMENT' && g.code === 'ofi')
+            ) || null
     }
     
     // Uploaded By may be set here if team members already loaded; otherwise watcher will handle
@@ -830,7 +897,7 @@ const restoreDraft = async () => {
 }
 
 watch(
-    () => [title.value, description.value, selectedClassification.value, selectedTeamMember.value, evidences.value, linkedNcId.value],
+    () => [title.value, description.value, selectedGrade.value, selectedTeamMember.value, evidences.value, linkedNcId.value],
     () => {
         // Autosave draft on changes - prefer the form's latest values
         const formValues = formRef.value?.values || {}
@@ -849,7 +916,7 @@ watch(
         auditFindingStore.saveDraft(draftKey.value, {
             title: currentTitle,
             description: currentDescription,
-            classificationId: selectedClassification.value?.id,
+            gradeId: selectedGrade.value?.id,
             teamMemberId: teamMemberIdToSave,
             evidences: evidences.value,
             linkedNcId: linkedNcId.value || null,
@@ -950,12 +1017,11 @@ watch(
   { immediate: true }
 )
 
-// Clear classification error when classification is selected
 watch(
-  () => selectedClassification.value,
+  () => selectedGrade.value,
   () => {
-    if (selectedClassification.value && showClassificationError.value) {
-      showClassificationError.value = false
+    if (selectedGrade.value && showGradeError.value) {
+      showGradeError.value = false
     }
   }
 )
