@@ -2885,7 +2885,23 @@
             "search_label": "Search clauses",
             "search_placeholder": "Clause number or title",
             "expand": "Expand clause {number}",
-            "not_applicable_chip": "Not applicable"
+            "not_applicable_chip": "Not applicable",
+            "split_cell_badge": "Split cell",
+            "legislated_badge": "LQ"
+        },
+        "corImport": {
+            "open_button": "Import COR questions",
+            "title": "Import COR 2020 questions",
+            "help": "Download the template, copy your licensed IHSA audit questions into it, then upload the CSV or XLSX. The import checks 554 points before saving.",
+            "template_button": "Download question template",
+            "file_label": "COR question file (CSV or XLSX)",
+            "import_button": "Import questions",
+            "success": "COR questions imported",
+            "grand_total": "Total points: {loaded} of {expected}",
+            "summary": "Added {added}, updated {updated}, unchanged {unchanged}",
+            "table_element": "Element",
+            "table_expected": "Expected",
+            "table_loaded": "Loaded"
         },
         "import": {
             "title": "Import standard",

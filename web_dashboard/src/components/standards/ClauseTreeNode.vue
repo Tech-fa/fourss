@@ -21,6 +21,36 @@
                 <span class="font-mono text-neutral-700">{{ node.number }}</span>
                 <span class="text-neutral-900">{{ node.title }}</span>
                 <span
+                    v-if="node.scoring?.pointsPossible !== undefined"
+                    class="rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-700"
+                >
+                    {{ node.scoring.pointsPossible }}
+                </span>
+                <span
+                    v-if="node.scoring?.scoringType"
+                    class="rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-600"
+                >
+                    {{ node.scoring.scoringType }}
+                </span>
+                <span
+                    v-if="node.scoring?.verificationTechniques?.length"
+                    class="text-xs text-neutral-500"
+                >
+                    {{ node.scoring.verificationTechniques.join('; ') }}
+                </span>
+                <span
+                    v-if="node.scoring?.splitCells"
+                    class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900"
+                >
+                    {{ t('standardsLibrary.tree.split_cell_badge') }}
+                </span>
+                <span
+                    v-if="node.scoring?.legislated"
+                    class="rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-900"
+                >
+                    {{ t('standardsLibrary.tree.legislated_badge') }}
+                </span>
+                <span
                     v-if="node.applicable === false"
                     class="rounded-full bg-neutral-200 px-2 py-0.5 text-xs text-neutral-700"
                 >

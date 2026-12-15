@@ -1,0 +1,595 @@
+{
+  "standard": {
+    "key": "iso-45001",
+    "name": "ISO 45001",
+    "short_name": "ISO 45001",
+    "family": "Occupational health and safety",
+    "description": "Occupational health and safety management system requirements. Maintain OH&S documents and retain the records this standard requires."
+  },
+  "version": {
+    "key": "iso-45001-2018",
+    "label": "ISO 45001:2018 + Amd 1:2024",
+    "year": 2018,
+    "amendment": "Amd 1:2024",
+    "status": "current"
+  },
+  "clauses": [
+    {
+      "number": "4",
+      "title": "Context of the organization",
+      "kind": "clause",
+      "sort_order": 1,
+      "guidance": "Top-level requirement on context of the organization. Plan how your OH&S management system addresses this area and keep evidence that it is implemented."
+    },
+    {
+      "number": "4.1",
+      "title": "Understanding the organization and its context",
+      "kind": "clause",
+      "sort_order": 2,
+      "guidance": "Review internal and external issues that affect OH&S outcomes, including whether climate change is a relevant issue for your activities under Amd 1:2024.",
+      "parent_number": "4"
+    },
+    {
+      "number": "4.2",
+      "title": "Understanding the needs and expectations of interested parties",
+      "kind": "clause",
+      "sort_order": 3,
+      "guidance": "Identify interested parties and their OH&S needs and expectations, including whether climate change is relevant to those expectations under Amendment 1:2024.",
+      "parent_number": "4"
+    },
+    {
+      "number": "4.3",
+      "title": "Determining the scope of the OH&S management system",
+      "kind": "clause",
+      "sort_order": 4,
+      "guidance": "Work out how your organization meets determining the scope of the oh&s management system. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "4",
+      "documented_information": [
+        {
+          "key": "ohs-scope",
+          "title": "Scope of the OH&S management system",
+          "kind": "document",
+          "description": "The scope of the OH&S management system, available as documented information."
+        }
+      ]
+    },
+    {
+      "number": "4.4",
+      "title": "OH&S management system",
+      "kind": "clause",
+      "sort_order": 5,
+      "guidance": "Work out how your organization meets oh&s management system. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "4"
+    },
+    {
+      "number": "5",
+      "title": "Leadership and worker participation",
+      "kind": "clause",
+      "sort_order": 6,
+      "guidance": "Top-level requirement on leadership and worker participation. Plan how your OH&S management system addresses this area and keep evidence that it is implemented."
+    },
+    {
+      "number": "5.1",
+      "title": "Leadership and commitment",
+      "kind": "clause",
+      "sort_order": 7,
+      "guidance": "Work out how your organization meets leadership and commitment. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "5"
+    },
+    {
+      "number": "5.2",
+      "title": "OH&S policy",
+      "kind": "clause",
+      "sort_order": 8,
+      "guidance": "Work out how your organization meets oh&s policy. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "5",
+      "documented_information": [
+        {
+          "key": "ohs-policy",
+          "title": "OH&S policy",
+          "kind": "document",
+          "description": "The OH&S policy established by top management."
+        }
+      ]
+    },
+    {
+      "number": "5.3",
+      "title": "Organizational roles, responsibilities and authorities",
+      "kind": "clause",
+      "sort_order": 9,
+      "guidance": "Work out how your organization meets organizational roles, responsibilities and authorities. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "5",
+      "documented_information": [
+        {
+          "key": "roles-responsibilities",
+          "title": "Roles, responsibilities and authorities",
+          "kind": "document",
+          "description": "Documented information on responsibilities, accountabilities, and authorities for relevant OH&S roles."
+        }
+      ]
+    },
+    {
+      "number": "5.4",
+      "title": "Consultation and participation of workers",
+      "kind": "clause",
+      "sort_order": 10,
+      "guidance": "Work out how your organization meets consultation and participation of workers. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "5"
+    },
+    {
+      "number": "6",
+      "title": "Planning",
+      "kind": "clause",
+      "sort_order": 11,
+      "guidance": "Top-level requirement on planning. Plan how your OH&S management system addresses this area and keep evidence that it is implemented."
+    },
+    {
+      "number": "6.1",
+      "title": "Actions to address risks and opportunities",
+      "kind": "clause",
+      "sort_order": 12,
+      "guidance": "Work out how your organization meets actions to address risks and opportunities. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6"
+    },
+    {
+      "number": "6.1.1",
+      "title": "General",
+      "kind": "clause",
+      "sort_order": 13,
+      "guidance": "Work out how your organization meets general. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6.1",
+      "documented_information": [
+        {
+          "key": "risks-and-opportunities",
+          "title": "OH&S risks and opportunities",
+          "kind": "document",
+          "description": "Documented information on OH&S risks and opportunities, and the processes and actions needed to address them."
+        }
+      ]
+    },
+    {
+      "number": "6.1.2",
+      "title": "Hazard identification and assessment of risks and opportunities",
+      "kind": "clause",
+      "sort_order": 14,
+      "guidance": "Work out how your organization meets hazard identification and assessment of risks and opportunities. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6.1"
+    },
+    {
+      "number": "6.1.2.1",
+      "title": "Hazard identification",
+      "kind": "clause",
+      "sort_order": 15,
+      "guidance": "Work out how your organization meets hazard identification. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6.1.2"
+    },
+    {
+      "number": "6.1.2.2",
+      "title": "Assessment of OH&S risks and other risks to the OH&S management system",
+      "kind": "clause",
+      "sort_order": 16,
+      "guidance": "Work out how your organization meets assessment of oh&s risks and other risks to the oh&s management system. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6.1.2",
+      "documented_information": [
+        {
+          "key": "risk-assessment-methodology",
+          "title": "OH&S risk assessment methodology",
+          "kind": "document",
+          "description": "Methodology and criteria for the assessment of OH&S risks, maintained as documented information."
+        }
+      ]
+    },
+    {
+      "number": "6.1.2.3",
+      "title": "Assessment of OH&S opportunities and other opportunities to improve the OH&S management system",
+      "kind": "clause",
+      "sort_order": 17,
+      "guidance": "Work out how your organization meets assessment of oh&s opportunities and other opportunities to improve the oh&s management system. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6.1.2"
+    },
+    {
+      "number": "6.1.3",
+      "title": "Determination of legal requirements and other requirements",
+      "kind": "clause",
+      "sort_order": 18,
+      "guidance": "Work out how your organization meets determination of legal requirements and other requirements. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6.1",
+      "documented_information": [
+        {
+          "key": "legal-other-requirements",
+          "title": "Legal requirements and other requirements",
+          "kind": "document",
+          "description": "Documented information on legal requirements and other requirements, and how they apply to the organization."
+        }
+      ]
+    },
+    {
+      "number": "6.1.4",
+      "title": "Planning action",
+      "kind": "clause",
+      "sort_order": 19,
+      "guidance": "Work out how your organization meets planning action. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6.1"
+    },
+    {
+      "number": "6.2",
+      "title": "OH&S objectives and planning to achieve them",
+      "kind": "clause",
+      "sort_order": 20,
+      "guidance": "Work out how your organization meets oh&s objectives and planning to achieve them. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6",
+      "documented_information": [
+        {
+          "key": "ohs-objectives",
+          "title": "OH&S objectives and plans",
+          "kind": "document",
+          "description": "OH&S objectives and plans to achieve them."
+        }
+      ]
+    },
+    {
+      "number": "6.2.1",
+      "title": "OH&S objectives",
+      "kind": "clause",
+      "sort_order": 21,
+      "guidance": "Work out how your organization meets oh&s objectives. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6.2"
+    },
+    {
+      "number": "6.2.2",
+      "title": "Planning to achieve OH&S objectives",
+      "kind": "clause",
+      "sort_order": 22,
+      "guidance": "Work out how your organization meets planning to achieve oh&s objectives. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "6.2"
+    },
+    {
+      "number": "7",
+      "title": "Support",
+      "kind": "clause",
+      "sort_order": 23,
+      "guidance": "Top-level requirement on support. Plan how your OH&S management system addresses this area and keep evidence that it is implemented."
+    },
+    {
+      "number": "7.1",
+      "title": "Resources",
+      "kind": "clause",
+      "sort_order": 24,
+      "guidance": "Work out how your organization meets resources. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7"
+    },
+    {
+      "number": "7.2",
+      "title": "Competence",
+      "kind": "clause",
+      "sort_order": 25,
+      "guidance": "Work out how your organization meets competence. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7",
+      "documented_information": [
+        {
+          "key": "competence",
+          "title": "Competence records",
+          "kind": "record",
+          "description": "Evidence of competence of workers."
+        }
+      ]
+    },
+    {
+      "number": "7.3",
+      "title": "Awareness",
+      "kind": "clause",
+      "sort_order": 26,
+      "guidance": "Work out how your organization meets awareness. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7"
+    },
+    {
+      "number": "7.4",
+      "title": "Communication",
+      "kind": "clause",
+      "sort_order": 27,
+      "guidance": "Work out how your organization meets communication. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7",
+      "documented_information": [
+        {
+          "key": "communications",
+          "title": "Communication records",
+          "kind": "record",
+          "description": "Evidence of OH&S communications."
+        }
+      ]
+    },
+    {
+      "number": "7.4.1",
+      "title": "General",
+      "kind": "clause",
+      "sort_order": 28,
+      "guidance": "Work out how your organization meets general. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7.4"
+    },
+    {
+      "number": "7.4.2",
+      "title": "Internal communication",
+      "kind": "clause",
+      "sort_order": 29,
+      "guidance": "Work out how your organization meets internal communication. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7.4"
+    },
+    {
+      "number": "7.4.3",
+      "title": "External communication",
+      "kind": "clause",
+      "sort_order": 30,
+      "guidance": "Work out how your organization meets external communication. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7.4"
+    },
+    {
+      "number": "7.5",
+      "title": "Documented information",
+      "kind": "clause",
+      "sort_order": 31,
+      "guidance": "Work out how your organization meets documented information. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7"
+    },
+    {
+      "number": "7.5.1",
+      "title": "General",
+      "kind": "clause",
+      "sort_order": 32,
+      "guidance": "Work out how your organization meets general. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7.5"
+    },
+    {
+      "number": "7.5.2",
+      "title": "Creating and updating",
+      "kind": "clause",
+      "sort_order": 33,
+      "guidance": "Work out how your organization meets creating and updating. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7.5"
+    },
+    {
+      "number": "7.5.3",
+      "title": "Control of documented information",
+      "kind": "clause",
+      "sort_order": 34,
+      "guidance": "Work out how your organization meets control of documented information. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "7.5"
+    },
+    {
+      "number": "8",
+      "title": "Operation",
+      "kind": "clause",
+      "sort_order": 35,
+      "guidance": "Top-level requirement on operation. Plan how your OH&S management system addresses this area and keep evidence that it is implemented."
+    },
+    {
+      "number": "8.1",
+      "title": "Operational planning and control",
+      "kind": "clause",
+      "sort_order": 36,
+      "guidance": "Work out how your organization meets operational planning and control. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "8"
+    },
+    {
+      "number": "8.1.1",
+      "title": "General",
+      "kind": "clause",
+      "sort_order": 37,
+      "guidance": "Work out how your organization meets general. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "8.1",
+      "documented_information": [
+        {
+          "key": "operational-planning-control",
+          "title": "Operational planning and control processes",
+          "kind": "document",
+          "description": "Documented information to the extent necessary to have confidence that operational processes are carried out as planned."
+        }
+      ]
+    },
+    {
+      "number": "8.1.2",
+      "title": "Eliminating hazards and reducing OH&S risks",
+      "kind": "clause",
+      "sort_order": 38,
+      "guidance": "Work out how your organization meets eliminating hazards and reducing oh&s risks. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "8.1"
+    },
+    {
+      "number": "8.1.3",
+      "title": "Management of change",
+      "kind": "clause",
+      "sort_order": 39,
+      "guidance": "Work out how your organization meets management of change. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "8.1"
+    },
+    {
+      "number": "8.1.4",
+      "title": "Procurement",
+      "kind": "clause",
+      "sort_order": 40,
+      "guidance": "Work out how your organization meets procurement. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "8.1"
+    },
+    {
+      "number": "8.1.4.1",
+      "title": "General",
+      "kind": "clause",
+      "sort_order": 41,
+      "guidance": "Work out how your organization meets general. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "8.1.4"
+    },
+    {
+      "number": "8.1.4.2",
+      "title": "Contractors",
+      "kind": "clause",
+      "sort_order": 42,
+      "guidance": "Work out how your organization meets contractors. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "8.1.4"
+    },
+    {
+      "number": "8.1.4.3",
+      "title": "Outsourcing",
+      "kind": "clause",
+      "sort_order": 43,
+      "guidance": "Work out how your organization meets outsourcing. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "8.1.4"
+    },
+    {
+      "number": "8.2",
+      "title": "Emergency preparedness and response",
+      "kind": "clause",
+      "sort_order": 44,
+      "guidance": "Work out how your organization meets emergency preparedness and response. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "8",
+      "documented_information": [
+        {
+          "key": "emergency-preparedness",
+          "title": "Emergency preparedness and response",
+          "kind": "document",
+          "description": "Processes needed to prepare for and respond to potential emergency situations."
+        }
+      ]
+    },
+    {
+      "number": "9",
+      "title": "Performance evaluation",
+      "kind": "clause",
+      "sort_order": 45,
+      "guidance": "Top-level requirement on performance evaluation. Plan how your OH&S management system addresses this area and keep evidence that it is implemented."
+    },
+    {
+      "number": "9.1",
+      "title": "Monitoring, measurement, analysis and performance evaluation",
+      "kind": "clause",
+      "sort_order": 46,
+      "guidance": "Work out how your organization meets monitoring, measurement, analysis and performance evaluation. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "9"
+    },
+    {
+      "number": "9.1.1",
+      "title": "General",
+      "kind": "clause",
+      "sort_order": 47,
+      "guidance": "Work out how your organization meets general. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "9.1",
+      "documented_information": [
+        {
+          "key": "monitoring-results",
+          "title": "Monitoring, measurement, analysis and performance evaluation",
+          "kind": "record",
+          "description": "Evidence of monitoring, measurement, analysis and performance evaluation, including calibration or verification of equipment."
+        }
+      ]
+    },
+    {
+      "number": "9.1.2",
+      "title": "Evaluation of compliance",
+      "kind": "clause",
+      "sort_order": 48,
+      "guidance": "Work out how your organization meets evaluation of compliance. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "9.1",
+      "documented_information": [
+        {
+          "key": "compliance-evaluation",
+          "title": "Compliance evaluation results",
+          "kind": "record",
+          "description": "Results of the evaluation of compliance with legal requirements and other requirements."
+        }
+      ]
+    },
+    {
+      "number": "9.2",
+      "title": "Internal audit",
+      "kind": "clause",
+      "sort_order": 49,
+      "guidance": "Work out how your organization meets internal audit. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "9",
+      "documented_information": [
+        {
+          "key": "internal-audit",
+          "title": "Internal audit programme and results",
+          "kind": "record",
+          "description": "Evidence of the implementation of the audit programme and the audit results."
+        }
+      ]
+    },
+    {
+      "number": "9.2.1",
+      "title": "General",
+      "kind": "clause",
+      "sort_order": 50,
+      "guidance": "Work out how your organization meets general. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "9.2"
+    },
+    {
+      "number": "9.2.2",
+      "title": "Internal audit programme",
+      "kind": "clause",
+      "sort_order": 51,
+      "guidance": "Work out how your organization meets internal audit programme. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "9.2"
+    },
+    {
+      "number": "9.3",
+      "title": "Management review",
+      "kind": "clause",
+      "sort_order": 52,
+      "guidance": "Work out how your organization meets management review. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "9",
+      "documented_information": [
+        {
+          "key": "management-review",
+          "title": "Management review results",
+          "kind": "record",
+          "description": "Evidence of the results of management reviews."
+        }
+      ]
+    },
+    {
+      "number": "10",
+      "title": "Improvement",
+      "kind": "clause",
+      "sort_order": 53,
+      "guidance": "Top-level requirement on improvement. Plan how your OH&S management system addresses this area and keep evidence that it is implemented."
+    },
+    {
+      "number": "10.1",
+      "title": "General",
+      "kind": "clause",
+      "sort_order": 54,
+      "guidance": "Work out how your organization meets general. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "10"
+    },
+    {
+      "number": "10.2",
+      "title": "Incident, nonconformity and corrective action",
+      "kind": "clause",
+      "sort_order": 55,
+      "guidance": "Work out how your organization meets incident, nonconformity and corrective action. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "10",
+      "documented_information": [
+        {
+          "key": "incidents-nonconformities",
+          "title": "Incidents, nonconformities and corrective actions",
+          "kind": "record",
+          "description": "The nature of incidents or nonconformities, actions taken, and the results and effectiveness of corrective action."
+        }
+      ]
+    },
+    {
+      "number": "10.3",
+      "title": "Continual improvement",
+      "kind": "clause",
+      "sort_order": 56,
+      "guidance": "Work out how your organization meets continual improvement. Define responsibilities, keep suitable records, and review effectiveness as part of the OH&S management system.",
+      "parent_number": "10",
+      "documented_information": [
+        {
+          "key": "continual-improvement",
+          "title": "Continual improvement evidence",
+          "kind": "record",
+          "description": "Evidence of continual improvement of the OH&S management system."
+        }
+      ]
+    }
+  ]
+}

@@ -477,7 +477,23 @@
             "search_label": "Rechercher des clauses",
             "search_placeholder": "Numéro ou titre de clause",
             "expand": "Développer la clause {number}",
-            "not_applicable_chip": "Non applicable"
+            "not_applicable_chip": "Non applicable",
+            "split_cell_badge": "Cellule partagée",
+            "legislated_badge": "LQ"
+        },
+        "corImport": {
+            "open_button": "Importer les questions COR",
+            "title": "Importer les questions COR 2020",
+            "help": "Téléchargez le modèle, y copiez vos questions d'audit IHSA sous licence, puis téléversez le CSV ou XLSX. L'import vérifie 554 points avant l'enregistrement.",
+            "template_button": "Télécharger le modèle de questions",
+            "file_label": "Fichier de questions COR (CSV ou XLSX)",
+            "import_button": "Importer les questions",
+            "success": "Questions COR importées",
+            "grand_total": "Total de points : {loaded} sur {expected}",
+            "summary": "Ajoutées {added}, mises à jour {updated}, inchangées {unchanged}",
+            "table_element": "Élément",
+            "table_expected": "Attendu",
+            "table_loaded": "Chargé"
         },
         "import": {
             "title": "Importer un référentiel",
