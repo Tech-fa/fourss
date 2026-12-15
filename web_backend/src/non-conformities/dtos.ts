@@ -10,6 +10,26 @@ import {
   IsUUID,
   ValidateNested,
 } from 'class-validator';
+
+function parseUuidArrayField(value: unknown): string[] | undefined {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (Array.isArray(value)) {
+    return value.flatMap((item) =>
+      typeof item === 'string' && item.trim() ? [item.trim()] : [],
+    );
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed.filter((id): id is string => typeof id === 'string');
+      }
+    } catch {
+      return [value];
+    }
+  }
+  return undefined;
+}
 import { ImmediateActionStatus } from '../common/immediate-action.entity';
 import { BaseUserDTO } from '../user/user.dto';
 import { Type, Transform } from 'class-transformer';
@@ -364,6 +384,12 @@ export class CreateNonConformityRiskLevelDto extends CreateNonConformityTypeDto 
   @IsNumber()
   @IsOptional()
   order: number;
+
+  @ApiPropertyOptional({
+    description: 'True when this level represents a major non-conformity.',
+  })
+  @IsOptional()
+  isMajor?: boolean;
 }
 
 export class UpdateNonConformityRiskLevelDto extends UpdateNonConformityTypeDto {
@@ -376,6 +402,9 @@ export class UpdateNonConformityRiskLevelDto extends UpdateNonConformityTypeDto 
 export class NonConformityRiskLevelResponseDTO extends NonConformityTypeResponseDTO {
   @ApiProperty()
   order: number;
+
+  @ApiProperty()
+  isMajor: boolean;
 }
 
 export class BulkCreateNonConformityRiskLevelDto {
@@ -499,6 +528,63 @@ export class CreateNonConformityDto {
   @IsUUID()
   @Transform(({ value }) => (value === '' || value == null ? undefined : value))
   findingId?: string;
+
+  @ApiProperty({
+    description: 'Where this non-conformity was identified.',
+    enum: [
+      'internal_audit',
+      'certification_body_audit',
+      'cor_audit',
+      'inspection',
+      'incident',
+      'worker_report',
+      'legal_evaluation',
+      'management_review',
+      'complaint',
+      'regulator_order',
+      'other',
+    ],
+  })
+  @IsString()
+  @IsNotEmpty()
+  source: string;
+
+  @ApiPropertyOptional({ description: 'Originating record type.' })
+  @IsOptional()
+  @IsString()
+  sourceRecordType?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', description: 'Originating record id.' })
+  @IsOptional()
+  @IsString()
+  sourceRecordId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  sourceReference?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  legalReference?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsUUID('4', { each: true })
+  @Transform(({ value }) => parseUuidArrayField(value))
+  clauseIds?: string[];
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  siteId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  siteAreaId?: string;
 }
 
 export class UpdateNonConformityDto {
@@ -610,6 +696,48 @@ export class UpdateNonConformityDto {
   @IsString()
   @Transform(({ value }) => (value === '' ? null : value))
   responsibleUserId?: string | null;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  source?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  sourceRecordType?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  sourceRecordId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  sourceReference?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  legalReference?: string;
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsUUID('4', { each: true })
+  @Transform(({ value }) => parseUuidArrayField(value))
+  clauseIds?: string[];
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  siteId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  siteAreaId?: string;
 }
 
 /** Body for PUT `/non-conformities/:id/close` (the NC id is taken from the URL). */
@@ -879,6 +1007,79 @@ export class NonConformityResponseDTO {
 
   @ApiPropertyOptional({ type: () => NcFindingSummaryDto, nullable: true })
   finding?: NcFindingSummaryDto | null;
+
+  @ApiPropertyOptional()
+  source?: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  sourceRecordType?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  sourceRecordId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  sourceReference?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  legalReference?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  siteId?: string | null;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  siteAreaId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  site?: { id: string; name?: string; code?: string | null } | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  siteArea?: { id: string; name: string } | null;
+
+  @ApiPropertyOptional()
+  extentStatus?: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  extentDescription?: string | null;
+
+  @ApiPropertyOptional({ type: () => [NcClauseSummaryDto] })
+  clauses?: NcClauseSummaryDto[];
+
+  @ApiPropertyOptional({ type: () => [NcRiskAssessmentReviewSummaryDto] })
+  riskAssessmentReviews?: NcRiskAssessmentReviewSummaryDto[];
+}
+
+export class NcClauseSummaryDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ format: 'uuid' })
+  clauseId: string;
+
+  @ApiPropertyOptional()
+  number?: string;
+
+  @ApiPropertyOptional()
+  title?: string;
+}
+
+export class NcRiskAssessmentReviewSummaryDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiProperty({ format: 'uuid' })
+  riskAssessmentId: string;
+
+  @ApiPropertyOptional()
+  riskAssessmentName?: string;
+
+  @ApiProperty()
+  outcome: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  note?: string | null;
+
+  @ApiProperty()
+  reviewedAt: number;
 }
 
 export class CreateNonConformityRepresentativeDto {
@@ -1447,6 +1648,9 @@ export class RootCauseAnalysisResponseDTO {
 
   @ApiPropertyOptional({ type: () => FishboneResponseDTO })
   rcaFishbone?: FishboneResponseDTO;
+
+  @ApiPropertyOptional({ type: () => [NcParticipantResponseDto] })
+  participants?: NcParticipantResponseDto[];
 }
 
 // Investigation DTOs
@@ -1509,6 +1713,29 @@ export class InvestigationResponseDTO {
 
   @ApiProperty({ description: 'Unix time in milliseconds.' })
   created_at: number;
+
+  @ApiPropertyOptional({ nullable: true })
+  noWorkerParticipationReason?: string | null;
+
+  @ApiPropertyOptional({ type: () => [NcParticipantResponseDto] })
+  participants?: NcParticipantResponseDto[];
+}
+
+export class NcParticipantResponseDto {
+  @ApiProperty({ format: 'uuid' })
+  id: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true })
+  userId?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  externalName?: string | null;
+
+  @ApiProperty()
+  participantRole: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  user?: { id: string; fname?: string; lname?: string } | null;
 }
 
 // Investigation Evidence DTOs
@@ -1580,6 +1807,11 @@ export class CreateRCAFiveWhyStepDto {
   @IsString()
   @IsNotEmpty()
   becauseAnswer: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  causeCategoryId?: string;
 }
 
 export class RCAResponseDTO {
@@ -1622,6 +1854,11 @@ export class CreateRCACeCauseDto {
   @IsString()
   @IsNotEmpty()
   text: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  causeCategoryId?: string;
 }
 
 export class CreateRCACeCategoryDto {
@@ -1678,6 +1915,11 @@ export class FishboneCauseDto {
   @ApiProperty()
   text: string;
 
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  causeCategoryId?: string;
+
   @ApiPropertyOptional({ type: () => [FishboneCauseDto] })
   children?: FishboneCauseDto[];
 }
@@ -1704,4 +1946,119 @@ export class UpdateFishboneDto {
 
     @ApiPropertyOptional({ type: () => [FishboneCategoryDto] })
     categories?: FishboneCategoryDto[];
+}
+
+export class UpdateNcExtentDto {
+  @ApiProperty({
+    enum: [
+      'not_assessed',
+      'none_found',
+      'exists_elsewhere',
+      'could_occur_elsewhere',
+    ],
+  })
+  @IsString()
+  @IsNotEmpty()
+  extentStatus: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  extentDescription?: string;
+}
+
+export class CreateNcRiskAssessmentReviewDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  riskAssessmentId: string;
+
+  @ApiProperty({ enum: ['no_change', 'updated', 'risk_added'] })
+  @IsString()
+  outcome: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  note?: string;
+}
+
+export class NcParticipantInputDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  userId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  externalName?: string;
+
+  @ApiProperty({
+    enum: [
+      'worker',
+      'worker_representative',
+      'jhsc_member',
+      'supervisor',
+      'manager',
+      'other',
+    ],
+  })
+  @IsString()
+  participantRole: string;
+}
+
+export class ReplaceNcParticipantsDto {
+  @ApiProperty({ type: () => [NcParticipantInputDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => NcParticipantInputDto)
+  participants: NcParticipantInputDto[];
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  noWorkerParticipationReason?: string;
+}
+
+export class CreateNcCauseCategoryDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  key?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  sortOrder?: number;
+}
+
+export class UpdateNcCauseCategoryDto {
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  description?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  sortOrder?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  active?: boolean;
 }

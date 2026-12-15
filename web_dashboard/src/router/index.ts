@@ -9,6 +9,7 @@ import { reminderRoutes } from "@/components/admin/reminders/routes";
 import { purgeRoutes } from "@/components/admin/purge/routes";
 import { importsRoutes } from "@/components/admin/imports/routes";
 import { evidenceRulesRoutes } from "@/components/evidence/rules/routes";
+import { evidenceBinderRoutes } from "@/components/evidence/routes";
 import { documentRoutes } from "@/components/document/routes";
 import { sharedStandardsRoutes, SHARED_STANDARD_DOCUMENT, SHARED_STANDARD_LIST, standardsRoutes } from "@/components/standards/routes";
 import { playgroundRoutes } from "@/components/playground/routes";
@@ -56,6 +57,7 @@ const router = createRouter({
         ...purgeRoutes,
         ...importsRoutes,
         ...evidenceRulesRoutes,
+        ...evidenceBinderRoutes,
         ...documentRoutes,
         ...standardsRoutes,
         ...playgroundRoutes,

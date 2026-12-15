@@ -793,6 +793,12 @@ const navigations = computed<NavItem[]>(() => [
         icon: h('i', { class: 'fa-solid fa-magnifying-glass-chart text-neutral-700 ' })
     },
     {
+        name: t('nav.evidenceBinder'),
+        path: '/check/evidence-binder',
+        subject: 'evidence_binder',
+        icon: h('i', { class: 'fa-solid fa-folder-open text-neutral-700 ' })
+    },
+    {
         name: t('nav.nonConformities'),
         path: '/act/non-conformities',
         subject: 'non_conformities',

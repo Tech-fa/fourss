@@ -23,6 +23,9 @@ export class NonConformityRiskLevel {
   @Column({ name: 'deleted', default: false })
   deleted: boolean;
 
+  @Column({ name: 'is_major', default: false })
+  isMajor: boolean;
+
   @OneToMany(() => NonConformity, (nonConformity) => nonConformity.nonConformityRiskLevel)
   nonConformities: NonConformity[]; 
 }

@@ -381,6 +381,14 @@ export const nonConformityRiskLevelPermission = {
   base_route: "act/non-conformities/risk-levels",
 };
 
+export const ncCauseCategoriesPermission = {
+  subject: "nc_cause_categories",
+  label: "NC Cause Category",
+  actions: actions,
+  service_tag: "non_conformities",
+  base_route: "act/non-conformities/cause-categories",
+};
+
 export const nonConformityRepresentativePermission = {
   subject: "non_conformity_representatives",
   label: "Non-Conformity Representative",
@@ -445,6 +453,15 @@ export const evidenceRulesPermission = {
   actions: actions,
   service_tag: "evidence",
   base_route: "admin/evidence-rules",
+};
+
+export const evidenceBinderPermission = {
+  subject: "evidence_binder",
+  label: "Evidence Binder",
+  actions: ["read", "update"],
+  service_tag: "evidence",
+  base_route: "check/evidence-binder",
+  module_included: true,
 };
 
 export const immediateActionEvidencePermission = {
@@ -652,6 +669,7 @@ export const nonConformityPermission = {
     investigationEvidencePermission,
     caEffectivenessEvidencePermission,
     rcaFiveWhyStepPermission,
+    ncCauseCategoriesPermission,
   ],
 };
 
@@ -723,12 +741,14 @@ export const permissions: {
   signaturesPermission,
   evidenceLinksPermission,
   evidenceRulesPermission,
+  evidenceBinderPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
   investigationEvidencePermission,
   caEffectivenessEvidencePermission,
   rcaFiveWhyStepPermission,
+  ncCauseCategoriesPermission,
 };
 
 export const permissionTree: {
@@ -766,6 +786,7 @@ export const processOwnerModules: PermissionTree[] = [
   playgroundsPermission,
   signaturesPermission,
   evidenceLinksPermission,
+  evidenceBinderPermission,
 ];
 
 export const defaultRoles = [

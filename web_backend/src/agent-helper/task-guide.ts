@@ -6,6 +6,7 @@ import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
@@ -109,13 +110,25 @@ const procedures: Procedure[] = [
             /standard_library/.test(intent)
     },
     {
+        guide: EVIDENCE_BINDER_GUIDE,
+        matches: (intent) =>
+            /evidence\s+binder/.test(intent) ||
+            /evidence\s+for\s+clause/.test(intent) ||
+            /stale\s+clauses?/.test(intent) ||
+            /candidate\s+evidence/.test(intent) ||
+            /no\s+evidence\s+in\s+the\s+last\s+(?:year|12\s+months?)/.test(intent) ||
+            /clauses?\s+with\s+no\s+evidence/.test(intent)
+    },
+    {
         guide: EVIDENCE_LINKS_GUIDE,
         matches: (intent) =>
-            /evidence\s+links?/.test(intent) ||
-            /clause\s+links?/.test(intent) ||
-            /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
-            /evidence\s+rules?/.test(intent) ||
-            /mapping\s+rules?/.test(intent)
+            (/evidence\s+links?/.test(intent) ||
+                /clause\s+links?/.test(intent) ||
+                /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
+                /evidence\s+rules?/.test(intent) ||
+                /mapping\s+rules?/.test(intent)) &&
+            !/evidence\s+binder/.test(intent) &&
+            !/stale\s+clauses?/.test(intent)
     },
     {
         guide: CONTEXT_REGISTER_GUIDE,

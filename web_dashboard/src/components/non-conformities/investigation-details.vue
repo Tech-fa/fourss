@@ -85,6 +85,20 @@
                     <div v-if="investigation.root_ca" class="mt-2 text-sm text-neutral-700">
                         Root Cause: {{ investigation.root_ca.problem_statement }}
                     </div>
+                    <NcParticipantsPanel
+                        :parent-id="investigation.id"
+                        context="investigation"
+                        :can-edit="canMutateNonConformity(nonConformity)"
+                        :participants="(investigation as any).participants"
+                        :no-worker-participation-reason="
+                            (investigation as any).noWorkerParticipationReason
+                        "
+                        :team-id="
+                            nonConformity.organizationUnit?.id ??
+                            (nonConformity as any).teamId
+                        "
+                        @saved="fetchInvestigations"
+                    />
                 </div>
             </div>
 
@@ -111,6 +125,7 @@ import { formatDate, formatApiErrorMessage, canMutateNonConformity } from '@/uti
 import AppButton from '../AppButton.vue'
 import { type InvestigationResponseDTO, type CreateInvestigationDto, type NonConformityResponseDTO } from '@/util/interfaces'
 import Spinner from '../Spinner.vue'
+import NcParticipantsPanel from './NcParticipantsPanel.vue'
 
 const props = defineProps<{
     nonConformityId: string

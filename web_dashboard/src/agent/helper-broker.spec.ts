@@ -11,6 +11,7 @@ import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import {
     AGENT_SERVER_NAME,
@@ -121,6 +122,16 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(serverEvidence).toContain(EVIDENCE_LINKS_GUIDE)
+        const serverBinder = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/evidence-binder.ts'),
+            'utf8'
+        )
+        expect(serverBinder).toContain(EVIDENCE_BINDER_GUIDE)
+        const dashboardBinder = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'evidence-binder.ts'),
+            'utf8'
+        )
+        expect(dashboardBinder).toBe(serverBinder)
         const serverContext = readFileSync(
             resolve(webBackendRoot(), 'src/agent-helper/context-register.ts'),
             'utf8'

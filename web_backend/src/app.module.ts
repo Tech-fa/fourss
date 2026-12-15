@@ -52,6 +52,7 @@ import { HoursWorkedModule } from "./hours-worked/hours-worked.module";
 import { ContractorsModule } from "./contractors/contractors.module";
 import { CrosswalkModule } from "./crosswalk/crosswalk.module";
 import { GapModule } from "./gap/gap.module";
+import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
 
 @Module({
   imports: [
@@ -109,6 +110,7 @@ import { GapModule } from "./gap/gap.module";
     ContractorsModule,
     CrosswalkModule,
     GapModule,
+    EvidenceBinderModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

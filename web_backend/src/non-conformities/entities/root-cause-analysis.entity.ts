@@ -1,3 +1,4 @@
+import { TrackChanges } from '../../history/track-changes.decorator';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany, OneToOne } from 'typeorm';
 import { User } from '../../user/user.entity';
 import { NonConformity } from './non-conformity.entity';
@@ -12,6 +13,7 @@ export enum RCAMethod {
   FIVE_WHYS = 'FiveWhys'
 }
 
+@TrackChanges()
 @Entity('root_cause_analyses')
 export class RootCauseAnalysis {
   @PrimaryGeneratedColumn('uuid')

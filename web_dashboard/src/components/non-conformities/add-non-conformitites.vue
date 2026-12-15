@@ -31,22 +31,38 @@
                                 {{ $t('nc.form.orgUnitRequired') }}
                             </p>
                         </div>
-                        <div v-if="sitesModuleEnabled" test-id="nc-site-field">
-                            <label class="block text-sm text-neutral-700 mb-2">{{
-                                $t('nc.form.site')
-                            }}</label>
-                            <Select2
-                                v-model="filters.site"
-                                :values="sites"
-                                :display="displaySite"
-                                :optional="true"
-                                :placeholder="
-                                    filters.orgUnit || isEdit
-                                        ? $t('nc.form.selectSite')
-                                        : $t('nc.form.siteOrgHint')
-                                "
-                                test-id="nc-site-select"
+                        <div
+                            v-if="sitesModuleEnabled"
+                            class="md:col-span-2"
+                            test-id="nc-site-area-field"
+                        >
+                            <SiteAreaSelect
+                                v-model:site-id="siteId"
+                                v-model:site-area-id="siteAreaId"
                             />
+                        </div>
+                        <div test-id="nc-source-field">
+                            <label class="block text-sm text-neutral-700 mb-2"
+                                >{{ $t('nc.form.source') }}
+                                <span
+                                    v-if="sourceRequired"
+                                    class="text-red-700"
+                                    >*</span
+                                ></label
+                            >
+                            <Select2
+                                v-model="selectedSource"
+                                :values="sourceOptions"
+                                :display="displaySourceOption"
+                                :placeholder="$t('nc.form.selectSource')"
+                                test-id="nc-source-select"
+                            />
+                            <p
+                                v-if="showValidationErrors && sourceRequired && !selectedSource"
+                                class="text-red-600 text-xs mt-1"
+                            >
+                                {{ $t('nc.form.sourceRequired') }}
+                            </p>
                         </div>
                         <div class="" test-id="nc-representative-field">
                             <label class="block text-sm text-neutral-700 mb-2"
@@ -161,6 +177,34 @@
                                         : $t('nc.form.responsibleUserOrgHint')
                                 "
                                 test-id="nc-responsible-user-select"
+                            />
+                        </div>
+                    </div>
+                    <div
+                        id="breach-clauses"
+                        class="grid grid-cols-1 gap-4 mb-4"
+                        test-id="nc-breach-fields"
+                    >
+                        <div test-id="nc-clauses-field">
+                            <label class="block text-sm text-neutral-700 mb-2">{{
+                                $t('nc.form.clauses')
+                            }}</label>
+                            <SearcheableApiMultiSelect
+                                v-model="selectedClauses"
+                                :results="clauseSearchResults"
+                                :placeholder="$t('nc.form.clausesPlaceholder')"
+                                :display="displayClause"
+                                :change-query="onClauseSearch"
+                                test-id="nc-clauses-select"
+                            />
+                        </div>
+                        <div test-id="nc-legal-reference-field">
+                            <AppInputForm
+                                name="legalReference"
+                                :label="$t('nc.form.legalReference')"
+                                :value="legalReference"
+                                :placeholder="$t('nc.form.legalReferencePlaceholder')"
+                                test-id="nc-legal-reference-input"
                             />
                         </div>
                     </div>
@@ -465,18 +509,10 @@ import AppInput from '../AppInput.vue'
 import { useAuditFindingStore } from '@/stores/auditFindingStore'
 import { NON_CONFORMITY_ERROR_I18N_PREFIX } from './endpoints'
 import { resolveSelectedTeam } from '@/util/teams-feature'
-
-type SiteSummary = {
-    id: string
-    name: string
-    code?: string | null
-    status?: string
-}
-
-const getSiteOptions = async (
-    _authStore?: unknown,
-    _filters?: { organizationUnitId?: number | null }
-): Promise<SiteSummary[]> => []
+import SiteAreaSelect from '@/components/sites/SiteAreaSelect.vue'
+import SearcheableApiMultiSelect from '@/components/SearcheableApiMultiSelect.vue'
+import { searchClauses as searchClausesApi } from '@/components/standards/endpoints'
+import { NC_SOURCE_VALUES, ncSourceLabel } from '@/util/nc-sources'
 const loading = ref(false)
 
 const router = useRouter()
@@ -497,8 +533,14 @@ const filters = ref({
     orgUnit: null as OrganizationUnit | null,
     category: null as any | null,
     responsibleUser: null as User | null,
-    site: null as SiteSummary | null
 })
+const siteId = ref<string | null>(null)
+const siteAreaId = ref<string | null>(null)
+const selectedSource = ref<{ id: string; name: string } | null>(null)
+const sourceOptions = ref<{ id: string; name: string }[]>([])
+const selectedClauses = ref<Array<{ id: string; number?: string; title?: string }>>([])
+const clauseSearchResults = ref<Array<{ id: string; number?: string; title?: string }>>([])
+const legalReference = ref<string>('')
 const responsibleUsers = ref<User[]>([])
 const reportedDate = ref<string>()
 const dueDate = ref<string>()
@@ -506,7 +548,6 @@ const ncRepresentatives = ref<any[]>([])
 const riskLevels = ref<NonConformityRiskLevel[]>([])
 const ncTypes = ref<NonConformityType[]>([])
 const orgUnits = ref<OrganizationUnit[]>([])
-const sites = ref<SiteSummary[]>([])
 const sitesModuleEnabled = computed(() =>
     authStore.hasPermissions({ subject: 'sites', actions: ['read'] })
 )
@@ -565,24 +606,22 @@ const crumbs = computed(() => {
 const displayResponsibleUser = (u: User | null) =>
     u ? `${u.fname || ''} ${u.lname || ''}`.trim() || u.email || '' : ''
 
-const displaySite = (site: SiteSummary | null) => {
-    if (!site) return ''
-    const label = site.name || site.code || site.id
-    return site.code ? `${label} (${site.code})` : label
-}
+const sourceRequired = computed(() => !route.query.findingId)
 
-const loadSitesForOrgUnit = async (orgUnitId: number | null | undefined) => {
-    if (!sitesModuleEnabled.value || orgUnitId == null) {
-        sites.value = []
+const displaySourceOption = (opt: { id: string; name: string } | null) => opt?.name || ''
+
+const displayClause = (clause: { number?: string; title?: string }) =>
+    clause?.number ? `${clause.number} — ${clause.title || ''}` : clause?.title || ''
+
+const onClauseSearch = async (query: string) => {
+    if (!query?.trim()) {
+        clauseSearchResults.value = []
         return
     }
     try {
-        sites.value = (await getSiteOptions(authStore, {
-            organizationUnitId: orgUnitId,
-        })) || []
-    } catch (error) {
-        console.error('Error fetching sites for organization unit:', error)
-        sites.value = []
+        clauseSearchResults.value = await searchClausesApi(query, authStore)
+    } catch {
+        clauseSearchResults.value = []
     }
 }
 
@@ -643,6 +682,10 @@ const fetchFilters = async () => {
             apiGet<NonConformityType[]>('/non-conformities/types', authStore),
             apiGet<any[]>('/non-conformities/categories', authStore)
         ])
+        sourceOptions.value = NC_SOURCE_VALUES.map((id) => ({
+            id,
+            name: ncSourceLabel(id, t),
+        }))
         if (!isEdit) {
             const preferred =
                 filters.value.orgUnit &&
@@ -680,7 +723,6 @@ const fetchNonConformity = async () => {
             await Promise.all([
                 loadResponsibleUsersForOrgUnit(teamId),
                 loadNcRepresentativesForOrgUnit(teamId),
-                loadSitesForOrgUnit(teamId)
             ])
             populateFormData(response)
         } else {
@@ -704,17 +746,25 @@ const populateFormData = (data: NonConformityResponseDTO) => {
         orgUnits.value.find(
             (orgUnit: OrganizationUnit) => orgUnit.id === teamIdOf(data)
         ) || null
-    filters.value.site =
-        (data.siteId &&
-            sites.value.find((site) => site.id === data.siteId)) ||
-        (data.site
-            ? {
-                  id: data.site.id,
-                  name: data.site.name,
-                  code: data.site.code,
-                  status: data.site.status as any
-              }
-            : null)
+    siteId.value = data.siteId ?? data.site?.id ?? null
+    siteAreaId.value = (data as { siteAreaId?: string }).siteAreaId ?? null
+    const src = (data as { source?: string }).source
+    if (src) {
+        selectedSource.value = {
+            id: src,
+            name: ncSourceLabel(src, t),
+        }
+    }
+    const clauseRows = (data as { clauses?: Array<{ clauseId: string; number?: string; title?: string }> })
+        .clauses
+    if (clauseRows?.length) {
+        selectedClauses.value = clauseRows.map((row) => ({
+            id: row.clauseId,
+            number: row.number,
+            title: row.title,
+        }))
+    }
+    legalReference.value = (data as { legalReference?: string }).legalReference || ''
     const internalId = (data as any).internalRepresentativeId as string | undefined
     const repId = data.representativeId
     filters.value.ncRepresentative =
@@ -937,7 +987,20 @@ const buildFormData = (values: any): FormData => {
 
     formData.append('teamId', filters.value.orgUnit?.id?.toString() || '')
     if (sitesModuleEnabled.value) {
-        formData.append('siteId', filters.value.site?.id ?? '')
+        if (siteId.value) formData.append('siteId', siteId.value)
+        if (siteAreaId.value) formData.append('siteAreaId', siteAreaId.value)
+    }
+    if (selectedSource.value?.id) {
+        formData.append('source', selectedSource.value.id)
+    }
+    if (legalReference.value.trim()) {
+        formData.append('legalReference', legalReference.value.trim())
+    }
+    if (selectedClauses.value.length > 0) {
+        formData.append(
+            'clauseIds',
+            JSON.stringify(selectedClauses.value.map((c) => c.id))
+        )
     }
     if (filters.value.ncRepresentative?.id) {
         formData.append('representativeId', filters.value.ncRepresentative.id)
@@ -1084,12 +1147,12 @@ watch(
         await Promise.all([
             loadResponsibleUsersForOrgUnit(newId ?? null),
             loadNcRepresentativesForOrgUnit(newId ?? null),
-            loadSitesForOrgUnit(newId ?? null)
         ])
         if (oldId !== undefined && newId !== oldId) {
             filters.value.responsibleUser = null
             filters.value.ncRepresentative = null
-            filters.value.site = null
+            siteId.value = null
+            siteAreaId.value = null
         }
     }
 )
