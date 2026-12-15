@@ -1096,7 +1096,11 @@ export enum AuditInstanceStatus {
     COMPLETED = 'COMPLETED',
     CANCELLED = 'CANCELLED',
     ON_HOLD = 'ON_HOLD',
-    DRAFT = 'DRAFT'
+    DRAFT = 'DRAFT',
+    POSTPONED = 'POSTPONED',
+    REPORT_ISSUED = 'REPORT_ISSUED',
+    FOLLOW_UP = 'FOLLOW_UP',
+    CLOSED = 'CLOSED'
 }
 
 export const AUDIT_INSTANCE_STATUS_OPTIONS: StatusOption[] = [
@@ -1104,8 +1108,16 @@ export const AUDIT_INSTANCE_STATUS_OPTIONS: StatusOption[] = [
     { id: AuditInstanceStatus.IN_PROGRESS, name: 'In Progress' },
     { id: AuditInstanceStatus.COMPLETED, name: 'Completed' },
     { id: AuditInstanceStatus.CANCELLED, name: 'Cancelled' },
-    { id: AuditInstanceStatus.ON_HOLD, name: 'On Hold' }
+    { id: AuditInstanceStatus.ON_HOLD, name: 'On Hold' },
+    { id: AuditInstanceStatus.POSTPONED, name: 'Postponed' },
+    { id: AuditInstanceStatus.REPORT_ISSUED, name: 'Report issued' },
+    { id: AuditInstanceStatus.FOLLOW_UP, name: 'Follow-up' },
+    { id: AuditInstanceStatus.CLOSED, name: 'Closed' }
 ]
+
+export type AuditMethod = 'on_site' | 'remote'
+
+export type AuditSampleMethod = 'random' | 'systematic' | 'judgemental' | 'all' | 'other'
 
 export interface AuditInstance {
     id: string
@@ -1128,6 +1140,18 @@ export interface AuditInstance {
     objective?: string
     criteria?: string
     auditSummary?: string
+    auditMethod?: AuditMethod | null
+    workerRepInvolvement?: string | null
+    conclusionConformity?: string | null
+    conclusionEffectiveness?: string | null
+    samplingLimitations?: string | null
+    followUpSummary?: string | null
+    distributeToJhsc?: boolean
+    statusReason?: string | null
+    postponedFrom?: number | null
+    auditeeTeamIds?: number[]
+    auditeeUserIds?: string[]
+    workerRepUserIds?: string[]
     createdAt: number
     updatedAt: number
     teamMembers?: AuditTeamMemberResponse[]
@@ -1176,6 +1200,9 @@ export interface AuditInstanceResponse {
     }
     location?: string
     auditSummary?: string
+    conclusionConformity?: string | null
+    conclusionEffectiveness?: string | null
+    distributeToJhsc?: boolean
     createdAt: number
     updatedAt: number
     teamMembers?: AuditTeamMemberResponse[]
@@ -1285,6 +1312,8 @@ export interface AuditProgram {
         criteria?: string
     }[]
     scheduleEntries?: AuditProgramScheduleEntry[]
+    workerConsultationAt?: number | null
+    workerConsultationNotes?: string | null
 }
 
 export interface AuditProgramScheduleEntry {

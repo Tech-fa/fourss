@@ -17,6 +17,13 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 | Locales | `web_dashboard/src/locales/{en,fr,ar}.json` |
 | OH&S spec | `docs/ohs-spec.md` |
 
+## Audit plan, sampling, lifecycle and issued report (WI-2023)
+
+- **Migration:** `1795000000100-audit-plan-report.ts` — plan columns on `audit_instances` and `audit_programs`, sampling on `audit_checklist_responses`, issue fields on `audit_reports`, link tables for auditees/worker reps and `audit_report_recipients`; statuses `POSTPONED`, `REPORT_ISSUED`, `FOLLOW_UP`, `CLOSED`.
+- **Backend:** `audit-status.ts` (D4 transitions), `audit-sampling.ts`, `audit-report.builder.ts` + `templates/audit-report.template.ts`; `GET /audits/instances/:id/report/preview`, `POST .../report/issue`; `changeAuditInstanceStatus` accepts reason and postpone dates; errors `AUDIT_095`–`AUDIT_109`. Evidence type `audit_report` (`EVIDENCE_RECORD_AUDIT_REPORT`). Permissions `generate_report`, `preview_report`, `issue_report` on `audit_instances`.
+- **Dashboard:** plan fields on `schedule-audit-instance.vue` and programme consultation on `add-audit-program-form.vue`; `audit-report-generated.vue` uses server PDF preview/issue (no html2canvas for reports); helpers in `components/audit/endpoints.ts`.
+- **Verification:** `docs/verification/WI-2023.md`.
+
 ## Audit checklist clauses and finding grades (WI-2022)
 
 - **Schema:** `checklist_question_clauses`, `audit_finding_grades`, `audit_findings.grade_id` / `clause_id` / `legal_reference` / `objective_evidence`; classification includes `POSITIVE_PRACTICE`.
@@ -189,6 +196,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2023: Audit plan and sampling on instances and responses, extended lifecycle statuses, server PDF audit report preview/issue with recipients and clause 9.2 evidence, and dashboard/agent-helper updates.
 - WI-2022: Clause links on checklist questions, configurable finding grades, citation validation on nonconformities, clause search API, and audit dashboard/settings UI with tests.
 - WI-2015: Contractor companies register (API, certificates, reminders, evidence type `contractor`, XLSX export, dashboard `/operations/contractors`).
 - WI-2014: Monthly hours worked per site (`hours_worked`, CRUD/summary/totals, CSV import kind, XLSX export, and `/organization/hours-worked` grid).

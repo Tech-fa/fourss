@@ -24,10 +24,16 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiProduces,
   ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import {
+  exportFilename,
+  exportResponse,
+} from '../export/export-response';
+import { resolveLocale } from '../common/resolvers/header-locale.resolver';
 import { AuditService } from './audit.service';
 import {
   CreateAuditRoleDto,
@@ -50,6 +56,7 @@ import {
   CreateAuditReportDto,
   UpdateAuditReportDto,
   ChangeAuditInstanceStatusDto,
+  IssueAuditReportDto,
   AuditRoleResponseDto,
   AuditActivityTypeDto,
   StandardDto,
@@ -1266,6 +1273,61 @@ export class AuditController {
     );
   }
 
+  @Get('instances/:id/report/preview')
+  @ApiOperation({ summary: 'Preview the generated audit report PDF.' })
+  @ApiProduces('application/pdf')
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditInstancePermission.subject,
+    actions: ['preview_report'],
+  })
+  async previewAuditReport(
+    @Param('id') id: string,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    const locale = resolveLocale(req.headers['accept-language']);
+    const buffer = await this.auditService.previewAuditReportPdf(
+      id,
+      req.user,
+      locale,
+    );
+    exportResponse(
+      res,
+      buffer,
+      exportFilename(`audit-report-${id}`, 'pdf'),
+      'pdf',
+    );
+  }
+
+  @Post('instances/:id/report/issue')
+  @ApiOperation({ summary: 'Issue the audit report as a stored PDF record.' })
+  @ApiBody({ type: IssueAuditReportDto })
+  @ApiOkResponse({ type: AuditIdResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditInstancePermission.subject,
+    actions: ['issue_report'],
+  })
+  async issueAuditReport(
+    @Param('id') id: string,
+    @Body() body: IssueAuditReportDto,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    const locale = resolveLocale(req.headers['accept-language']);
+    return formatResponse(
+      this.logger,
+      this.auditService.issueAuditReport(id, body, req.user, locale),
+      res,
+      'Audit report issued successfully',
+    );
+  }
+
   @Get('instances/:id')
   @ApiOperation({ summary: 'Get one audit instance.' })
   @ApiOkResponse({ type: AuditInstanceResponseDto })
@@ -1360,11 +1422,7 @@ export class AuditController {
   ) {
     return formatResponse(
       this.logger,
-      this.auditService.changeAuditInstanceStatus(
-        id,
-        changeStatusDto.status,
-        req.user,
-      ),
+      this.auditService.changeAuditInstanceStatus(id, changeStatusDto, req.user),
       res,
       'Audit instance status updated successfully',
     );

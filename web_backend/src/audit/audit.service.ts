@@ -22,7 +22,25 @@ import { EvidenceLinkService } from '../evidence/evidence-link.service';
 import {
   EVIDENCE_RECORD_AUDIT_FINDING,
   EVIDENCE_RECORD_AUDIT_INSTANCE,
+  EVIDENCE_RECORD_AUDIT_REPORT,
 } from '../evidence/evidence-record-types';
+import { ExportService } from '../export/export.service';
+import { auditReportTemplate } from './templates/audit-report.template';
+import { buildAuditReportData } from './audit-report.builder';
+import { canTransition, isFieldworkFrozen } from './audit-status';
+import { validateSampleFields } from './audit-sampling';
+import { AuditInstanceAuditeeTeam } from './entities/audit-instance-auditee-team.entity';
+import { AuditInstanceAuditee } from './entities/audit-instance-auditee.entity';
+import { AuditInstanceWorkerRep } from './entities/audit-instance-worker-rep.entity';
+import { AuditReportRecipient } from './entities/audit-report-recipient.entity';
+import { AuditMethod } from './entities/audit-instance.entity';
+import { NCStatus } from '../non-conformities/entities/non-conformity.entity';
+import { getLocalStartOfDay } from '../util/helper-util';
+import { v4 as uuidv4 } from 'uuid';
+import {
+  ChangeAuditInstanceStatusDto,
+  IssueAuditReportDto,
+} from './dtos';
 import { storedEvidenceUrl } from './evidence-file';
 import { AuditPersonnel } from './entities/audit-personnel.entity';
 import { AuditRole } from './entities/audit-role.entity';
@@ -191,6 +209,14 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly checklistDefinitionTeamRepository: Repository<ChecklistDefinitionTeam>,
     @InjectRepository(AuditTeamMember)
     private readonly auditTeamMemberRepository: Repository<AuditTeamMember>,
+    @InjectRepository(AuditInstanceAuditeeTeam)
+    private readonly auditInstanceAuditeeTeamRepository: Repository<AuditInstanceAuditeeTeam>,
+    @InjectRepository(AuditInstanceAuditee)
+    private readonly auditInstanceAuditeeRepository: Repository<AuditInstanceAuditee>,
+    @InjectRepository(AuditInstanceWorkerRep)
+    private readonly auditInstanceWorkerRepRepository: Repository<AuditInstanceWorkerRep>,
+    @InjectRepository(AuditReportRecipient)
+    private readonly auditReportRecipientRepository: Repository<AuditReportRecipient>,
     private readonly teamService: TeamService,
     private readonly permissionService: PermissionService,
     private readonly fileService: LocalFileService,
@@ -201,6 +227,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly auditFindingGradeService: AuditFindingGradeService,
     private readonly auditChecklistClausesService: AuditChecklistClausesService,
     private readonly checklistReferenceConverter: ChecklistReferenceConverter,
+    private readonly exportService: ExportService,
   ) {}
 
   async onModuleInit() {
@@ -1616,6 +1643,13 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       auditProgram.createdBy = { id: user.id } as any;
       auditProgram.createdAt = new Date().valueOf();
       auditProgram.updatedAt = new Date().valueOf();
+      if (auditProgramDto.workerConsultationAt !== undefined) {
+        auditProgram.workerConsultationAt = auditProgramDto.workerConsultationAt;
+      }
+      if (auditProgramDto.workerConsultationNotes !== undefined) {
+        auditProgram.workerConsultationNotes =
+          auditProgramDto.workerConsultationNotes;
+      }
 
       auditProgram.standards = (auditProgramDto.standardIds || []).map(
         (standardId) => {
@@ -1827,6 +1861,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
               }
             : undefined,
         })) || [],
+      workerConsultationAt: auditProgram.workerConsultationAt ?? null,
+      workerConsultationNotes: auditProgram.workerConsultationNotes ?? null,
     };
   }
 
@@ -1912,6 +1948,13 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         auditProgram.scope = auditProgramDto.scope;
       if (auditProgramDto.objective !== undefined)
         auditProgram.objective = auditProgramDto.objective;
+      if (auditProgramDto.workerConsultationAt !== undefined) {
+        auditProgram.workerConsultationAt = auditProgramDto.workerConsultationAt;
+      }
+      if (auditProgramDto.workerConsultationNotes !== undefined) {
+        auditProgram.workerConsultationNotes =
+          auditProgramDto.workerConsultationNotes;
+      }
       if (auditProgramDto.startDate !== undefined)
         auditProgram.startDate = Number(auditProgramDto.startDate);
       if (auditProgramDto.duration !== undefined)
@@ -3049,11 +3092,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         });
       }
 
-      // Prevent creating findings when audit is ON_HOLD or COMPLETED
-      if (
-        auditInstance.status === AuditInstanceStatus.ON_HOLD ||
-        auditInstance.status === AuditInstanceStatus.COMPLETED
-      ) {
+      if (auditInstance.status === AuditInstanceStatus.ON_HOLD) {
+        throw new BadRequestException(auditHttpError('AUDIT_060'));
+      }
+      if (isFieldworkFrozen(auditInstance.status)) {
         throw new BadRequestException({
           message:
             'Cannot create audit findings when the audit is on hold or completed',
@@ -3863,6 +3905,29 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           );
         }
         case 'audit_instances': {
+          if (method === 'issueAuditReport') {
+            const report = await this.auditReportRepository.findOne({
+              where: { id: String(entityId) },
+              relations: [
+                'auditInstance',
+                'auditInstance.auditProgram',
+              ],
+            });
+            if (!report?.auditInstance?.auditProgram) return none();
+            const storedRecipients =
+              await this.auditReportRecipientRepository.find({
+                where: { auditReportId: report.id },
+                relations: ['user'],
+              });
+            const users = storedRecipients
+              .map((r) => r.user)
+              .filter(Boolean) as User[];
+            const message = this.mapAuditInstanceMessage(method);
+            return this.notificationResult(
+              `reports/${report.id}`,
+              this.recipientsFor(users, message, userId),
+            );
+          }
           const auditInstance = await this.auditInstanceRepository.findOne({
             where: { id: String(entityId) },
             relations: [
@@ -4015,6 +4080,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         return 'deleted an audit instance';
       case 'changeAuditInstanceStatus':
         return 'changed audit instance status';
+      case 'issueAuditReport':
+        return 'issued an audit report';
       default:
         return 'modified an audit instance';
     }
@@ -4173,6 +4240,9 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       auditProgram,
       auditInstanceDto.teamMembers?.map((tm) => tm.auditPersonnel.id) || [],
     );
+    this.applyInstancePlanFields(savedAuditInstance, auditInstanceDto);
+    await this.auditInstanceRepository.save(savedAuditInstance);
+    await this.syncInstancePlanLinks(savedAuditInstance.id, auditInstanceDto);
     await this.evidenceLinkService.applyRules(
       EVIDENCE_RECORD_AUDIT_INSTANCE,
       savedAuditInstance.id,
@@ -4427,6 +4497,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     if (auditInstanceDto.auditSummary !== undefined) {
       existingAuditInstance.auditSummary = auditInstanceDto.auditSummary;
     }
+    this.applyInstancePlanFields(existingAuditInstance, auditInstanceDto);
 
     // Handle team members update if provided
     if (auditInstanceDto.teamMembers !== undefined) {
@@ -4469,6 +4540,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     existingAuditInstance.updatedAt = Date.now();
 
     await this.auditInstanceRepository.save(existingAuditInstance);
+    await this.syncInstancePlanLinks(existingAuditInstance.id, auditInstanceDto);
 
     if (auditInstanceDto.isUnplanned) {
       await this.linkAuditInstanceToUnplannedScheduleEntry(
@@ -4514,9 +4586,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
 
   async changeAuditInstanceStatus(
     id: string,
-    status: string,
+    dto: ChangeAuditInstanceStatusDto,
     user: UserRequest,
   ): Promise<AuditInstanceResponseDto> {
+    const status = dto.status;
     const auditInstance = await this.auditInstanceRepository.findOne({
       where: { id },
       relations: [
@@ -4548,8 +4621,61 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       throw new NotFoundException(auditHttpError('AUDIT_030'));
     }
 
+    const fromStatus = auditInstance.status;
+    if (status === AuditInstanceStatus.REPORT_ISSUED) {
+      throw new BadRequestException(auditHttpError('AUDIT_103'));
+    }
+    if (!canTransition(fromStatus, status)) {
+      throw new BadRequestException(auditHttpError('AUDIT_102'));
+    }
+
+    const reason = dto.reason?.trim() || '';
+  const requiresReason =
+      status === AuditInstanceStatus.POSTPONED ||
+      status === AuditInstanceStatus.CANCELLED ||
+      (fromStatus === AuditInstanceStatus.COMPLETED &&
+        status === AuditInstanceStatus.IN_PROGRESS);
+    if (requiresReason && !reason) {
+      throw new BadRequestException(auditHttpError('AUDIT_100'));
+    }
+
+    if (status === AuditInstanceStatus.POSTPONED) {
+      const newStart = dto.newStartDate;
+      if (newStart == null) {
+        throw new BadRequestException(auditHttpError('AUDIT_101'));
+      }
+      if (newStart <= getLocalStartOfDay(Date.now())) {
+        throw new BadRequestException(auditHttpError('AUDIT_101'));
+      }
+      auditInstance.postponedFrom = auditInstance.startDate ?? null;
+      auditInstance.startDate = newStart;
+      if (dto.newEndDate !== undefined) {
+        auditInstance.endDate = dto.newEndDate;
+      }
+      auditInstance.statusReason = reason;
+    } else if (
+      status === AuditInstanceStatus.CANCELLED ||
+      (fromStatus === AuditInstanceStatus.COMPLETED &&
+        status === AuditInstanceStatus.IN_PROGRESS)
+    ) {
+      auditInstance.statusReason = reason;
+    }
+
+    if (status === AuditInstanceStatus.CLOSED) {
+      const openNc = await this.auditFindingRepository
+        .createQueryBuilder('finding')
+        .innerJoin('finding.nonConformity', 'nc')
+        .where('finding.audit_instance_id = :id', { id })
+        .andWhere('nc.status = :open', { open: NCStatus.OPEN })
+        .getCount();
+      if (openNc > 0) {
+        throw new BadRequestException(auditHttpError('AUDIT_104'));
+      }
+    }
+
     // Prevent starting an audit instance without any assigned checklists
     if (status === AuditInstanceStatus.IN_PROGRESS) {
+      this.assertAuditPlanComplete(auditInstance);
       const hasChecklists =
         (auditInstance.checklistVersions &&
           auditInstance.checklistVersions.length > 0) ||
@@ -4607,12 +4733,355 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       }
     }
 
-    auditInstance.status = status as any;
+    auditInstance.status = status;
     auditInstance.updatedAt = Date.now();
 
     const updatedInstance =
       await this.auditInstanceRepository.save(auditInstance);
     return this.formatAuditInstanceResponse(updatedInstance);
+  }
+
+  private assertAuditPlanComplete(auditInstance: AuditInstance): void {
+    const objective = auditInstance.objective?.trim();
+    const scope = auditInstance.scope?.trim();
+    const criteria = auditInstance.criteria?.trim();
+    if (!objective || !scope || !criteria) {
+      throw new BadRequestException(auditHttpError('AUDIT_095'));
+    }
+  }
+
+  private sampleValidationError(
+    code: ReturnType<typeof validateSampleFields>,
+  ): void {
+    if (!code) return;
+    const key =
+      code === 'SAMPLE_SIZE_EXCEEDS_POPULATION'
+        ? 'AUDIT_096'
+        : code === 'SAMPLE_ALL_SIZE_MISMATCH'
+          ? 'AUDIT_097'
+          : code === 'SAMPLE_RECORD_IDS_TOO_MANY'
+            ? 'AUDIT_098'
+            : 'AUDIT_099';
+    throw new BadRequestException(auditHttpError(key));
+  }
+
+  private async syncInstancePlanLinks(
+    auditInstanceId: string,
+    dto: {
+      auditeeTeamIds?: number[];
+      auditeeUserIds?: string[];
+      workerRepUserIds?: string[];
+    },
+  ): Promise<void> {
+    const now = Date.now();
+    if (dto.auditeeTeamIds !== undefined) {
+      await this.auditInstanceAuditeeTeamRepository.delete({
+        auditInstanceId,
+      });
+      for (const teamId of dto.auditeeTeamIds) {
+        const team = await this.teamService.findById(teamId);
+        if (!team) {
+          throw new NotFoundException(auditHttpError('AUDIT_108'));
+        }
+        await this.auditInstanceAuditeeTeamRepository.save({
+          id: uuidv4(),
+          auditInstanceId,
+          teamId,
+          createdAt: now,
+        });
+      }
+    }
+    if (dto.auditeeUserIds !== undefined) {
+      await this.auditInstanceAuditeeRepository.delete({ auditInstanceId });
+      for (const userId of dto.auditeeUserIds) {
+        const found = await this.userRepository.findOne({ where: { id: userId } });
+        if (!found) {
+          throw new NotFoundException(auditHttpError('AUDIT_109'));
+        }
+        await this.auditInstanceAuditeeRepository.save({
+          id: uuidv4(),
+          auditInstanceId,
+          userId,
+          createdAt: now,
+        });
+      }
+    }
+    if (dto.workerRepUserIds !== undefined) {
+      await this.auditInstanceWorkerRepRepository.delete({ auditInstanceId });
+      for (const userId of dto.workerRepUserIds) {
+        const found = await this.userRepository.findOne({ where: { id: userId } });
+        if (!found) {
+          throw new NotFoundException(auditHttpError('AUDIT_109'));
+        }
+        await this.auditInstanceWorkerRepRepository.save({
+          id: uuidv4(),
+          auditInstanceId,
+          userId,
+          createdAt: now,
+        });
+      }
+    }
+  }
+
+  private applyInstancePlanFields(
+    target: AuditInstance,
+    dto: {
+      auditMethod?: AuditMethod;
+      workerRepInvolvement?: string;
+      conclusionConformity?: string;
+      conclusionEffectiveness?: string;
+      samplingLimitations?: string;
+      followUpSummary?: string;
+      distributeToJhsc?: boolean;
+    },
+  ): void {
+    if (dto.auditMethod !== undefined) {
+      target.auditMethod = dto.auditMethod;
+    }
+    if (dto.workerRepInvolvement !== undefined) {
+      target.workerRepInvolvement = dto.workerRepInvolvement;
+    }
+    if (dto.conclusionConformity !== undefined) {
+      target.conclusionConformity = dto.conclusionConformity;
+    }
+    if (dto.conclusionEffectiveness !== undefined) {
+      target.conclusionEffectiveness = dto.conclusionEffectiveness;
+    }
+    if (dto.samplingLimitations !== undefined) {
+      target.samplingLimitations = dto.samplingLimitations;
+    }
+    if (dto.followUpSummary !== undefined) {
+      target.followUpSummary = dto.followUpSummary;
+    }
+    if (dto.distributeToJhsc !== undefined) {
+      target.distributeToJhsc = dto.distributeToJhsc;
+    }
+  }
+
+  async previewAuditReportPdf(
+    auditInstanceId: string,
+    user: UserRequest,
+    locale: string,
+  ): Promise<Buffer> {
+    const { data } = await this.buildAuditReportPayload(
+      auditInstanceId,
+      [],
+      undefined,
+    );
+    return this.exportService.pdf(auditReportTemplate, data, {
+      locale,
+      generatedBy: `${user.fname ?? ''} ${user.lname ?? ''}`.trim(),
+    });
+  }
+
+  async issueAuditReport(
+    auditInstanceId: string,
+    dto: IssueAuditReportDto,
+    user: UserRequest,
+    locale: string,
+  ): Promise<{ id: string; issueNumber: number }> {
+    if (!dto.recipients?.length) {
+      throw new BadRequestException(auditHttpError('AUDIT_107'));
+    }
+    const instance = await this.auditInstanceRepository.findOne({
+      where: { id: auditInstanceId },
+    });
+    if (!instance) {
+      throw new NotFoundException(auditHttpError('AUDIT_030'));
+    }
+    const allowedForIssue = [
+      AuditInstanceStatus.COMPLETED,
+      AuditInstanceStatus.REPORT_ISSUED,
+      AuditInstanceStatus.FOLLOW_UP,
+    ];
+    if (!allowedForIssue.includes(instance.status)) {
+      throw new BadRequestException(auditHttpError('AUDIT_105'));
+    }
+
+    const recipientRows = dto.recipients.map((r) => ({
+      name: r.name.trim(),
+      email: r.email?.trim() || null,
+      userId: r.userId?.trim() || null,
+      isJhsc: false,
+    }));
+
+    const issueNumber = await this.nextAuditReportIssueNumber(auditInstanceId);
+    const { data, instance: loaded } = await this.buildAuditReportPayload(
+      auditInstanceId,
+      recipientRows,
+      issueNumber,
+    );
+
+    const pdf = await this.exportService.pdf(auditReportTemplate, data, {
+      locale,
+      generatedBy: `${user.fname ?? ''} ${user.lname ?? ''}`.trim(),
+    });
+    const title =
+      dto.title?.trim() ||
+      `${loaded.auditId ?? 'Audit'} report issue ${issueNumber}`;
+    const savedFile = await this.fileService.saveBytes(
+      `${title}.pdf`,
+      pdf,
+      'application/pdf',
+    );
+
+    const issuedAt = Date.now();
+    const report = this.auditReportRepository.create({
+      auditInstanceId,
+      filePath: savedFile.fileId,
+      type: AuditReportType.GENERATED,
+      title,
+      createdAt: issuedAt,
+      updatedAt: issuedAt,
+      createdBy: { id: user.id } as User,
+      issueNumber,
+      issuedAt,
+      issuedBy: user.id,
+    });
+    const savedReport = await this.auditReportRepository.save(report);
+
+    for (const r of recipientRows) {
+      await this.auditReportRecipientRepository.save({
+        auditReportId: savedReport.id,
+        userId: r.userId,
+        name: r.name,
+        email: r.email,
+        isJhsc: r.isJhsc,
+      });
+    }
+
+    loaded.status = AuditInstanceStatus.REPORT_ISSUED;
+    loaded.updatedAt = issuedAt;
+    await this.auditInstanceRepository.save(loaded);
+
+    await this.evidenceLinkService.applyRules(
+      EVIDENCE_RECORD_AUDIT_REPORT,
+      savedReport.id,
+      user.id,
+    );
+
+    return { id: savedReport.id, issueNumber };
+  }
+
+  private async nextAuditReportIssueNumber(
+    auditInstanceId: string,
+  ): Promise<number> {
+    const row = await this.auditReportRepository
+      .createQueryBuilder('report')
+      .select('MAX(report.issueNumber)', 'max')
+      .where('report.auditInstanceId = :auditInstanceId', { auditInstanceId })
+      .andWhere('report.type = :type', { type: AuditReportType.GENERATED })
+      .getRawOne<{ max: string | null }>();
+    const current = row?.max ? Number(row.max) : 0;
+    return current + 1;
+  }
+
+  private async buildAuditReportPayload(
+    auditInstanceId: string,
+    recipients: Array<{
+      name: string;
+      email: string | null;
+      userId: string | null;
+      isJhsc: boolean;
+    }>,
+    issueNumberOverride?: number,
+  ) {
+    const instance = await this.auditInstanceRepository.findOne({
+      where: { id: auditInstanceId },
+      relations: [
+        'auditTeamMembers',
+        'auditTeamMembers.auditPersonnel',
+        'auditTeamMembers.auditRole',
+        'auditeeTeams',
+        'auditeeTeams.team',
+        'auditees',
+        'auditees.user',
+        'workerReps',
+        'workerReps.user',
+        'auditChecklistResponses',
+        'auditChecklistResponses.questionDefinition',
+      ],
+    });
+    if (!instance) {
+      throw new NotFoundException(auditHttpError('AUDIT_030'));
+    }
+
+    const findings = await this.auditFindingRepository.find({
+      where: { auditInstance: { id: auditInstanceId } },
+      relations: ['grade', 'clause', 'nonConformity'],
+    });
+
+    const nonConformities = findings
+      .filter((f) => f.nonConformity)
+      .map((f) => f.nonConformity!)
+      .filter(
+        (nc, index, arr) => arr.findIndex((x) => x.id === nc.id) === index,
+      );
+
+    const issueNumber =
+      issueNumberOverride ??
+      (await this.nextAuditReportIssueNumber(auditInstanceId));
+
+    const data = buildAuditReportData({
+      auditId: instance.auditId ?? instance.id,
+      issueNumber,
+      objective: instance.objective,
+      scope: instance.scope,
+      criteria: instance.criteria ?? null,
+      auditMethod: instance.auditMethod ?? null,
+      workerRepInvolvement: instance.workerRepInvolvement ?? null,
+      conclusionConformity: instance.conclusionConformity ?? null,
+      conclusionEffectiveness: instance.conclusionEffectiveness ?? null,
+      samplingLimitations: instance.samplingLimitations ?? null,
+      followUpSummary: instance.followUpSummary ?? null,
+      distributeToJhsc: instance.distributeToJhsc,
+      auditeeTeams: (instance.auditeeTeams ?? []).map((t) => ({
+        name: t.team?.name ?? '',
+      })),
+      auditeeUsers: (instance.auditees ?? []).map((a) => ({
+        fname: a.user?.fname ?? '',
+        lname: a.user?.lname ?? '',
+      })),
+      workerReps: (instance.workerReps ?? []).map((w) => ({
+        fname: w.user?.fname ?? '',
+        lname: w.user?.lname ?? '',
+      })),
+      teamMembers: (instance.auditTeamMembers ?? []).map((tm) => ({
+        personnel: {
+          firstName: tm.auditPersonnel?.firstName ?? '',
+          lastName: tm.auditPersonnel?.lastName ?? '',
+        },
+        role: { name: tm.auditRole?.name ?? '' },
+      })),
+      findings: findings.map((f) => ({
+        title: f.title,
+        description: f.description,
+        objectiveEvidence: f.objectiveEvidence,
+        legalReference: f.legalReference,
+        clause: f.clause
+          ? { code: f.clause.number, title: f.clause.title }
+          : null,
+        grade: {
+          name: f.grade?.name ?? '',
+          sortOrder: f.grade?.sortOrder ?? 0,
+        },
+      })),
+      responses: (instance.auditChecklistResponses ?? []).map((r) => ({
+        questionText: r.questionDefinition?.questionText ?? '',
+        samplePopulation: r.samplePopulation ?? null,
+        samplePopulationSize: r.samplePopulationSize ?? null,
+        sampleSize: r.sampleSize ?? null,
+        sampleMethod: r.sampleMethod ?? null,
+        sampleRecordIds: r.sampleRecordIds ?? null,
+      })),
+      recipients,
+      nonConformities: nonConformities.map((nc) => ({
+        name: nc.name,
+        status: nc.status,
+      })),
+    });
+
+    return { data, instance };
   }
 
   private formatAuditInstanceResponse(
@@ -4691,6 +5160,21 @@ export class AuditService implements NotificationInfo, OnModuleInit {
             auditInstanceId: auditInstance.id,
           }
         : undefined,
+      auditMethod: auditInstance.auditMethod ?? null,
+      auditeeTeamIds:
+        auditInstance.auditeeTeams?.map((row) => row.teamId) ?? undefined,
+      auditeeUserIds:
+        auditInstance.auditees?.map((row) => row.userId) ?? undefined,
+      workerRepUserIds:
+        auditInstance.workerReps?.map((row) => row.userId) ?? undefined,
+      workerRepInvolvement: auditInstance.workerRepInvolvement ?? null,
+      conclusionConformity: auditInstance.conclusionConformity ?? null,
+      conclusionEffectiveness: auditInstance.conclusionEffectiveness ?? null,
+      samplingLimitations: auditInstance.samplingLimitations ?? null,
+      followUpSummary: auditInstance.followUpSummary ?? null,
+      distributeToJhsc: auditInstance.distributeToJhsc,
+      statusReason: auditInstance.statusReason ?? null,
+      postponedFrom: auditInstance.postponedFrom ?? null,
       // Include checklist responses and nested data for frontend-driven report composition
       auditChecklistResponses: (auditInstance as any).auditChecklistResponses
         ? (auditInstance as any).auditChecklistResponses.map(
@@ -4954,6 +5438,16 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       throw new NotFoundException(auditHttpError('AUDIT_056'));
     }
 
+    if (existingReport.issuedAt != null) {
+      const allowed = ['title', 'notes'];
+      const keys = Object.keys(auditReportDto).filter(
+        (k) => (auditReportDto as any)[k] !== undefined,
+      );
+      if (keys.some((k) => !allowed.includes(k))) {
+        throw new BadRequestException(auditHttpError('AUDIT_106'));
+      }
+    }
+
     Object.assign(existingReport, auditReportDto);
     existingReport.updatedAt = Date.now();
 
@@ -4992,6 +5486,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       },
       createdAt: report.createdAt,
       updatedAt: report.updatedAt,
+      issueNumber: report.issueNumber ?? null,
+      issuedAt: report.issuedAt ?? null,
     };
   }
 
@@ -5441,11 +5937,10 @@ export class AuditService implements NotificationInfo, OnModuleInit {
         throw new NotFoundException(auditHttpError('AUDIT_030'));
       }
 
-      // Prevent updates when audit is ON_HOLD or COMPLETED
-      if (
-        auditInstance.status === AuditInstanceStatus.ON_HOLD ||
-        auditInstance.status === AuditInstanceStatus.COMPLETED
-      ) {
+      if (auditInstance.status === AuditInstanceStatus.ON_HOLD) {
+        throw new BadRequestException(auditHttpError('AUDIT_060'));
+      }
+      if (isFieldworkFrozen(auditInstance.status)) {
         throw new BadRequestException(auditHttpError('AUDIT_060'));
       }
 
@@ -5481,10 +5976,24 @@ export class AuditService implements NotificationInfo, OnModuleInit {
           );
           continue;
         }
+        this.sampleValidationError(
+          validateSampleFields({
+            samplePopulation: responseItem.samplePopulation,
+            samplePopulationSize: responseItem.samplePopulationSize,
+            sampleSize: responseItem.sampleSize,
+            sampleMethod: responseItem.sampleMethod,
+            sampleRecordIds: responseItem.sampleRecordIds,
+          }),
+        );
         if (
           !responseItem.responseAnswer &&
           !responseItem.auditorObservation &&
-          !responseItem.finding
+          !responseItem.finding &&
+          responseItem.samplePopulation == null &&
+          responseItem.samplePopulationSize == null &&
+          responseItem.sampleSize == null &&
+          !responseItem.sampleMethod &&
+          !(responseItem.sampleRecordIds?.length)
         ) {
           continue;
         }
@@ -5518,6 +6027,22 @@ export class AuditService implements NotificationInfo, OnModuleInit {
               ? ({ id: responseItem.respondedByTeamMemberId } as any)
               : undefined;
           existingResponse.respondedAt = Date.now();
+          if (responseItem.samplePopulation !== undefined) {
+            existingResponse.samplePopulation = responseItem.samplePopulation;
+          }
+          if (responseItem.samplePopulationSize !== undefined) {
+            existingResponse.samplePopulationSize =
+              responseItem.samplePopulationSize;
+          }
+          if (responseItem.sampleSize !== undefined) {
+            existingResponse.sampleSize = responseItem.sampleSize;
+          }
+          if (responseItem.sampleMethod !== undefined) {
+            existingResponse.sampleMethod = responseItem.sampleMethod;
+          }
+          if (responseItem.sampleRecordIds !== undefined) {
+            existingResponse.sampleRecordIds = responseItem.sampleRecordIds;
+          }
           const savedResponse =
             await queryRunner.manager.save(existingResponse);
           updated++;
@@ -5543,6 +6068,11 @@ export class AuditService implements NotificationInfo, OnModuleInit {
               ? { id: responseItem.respondedByTeamMemberId }
               : undefined,
             respondedAt: Date.now(),
+            samplePopulation: responseItem.samplePopulation,
+            samplePopulationSize: responseItem.samplePopulationSize,
+            sampleSize: responseItem.sampleSize,
+            sampleMethod: responseItem.sampleMethod,
+            sampleRecordIds: responseItem.sampleRecordIds,
           });
           const savedResponse = await queryRunner.manager.save(newResponse);
           created++;

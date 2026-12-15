@@ -132,6 +132,12 @@ describe('agent helper broker', () => {
         )
         expect(resultBody(audit).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
 
+        const issueReport = await broker.handle(
+            mcp('task_guide', { intent: 'issue the audit report for the March internal audit' })
+        )
+        expect(resultBody(issueReport).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(resultBody(issueReport).content[0].text).toContain('report/issue')
+
         const clauseLinks = await broker.handle(
             mcp('task_guide', { intent: 'add clause links to the audit checklist questions' })
         )

@@ -31,3 +31,27 @@ export function updateFindingGrade(
 export function deleteFindingGrade(id: string, auth: AuthStore) {
     return apiDelete(`/audits/finding-grades/${id}`, auth)
 }
+
+export function previewAuditReportPdf(instanceId: string, auth: AuthStore) {
+    return apiGet<Blob>(
+        `/audits/instances/${encodeURIComponent(instanceId)}/report/preview`,
+        auth,
+        {},
+        'blob'
+    )
+}
+
+export function issueAuditReport(
+    instanceId: string,
+    body: {
+        title?: string
+        recipients: Array<{ userId?: string; name: string; email?: string }>
+    },
+    auth: AuthStore
+) {
+    return apiPost<{ id: string }>(
+        `/audits/instances/${encodeURIComponent(instanceId)}/report/issue`,
+        body,
+        auth
+    )
+}

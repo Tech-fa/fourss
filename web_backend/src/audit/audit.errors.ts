@@ -171,6 +171,40 @@ export const AUDIT_ERROR_MAP = {
   },
   AUDIT_093: { message: 'Finding grade is required' },
   AUDIT_094: { message: 'Classification is set from the finding grade' },
+  AUDIT_095: {
+    message:
+      'Objective, scope and criteria are required before this audit leaves Scheduled',
+  },
+  AUDIT_096: { message: 'Sample size cannot exceed population size' },
+  AUDIT_097: {
+    message:
+      'When sample method is All, sample size must equal population size',
+  },
+  AUDIT_098: { message: 'Too many sample record identifiers (maximum 200)' },
+  AUDIT_099: {
+    message: 'Each sample record identifier must be at most 100 characters',
+  },
+  AUDIT_100: { message: 'A reason is required for this status change' },
+  AUDIT_101: {
+    message: 'A new start date later than today is required to postpone',
+  },
+  AUDIT_102: { message: 'This status transition is not allowed' },
+  AUDIT_103: {
+    message: 'Report issued status can only be set by issuing the audit report',
+  },
+  AUDIT_104: {
+    message:
+      'Cannot close the audit while a non-conformity raised from its findings is still open',
+  },
+  AUDIT_105: {
+    message: 'Fieldwork must be complete before issuing the audit report',
+  },
+  AUDIT_106: {
+    message: 'An issued audit report cannot change its file or recipients',
+  },
+  AUDIT_107: { message: 'At least one report recipient is required to issue' },
+  AUDIT_108: { message: 'Selected auditee team was not found' },
+  AUDIT_109: { message: 'Selected user was not found' },
 } as const;
 
 export type AuditErrorCode = keyof typeof AUDIT_ERROR_MAP;

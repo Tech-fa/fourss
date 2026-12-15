@@ -40,6 +40,11 @@ import { StandardVersion } from '../standards/entities/standard-version.entity';
 import { ChecklistReferenceConverter } from './checklist-reference';
 import { AuditFindingGradeService } from './audit-finding-grade.service';
 import { AuditChecklistClausesService } from './audit-checklist-clauses.service';
+import { AuditInstanceAuditeeTeam } from './entities/audit-instance-auditee-team.entity';
+import { AuditInstanceAuditee } from './entities/audit-instance-auditee.entity';
+import { AuditInstanceWorkerRep } from './entities/audit-instance-worker-rep.entity';
+import { AuditReportRecipient } from './entities/audit-report-recipient.entity';
+import { ExportModule } from '../export/export.module';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -71,7 +76,12 @@ import { AuditChecklistClausesService } from './audit-checklist-clauses.service'
       AuditFindingGrade,
       Clause,
       StandardVersion,
+      AuditInstanceAuditeeTeam,
+      AuditInstanceAuditee,
+      AuditInstanceWorkerRep,
+      AuditReportRecipient,
     ]),
+    ExportModule,
     UsersModule,
     TeamModule,
     CommonModule,

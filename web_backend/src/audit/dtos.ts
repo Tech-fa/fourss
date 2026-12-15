@@ -13,7 +13,11 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AuditProgramStatus } from './entities/audit-program.entity';
-import { AuditInstanceStatus } from './entities/audit-instance.entity';
+import {
+  AuditInstanceStatus,
+  AuditMethod,
+} from './entities/audit-instance.entity';
+import { AuditSampleMethod } from './entities/audit-checklist-response.entity';
 import { AuditFindingClassification } from './entities/audit-finding.entity';
 import { AuditFindingEvidenceType } from './entities/audit-finding-evidence.entity';
 import { AuditReportType } from './entities/audit-report.entity';
@@ -662,6 +666,12 @@ export class AuditProgramDto {
 
   @ApiPropertyOptional({ type: () => [AuditProgramScheduleEntryDto] })
   scheduleEntries?: AuditProgramScheduleEntryDto[];
+
+  @ApiPropertyOptional({ description: 'Worker consultation date as Unix ms.' })
+  workerConsultationAt?: number | null;
+
+  @ApiPropertyOptional()
+  workerConsultationNotes?: string | null;
 }
 
 export class AuditProgramScheduleEntryDto {
@@ -794,6 +804,16 @@ export class CreateAuditProgramDto {
   @IsArray()
   @IsOptional()
   scheduleEntries?: AuditProgramScheduleEntryDto[];
+
+  @ApiPropertyOptional({ description: 'Worker consultation date as Unix ms.' })
+  @IsNumber()
+  @IsOptional()
+  workerConsultationAt?: number;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  workerConsultationNotes?: string;
 }
 export class UpdateAuditProgramDto {
   @ApiPropertyOptional()
@@ -847,6 +867,16 @@ export class UpdateAuditProgramDto {
   @IsOptional()
   @IsString({ each: true })
   instanceIdsToDelete?: string[];
+
+  @ApiPropertyOptional({ description: 'Worker consultation date as Unix ms.' })
+  @IsNumber()
+  @IsOptional()
+  workerConsultationAt?: number;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  workerConsultationNotes?: string;
 }
 
 export class CreateAuditProgramScheduleEntryDto {
@@ -999,6 +1029,56 @@ export class CreateAuditInstanceDto {
   @IsString()
   @IsOptional()
   amendmentReason?: string;
+
+  @ApiPropertyOptional({ enum: AuditMethod })
+  @IsEnum(AuditMethod)
+  @IsOptional()
+  auditMethod?: AuditMethod;
+
+  @ApiPropertyOptional({ type: [Number] })
+  @IsArray()
+  @IsOptional()
+  auditeeTeamIds?: number[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  auditeeUserIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  workerRepUserIds?: string[];
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  workerRepInvolvement?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  conclusionConformity?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  conclusionEffectiveness?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  samplingLimitations?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  followUpSummary?: string;
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  distributeToJhsc?: boolean;
 }
 
 export class UpdateAuditInstanceDto {
@@ -1081,6 +1161,56 @@ export class UpdateAuditInstanceDto {
   @IsString()
   @IsOptional()
   amendmentReason?: string;
+
+  @ApiPropertyOptional({ enum: AuditMethod })
+  @IsEnum(AuditMethod)
+  @IsOptional()
+  auditMethod?: AuditMethod;
+
+  @ApiPropertyOptional({ type: [Number] })
+  @IsArray()
+  @IsOptional()
+  auditeeTeamIds?: number[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  auditeeUserIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  @IsArray()
+  @IsOptional()
+  workerRepUserIds?: string[];
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  workerRepInvolvement?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  conclusionConformity?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  conclusionEffectiveness?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  samplingLimitations?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  followUpSummary?: string;
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  distributeToJhsc?: boolean;
 }
 
 export class AuditInstanceProgramSummaryDto {
@@ -1304,6 +1434,42 @@ export class AuditInstanceResponseDto {
 
   @ApiPropertyOptional({ type: () => [AuditInstanceChecklistAnswerDto] })
   auditChecklistResponses?: AuditInstanceChecklistAnswerDto[];
+
+  @ApiPropertyOptional({ enum: AuditMethod })
+  auditMethod?: AuditMethod | null;
+
+  @ApiPropertyOptional({ type: [Number] })
+  auditeeTeamIds?: number[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  auditeeUserIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], format: 'uuid' })
+  workerRepUserIds?: string[];
+
+  @ApiPropertyOptional()
+  workerRepInvolvement?: string | null;
+
+  @ApiPropertyOptional()
+  conclusionConformity?: string | null;
+
+  @ApiPropertyOptional()
+  conclusionEffectiveness?: string | null;
+
+  @ApiPropertyOptional()
+  samplingLimitations?: string | null;
+
+  @ApiPropertyOptional()
+  followUpSummary?: string | null;
+
+  @ApiPropertyOptional()
+  distributeToJhsc?: boolean;
+
+  @ApiPropertyOptional()
+  statusReason?: string | null;
+
+  @ApiPropertyOptional()
+  postponedFrom?: number | null;
 }
 
 export class CreateAuditReportDto {
@@ -1505,6 +1671,12 @@ export class AuditReportResponseDto {
 
   @ApiProperty()
   updatedAt: number;
+
+  @ApiPropertyOptional()
+  issueNumber?: number | null;
+
+  @ApiPropertyOptional()
+  issuedAt?: number | null;
 }
 
 export class AuditInstanceAttachmentResponseDto {
@@ -1534,6 +1706,50 @@ export class ChangeAuditInstanceStatusDto {
   @IsEnum(AuditInstanceStatus)
   @IsNotEmpty()
   status: AuditInstanceStatus;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  reason?: string;
+
+  @ApiPropertyOptional({ description: 'Required when postponing; Unix ms.' })
+  @IsNumber()
+  @IsOptional()
+  newStartDate?: number;
+
+  @ApiPropertyOptional({ description: 'Optional when postponing; Unix ms.' })
+  @IsNumber()
+  @IsOptional()
+  newEndDate?: number;
+}
+
+export class AuditReportRecipientInputDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsString()
+  @IsOptional()
+  userId?: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  name: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  email?: string;
+}
+
+export class IssueAuditReportDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  title?: string;
+
+  @ApiProperty({ type: () => [AuditReportRecipientInputDto] })
+  @IsArray()
+  @IsNotEmpty()
+  recipients: AuditReportRecipientInputDto[];
 }
 // Audit Checklist Response DTOs
 export class CreateAuditChecklistResponseDto {
@@ -1817,6 +2033,31 @@ export class BulkAuditChecklistResponseItemDto {
   @IsArray()
   @IsOptional()
   deletedFindings?: string[];
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  samplePopulation?: string;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  samplePopulationSize?: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  sampleSize?: number;
+
+  @ApiPropertyOptional({ enum: AuditSampleMethod })
+  @IsEnum(AuditSampleMethod)
+  @IsOptional()
+  sampleMethod?: AuditSampleMethod;
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsArray()
+  @IsOptional()
+  sampleRecordIds?: string[];
 }
 
 export class AuditFindingTeamMemberDto {

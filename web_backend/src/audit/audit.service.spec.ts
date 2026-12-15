@@ -1,5 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
 import { AuditService } from './audit.service';
+import { AuditInstanceStatus } from './entities/audit-instance.entity';
+import { AuditSampleMethod } from './entities/audit-checklist-response.entity';
+import { validateSampleFields } from './audit-sampling';
+import { canTransition } from './audit-status';
 import { AuditChecklistClausesService } from './audit-checklist-clauses.service';
 import { AuditFindingGradeService } from './audit-finding-grade.service';
 import { AuditFindingGradeCategory } from './entities/audit-finding-grade.entity';
@@ -31,7 +35,11 @@ function buildAuditService(overrides: Record<string, unknown> = {}) {
     ...(overrides.auditFindingRepository as object),
   };
 
-  const repositories = Array.from({ length: 21 }, () => ({}));
+  const exportService = {
+    pdf: jest.fn().mockResolvedValue(Buffer.from('%PDF')),
+    ...(overrides.exportService as object),
+  };
+  const repositories = Array.from({ length: 25 }, () => ({}));
   repositories[6] = auditInstanceRepository;
   repositories[18] = auditFindingRepository;
 
@@ -47,6 +55,7 @@ function buildAuditService(overrides: Record<string, unknown> = {}) {
     auditFindingGradeService as any,
     auditChecklistClausesService as any,
     {} as any,
+    exportService as any,
   );
 
   return {
@@ -301,5 +310,103 @@ describe('AuditService finding grades (AC-6)', () => {
       'auditFinding.gradeId = :gradeId',
       { gradeId: 'g-filter' },
     );
+  });
+});
+
+describe('AuditService plan and status (WI-2023)', () => {
+  it('refuses IN_PROGRESS without objective, scope and criteria', async () => {
+    const auditInstanceRepository = {
+      findOne: jest.fn().mockResolvedValue({
+        id: 'inst-1',
+        status: AuditInstanceStatus.SCHEDULED,
+        objective: '',
+        scope: 'S',
+        criteria: 'C',
+        checklistVersions: [{ checklistDefinitionVersion: { id: 'v1' } }],
+        auditProgram: { id: 'p1', scheduleEntries: [] },
+        auditTeamMembers: [],
+        auditChecklistResponses: [],
+      }),
+      save: jest.fn(),
+    };
+    const { service } = buildAuditService({ auditInstanceRepository });
+    await expect(
+      service.changeAuditInstanceStatus(
+        'inst-1',
+        { status: AuditInstanceStatus.IN_PROGRESS },
+        { id: 'u1' } as any,
+      ),
+    ).rejects.toMatchObject({ response: { key: 'AUDIT_095' } });
+  });
+
+  it('refuses REPORT_ISSUED via status endpoint and invalid postpone', async () => {
+    const auditInstanceRepository = {
+      findOne: jest.fn().mockResolvedValue({
+        id: 'inst-1',
+        status: AuditInstanceStatus.SCHEDULED,
+        objective: 'O',
+        scope: 'S',
+        criteria: 'C',
+        checklistVersions: [{ checklistDefinitionVersion: { id: 'v1' } }],
+        auditProgram: { id: 'p1', scheduleEntries: [] },
+        auditTeamMembers: [],
+        auditChecklistResponses: [],
+      }),
+      save: jest.fn(),
+    };
+    const { service } = buildAuditService({ auditInstanceRepository });
+    await expect(
+      service.changeAuditInstanceStatus(
+        'inst-1',
+        { status: AuditInstanceStatus.REPORT_ISSUED },
+        { id: 'u1' } as any,
+      ),
+    ).rejects.toMatchObject({ response: { key: 'AUDIT_103' } });
+
+    await expect(
+      service.changeAuditInstanceStatus(
+        'inst-1',
+        { status: AuditInstanceStatus.POSTPONED, reason: 'Weather' },
+        { id: 'u1' } as any,
+      ),
+    ).rejects.toMatchObject({ response: { key: 'AUDIT_101' } });
+  });
+});
+
+describe('audit sampling validation (AC-3)', () => {
+  it('accepts a valid sample and refuses two invalid cases', () => {
+    expect(
+      validateSampleFields({
+        samplePopulation: 'Training records 2026',
+        samplePopulationSize: 312,
+        sampleSize: 20,
+        sampleMethod: AuditSampleMethod.RANDOM,
+        sampleRecordIds: Array.from({ length: 20 }, (_, i) => `R${i}`),
+      }),
+    ).toBeNull();
+    expect(
+      validateSampleFields({
+        samplePopulationSize: 312,
+        sampleSize: 400,
+      }),
+    ).toBe('SAMPLE_SIZE_EXCEEDS_POPULATION');
+    expect(
+      validateSampleFields({
+        samplePopulationSize: 312,
+        sampleSize: 20,
+        sampleMethod: AuditSampleMethod.ALL,
+      }),
+    ).toBe('SAMPLE_ALL_SIZE_MISMATCH');
+  });
+});
+
+describe('audit status transitions (AC-4 helper)', () => {
+  it('does not allow COMPLETED to REPORT_ISSUED directly', () => {
+    expect(
+      canTransition(
+        AuditInstanceStatus.COMPLETED,
+        AuditInstanceStatus.REPORT_ISSUED,
+      ),
+    ).toBe(false);
   });
 });

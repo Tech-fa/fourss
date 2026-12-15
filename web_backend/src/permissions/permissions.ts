@@ -526,10 +526,17 @@ export const auditChecklistDefinitionPermission = {
   base_route: "check/audits/settings",
 };
 
+const auditInstanceActions = [
+  ...actions,
+  "generate_report",
+  "preview_report",
+  "issue_report",
+];
+
 export const auditInstancePermission = {
   subject: "audit_instances",
   label: "Audit Instance",
-  actions: actions,
+  actions: auditInstanceActions,
   service_tag: "audits",
   base_route: "check/audits",
   entity_route: "check/audits/@@id@@",
