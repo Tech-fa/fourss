@@ -24,6 +24,18 @@ export class RequestContextService {
     return store?.get('user');
   }
 
+  setHistoryActorSuppressed(suppressed: boolean): void {
+    const store = this.getStore();
+    if (store) {
+      store.set('historyActorSuppressed', suppressed);
+    }
+  }
+
+  isHistoryActorSuppressed(): boolean {
+    const store = this.getStore();
+    return Boolean(store?.get('historyActorSuppressed'));
+  }
+
   /**
    * Run a callback with a new request context
    */

@@ -201,6 +201,13 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
+## Worker concerns (WI-2054)
+
+- **Backend:** `web_backend/src/worker-concerns/` — `POST/GET /worker-concerns` (handlers), self-service `POST /worker-concerns`, `GET /worker-concerns/my`, `POST /worker-concerns/track`; settings `GET/PUT /worker-concerns/settings`. Anonymous create suppresses history actor (`RequestContextService.setHistoryActorSuppressed`); tracking code SHA-256 only in DB.
+- **Action / evidence:** parent type `worker_concern`; evidence type `worker_concern` with default clause `iso-45001:5.4`.
+- **Dashboard:** `/do/concerns/new`, `/my`, `/track`, `/do/concerns`, `/do/concerns/:id`, `/settings` under `web_dashboard/src/components/worker-concerns/`. Home nav entry for submit has no permission subject; handler list uses `worker_concerns`.
+- **Agent helper:** `WORKER_CONCERNS_GUIDE` in `web_backend/src/agent-helper/worker-concerns.ts` and `web_dashboard/src/agent/worker-concerns.ts`; intents include suggestion(s), concern(s), raise a concern, anonymous report.
+
 ## Documents (WI-2019)
 
 - `document_versions.revision_kind` (`major` \| `minor`, default `major`). From v2 onward, `reason_for_change` and `changes` (change summary) are required before a version enters review (POST `/documents/:id/versions` and first content upload on pending versions). Errors `DOC_150`–`DOC_154`.
@@ -277,6 +284,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2013: Organization profile, OH&S scope, context and interested-party registers (API, exports, reminders, evidence), dashboard `/context-of-organization`, and risk assessment issue/party links.
 - WI-2011: Action due date and owner change requests (`action_change_requests`), decider workflow on action detail, notifications via `actions` service tag.
 - WI-2010: Reminder in-app and email delivery, daily digest preference, escalation rules, sent log, and admin UI tabs.
+- WI-2054: Worker suggestions and concerns module (anonymous tracking, handler triage, actions, evidence, dashboard routes, agent guide).
 - WI-2009: Clause evidence links API, mapping rules admin UI, `ClauseLinksPanel`/`ClausePicker` on five record screens, clause drawer linked records, dashboard `EVIDENCE_LINKS_GUIDE`.
 - WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.

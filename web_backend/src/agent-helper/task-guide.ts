@@ -7,6 +7,7 @@ import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
 import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
@@ -180,6 +181,14 @@ const procedures: Procedure[] = [
             /ontario starter pack/.test(intent) ||
             /starter pack/.test(intent) ||
             /pack review/.test(intent)
+    },
+    {
+        guide: WORKER_CONCERNS_GUIDE,
+        matches: (intent) =>
+            /suggestions?/.test(intent) ||
+            /concerns?/.test(intent) ||
+            /raise a concern/.test(intent) ||
+            /anonymous report/.test(intent)
     }
 ]
 

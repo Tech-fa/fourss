@@ -47,6 +47,7 @@ import { JobRolesModule } from "./job-roles/job-roles.module";
 import { PurgeModule } from "./purge/purge.module";
 import { ImportsModule } from "./imports/imports.module";
 import { EvidenceModule } from "./evidence/evidence.module";
+import { WorkerConcernsModule } from "./worker-concerns/worker-concerns.module";
 import { LegalModule } from "./legal/legal.module";
 import { OrganizationModule } from "./organization/organization.module";
 import { HoursWorkedModule } from "./hours-worked/hours-worked.module";
@@ -108,6 +109,7 @@ import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
     PurgeModule,
     ImportsModule,
     EvidenceModule,
+    WorkerConcernsModule,
     ConsultationModule,
     OrganizationModule,
     HoursWorkedModule,

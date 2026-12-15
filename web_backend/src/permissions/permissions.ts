@@ -691,6 +691,26 @@ export const auditProgramPermission = {
   ],
 };
 
+export const workerConcernSettingsPermission = {
+  subject: "worker_concern_settings",
+  label: "Worker Concern Settings",
+  actions: actions,
+  service_tag: "worker_concerns",
+  base_route: "do/concerns/settings",
+};
+
+export const workerConcernsPermission = {
+  subject: "worker_concerns",
+  label: "Worker Suggestions and Concerns",
+  actions: ["read", "update", "delete"],
+  service_tag: "worker_concerns",
+  base_route: "do/concerns",
+  entity_route: "do/concerns/@@id@@",
+  entityName: "WorkerConcern",
+  module_included: true,
+  submodules: [workerConcernSettingsPermission],
+};
+
 export const gapTemplatesPermission = {
   subject: "gap_templates",
   label: "Gap Templates",
@@ -792,6 +812,7 @@ export const permissions: {
   hoursWorkedPermission,
   contractorsPermission,
   jobRolesPermission,
+  workerConcernsPermission,
   organizationProfilePermission,
   ohsScopePermission,
   issuesPermission,
@@ -841,6 +862,7 @@ export const permissionTree: {
   hoursWorkedPermission,
   contractorsPermission,
   jobRolesPermission,
+  workerConcernsPermission,
   organizationProfilePermission,
   ohsScopePermission,
   issuesPermission,
