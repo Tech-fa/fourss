@@ -124,6 +124,14 @@ export const DocumentPermission = {
   management_review_data_included: true,
 };
 
+export const standardCrosswalksPermission = {
+  subject: "standard_crosswalks",
+  label: "Standard crosswalks",
+  actions: actions,
+  service_tag: "standards",
+  base_route: "plan/standards/crosswalks",
+};
+
 export const standardsPermission = {
   subject: "standards",
   label: "Standard",
@@ -133,6 +141,7 @@ export const standardsPermission = {
   entity_route: "plan/standards/@@id@@",
   entityName: "StandardImplementation",
   module_included: true,
+  submodules: [standardCrosswalksPermission],
 };
 
 export const standardLibraryPermission = {

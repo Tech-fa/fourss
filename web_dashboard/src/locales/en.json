@@ -3242,6 +3242,68 @@
             "not_applicable_chip": "Not applicable"
         }
     },
+    "standardsCrosswalks": {
+        "nav": {
+            "crosswalks": "Crosswalks",
+            "transitions": "Transitions",
+            "cor_equivalency": "COR equivalency"
+        },
+        "crosswalks": {
+            "title": "Clause crosswalks",
+            "purpose": "Map clauses between standard versions or between COR and ISO 45001.",
+            "source_version_label": "Source version",
+            "target_version_label": "Target version",
+            "load_button": "Load crosswalks",
+            "import_file_label": "Crosswalk CSV file",
+            "import_button": "Import CSV",
+            "add_button": "Add mapping",
+            "delete_button": "Delete",
+            "relation_label": "Relation",
+            "note_label": "Note",
+            "source_clause_label": "Source clause",
+            "target_clause_label": "Target clause",
+            "save_mapping": "Save mapping",
+            "table_source": "Source",
+            "table_target": "Target",
+            "table_relation": "Relation",
+            "import_success": "Crosswalk import finished",
+            "empty": "No crosswalks for this version pair."
+        },
+        "transitions": {
+            "title": "Standard version transitions",
+            "report_title": "Transition report",
+            "from_version_label": "From version",
+            "to_version_label": "To version",
+            "load_report": "Load report",
+            "export_button": "Export Excel",
+            "create_plan": "Create transition plan",
+            "open_plan": "Open plan",
+            "bulk_remap": "Bulk remap renumbered",
+            "dismiss_note_label": "Dismissal note",
+            "dismiss_button": "Dismiss item",
+            "remap_button": "Remap references",
+            "new_clause_label": "New clause",
+            "status_open": "Open",
+            "status_completed": "Completed",
+            "classification": "Classification",
+            "references": "References"
+        },
+        "corEquivalency": {
+            "title": "COR ISO 45001 equivalency",
+            "certificate_slot": "ISO 45001 certificate",
+            "report_slot": "Certification body audit report",
+            "status_complete": "Complete",
+            "status_missing": "Missing",
+            "status_expired": "Expired",
+            "status_not_ontario": "Does not cover Ontario",
+            "document_label": "Document",
+            "covers_ontario_label": "Covers Ontario operations",
+            "issued_on_label": "Issued on",
+            "expires_on_label": "Expires on",
+            "note_label": "Note",
+            "save_button": "Save document link"
+        }
+    },
     "userNotifications": {
         "empty": "You have no notifications.",
         "title": "Notifications",
@@ -3481,6 +3543,25 @@
             "EXPORT_001": "Too many rows to export. Narrow your filters and try again.",
             "EXPORT_002": "Export rendering failed.",
             "EXPORT_003": "That export format is not available here."
+        },
+        "crosswalk": {
+            "CROSSWALK_001": "Crosswalk not found",
+            "CROSSWALK_002": "Source or target clause not found",
+            "CROSSWALK_003": "Both clauses must belong to different standard versions",
+            "CROSSWALK_004": "This clause pair is already crosswalked",
+            "CROSSWALK_005": "Standard version not found",
+            "CROSSWALK_006": "Transition compares two versions of the same standard",
+            "CROSSWALK_007": "Transition plan not found",
+            "CROSSWALK_008": "Transition item not found",
+            "CROSSWALK_009": "Target clause is not valid for this remap",
+            "CROSSWALK_010": "Transition item is not pending",
+            "CROSSWALK_011": "Crosswalk CSV is empty or invalid",
+            "CROSSWALK_012": "Clause number not found in this version",
+            "CROSSWALK_013": "COR equivalency document not found",
+            "CROSSWALK_014": "Linked document not found",
+            "CROSSWALK_015": "An active COR equivalency document for this kind already exists",
+            "CROSSWALK_016": "Bulk remap applies only to renumbered items",
+            "CROSSWALK_017": "Dismiss requires a note"
         },
         "evidence": {
             "EVIDENCE_001": "Unknown evidence record type",

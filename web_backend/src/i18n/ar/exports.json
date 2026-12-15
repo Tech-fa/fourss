@@ -134,6 +134,20 @@
     "hoursWorked": "ساعات العمل",
     "contractors": "المقاولون"
   },
+  "crosswalk": {
+    "transition": {
+      "side": "الجانب",
+      "number": "رقم البند",
+      "title": "العنوان",
+      "classification": "التصنيف",
+      "new_number": "الرقم الجديد",
+      "sheet": "الانتقال"
+    },
+    "references": {
+      "checklist_question": "أسئلة قائمة التدقيق",
+      "evidence_link": "روابط الأدلة"
+    }
+  },
   "report": {
     "audit": {
       "title": "تقرير التدقيق الداخلي",

@@ -580,6 +580,68 @@
             "not_applicable_chip": "Non applicable"
         }
     },
+    "standardsCrosswalks": {
+        "nav": {
+            "crosswalks": "Passerelles",
+            "transitions": "Transitions",
+            "cor_equivalency": "Équivalence COR"
+        },
+        "crosswalks": {
+            "title": "Passerelles de clauses",
+            "purpose": "Relier les clauses entre versions ou entre COR et ISO 45001.",
+            "source_version_label": "Version source",
+            "target_version_label": "Version cible",
+            "load_button": "Charger les passerelles",
+            "import_file_label": "Fichier CSV de passerelles",
+            "import_button": "Importer CSV",
+            "add_button": "Ajouter une correspondance",
+            "delete_button": "Supprimer",
+            "relation_label": "Relation",
+            "note_label": "Note",
+            "source_clause_label": "Clause source",
+            "target_clause_label": "Clause cible",
+            "save_mapping": "Enregistrer",
+            "table_source": "Source",
+            "table_target": "Cible",
+            "table_relation": "Relation",
+            "import_success": "Import terminé",
+            "empty": "Aucune passerelle pour cette paire de versions."
+        },
+        "transitions": {
+            "title": "Transitions de version",
+            "report_title": "Rapport de transition",
+            "from_version_label": "Version d'origine",
+            "to_version_label": "Nouvelle version",
+            "load_report": "Charger le rapport",
+            "export_button": "Exporter Excel",
+            "create_plan": "Créer un plan",
+            "open_plan": "Ouvrir le plan",
+            "bulk_remap": "Reclasser en lot les renumérotées",
+            "dismiss_note_label": "Note de dispense",
+            "dismiss_button": "Dispenser",
+            "remap_button": "Reclasser les références",
+            "new_clause_label": "Nouvelle clause",
+            "status_open": "Ouvert",
+            "status_completed": "Terminé",
+            "classification": "Classification",
+            "references": "Références"
+        },
+        "corEquivalency": {
+            "title": "Équivalence COR ISO 45001",
+            "certificate_slot": "Certificat ISO 45001",
+            "report_slot": "Rapport d'audit de l'organisme certificateur",
+            "status_complete": "Complet",
+            "status_missing": "Manquant",
+            "status_expired": "Expiré",
+            "status_not_ontario": "Ne couvre pas l'Ontario",
+            "document_label": "Document",
+            "covers_ontario_label": "Couvre les opérations en Ontario",
+            "issued_on_label": "Délivré le",
+            "expires_on_label": "Expire le",
+            "note_label": "Note",
+            "save_button": "Enregistrer le lien document"
+        }
+    },
     "userNotifications": {
         "empty": "Vous n'avez aucune notification.",
         "title": "Notifications",
@@ -3465,6 +3527,25 @@
             "EXPORT_001": "Trop de lignes à exporter. Affinez les filtres et réessayez.",
             "EXPORT_002": "Échec du rendu de l'export.",
             "EXPORT_003": "Ce format d'export n'est pas disponible ici."
+        },
+        "crosswalk": {
+            "CROSSWALK_001": "Passerelle introuvable",
+            "CROSSWALK_002": "Clause source ou cible introuvable",
+            "CROSSWALK_003": "Les deux clauses doivent appartenir à des versions différentes",
+            "CROSSWALK_004": "Cette paire de clauses est déjà reliée",
+            "CROSSWALK_005": "Version de norme introuvable",
+            "CROSSWALK_006": "La transition compare deux versions de la même norme",
+            "CROSSWALK_007": "Plan de transition introuvable",
+            "CROSSWALK_008": "Élément de transition introuvable",
+            "CROSSWALK_009": "La clause cible n'est pas valide pour ce reclassement",
+            "CROSSWALK_010": "L'élément de transition n'est pas en attente",
+            "CROSSWALK_011": "CSV de passerelles vide ou invalide",
+            "CROSSWALK_012": "Numéro de clause introuvable dans cette version",
+            "CROSSWALK_013": "Document d'équivalence COR introuvable",
+            "CROSSWALK_014": "Document lié introuvable",
+            "CROSSWALK_015": "Un document d'équivalence actif existe déjà pour ce type",
+            "CROSSWALK_016": "Le reclassement en lot s'applique aux éléments renumérotés seulement",
+            "CROSSWALK_017": "La dispense exige une note"
         },
         "evidence": {
             "EVIDENCE_001": "Type d'enregistrement de preuve inconnu",
