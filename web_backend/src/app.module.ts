@@ -39,9 +39,11 @@ import { NonConformityModule } from "./non-conformities/non-conformity.module";
 import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
+import { ExportModule } from "./export/export.module";
 
 @Module({
   imports: [
+    ExportModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: [".env.override", ".env.local", ".env", ".env.aws"],

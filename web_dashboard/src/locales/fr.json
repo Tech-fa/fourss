@@ -179,6 +179,13 @@
         "save": "Enregistrer",
         "yes": "Oui"
     },
+    "export": {
+        "buttonLabel": "Exporter",
+        "menuLabel": "Formats d'export",
+        "toExcel": "Exporter vers Excel",
+        "toPdf": "Exporter en PDF",
+        "failed": "Échec de l'export. Réessayez ou affinez les filtres."
+    },
     "statuses": {
         "active": "Actif",
         "inactive": "Inactif"
@@ -2965,6 +2972,11 @@
         }
     },
     "errors": {
+        "export": {
+            "EXPORT_001": "Trop de lignes à exporter. Affinez les filtres et réessayez.",
+            "EXPORT_002": "Échec du rendu de l'export.",
+            "EXPORT_003": "Ce format d'export n'est pas disponible ici."
+        },
         "playground": {
             "PG_001": "Vous n'avez pas accès à cette équipe",
             "PG_002": "Terrain de jeu introuvable",
