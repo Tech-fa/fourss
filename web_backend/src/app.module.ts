@@ -46,6 +46,7 @@ import { SitesModule } from "./sites/sites.module";
 import { JobRolesModule } from "./job-roles/job-roles.module";
 import { PurgeModule } from "./purge/purge.module";
 import { EvidenceModule } from "./evidence/evidence.module";
+import { AiModule } from "./ai/ai.module";
 
 @Module({
   imports: [
@@ -97,6 +98,7 @@ import { EvidenceModule } from "./evidence/evidence.module";
     JobRolesModule,
     PurgeModule,
     EvidenceModule,
+    AiModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

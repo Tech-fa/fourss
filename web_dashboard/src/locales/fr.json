@@ -3114,6 +3114,17 @@
             "EXPORT_002": "Échec du rendu de l'export.",
             "EXPORT_003": "Ce format d'export n'est pas disponible ici."
         },
+        "ai": {
+            "AI_001": "Cette fonctionnalité IA est désactivée.",
+            "AI_002": "Envoyez l'en-tête X-AI-Model avec l'identifiant de votre modèle.",
+            "AI_003": "Ce document n'est pas disponible pour l'IA ou n'a pas de texte indexé.",
+            "AI_004": "Le passage cité est introuvable dans la source indiquée.",
+            "AI_005": "Les décisions doivent être prises par une personne, pas par un agent.",
+            "AI_006": "Les liens de preuve de source ia ne peuvent pas être créés manuellement.",
+            "AI_007": "Cette clause est déjà liée à l'enregistrement.",
+            "AI_008": "Cette clause n'est pas un candidat de suggestion.",
+            "AI_009": "Cette suggestion n'est plus en attente."
+        },
         "evidence": {
             "EVIDENCE_001": "Type d'enregistrement de preuve inconnu",
             "EVIDENCE_002": "Enregistrement introuvable",
@@ -4202,6 +4213,65 @@
             "audit_finding": "Constat d'audit",
             "risk_assessment": "Évaluation des risques",
             "non_conformity": "Non-conformité"
+        }
+    },
+    "ai": {
+        "features": {
+            "agent_helper": "Assistant agent",
+            "document_text": "Texte de document pour l'IA",
+            "clause_suggestions": "Suggestions de clauses"
+        },
+        "settings": {
+            "nav": "IA",
+            "title": "Paramètres IA",
+            "subtitle": "Activez les fonctionnalités IA et consultez le journal des appels.",
+            "tab_settings": "Paramètres",
+            "tab_call_log": "Journal des appels",
+            "loading": "Chargement des paramètres…",
+            "load_error": "Impossible de charger les paramètres IA.",
+            "save_error": "Impossible d'enregistrer les paramètres IA.",
+            "saved": "Paramètres IA enregistrés.",
+            "enabled_label": "IA activée pour cette installation",
+            "features_heading": "Fonctionnalités",
+            "env_locked": "Les fonctionnalités IA sont verrouillées par les variables d'environnement du serveur. Contactez votre administrateur pour les modifier."
+        },
+        "call_log": {
+            "filter_feature": "Fonctionnalité",
+            "filter_user": "Identifiant utilisateur",
+            "filter_user_placeholder": "Filtrer par identifiant…",
+            "filter_model": "Modèle",
+            "filter_model_placeholder": "Filtrer par modèle…",
+            "filter_from": "Du",
+            "filter_to": "Au",
+            "filter_any": "Toute fonctionnalité",
+            "apply_filters": "Appliquer les filtres",
+            "loading": "Chargement du journal…",
+            "load_error": "Impossible de charger le journal des appels.",
+            "empty": "Aucune entrée ne correspond à ces filtres.",
+            "col_called_at": "Appelé le",
+            "col_feature": "Fonctionnalité",
+            "col_user": "Utilisateur",
+            "col_model": "Modèle",
+            "col_route": "Route",
+            "col_outcome": "Résultat",
+            "col_duration": "Durée",
+            "page_of": "Page {page} sur {total}",
+            "previous": "Précédent",
+            "next": "Suivant"
+        },
+        "suggestions": {
+            "heading": "Suggestions IA",
+            "loading": "Chargement des suggestions…",
+            "load_error": "Impossible de charger les suggestions IA.",
+            "empty": "Aucune suggestion IA en attente.",
+            "page": "Page {page}",
+            "accept": "Accepter",
+            "reject": "Refuser",
+            "decided": "Suggestion mise à jour.",
+            "decide_error": "Impossible de mettre à jour la suggestion.",
+            "copy_prompt": "Suggérer des clauses pour cet enregistrement",
+            "copy_prompt_text": "Suggérer des clauses pour cet enregistrement",
+            "copied": "Copié dans le presse-papiers."
         }
     },
     "purge": {

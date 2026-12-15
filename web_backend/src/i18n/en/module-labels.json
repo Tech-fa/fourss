@@ -108,5 +108,9 @@
   "signatures": "Signature",
   "evidence_links": "Evidence Link",
   "evidence_rules": "Evidence Rules",
-  "purge": "Purge"
+  "purge": "Purge",
+  "ai_assistants": "AI assistants",
+  "ai_settings": "AI Settings",
+  "ai_call_logs": "AI Call Log",
+  "ai_suggestions": "AI Suggestions"
 }

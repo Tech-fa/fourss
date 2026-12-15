@@ -5,6 +5,7 @@ import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { CLAUSE_SUGGESTION_GUIDE } from './clause-suggestions'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -87,11 +88,20 @@ const procedures: Procedure[] = [
     {
         guide: EVIDENCE_LINKS_GUIDE,
         matches: (intent) =>
-            /evidence\s+links?/.test(intent) ||
-            /clause\s+links?/.test(intent) ||
-            /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
-            /evidence\s+rules?/.test(intent) ||
-            /mapping\s+rules?/.test(intent)
+            (/evidence\s+links?/.test(intent) ||
+                /clause\s+links?/.test(intent) ||
+                /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
+                /evidence\s+rules?/.test(intent) ||
+                /mapping\s+rules?/.test(intent)) &&
+            !/suggest/.test(intent) &&
+            !/which\s+cor\s+questions?/.test(intent)
+    },
+    {
+        guide: CLAUSE_SUGGESTION_GUIDE,
+        matches: (intent) =>
+            /suggest\s+clauses?\s+for\s+this\s+record/.test(intent) ||
+            /which\s+cor\s+questions?/.test(intent) ||
+            (/suggest/.test(intent) && /clauses?/.test(intent))
     }
 ]
 

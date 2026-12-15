@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuditFinding } from '../../audit/entities/audit-finding.entity';
 import { auditFindingPermission } from '../../permissions/permissions';
+import { recordTextFromFields } from '../../ai/record-text';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
 import { EVIDENCE_RECORD_AUDIT_FINDING } from '../evidence-record-types';
 
@@ -47,6 +48,15 @@ export class AuditFindingEvidenceRegistration implements OnModuleInit {
       listRecordIds: async () => {
         const rows = await this.findingRepository.find({ select: ['id'] });
         return rows.map((r) => r.id);
+      },
+      textOf: async (recordId) => {
+        const row = await this.findingRepository.findOne({
+          where: { id: recordId },
+        });
+        if (!row) {
+          return { title: '', text: '' };
+        }
+        return recordTextFromFields(row.title, [row.description]);
       },
     });
   }

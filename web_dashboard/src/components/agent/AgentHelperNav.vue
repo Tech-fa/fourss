@@ -1,5 +1,6 @@
 <template>
     <div
+        v-if="aiStatus.agentHelper"
         class="flex w-full min-w-0 items-center gap-x-1 text-sm font-semibold text-black"
         test-id="agent-helper-nav"
     >
@@ -11,10 +12,12 @@
 </template>
 
 <script setup lang="ts">
+import { useAiStatusStore } from '@/components/ai/store/useAiStatus'
 import { useDialog } from '@/stores/dialog'
 import AgentHelperDialog from './AgentHelperDialog.vue'
 
 const dialog = useDialog()
+const aiStatus = useAiStatusStore()
 
 function openModal() {
     dialog.openDialog(AgentHelperDialog, {

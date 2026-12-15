@@ -108,5 +108,9 @@
   "signatures": "Signature",
   "evidence_links": "Lien de preuve",
   "evidence_rules": "Règles de preuve",
-  "purge": "Purge"
+  "purge": "Purge",
+  "ai_assistants": "Assistants IA",
+  "ai_settings": "Paramètres IA",
+  "ai_call_logs": "Journal des appels IA",
+  "ai_suggestions": "Suggestions IA"
 }

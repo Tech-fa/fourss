@@ -363,6 +363,44 @@ export const evidenceRulesPermission = {
   base_route: "admin/evidence-rules",
 };
 
+export const aiSettingsPermission = {
+  subject: "ai_settings",
+  label: "AI Settings",
+  actions: ["read", "update"],
+  service_tag: "ai",
+  base_route: "admin/ai",
+};
+
+export const aiCallLogsPermission = {
+  subject: "ai_call_logs",
+  label: "AI Call Log",
+  actions: ["read"],
+  service_tag: "ai",
+  base_route: "admin/ai",
+};
+
+export const aiSuggestionsPermission = {
+  subject: "ai_suggestions",
+  label: "AI Suggestions",
+  actions: ["create", "read", "update"],
+  service_tag: "ai",
+  base_route: "plan/documents",
+};
+
+export const aiAssistantsPermission = {
+  subject: "ai_assistants",
+  label: "AI assistants",
+  actions: [],
+  service_tag: "ai",
+  base_route: "admin/ai",
+  module_included: true,
+  submodules: [
+    aiSettingsPermission,
+    aiCallLogsPermission,
+    aiSuggestionsPermission,
+  ],
+};
+
 export const immediateActionEvidencePermission = {
   subject: "immediate_action_evidence",
   label: "Immediate Action Evidence",
@@ -584,6 +622,10 @@ export const permissions: {
   signaturesPermission,
   evidenceLinksPermission,
   evidenceRulesPermission,
+  aiAssistantsPermission,
+  aiSettingsPermission,
+  aiCallLogsPermission,
+  aiSuggestionsPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
@@ -611,6 +653,7 @@ export const permissionTree: {
   sitesPermission,
   jobRolesPermission,
   nonConformityPermission,
+  aiAssistantsPermission,
 };
 
 export const processOwnerModules: PermissionTree[] = [

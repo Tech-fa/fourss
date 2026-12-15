@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { RecordTextResult } from '../ai/record-text';
 
 export type EvidenceVersionInfo = { id: string; label: string };
 
@@ -10,6 +11,8 @@ export type EvidenceRecordDefinition = {
   defaultClauses: string[];
   permissionSubject: string;
   link: (recordId: string) => string;
+  textOf?: (recordId: string) => Promise<RecordTextResult>;
+  filesOf?: (recordId: string) => Promise<string[]>;
   versions?: {
     current: (recordId: string) => Promise<EvidenceVersionInfo | null>;
     get: (

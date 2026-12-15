@@ -7,6 +7,7 @@ import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { CLAUSE_SUGGESTION_GUIDE } from './clause-suggestions'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import {
     AGENT_SERVER_NAME,
@@ -97,5 +98,31 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(serverEvidence).toContain(EVIDENCE_LINKS_GUIDE)
+
+        const serverClause = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/clause-suggestions.ts'),
+            'utf8'
+        )
+        expect(serverClause).toContain(CLAUSE_SUGGESTION_GUIDE)
+    })
+})
+
+describe('clause suggestion task guide', () => {
+    it('matches backend clause-suggestions guide text', () => {
+        const serverClause = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/clause-suggestions.ts'),
+            'utf8'
+        )
+        expect(serverClause).toContain(CLAUSE_SUGGESTION_GUIDE)
+    })
+
+    it('routes suggest-clause intents to the clause suggestion guide', () => {
+        const guideSource = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/task-guide.ts'),
+            'utf8'
+        )
+        expect(guideSource).toContain('CLAUSE_SUGGESTION_GUIDE')
+        expect(guideSource).toContain('suggest\\s+clauses?\\s+for\\s+this\\s+record')
+        expect(guideSource).toContain('which\\s+cor\\s+questions?')
     })
 })

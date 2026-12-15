@@ -27,7 +27,7 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 
 ## Agent helper (MCP)
 
-- Dashboard boot always starts the helper session (`web_dashboard/src/agent/helper-client.ts` → `bootAgentHelper`). There is no nav toggle and no `sessionStorage` opt-in.
+- Dashboard boot loads `GET /ai/status` then starts the helper session only when `agent_helper` is on (`web_dashboard/src/components/ai/store/useAiStatus.ts`, `helper-client.ts` → `bootAgentHelper`). `AgentHelperNav` is hidden when the feature is off. There is no nav toggle and no `sessionStorage` opt-in.
 - Broker ownership is **last tab wins**: a new dashboard tab preempts the previous waiter (`helper-broker.ts` `claim`); the client retries on any stray `409` from `/wait` instead of going unavailable.
 - Buho sets `window.__buhoHost`; connected MCP is advertised on `window.__buhoOffer` for the shell.
 - Nav entry opens `AgentHelperDialog` (`web_dashboard/src/components/agent/`) with MCP URL copy + full handoff text.
@@ -112,6 +112,12 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - Dashboard: `web_dashboard/src/components/evidence/` — `ClauseLinksPanel.vue`, `ClausePicker.vue`, `endpoints.ts`; admin rules at `/admin/evidence-rules` (`rules/routes.ts`, `rules/mainView.vue`). Panel on document detail, audit instance, audit finding edit, risk assessment detail, and NC Clauses tab; standards `clause-drawer.vue` lists linked records. Locales `evidence.*`; errors `errors.evidence.*`.
 - Agent: `EVIDENCE_LINKS_GUIDE` in `web_backend/src/agent-helper/evidence-links.ts` and `web_dashboard/src/agent/evidence-links.ts` (kept in sync via `helper-broker.spec.ts`). How to register a type: `docs/skill.md` (WI-2009 section).
 
+## AI foundation (WI-2092)
+
+- **Backend:** `web_backend/src/ai/` — settings, status, call log, clause suggestions; permissions `ai_settings`, `ai_call_logs`, `ai_suggestions`; errors `AI_001`–`AI_009`.
+- **Dashboard:** `web_dashboard/src/components/ai/` — `/admin/ai` (`AiSettingsView`, call log table), `AiSuggestionsPanel` on `ClauseLinksPanel`, `useAiStatus` store; locales `ai.*` and `errors.ai.*`.
+- **Agent:** `CLAUSE_SUGGESTION_GUIDE` in `web_dashboard/src/agent/clause-suggestions.ts` (sync with backend `agent-helper/clause-suggestions.ts`); `task-guide` matches intent “suggest clauses for this record”.
+
 ## Purge (WI-2008)
 
 - Module: `web_backend/src/purge/` — `PurgeRegistry.register(def)`, `PurgeService.registerGuard(guard)`, append-only `purge_log`, API under `/purge`.
@@ -136,6 +142,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2092: AI settings/call log admin UI, per-user feature status, clause suggestion review panel, agent helper gated on `agent_helper`, and dashboard AI i18n/errors.
 - WI-2009: Clause evidence links API, mapping rules admin UI, `ClauseLinksPanel`/`ClausePicker` on five record screens, clause drawer linked records, dashboard `EVIDENCE_LINKS_GUIDE`.
 - WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.

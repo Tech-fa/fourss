@@ -5,11 +5,13 @@ import { AuditInstance } from '../audit/entities/audit-instance.entity';
 import { File } from '../common/file.entity';
 import { Document } from '../document/document.entity';
 import { DocumentVersion } from '../document/document-version.entity';
+import { DocumentAiSource } from '../document/document-ai-source.entity';
 import { NonConformity } from '../non-conformities/entities/non-conformity.entity';
 import { PermissionModule } from '../permissions/permission.module';
 import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
 import { Clause } from '../standards/entities/clause.entity';
 import { StandardsModule } from '../standards/standards.module';
+import { DocumentModule } from '../document/document.module';
 import { ClauseEvidenceLink } from './entities/clause-evidence-link.entity';
 import { EvidenceMappingRule } from './entities/evidence-mapping-rule.entity';
 import { EvidenceController } from './evidence.controller';
@@ -28,6 +30,7 @@ import { RiskAssessmentEvidenceRegistration } from './registrations/risk-assessm
 @Module({
   imports: [
     StandardsModule,
+    DocumentModule,
     PermissionModule,
     TypeOrmModule.forFeature([
       ClauseEvidenceLink,
@@ -35,6 +38,7 @@ import { RiskAssessmentEvidenceRegistration } from './registrations/risk-assessm
       Clause,
       Document,
       DocumentVersion,
+      DocumentAiSource,
       File,
       AuditInstance,
       AuditFinding,

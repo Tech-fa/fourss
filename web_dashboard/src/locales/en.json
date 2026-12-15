@@ -3130,6 +3130,17 @@
             "EXPORT_002": "Export rendering failed.",
             "EXPORT_003": "That export format is not available here."
         },
+        "ai": {
+            "AI_001": "This AI feature is switched off.",
+            "AI_002": "Send the X-AI-Model header with your model id.",
+            "AI_003": "This document is not available for AI or has no indexed text.",
+            "AI_004": "The quoted passage was not found in the cited source.",
+            "AI_005": "Decisions must be made by a person, not an agent.",
+            "AI_006": "Evidence links with source ai cannot be created manually.",
+            "AI_007": "This clause is already linked to the record.",
+            "AI_008": "The clause is not a suggestion candidate.",
+            "AI_009": "This suggestion is no longer pending."
+        },
         "evidence": {
             "EVIDENCE_001": "Unknown evidence record type",
             "EVIDENCE_002": "Record not found",
@@ -4202,6 +4213,65 @@
             "audit_finding": "Audit finding",
             "risk_assessment": "Risk assessment",
             "non_conformity": "Non-conformity"
+        }
+    },
+    "ai": {
+        "features": {
+            "agent_helper": "Agent helper",
+            "document_text": "Document text for AI",
+            "clause_suggestions": "Clause suggestions"
+        },
+        "settings": {
+            "nav": "AI",
+            "title": "AI settings",
+            "subtitle": "Enable AI features for this installation and review call logs.",
+            "tab_settings": "Settings",
+            "tab_call_log": "Call log",
+            "loading": "Loading settings…",
+            "load_error": "Could not load AI settings.",
+            "save_error": "Could not save AI settings.",
+            "saved": "AI settings saved.",
+            "enabled_label": "AI enabled for this installation",
+            "features_heading": "Features",
+            "env_locked": "AI features are locked by server environment variables. Contact your administrator to change them."
+        },
+        "call_log": {
+            "filter_feature": "Feature",
+            "filter_user": "User id",
+            "filter_user_placeholder": "Filter by user id…",
+            "filter_model": "Model",
+            "filter_model_placeholder": "Filter by model…",
+            "filter_from": "From",
+            "filter_to": "To",
+            "filter_any": "Any feature",
+            "apply_filters": "Apply filters",
+            "loading": "Loading call log…",
+            "load_error": "Could not load the call log.",
+            "empty": "No call log entries match these filters.",
+            "col_called_at": "Called at",
+            "col_feature": "Feature",
+            "col_user": "User",
+            "col_model": "Model",
+            "col_route": "Route",
+            "col_outcome": "Outcome",
+            "col_duration": "Duration",
+            "page_of": "Page {page} of {total}",
+            "previous": "Previous",
+            "next": "Next"
+        },
+        "suggestions": {
+            "heading": "AI suggestions",
+            "loading": "Loading suggestions…",
+            "load_error": "Could not load AI suggestions.",
+            "empty": "No pending AI suggestions.",
+            "page": "Page {page}",
+            "accept": "Accept",
+            "reject": "Reject",
+            "decided": "Suggestion updated.",
+            "decide_error": "Could not update the suggestion.",
+            "copy_prompt": "Suggest clauses for this record",
+            "copy_prompt_text": "Suggest clauses for this record",
+            "copied": "Copied to clipboard."
         }
     },
     "purge": {

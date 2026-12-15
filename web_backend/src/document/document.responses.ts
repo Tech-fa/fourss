@@ -37,6 +37,14 @@ export class AgentRulesResponseDto {
   text: string;
 }
 
+export class DocumentTextPageDto {
+  @ApiProperty()
+  number: number;
+
+  @ApiProperty()
+  text: string;
+}
+
 export class DocumentTextResponseDto {
   @ApiProperty({ format: "uuid" })
   id: string;
@@ -52,6 +60,9 @@ export class DocumentTextResponseDto {
 
   @ApiProperty()
   text: string;
+
+  @ApiPropertyOptional({ type: [DocumentTextPageDto] })
+  pages?: DocumentTextPageDto[];
 }
 
 export class VersionContentResponseDto {
