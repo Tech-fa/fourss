@@ -76,6 +76,7 @@ import {
   NotificationInfoResponse,
   NotificationRecipient,
 } from '../notification/notification-handler/dto';
+import { SitesService } from '../sites/sites.service';
 
 @Injectable()
 export class RiskService implements NotificationInfo {
@@ -113,6 +114,7 @@ export class RiskService implements NotificationInfo {
     private readonly immediateActionCommonService: ImmediateActionCommonService,
     private readonly hazardRiskAssessmentLinkService: HazardRiskAssessmentLinkService,
     private readonly permissionService: PermissionService,
+    private readonly sitesService: SitesService,
   ) {
     this.riskActionConfig = {
       repository: this.riskRepository,
@@ -658,6 +660,18 @@ export class RiskService implements NotificationInfo {
     return { id: activity.id };
   }
 
+  private presentAssessment(row: RiskAssessment): RiskAssessment {
+    const site = this.sitesService.formatSiteRef(row.site);
+    const siteArea = row.siteArea
+      ? {
+          id: row.siteArea.id,
+          name: row.siteArea.name,
+          code: null as string | null,
+        }
+      : null;
+    return Object.assign(row, { site, siteArea });
+  }
+
   async findAllRiskAssessments(
     user: UserRequest,
     pagination: PaginationParams,
@@ -671,6 +685,8 @@ export class RiskService implements NotificationInfo {
       .leftJoinAndSelect('a.riskType', 'riskType')
       .leftJoinAndSelect('a.team', 'team')
       .leftJoinAndSelect('a.createdBy', 'createdBy')
+      .leftJoinAndSelect('a.site', 'site')
+      .leftJoinAndSelect('a.siteArea', 'siteArea')
       .where('a.deleted = :deleted', { deleted: false })
       .andWhere('a.team_id IN (:...teamIds)', {
         teamIds: this.accessibleTeamIds(user),
@@ -688,13 +704,21 @@ export class RiskService implements NotificationInfo {
     if (filter.riskType) {
       qb.andWhere('a.risk_type_id = :riskTypeId', { riskTypeId: filter.riskType });
     }
+    if (filter.siteId) {
+      qb.andWhere('a.site_id = :siteId', { siteId: filter.siteId });
+    }
     const total = await qb.getCount();
     const data = await qb
       .orderBy('a.createdAt', 'DESC')
       .skip((page - 1) * perPage)
       .take(perPage)
       .getMany();
-    return { data, currentPage: page, perPage, totalCount: total };
+    return {
+      data: data.map((row) => this.presentAssessment(row)),
+      currentPage: page,
+      perPage,
+      totalCount: total,
+    };
   }
 
   async findRiskAssessment(
@@ -710,12 +734,14 @@ export class RiskService implements NotificationInfo {
         'team',
         'hazardLinks',
         'hazardLinks.hazard',
+        'site',
+        'siteArea',
       ],
     });
     if (!row || !this.accessibleTeamIds(user).includes(row.teamId)) {
       throw new NotFoundException(riskHttpError('RISK_018'));
     }
-    return row;
+    return this.presentAssessment(row);
   }
 
   async createRiskAssessment(
@@ -742,6 +768,10 @@ export class RiskService implements NotificationInfo {
       throw new NotFoundException(riskHttpError('RISK_001'));
     }
     const riskType = await this.resolveRiskTypeReference(dto.riskType);
+    await this.sitesService.assertSiteLink(
+      dto.siteId ?? null,
+      dto.siteAreaId ?? null,
+    );
     const now = this.now();
     const assessment = this.riskAssessmentRepository.create({
       id: this.newId(),
@@ -752,6 +782,8 @@ export class RiskService implements NotificationInfo {
       assessmentDate: dto.assessmentDate,
       nextReviewDate: computeNextReviewDate(dto.assessmentDate, setting.review),
       riskTypeId: riskType?.id ?? null,
+      siteId: dto.siteId ?? null,
+      siteAreaId: dto.siteAreaId ?? null,
       createdById: user.id,
       createdAt: now,
       updatedAt: now,
@@ -794,6 +826,10 @@ export class RiskService implements NotificationInfo {
       throw new NotFoundException(riskHttpError('RISK_001'));
     }
     const riskType = await this.resolveRiskTypeReference(dto.riskType);
+    await this.sitesService.assertSiteLink(
+      dto.siteId ?? null,
+      dto.siteAreaId ?? null,
+    );
     existing.name = dto.name.trim();
     existing.activityId = String(dto.activity.id);
     existing.riskSettingId = String(dto.riskSetting.id);
@@ -804,6 +840,8 @@ export class RiskService implements NotificationInfo {
       setting.review,
     );
     existing.riskTypeId = riskType?.id ?? null;
+    existing.siteId = dto.siteId ?? null;
+    existing.siteAreaId = dto.siteAreaId ?? null;
     existing.updatedAt = this.now();
     await this.riskAssessmentRepository.save(existing);
     if (dto.hazardIds !== undefined) {

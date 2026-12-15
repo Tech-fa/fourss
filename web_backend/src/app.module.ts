@@ -39,6 +39,8 @@ import { NonConformityModule } from "./non-conformities/non-conformity.module";
 import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
+import { SitesModule } from "./sites/sites.module";
+import { JobRolesModule } from "./job-roles/job-roles.module";
 
 @Module({
   imports: [
@@ -83,6 +85,8 @@ import { HazardModule } from "./hazard/hazard.module";
     IntegrationModule,
     RiskModule,
     HazardModule,
+    SitesModule,
+    JobRolesModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

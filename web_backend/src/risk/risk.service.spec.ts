@@ -50,6 +50,13 @@ function buildService(overrides: Partial<Record<string, unknown>> = {}) {
     removeLinksForAssessment: jest.fn(),
     ...(overrides.hazardRiskAssessmentLinkService as object),
   };
+  const sitesService = {
+    assertSiteLink: jest.fn(),
+    formatSiteRef: jest.fn((site) =>
+      site ? { id: site.id, name: site.name, code: site.code ?? null } : null,
+    ),
+    ...(overrides.sitesService as object),
+  };
   const immediateActionCommonService = {
     getImmediateActions: jest.fn(),
     resolveImmediateActionForNotification: jest.fn(),
@@ -79,6 +86,7 @@ function buildService(overrides: Partial<Record<string, unknown>> = {}) {
     immediateActionCommonService as any,
     hazardRiskAssessmentLinkService as any,
     permissionService as any,
+    sitesService as any,
   );
   return {
     service,
@@ -88,6 +96,7 @@ function buildService(overrides: Partial<Record<string, unknown>> = {}) {
     permissionService,
     hazardRiskAssessmentLinkService,
     immediateActionCommonService,
+    sitesService,
   };
 }
 
@@ -271,6 +280,42 @@ describe('RiskService team scoping (AC-7)', () => {
     );
     expect(andWhere).toHaveBeenCalledWith('a.team_id = :teamId', {
       teamId: 2,
+    });
+  });
+
+  it('filters assessments by siteId', async () => {
+    const getMany = jest.fn(async () => [
+      {
+        id: 'a1',
+        site: { id: 's1', name: 'Site', code: null, deleted: false },
+        siteArea: null,
+      },
+    ]);
+    const getCount = jest.fn(async () => 1);
+    const andWhere = jest.fn(() => qb);
+    const qb: any = {
+      leftJoinAndSelect: () => qb,
+      where: () => qb,
+      andWhere,
+      orderBy: () => qb,
+      skip: () => qb,
+      take: () => qb,
+      getMany,
+      getCount,
+    };
+    const { service } = buildService({
+      riskAssessmentRepository: { createQueryBuilder: jest.fn(() => qb) },
+    });
+    const result = await service.findAllRiskAssessments(
+      { id: 'u1', teamIds: [1] } as any,
+      { page: 1, perPage: 10 },
+      { siteId: 's1' },
+    );
+    expect(andWhere).toHaveBeenCalledWith('a.site_id = :siteId', {
+      siteId: 's1',
+    });
+    expect(result.data[0]).toMatchObject({
+      site: { id: 's1', name: 'Site', code: null },
     });
   });
 });
