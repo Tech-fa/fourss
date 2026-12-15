@@ -3017,6 +3017,37 @@
         }
     },
     "immediateActions": {
+        "loading": "Loading actions…",
+        "listTitle": "Actions",
+        "descriptionLabel": "What must be done",
+        "assigneeLabel": "Owner",
+        "verifierLabel": "Verifier",
+        "dueDateLabel": "Due date",
+        "priorityLabel": "Priority",
+        "hierarchyLabel": "Hierarchy of controls",
+        "justificationLabel": "Why administrative or PPE is sufficient",
+        "addButton": "Add action",
+        "loadError": "Could not load actions",
+        "saveError": "Could not save the action",
+        "tableDescription": "Description",
+        "tableAssignee": "Owner",
+        "tablePriority": "Priority",
+        "tableDueDate": "Due date",
+        "tableStatus": "Status",
+        "verifyDialogTitle": "Verify action",
+        "evidenceSeenLabel": "Evidence seen",
+        "priority": {
+            "low": "Low",
+            "medium": "Medium",
+            "high": "High"
+        },
+        "hierarchy": {
+            "elimination": "Elimination",
+            "substitution": "Substitution",
+            "engineering": "Engineering",
+            "administrative": "Administrative",
+            "ppe": "PPE"
+        },
         "notApplicable": "Not set",
         "warnApply": "Mark this action ready for verification?",
         "readyForVerification": "Ready for verification",

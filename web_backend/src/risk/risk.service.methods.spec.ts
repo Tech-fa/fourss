@@ -79,6 +79,7 @@ function repos() {
     },
     { syncHazardLinks: jest.fn(), removeLinksForAssessment: jest.fn() },
     permissionService,
+    { register: jest.fn() },
     sitesService,
   );
   return {

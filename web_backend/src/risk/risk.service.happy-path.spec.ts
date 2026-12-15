@@ -230,6 +230,7 @@ function buildHappyService() {
     immediateActionCommonService,
     hazardRiskAssessmentLinkService,
     permissionService,
+    { register: jest.fn() },
     sitesService,
   );
 

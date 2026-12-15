@@ -3017,6 +3017,37 @@
         }
     },
     "immediateActions": {
+        "loading": "جاري تحميل الإجراءات…",
+        "listTitle": "الإجراءات",
+        "descriptionLabel": "ما الذي يجب فعله",
+        "assigneeLabel": "المسؤول",
+        "verifierLabel": "المحقق",
+        "dueDateLabel": "تاريخ الاستحقاق",
+        "priorityLabel": "الأولوية",
+        "hierarchyLabel": "تسلسل ضوابط المخاطر",
+        "justificationLabel": "لماذا تكفي الضوابط الإدارية أو معدات الحماية فقط",
+        "addButton": "إضافة إجراء",
+        "loadError": "تعذر تحميل الإجراءات",
+        "saveError": "تعذر حفظ الإجراء",
+        "tableDescription": "الوصف",
+        "tableAssignee": "المسؤول",
+        "tablePriority": "الأولوية",
+        "tableDueDate": "تاريخ الاستحقاق",
+        "tableStatus": "الحالة",
+        "verifyDialogTitle": "التحقق من الإجراء",
+        "evidenceSeenLabel": "الأدلة التي شوهدت",
+        "priority": {
+            "low": "منخفضة",
+            "medium": "متوسطة",
+            "high": "عالية"
+        },
+        "hierarchy": {
+            "elimination": "الإزالة",
+            "substitution": "الاستبدال",
+            "engineering": "ضوابط هندسية",
+            "administrative": "ضوابط إدارية",
+            "ppe": "معدات الحماية الشخصية"
+        },
         "notApplicable": "غير محدد",
         "warnApply": "تعليم هذا الإجراء كجاهز للتحقق؟",
         "readyForVerification": "جاهز للتحقق",

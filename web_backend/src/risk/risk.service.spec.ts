@@ -86,6 +86,7 @@ function buildService(overrides: Partial<Record<string, unknown>> = {}) {
     immediateActionCommonService as any,
     hazardRiskAssessmentLinkService as any,
     permissionService as any,
+    { register: jest.fn(), get: jest.fn(), require: jest.fn() } as any,
     sitesService as any,
   );
   return {

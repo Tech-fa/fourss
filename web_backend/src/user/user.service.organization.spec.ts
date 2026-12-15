@@ -24,6 +24,7 @@ function buildService() {
     {} as any,
     cacheService as any,
     {} as any,
+    { get: jest.fn(), listTypes: jest.fn(() => []) } as any,
     sitesService as any,
     jobRolesService as any,
   );

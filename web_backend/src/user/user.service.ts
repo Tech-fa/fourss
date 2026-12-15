@@ -26,10 +26,10 @@ import {
   fetchUserLinkedRecords,
   type FetchUserLinkedRecordsOptions,
 } from "./user-linked-records";
+import { ActionParentRegistry } from "../common/actions/action-parent.registry";
 import { SitesService } from "../sites/sites.service";
 import { JobRolesService } from "../job-roles/job-roles.service";
 import { UpdateUserOrganizationDto } from "./user.dto";
-
 @Injectable()
 export class UsersService {
   constructor(
@@ -47,6 +47,7 @@ export class UsersService {
     private readonly roleRepository: Repository<Role>,
     private readonly cacheService: CacheService,
     private readonly dataSource: DataSource,
+    private readonly actionParentRegistry: ActionParentRegistry,
     private readonly sitesService: SitesService,
     private readonly jobRolesService: JobRolesService,
   ) {}
@@ -158,7 +159,12 @@ export class UsersService {
     return user;
   }
   async getMyTasks(userId: string, options?: FetchUserLinkedRecordsOptions) {
-    return fetchUserLinkedRecords(this.dataSource, userId, options);
+    return fetchUserLinkedRecords(
+      this.dataSource,
+      userId,
+      options,
+      this.actionParentRegistry,
+    );
   }
   async findAllBy(cond, relations = []): Promise<User[]> {
     return await this.userRepository.find({

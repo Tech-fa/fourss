@@ -1,6 +1,7 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 
@@ -45,6 +46,15 @@ const procedures: Procedure[] = [
             /five whys?/.test(intent) ||
             /\b5 whys?/.test(intent) ||
             /\bcapa\b/.test(intent)
+    },
+    {
+        guide: ACTIONS_GUIDE,
+        matches: (intent) =>
+            /add an action to this incident/.test(intent) ||
+            (/immediate actions?/.test(intent) &&
+                /(raise|add|create)/.test(intent)) ||
+            /hand over for verification/.test(intent) ||
+            /verify an action/.test(intent)
     },
     {
         guide: INTEGRATIONS_GUIDE,

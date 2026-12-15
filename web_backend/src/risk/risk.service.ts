@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleInit,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, Repository } from 'typeorm';
@@ -78,8 +79,10 @@ import {
 } from '../notification/notification-handler/dto';
 import { SitesService } from '../sites/sites.service';
 
+import { ActionParentRegistry } from '../common/actions/action-parent.registry';
+
 @Injectable()
-export class RiskService implements NotificationInfo {
+export class RiskService implements NotificationInfo, OnModuleInit {
   private readonly logger = new Logger(RiskService.name);
   private readonly riskActionConfig: ParentEntityConfig;
   private readonly riskActionPermissionChecker: PermissionChecker;
@@ -114,9 +117,11 @@ export class RiskService implements NotificationInfo {
     private readonly immediateActionCommonService: ImmediateActionCommonService,
     private readonly hazardRiskAssessmentLinkService: HazardRiskAssessmentLinkService,
     private readonly permissionService: PermissionService,
+    private readonly actionParentRegistry: ActionParentRegistry,
     private readonly sitesService: SitesService,
   ) {
     this.riskActionConfig = {
+      parentType: 'risk',
       repository: this.riskRepository,
       relationField: 'risk',
       entityName: 'Risk',
@@ -139,6 +144,58 @@ export class RiskService implements NotificationInfo {
         return allowed.some((u) => u.id === user.id);
       },
     };
+  }
+
+  async onModuleInit(): Promise<void> {
+    this.actionParentRegistry.register({
+      type: 'risk',
+      permissionSubject: riskPermission.subject,
+      teamOf: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId, deleted: false },
+          relations: ['riskAssessment'],
+        });
+        return risk?.riskAssessment?.teamId ?? null;
+      },
+      title: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId },
+        });
+        return risk?.name ?? null;
+      },
+      link: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId },
+        });
+        if (!risk?.riskAssessmentId) {
+          return `/plan/risk-management`;
+        }
+        return `/plan/risk-management/assessments/${risk.riskAssessmentId}/risks/${parentId}`;
+      },
+      isHighRisk: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId, deleted: false },
+          relations: [
+            'initialRpn',
+            'riskAssessment',
+            'riskAssessment.riskSetting',
+          ],
+        });
+        if (!risk?.initialRpn) return false;
+        const threshold = Number(
+          risk.riskAssessment?.riskSetting?.operationThreshold ?? 0,
+        );
+        return Number(risk.initialRpn.score) >= threshold;
+      },
+      assertMutable: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId },
+        });
+        if (risk?.status === RiskStatus.MONITORED) {
+          throw new BadRequestException(riskHttpError('RISK_036'));
+        }
+      },
+    });
   }
 
   private newId = () => uuidv4();
@@ -1114,7 +1171,11 @@ export class RiskService implements NotificationInfo {
         parentEntityId: riskId,
         description: dto.description,
         assigneeUserId: dto.assigned_to_id,
+        verifierUserId: dto.verifier_id,
         dueDate: dto.due_date,
+        priority: dto.priority,
+        hierarchyLevel: dto.hierarchy_level,
+        hierarchyJustification: dto.hierarchy_justification,
       },
       user,
       this.riskActionConfig,

@@ -3009,6 +3009,37 @@
         }
     },
     "immediateActions": {
+        "loading": "Chargement des actions…",
+        "listTitle": "Actions",
+        "descriptionLabel": "Mesure à prendre",
+        "assigneeLabel": "Responsable",
+        "verifierLabel": "Vérificateur",
+        "dueDateLabel": "Échéance",
+        "priorityLabel": "Priorité",
+        "hierarchyLabel": "Hiérarchie des mesures de prévention",
+        "justificationLabel": "Pourquoi administratif ou EPI seulement",
+        "addButton": "Ajouter l'action",
+        "loadError": "Impossible de charger les actions",
+        "saveError": "Impossible d'enregistrer l'action",
+        "tableDescription": "Description",
+        "tableAssignee": "Responsable",
+        "tablePriority": "Priorité",
+        "tableDueDate": "Échéance",
+        "tableStatus": "Statut",
+        "verifyDialogTitle": "Vérifier l'action",
+        "evidenceSeenLabel": "Preuves observées",
+        "priority": {
+            "low": "Faible",
+            "medium": "Moyenne",
+            "high": "Élevée"
+        },
+        "hierarchy": {
+            "elimination": "Élimination",
+            "substitution": "Substitution",
+            "engineering": "Mesures d'ingénierie",
+            "administrative": "Mesures administratives",
+            "ppe": "EPI"
+        },
         "notApplicable": "Non défini",
         "warnApply": "Marquer cette action comme prête à vérifier ?",
         "readyForVerification": "Prête à vérifier",
