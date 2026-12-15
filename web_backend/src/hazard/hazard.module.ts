@@ -9,6 +9,7 @@ import { HazardRiskAssessmentLinkService } from './hazard-risk-assessment-link.s
 import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
 import { PermissionModule } from '../permissions/permission.module';
 import { TeamModule } from '../teams/team.module';
+import { HazardExportService } from './hazard-export.service';
 import { HazardConsultationRegistration } from './consultation-hazard.registration';
 
 @Module({
@@ -26,6 +27,7 @@ import { HazardConsultationRegistration } from './consultation-hazard.registrati
   providers: [
     HazardService,
     HazardRiskAssessmentLinkService,
+    HazardExportService,
     HazardConsultationRegistration,
   ],
   exports: [HazardService, HazardRiskAssessmentLinkService],

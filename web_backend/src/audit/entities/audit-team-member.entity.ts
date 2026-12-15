@@ -43,4 +43,18 @@ export class AuditTeamMember {
 
   @Column({ name: 'updated_at', type: 'bigint' })
   updatedAt: number;
+
+  @Column({ name: 'impartiality_conflicts', type: 'json', nullable: true })
+  impartialityConflicts:
+    | Array<{ kind: 'own_team'; teamId: number } | { kind: 'own_work'; userId: string }>
+    | null;
+
+  @Column({ name: 'impartiality_reason', type: 'text', nullable: true })
+  impartialityReason: string | null;
+
+  @Column({ name: 'impartiality_confirmed_by', type: 'varchar', nullable: true })
+  impartialityConfirmedBy: string | null;
+
+  @Column({ name: 'impartiality_confirmed_at', type: 'bigint', nullable: true })
+  impartialityConfirmedAt: number | null;
 } 

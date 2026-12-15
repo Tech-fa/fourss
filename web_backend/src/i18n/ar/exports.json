@@ -1,0 +1,207 @@
+{
+  "layout": {
+    "organizationPlaceholder": "اسم المنظمة",
+    "generatedAt": "تاريخ الإنشاء",
+    "generatedBy": "أنشئ بواسطة",
+    "page": "صفحة"
+  },
+  "booleans": {
+    "yes": "نعم",
+    "no": "لا"
+  },
+  "columns": {
+    "nc": {
+      "reference": "المرجع",
+      "problemStatement": "بيان المشكلة",
+      "team": "الفريق",
+      "type": "النوع",
+      "category": "الفئة",
+      "riskLevel": "مستوى المخاطر",
+      "status": "الحالة",
+      "dateReported": "تاريخ الإبلاغ",
+      "dueDate": "تاريخ الاستحقاق",
+      "responsiblePerson": "الشخص المسؤول",
+      "representative": "الممثل",
+      "needsInvestigation": "يتطلب تحقيقاً",
+      "immediateActionsOpen": "إجراءات فورية مفتوحة",
+      "correctiveActionsOpen": "إجراءات تصحيحية مفتوحة",
+      "createdAt": "تاريخ الإنشاء"
+    },
+    "contextIssue": {
+      "kind": "النوع",
+      "title": "العنوان",
+      "issueType": "النوع",
+      "category": "الفئة",
+      "effect": "الأثر",
+      "climateRelevant": "ذو صلة بالمناخ",
+      "team": "الفريق",
+      "owner": "المسؤول",
+      "reviewDate": "تاريخ المراجعة",
+      "status": "الحالة"
+    },
+    "interestedParty": {
+      "name": "الاسم",
+      "partyType": "النوع",
+      "category": "الفئة",
+      "needsExpectations": "الاحتياجات والتوقعات",
+      "legalRequirement": "متطلب قانوني",
+      "howAddressed": "كيف تمت المعالجة",
+      "team": "الفريق",
+      "owner": "المسؤول",
+      "reviewDate": "تاريخ المراجعة",
+      "status": "الحالة"
+    },
+    "hazard": {
+      "name": "الاسم",
+      "hazardType": "نوع الخطر",
+      "description": "الوصف",
+      "linkedAssessmentsCount": "التقييمات المرتبطة",
+      "createdBy": "أنشئ بواسطة",
+      "createdAt": "تاريخ الإنشاء"
+    },
+    "hoursWorked": {
+      "siteName": "الموقع",
+      "siteCode": "رمز الموقع",
+      "period": "الشهر",
+      "employeeHours": "ساعات الموظفين",
+      "contractorHours": "ساعات المتعاقدين",
+      "totalHours": "إجمالي الساعات",
+      "source": "المصدر",
+      "note": "ملاحظة"
+    },
+    "contractor": {
+      "name": "اسم الشركة",
+      "trade": "المهنة",
+      "status": "الحالة",
+      "sites": "المواقع",
+      "wsibClearanceNumber": "رقم تصريح WSIB",
+      "wsibExpiry": "انتهاء WSIB",
+      "wsibStatus": "حالة WSIB",
+      "insurer": "شركة التأمين",
+      "insuranceExpiry": "انتهاء التأمين",
+      "insuranceStatus": "حالة التأمين",
+      "corStatus": "حالة COR",
+      "corExpiry": "انتهاء COR",
+      "prequalificationResult": "نتيجة التأهيل المسبق",
+      "owner": "المسؤول",
+      "primaryContact": "جهة الاتصال الرئيسية"
+    }
+  },
+  "enums": {
+    "ncStatus": {
+      "OPEN": "مفتوح",
+      "CLOSED": "مغلق",
+      "OVERDUE": "متأخر"
+    },
+    "immediateActionStatus": {
+      "open": "مفتوح",
+      "submitted": "مُقدَّم",
+      "verified": "مُتحقق",
+      "rejected": "مرفوض"
+    },
+    "correctiveActionStatus": {
+      "OPEN": "مفتوح",
+      "APPLIED": "مُطبَّق",
+      "VERIFIED": "مُتحقق",
+      "CLOSED": "مغلق"
+    },
+    "certificateStatus": {
+      "valid": "ساري",
+      "expiring": "ينتهي قريباً",
+      "expired": "منتهٍ",
+      "missing": "مفقود"
+    },
+    "cor_status": {
+      "cor_certified": "معتمد COR",
+      "iso_45001_certified": "معتمد ISO 45001",
+      "other_equivalent": "مكافئ آخر",
+      "in_progress": "قيد التنفيذ",
+      "none": "لا يوجد",
+      "unknown": "غير معروف"
+    },
+    "prequalification_result": {
+      "not_assessed": "لم يُقيَّم",
+      "approved": "معتمد",
+      "approved_with_conditions": "معتمد بشروط",
+      "not_approved": "غير معتمد"
+    }
+  },
+  "sheet": {
+    "nonConformities": "حالات عدم المطابقة",
+    "hazards": "المخاطر",
+    "contextIssues": "قضايا السياق",
+    "interestedParties": "الأطراف المعنية",
+    "hoursWorked": "ساعات العمل",
+    "contractors": "المقاولون"
+  },
+  "crosswalk": {
+    "transition": {
+      "side": "الجانب",
+      "number": "رقم البند",
+      "title": "العنوان",
+      "classification": "التصنيف",
+      "new_number": "الرقم الجديد",
+      "sheet": "الانتقال"
+    },
+    "references": {
+      "checklist_question": "أسئلة قائمة التدقيق",
+      "evidence_link": "روابط الأدلة"
+    }
+  },
+  "report": {
+    "audit": {
+      "title": "تقرير التدقيق الداخلي",
+      "header": "تقرير التدقيق",
+      "issue": "الإصدار",
+      "plan": "خطة التدقيق",
+      "objective": "الهدف",
+      "scope": "النطاق",
+      "criteria": "المعايير",
+      "method": "الأسلوب",
+      "auditeeTeams": "فرق الخاضعين للتدقيق",
+      "auditeeUsers": "الخاضعون للتدقيق",
+      "workerReps": "ممثلو العمال",
+      "workerRepInvolvement": "مشاركة ممثلي العمال",
+      "team": "فريق التدقيق",
+      "teamMember": "العضو",
+      "teamRole": "الدور",
+      "conclusions": "الاستنتاجات",
+      "conclusionConformity": "المطابقة",
+      "conclusionEffectiveness": "الفعالية",
+      "findings": "النتائج",
+      "grade": "الدرجة",
+      "citation": "الاستشهاد",
+      "statement": "البيان",
+      "evidence": "الدليل",
+      "sampling": "أخذ العينات",
+      "question": "السؤال",
+      "population": "المجتمع",
+      "populationSize": "حجم المجتمع",
+      "sampleSize": "حجم العينة",
+      "sampleMethod": "طريقة العينة",
+      "recordIds": "معرفات السجلات",
+      "samplingLimitations": "قيود أخذ العينات",
+      "distribution": "التوزيع",
+      "recipient": "المستلم",
+      "email": "البريد الإلكتروني",
+      "followUp": "المتابعة",
+      "followUpSummary": "ملخص المتابعة",
+      "nc": "عدم المطابقة",
+      "ncStatus": "حالة عدم المطابقة"
+    },
+    "nc": {
+      "title": "تقرير عدم المطابقة",
+      "details": "التفاصيل",
+      "investigation": "ملخص التحقيق",
+      "rootCauses": "الأسباب الجذرية",
+      "immediateActions": "الإجراءات الفورية",
+      "correctiveActions": "الإجراءات التصحيحية",
+      "owner": "المسؤول",
+      "dueDate": "تاريخ الاستحقاق",
+      "status": "الحالة",
+      "problemStatement": "بيان المشكلة",
+      "noInvestigation": "لا يوجد تحقيق مسجل.",
+      "smokeArabicSample": "عينة باللغة العربية"
+    }
+  }
+}

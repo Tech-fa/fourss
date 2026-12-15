@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleInit,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -25,9 +26,13 @@ import { UserRequest } from '../permissions/dto';
 import { PermissionService } from '../permissions/permission.service';
 import { hazardsPermission } from '../permissions/permissions';
 import { TeamService } from '../teams/team.service';
+import {
+  LEGAL_LINK_HAZARD,
+  LegalLinkRegistry,
+} from '../legal/legal-link.registry';
 
 @Injectable()
-export class HazardService {
+export class HazardService implements OnModuleInit {
   private readonly logger = new Logger(HazardService.name);
 
   constructor(
@@ -38,7 +43,28 @@ export class HazardService {
     private readonly hazardRiskAssessmentLinkService: HazardRiskAssessmentLinkService,
     private readonly permissionService: PermissionService,
     private readonly teamService: TeamService,
+    private readonly legalLinkRegistry: LegalLinkRegistry,
   ) {}
+
+  onModuleInit(): void {
+    this.legalLinkRegistry.register({
+      type: LEGAL_LINK_HAZARD,
+      permissionSubject: hazardsPermission.subject,
+      teamOf: async (recordId) => {
+        const hazard = await this.hazardRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return hazard ? [hazard.teamId] : null;
+      },
+      title: async (recordId) => {
+        const hazard = await this.hazardRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return hazard?.name ?? null;
+      },
+      link: (recordId) => `/plan/hazards/${recordId}`,
+    });
+  }
 
   private accessibleTeamIds(user: { teamIds?: number[] }): number[] {
     return Array.isArray(user.teamIds) && user.teamIds.length > 0

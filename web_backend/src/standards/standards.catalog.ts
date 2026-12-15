@@ -1,47 +1,15 @@
 import {
-  STANDARDS,
-  type StandardDefinition,
-  type StandardKey,
-} from "./standards.config";
-import {
   ImplementationDocumentStatus,
   ImplementationStatus,
 } from "./standards.enums";
 
-export function listStandards(): StandardDefinition[] {
-  return STANDARDS;
-}
-
-export function getStandard(key: string): StandardDefinition | undefined {
-  return STANDARDS.find((standard) => standard.key === key);
-}
-
-export function isStandardKey(key: string): key is StandardKey {
-  return STANDARDS.some((standard) => standard.key === key);
-}
-
-export function snapshotRequiredDocuments(
-  standard: StandardDefinition,
-  now: number,
-) {
-  return standard.requiredDocuments.map((document, index) => ({
-    documentKey: document.key,
-    title: document.title,
-    clause: document.clause,
-    description: document.description,
-    kind: document.kind,
-    status: ImplementationDocumentStatus.NOT_STARTED,
-    sortOrder: index,
-    updatedAt: now,
-  }));
-}
-
 export function computeImplementationStatus(
-  documents: { status: ImplementationDocumentStatus }[],
+  documents: { status: ImplementationDocumentStatus; countsTowardProgress?: boolean }[],
 ): ImplementationStatus {
+  const tracked = documents.filter((doc) => doc.countsTowardProgress !== false);
   if (
-    documents.length > 0 &&
-    documents.every(
+    tracked.length > 0 &&
+    tracked.every(
       (document) => document.status === ImplementationDocumentStatus.IMPLEMENTED,
     )
   ) {
@@ -51,9 +19,18 @@ export function computeImplementationStatus(
 }
 
 export function countImplemented(
-  documents: { status: ImplementationDocumentStatus }[],
+  documents: { status: ImplementationDocumentStatus; countsTowardProgress?: boolean }[],
 ): number {
   return documents.filter(
-    (document) => document.status === ImplementationDocumentStatus.IMPLEMENTED,
+    (document) =>
+      document.countsTowardProgress !== false &&
+      document.status === ImplementationDocumentStatus.IMPLEMENTED,
   ).length;
+}
+
+export function countTowardProgress(
+  documents: { countsTowardProgress?: boolean }[],
+): number {
+  return documents.filter((document) => document.countsTowardProgress !== false)
+    .length;
 }

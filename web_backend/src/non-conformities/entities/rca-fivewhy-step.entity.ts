@@ -19,4 +19,7 @@ export class RCAFiveWhyStep {
 
   @Column({ name: 'because_answer', type: 'text' })
   becauseAnswer: string;
+
+  @Column({ name: 'cause_category_id', nullable: true })
+  causeCategoryId: string | null;
 }

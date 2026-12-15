@@ -6,7 +6,33 @@
                 <h1 class="text-lg">{{ t('reminders.title') }}</h1>
                 <p class="text-sm text-neutral-600">{{ t('reminders.subtitle') }}</p>
             </div>
+            <nav class="flex gap-4 mb-4 border-b border-neutral-200" aria-label="reminders-tabs">
+                <RouterLink
+                    :to="{ path: '/admin/reminders', query: { tab: 'rules' } }"
+                    class="pb-2 text-sm"
+                    :class="activeTab === 'rules' ? 'border-b-2 border-primary font-semibold' : ''"
+                >
+                    {{ t('reminders.tabs.rules') }}
+                </RouterLink>
+                <RouterLink
+                    :to="{ path: '/admin/reminders', query: { tab: 'escalations' } }"
+                    class="pb-2 text-sm"
+                    :class="activeTab === 'escalations' ? 'border-b-2 border-primary font-semibold' : ''"
+                >
+                    {{ t('reminders.tabs.escalations') }}
+                </RouterLink>
+                <RouterLink
+                    :to="{ path: '/admin/reminders', query: { tab: 'sent' } }"
+                    class="pb-2 text-sm"
+                    :class="activeTab === 'sent' ? 'border-b-2 border-primary font-semibold' : ''"
+                >
+                    {{ t('reminders.tabs.sent') }}
+                </RouterLink>
+            </nav>
+            <EscalationsPanel v-if="activeTab === 'escalations'" />
+            <SentLog v-else-if="activeTab === 'sent'" />
             <Table
+                v-else
                 :skip-padding="true"
                 :cols="columns"
                 :column-labels="columnLabels"
@@ -44,8 +70,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import EscalationsPanel from './escalations-panel.vue'
+import SentLog from './sent-log.vue'
 import AppButton from '@/components/AppButton.vue'
 import BreadCrums from '@/components/breadCrums.vue'
 import Can from '@/components/Can.vue'
@@ -59,7 +88,13 @@ import ReminderRuleDialog from './reminder-rule-dialog.vue'
 import type { ReminderRule, ReminderRuleInput, ReminderSource } from './types'
 
 const { t } = useI18n()
+const route = useRoute()
 const authStore = useAuthStore()
+
+const activeTab = computed(() => {
+    const tab = String(route.query.tab ?? 'rules')
+    return tab === 'escalations' || tab === 'sent' ? tab : 'rules'
+})
 const dialog = useDialog()
 const toast = useToast()
 
@@ -221,5 +256,11 @@ function confirmDelete(rule: ReminderRule) {
     })
 }
 
-onMounted(load)
+watch(activeTab, (tab) => {
+    if (tab === 'rules') load()
+})
+
+onMounted(() => {
+    if (activeTab.value === 'rules') load()
+})
 </script>

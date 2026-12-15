@@ -165,6 +165,15 @@
 
                 <!-- Step 2: Fill Analysis Method -->
                 <div v-if="currentStep === 2" class="space-y-6" test-id="rca-step-2-content">
+                    <NcParticipantsPanel
+                        v-if="existingRCA?.id"
+                        :parent-id="existingRCA.id"
+                        context="rca"
+                        :can-edit="canMutateNonConformity(selectedNC!)"
+                        :participants="(existingRCA as any).participants"
+                        :team-id="selectedNC?.organizationUnit?.id ?? (selectedNC as any)?.teamId"
+                        @saved="reloadRca"
+                    />
                     <!-- Problem Statement -->
                     <div class="bg-white border border-neutral-200 rounded-lg p-6" test-id="rca-problem-statement-section">
                         <h3 class="text-lg text-neutral-900 mb-4" test-id="rca-problem-statement-title">{{ $t('nc.rca.problemStatement') }}</h3>
@@ -516,11 +525,12 @@ import type {
     User
 } from '@/util/interfaces'
 import { RCAMethod, RCAMethodI18nKey } from '@/util/interfaces'
-import { formatDateToDay, formatDateToInput, formatApiErrorMessage, formatNcProblemStatement, isNonConformityOverdue } from '@/util/util'
+import { formatDateToDay, formatDateToInput, formatApiErrorMessage, formatNcProblemStatement, isNonConformityOverdue, canMutateNonConformity } from '@/util/util'
 import AppInputForm from '../AppInputForm.vue'
 import RcaFivewhySteps from './rca-fivewhy-steps.vue'
 import RcaCauseEffect from './rca-cause-effect.vue'
 import FishboneRca from './fishbone-rca.vue'
+import NcParticipantsPanel from './NcParticipantsPanel.vue'
 import Spinner from '../Spinner.vue'
 import SearcheableMultiSelect from '../SearcheableMultiSelect.vue'
 import { NON_CONFORMITY_ERROR_I18N_PREFIX } from './endpoints'
@@ -627,6 +637,10 @@ const fetchNonConformity = async () => {
 }
 
 // Check for existing RCA
+const reloadRca = async () => {
+    await checkExistingRCA()
+}
+
 const checkExistingRCA = async () => {
     try {
         const response = (await apiGet(

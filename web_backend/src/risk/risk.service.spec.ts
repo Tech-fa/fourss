@@ -50,6 +50,26 @@ function buildService(overrides: Partial<Record<string, unknown>> = {}) {
     removeLinksForAssessment: jest.fn(),
     ...(overrides.hazardRiskAssessmentLinkService as object),
   };
+  const sitesService = {
+    assertSiteLink: jest.fn(),
+    formatSiteRef: jest.fn((site) =>
+      site ? { id: site.id, name: site.name, code: site.code ?? null } : null,
+    ),
+    ...(overrides.sitesService as object),
+  };
+  const contextService = {
+    assertIssueReadable: jest.fn(async () => ({
+      id: 'issue-1',
+      title: 'Context issue',
+      deleted: false,
+    })),
+    assertPartyReadable: jest.fn(async () => ({
+      id: 'party-1',
+      name: 'Workers',
+      deleted: false,
+    })),
+    ...(overrides.contextService as object),
+  };
   const immediateActionCommonService = {
     getImmediateActions: jest.fn(),
     resolveImmediateActionForNotification: jest.fn(),
@@ -79,6 +99,11 @@ function buildService(overrides: Partial<Record<string, unknown>> = {}) {
     immediateActionCommonService as any,
     hazardRiskAssessmentLinkService as any,
     permissionService as any,
+    { register: jest.fn(), get: jest.fn(), require: jest.fn() } as any,
+    sitesService as any,
+    { applyRules: jest.fn() } as any,
+    { get: jest.fn(), listTypes: jest.fn() } as any,
+    contextService as any,
   );
   return {
     service,
@@ -88,6 +113,8 @@ function buildService(overrides: Partial<Record<string, unknown>> = {}) {
     permissionService,
     hazardRiskAssessmentLinkService,
     immediateActionCommonService,
+    sitesService,
+    contextService,
   };
 }
 
@@ -273,6 +300,42 @@ describe('RiskService team scoping (AC-7)', () => {
       teamId: 2,
     });
   });
+
+  it('filters assessments by siteId', async () => {
+    const getMany = jest.fn(async () => [
+      {
+        id: 'a1',
+        site: { id: 's1', name: 'Site', code: null, deleted: false },
+        siteArea: null,
+      },
+    ]);
+    const getCount = jest.fn(async () => 1);
+    const andWhere = jest.fn(() => qb);
+    const qb: any = {
+      leftJoinAndSelect: () => qb,
+      where: () => qb,
+      andWhere,
+      orderBy: () => qb,
+      skip: () => qb,
+      take: () => qb,
+      getMany,
+      getCount,
+    };
+    const { service } = buildService({
+      riskAssessmentRepository: { createQueryBuilder: jest.fn(() => qb) },
+    });
+    const result = await service.findAllRiskAssessments(
+      { id: 'u1', teamIds: [1] } as any,
+      { page: 1, perPage: 10 },
+      { siteId: 's1' },
+    );
+    expect(andWhere).toHaveBeenCalledWith('a.site_id = :siteId', {
+      siteId: 's1',
+    });
+    expect(result.data[0]).toMatchObject({
+      site: { id: 's1', name: 'Site', code: null },
+    });
+  });
 });
 
 describe('RiskService matrix locks (AC-4)', () => {
@@ -342,6 +405,73 @@ describe('RiskService assessment links (AC-11)', () => {
     expect(
       hazardRiskAssessmentLinkService.removeLinksForAssessment,
     ).toHaveBeenCalledWith('ra-1');
+  });
+});
+
+describe('RiskService context links (AC-6)', () => {
+  const user = { id: 'u1', teamIds: [1] } as any;
+
+  it('returns issue and interestedParty with name on detail', async () => {
+    const { service, riskAssessmentRepository } = buildService();
+    riskAssessmentRepository.findOne.mockResolvedValue({
+      id: 'ra-1',
+      teamId: 1,
+      deleted: false,
+      issue: { id: 'issue-1', title: 'Supply risk', deleted: false },
+      interestedParty: { id: 'party-1', name: 'Workers', deleted: false },
+      site: null,
+      siteArea: null,
+    });
+    const row = await service.findRiskAssessment('ra-1', user);
+    expect((row as any).issue).toEqual({ id: 'issue-1', name: 'Supply risk' });
+    expect((row as any).interestedParty).toEqual({
+      id: 'party-1',
+      name: 'Workers',
+    });
+  });
+
+  it('refuses issue from another team', async () => {
+    const { service, riskAssessmentRepository, contextService } = buildService();
+    riskAssessmentRepository.findOne.mockResolvedValue({
+      id: 'ra-1',
+      teamId: 1,
+      deleted: false,
+      activityId: 'act-1',
+      riskSettingId: 'set-1',
+      hazardLinks: [],
+      site: null,
+      siteArea: null,
+    });
+    riskAssessmentRepository.createQueryBuilder = jest.fn(() => ({
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getOne: jest.fn(async () => null),
+    }));
+    contextService.assertIssueReadable.mockRejectedValue(
+      new BadRequestException(),
+    );
+    jest
+      .spyOn(service as any, 'findRiskAssessment')
+      .mockResolvedValue({ id: 'ra-1', teamId: 1 });
+    jest.spyOn(service as any, 'assertTeamPermission').mockResolvedValue(undefined);
+    jest.spyOn(service as any, 'findOneSetting').mockResolvedValue({
+      review: { period: ReviewPeriod.YEAR, count: 1 },
+    });
+    jest.spyOn(service as any, 'resolveRiskTypeReference').mockResolvedValue(null);
+    await expect(
+      service.updateRiskAssessment(
+        'ra-1',
+        {
+          name: 'RA',
+          activity: { id: 'act-1' },
+          riskSetting: { id: 'set-1' },
+          teamId: 1,
+          assessmentDate: Date.UTC(2026, 0, 1),
+          issueId: 'issue-other-team',
+        } as any,
+        user,
+      ),
+    ).rejects.toThrow(BadRequestException);
   });
 });
 

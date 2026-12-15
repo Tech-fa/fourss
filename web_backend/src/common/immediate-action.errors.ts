@@ -64,6 +64,36 @@ export const IMMEDIATE_ACTION_ERROR_MAP = {
   IMMEDIATE_ACTION_024: {
     message: 'A drawn signature is required',
   },
+  IMMEDIATE_ACTION_025: {
+    message: 'This action parent type is not registered',
+  },
+  IMMEDIATE_ACTION_026: {
+    message: 'A verifier is required for this action',
+  },
+  IMMEDIATE_ACTION_027: {
+    message: 'The verifier must be someone other than the owner',
+  },
+  IMMEDIATE_ACTION_028: {
+    message: 'Only the designated verifier may verify or reject this action',
+  },
+  IMMEDIATE_ACTION_029: {
+    message: 'The action must be ready for verification before it can be verified',
+  },
+  IMMEDIATE_ACTION_030: {
+    message:
+      'A verification note of at least 10 characters is required when verifying',
+  },
+  IMMEDIATE_ACTION_031: {
+    message:
+      'Use the verify endpoint to close an action; status cannot be set to verified here',
+  },
+  IMMEDIATE_ACTION_032: {
+    message:
+      'A justification of at least 10 characters is required when administrative or PPE is the only control on a high-risk source record',
+  },
+  IMMEDIATE_ACTION_033: {
+    message: 'Rejection reason is required when rejecting verification',
+  },
   IMMEDIATE_ACTION_OPERATION_FAILED: {
     message: 'Unable to complete this request',
   },

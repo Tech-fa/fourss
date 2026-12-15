@@ -1,10 +1,18 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
+import { ORGANIZATION_SETUP_GUIDE } from './organization'
+import { CONTEXT_REGISTER_GUIDE } from './context-register'
+import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
+import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
+import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
+import { IMPORT_GUIDE } from './imports'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { CONSULTATION_GUIDE } from './consultation'
 import { DOCUMENT_EDITOR_RULE, HELPER_OFF_MESSAGE, LEAVE_CONFIRMATION_TO_THE_USER, PLATFORM_CONTEXT, STAY_ON_PAGE_RULE, SUBMIT_FORM_REFUSAL, TASK_GUIDE_DESCRIPTION, TASK_GUIDE_RULE } from './instructions'
 import { NO_PROCEDURE } from './task-guide'
 import { AgentHelperBroker, type HelperHttpRequest, type HelperHttpResponse } from './helper-broker'
+import { LEGAL_REGISTER_GUIDE } from './legal-register'
+import { procedureForIntent } from './task-guide'
 
 function signal() {
     return new AbortController().signal
@@ -120,10 +128,42 @@ describe('agent helper broker', () => {
         const review = await broker.handle(mcp('task_guide', { intent: 'Please audit this document for completeness.' }))
         expect(resultBody(review).content[0].text).toBe(NO_PROCEDURE)
 
+        const compareVersions = await broker.handle(
+            mcp('task_guide', { intent: 'compare version 2 and version 5 of the fire procedure' })
+        )
+        expect(resultBody(compareVersions).content[0].text).toBe(NO_PROCEDURE)
+
         const audit = await broker.handle(
             mcp('task_guide', { intent: 'Create an internal audit program for ISO 9001.' })
         )
         expect(resultBody(audit).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+
+        const issueReport = await broker.handle(
+            mcp('task_guide', { intent: 'issue the audit report for the March internal audit' })
+        )
+        expect(resultBody(issueReport).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(resultBody(issueReport).content[0].text).toContain('report/issue')
+
+        const clauseLinks = await broker.handle(
+            mcp('task_guide', { intent: 'add clause links to the audit checklist questions' })
+        )
+        expect(resultBody(clauseLinks).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(resultBody(clauseLinks).content[0].text).toContain('clauseIds')
+
+        const mariaCert = await broker.handle(
+            mcp('task_guide', { intent: 'add a lead auditor certificate for Maria' })
+        )
+        expect(resultBody(mariaCert).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(resultBody(mariaCert).content[0].text).toContain('competence-records')
+        expect(resultBody(mariaCert).content[0].text).toContain('impartialityReasons')
+
+        const coverage = await broker.handle(
+            mcp('task_guide', {
+                intent: 'which ISO 45001 clauses has the audit programme not covered',
+            })
+        )
+        expect(resultBody(coverage).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(resultBody(coverage).content[0].text).toContain('coverage')
         expect(resultBody(audit).content[0].text).not.toContain('Working a non-conformity')
         expect(resultBody(audit).content[0].text).not.toContain('A connection is one row')
         expect(resultBody(audit).content[0].text.length).toBeGreaterThan(AUDIT_PROGRAM_GUIDE.length)
@@ -143,12 +183,51 @@ describe('agent helper broker', () => {
         )
         expect(resultBody(consultation).content[0].text).toContain(CONSULTATION_GUIDE)
 
+        const org = await broker.handle(
+            mcp('task_guide', { intent: 'set up our sites and job roles' })
+        )
+        expect(resultBody(org).content[0].text).toContain(ORGANIZATION_SETUP_GUIDE)
+
+        const legal = await broker.handle(
+            mcp('task_guide', { intent: 'Maintain our legal register and OHSA requirements' })
+        )
+        expect(resultBody(legal).content[0].text).toContain(LEGAL_REGISTER_GUIDE)
+
+        const contextRegister = await broker.handle(
+            mcp('task_guide', { intent: 'maintain the context register and climate change determination' })
+        )
+        expect(resultBody(contextRegister).content[0].text).toContain(CONTEXT_REGISTER_GUIDE)
+
+        const csvImport = await broker.handle(
+            mcp('task_guide', { intent: 'import people from csv' })
+        )
+        expect(resultBody(csvImport).content[0].text).toContain(IMPORT_GUIDE)
+        expect(resultBody(csvImport).content[0].text).not.toContain('Creating an audit program')
+
+        const crosswalk = await broker.handle(
+            mcp('task_guide', { intent: 'map the COR questions to ISO 45001 clauses' })
+        )
+        expect(resultBody(crosswalk).content[0].text).toContain(STANDARD_TRANSITION_GUIDE)
+        expect(resultBody(crosswalk).content[0].text).not.toContain(AUDIT_PROGRAM_GUIDE)
+
+        const binder = await broker.handle(
+            mcp('task_guide', { intent: 'show me the clauses with no evidence in the last year' })
+        )
+        expect(resultBody(binder).content[0].text).toContain(EVIDENCE_BINDER_GUIDE)
+        expect(resultBody(binder).content[0].text).not.toContain(AUDIT_PROGRAM_GUIDE)
+        expect(resultBody(binder).content[0].text).not.toContain(STANDARD_TRANSITION_GUIDE)
+
         const both = await broker.handle(
             mcp('task_guide', { intent: 'Create the audit program and a non-conformity.' })
         )
         expect(resultBody(both).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
         expect(resultBody(both).content[0].text).toContain(NON_CONFORMITY_GUIDE)
         expect(resultBody(both).content[0].text).not.toContain('A connection is one row')
+
+        const gapGuide = await broker.handle(
+            mcp('task_guide', { intent: 'Start a gap assessment against ISO 45001.' }),
+        )
+        expect(resultBody(gapGuide).content[0].text).toContain(GAP_ASSESSMENT_GUIDE)
 
         const missing = await broker.handle(mcp('task_guide', {}))
         expect(resultBody(missing).isError).toBe(true)
@@ -158,6 +237,13 @@ describe('agent helper broker', () => {
         expect(page.status).toBe(200)
         expect(page.body).toMatchObject({ idle: true })
         expect(page.body).not.toHaveProperty('call')
+    })
+
+    it('returns LEGAL_REGISTER_GUIDE for legal register intents', () => {
+        expect(procedureForIntent('legal register')).toContain(LEGAL_REGISTER_GUIDE)
+        expect(procedureForIntent('ohsa compliance obligations')).toContain(
+            LEGAL_REGISTER_GUIDE
+        )
     })
 
     it('refuses submit_form without asking the page to click', async () => {

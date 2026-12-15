@@ -6,7 +6,8 @@ export const reminderRoutes = [
         meta: {
             subject: 'reminders',
             actions: ['read'],
-            purpose: 'Configure when records send reminder emails and who on the record receives them.',
+            purpose:
+                'Configure reminder rules, overdue escalations, and review the sent log for administrators.',
         },
     },
 ]

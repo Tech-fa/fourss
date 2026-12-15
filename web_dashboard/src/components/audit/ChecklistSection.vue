@@ -70,6 +70,19 @@
                                 {{ t('audit.checklist_section.ref_prefix') }} {{ question.reference }}
                             </div>
                         </div>
+                        <div
+                            v-if="question.clauses?.length"
+                            class="flex flex-wrap gap-1 mt-2"
+                            test-id="question-clause-chips"
+                        >
+                            <span
+                                v-for="clause in question.clauses"
+                                :key="clause.id"
+                                class="text-xs px-2 py-1 rounded bg-indigo-100 text-indigo-800"
+                            >
+                                {{ clause.number }} — {{ clause.title }}
+                            </span>
+                        </div>
 
                         <!-- Response Input Area -->
                         <div class="mt-4 flex flex-col gap-2" test-id="response-wrapper">
@@ -145,6 +158,57 @@
                                 :label="t('audit.checklist_section.auditor_notes_label')"
                                 :placeholder="t('audit.checklist_section.auditor_notes_placeholder')"
                                 :value="getResponseModel(question.id).auditorObservation"
+                            />
+                        </div>
+
+                        <div class="mt-4 border border-neutral-100 rounded-md p-3 space-y-3" test-id="sampling-section">
+                            <div class="text-sm font-medium text-neutral-800">
+                                {{ t('audit.checklist_section.sampling_heading') }}
+                            </div>
+                            <AppTextareaForm
+                                :name="`samplePopulation_${question.id}`"
+                                :label="t('audit.checklist_section.sample_population_label')"
+                                :placeholder="t('audit.checklist_section.sample_population_placeholder')"
+                                :value="getResponseModel(question.id).samplePopulation || ''"
+                            />
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="text-xs text-neutral-600">{{ t('audit.checklist_section.sample_population_size_label') }}</label>
+                                    <AppInput
+                                        type="number"
+                                        hide-icon
+                                        :model-value="sampleNumberDisplay(question.id, 'samplePopulationSize')"
+                                        @update:model-value="(v) => setSampleNumber(question.id, 'samplePopulationSize', v)"
+                                        test-id="sample-population-size"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="text-xs text-neutral-600">{{ t('audit.checklist_section.sample_size_label') }}</label>
+                                    <AppInput
+                                        type="number"
+                                        hide-icon
+                                        :model-value="sampleNumberDisplay(question.id, 'sampleSize')"
+                                        @update:model-value="(v) => setSampleNumber(question.id, 'sampleSize', v)"
+                                        test-id="sample-size"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="text-xs text-neutral-600">{{ t('audit.checklist_section.sample_method_label') }}</label>
+                                    <Select2
+                                        v-model="getResponseModel(question.id).sampleMethod"
+                                        :values="sampleMethodOptions"
+                                        :display="(m: string) => (m ? t(`audit.checklist_section.sample_method.${m}`) : '')"
+                                        :placeholder="t('audit.checklist_section.sample_method_placeholder')"
+                                        @update:model-value="() => syncResponseToStore(question.id, getResponseModel(question.id))"
+                                        test-id="sample-method-select"
+                                    />
+                                </div>
+                            </div>
+                            <AppTextareaForm
+                                :name="`sampleRecordIds_${question.id}`"
+                                :label="t('audit.checklist_section.sample_record_ids_label')"
+                                :placeholder="t('audit.checklist_section.sample_record_ids_placeholder')"
+                                :value="formatSampleRecordIds(getResponseModel(question.id).sampleRecordIds)"
                             />
                         </div>
 
@@ -246,9 +310,12 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppTextareaForm from '../AppTextareaForm.vue'
+import AppInput from '../AppInput.vue'
+import Select2 from '../Select2.vue'
 import AppButton from '../AppButton.vue'
 import Can from '../Can.vue'
 import { snakeToCamelCase } from '@/util/util'
+import type { AuditSampleMethod } from '@/util/interfaces'
 
 defineOptions({ name: 'ChecklistSection' })
 
@@ -314,6 +381,37 @@ const questionItemClass = computed(() => (props.variant === 'section' ? 'px-5 py
 const isCollapsed = (id: string) => props.isCollapsed(id)
 const toggleCollapse = (id: string) => props.toggleCollapse(id)
 const getResponseModel = (questionId: string) => props.getResponseModel(questionId)
+
+const sampleMethodOptions: AuditSampleMethod[] = [
+    'random',
+    'systematic',
+    'judgemental',
+    'all',
+    'other'
+]
+
+const formatSampleRecordIds = (ids: string[] | null | undefined) =>
+    (ids && ids.length ? ids.join('\n') : '')
+
+const sampleNumberDisplay = (questionId: string, field: 'samplePopulationSize' | 'sampleSize') => {
+    const value = getResponseModel(questionId)[field]
+    return value === null || value === undefined ? '' : String(value)
+}
+
+const setSampleNumber = (
+    questionId: string,
+    field: 'samplePopulationSize' | 'sampleSize',
+    raw: string | number
+) => {
+    const model = getResponseModel(questionId)
+    if (raw === '' || raw === null || raw === undefined) {
+        model[field] = null
+    } else {
+        const n = Number(raw)
+        model[field] = Number.isNaN(n) ? null : n
+    }
+    props.syncResponseToStore(questionId, model)
+}
 const syncResponseToStore = (questionId: string, responseData: any) => props.syncResponseToStore(questionId, responseData)
 const navigateToAddFinding = (questionId?: string) => props.navigateToAddFinding(questionId)
 const getFindingsForQuestion = (questionId: string) => props.getFindingsForQuestion(questionId)

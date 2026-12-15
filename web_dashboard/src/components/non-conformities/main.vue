@@ -32,6 +32,16 @@
                             icon-class="fa-solid fa-plus"
                         />
                     </Can>
+
+                    <Can :subject="'non_conformities'" :actions="['read']">
+                        <ExportButton
+                            endpoint="non-conformities/export"
+                            :formats="['xlsx']"
+                            filename-base="non-conformities"
+                            :filter-params="exportFilterParams"
+                            test-id="nc-export-button"
+                        />
+                    </Can>
                 </div>
             </div>
         </BreadCrums>
@@ -91,7 +101,7 @@
                             />
                         </span>
 
-                        <!-- <span v-if="sitesModuleEnabled" style="min-width: 150px">
+                        <span v-if="sitesModuleEnabled" style="min-width: 150px">
                             <Select2
                                 v-model="selectedSite"
                                 :values="siteFilterOptions"
@@ -99,7 +109,17 @@
                                 :placeholder="$t('nc.list.selectSite')"
                                 test-id="search-nc-site-input"
                             />
-                        </span> -->
+                        </span>
+
+                        <span style="min-width: 150px">
+                            <Select2
+                                v-model="selectedSource"
+                                :values="sourceFilterOptions"
+                                :display="displaySourceFilter"
+                                :placeholder="$t('nc.list.selectSource')"
+                                test-id="search-nc-source-input"
+                            />
+                        </span>
 
                         <span style="min-width: 150px">
                             <Select2
@@ -212,15 +232,9 @@ import { useToast } from '@/stores/notification'
 import { NON_CONFORMITY_ERROR_I18N_PREFIX } from './endpoints'
 import { TEAMS_FEATURE_ENABLED } from '@/util/teams-feature'
 import IconTooltipButton from '../IconTooltipButton.vue'
-
-type SiteSummary = {
-    id: string
-    name: string
-    code?: string | null
-    status?: string
-}
-
-const getSiteOptions = async (_authStore?: unknown): Promise<SiteSummary[]> => []
+import ExportButton from '../common/ExportButton.vue'
+import { getSiteOptions, type SiteSummary } from '@/components/sites/endpoints'
+import { NC_SOURCE_VALUES, ncSourceLabel } from '@/util/nc-sources'
 
 withDefaults(
     defineProps<{
@@ -262,6 +276,13 @@ function displayCategoryFilter(val?: { id?: string; name?: string } | null): str
     return val.name || ''
 }
 
+function displaySourceFilter(val?: { id?: string; name?: string } | null): string {
+    void locale.value
+    if (!val) return ''
+    if (val.id === '' || val.id === undefined) return t('nc.list.allSources')
+    return val.name || ''
+}
+
 function displaySiteFilter(val?: SiteSummary | { id?: string; name?: any } | null): string {
     void locale.value
     if (!val) return ''
@@ -287,6 +308,17 @@ function translateNcStatus(nc: NonConformity): string {
     const opt = NC_STATUS.find((s) => s.id === display)
     return opt ? labelForStatusOption(opt, t) : display
 }
+
+const exportFilterParams = computed(() => ({
+    search: searchQuery.value || undefined,
+    status: selectedStatus.value?.id || undefined,
+    nonConformityRiskLevelId: selectedRiskLevel.value?.id || undefined,
+    teamId: selectedOrgUnit.value?.id || undefined,
+    nonConformityTypeId: selectedType.value?.id || undefined,
+    categoryId: selectedCategory.value?.id || undefined,
+    siteId: selectedSite.value?.id || undefined,
+    source: selectedSource.value?.id || undefined,
+}))
 
 const crumbs = computed(() => [
     {
@@ -328,6 +360,8 @@ const categories = ref<any[]>([])
 const selectedCategory = ref<any>(null)
 const siteFilterOptions = ref<any[]>([])
 const selectedSite = ref<any>(null)
+const selectedSource = ref<{ id: string; name: string } | null>(null)
+const sourceFilterOptions = ref<{ id: string; name: string }[]>([])
 
 const tableCols = computed(() => {
     const cols = [
@@ -393,6 +427,14 @@ const fetchFilters = async () => {
         ncTypes.value = [{ id: '', name: t('nc.list.allTypes') }, ...ncTypes.value]
         categories.value = [{ id: '', name: t('nc.list.allCategories') }, ...categories.value]
 
+        sourceFilterOptions.value = [
+            { id: '', name: t('nc.list.allSources') },
+            ...NC_SOURCE_VALUES.map((id) => ({
+                id,
+                name: ncSourceLabel(id, t),
+            })),
+        ]
+
         if (sitesModuleEnabled.value) {
             try {
                 const sitesResponse = await getSiteOptions(authStore)
@@ -431,7 +473,15 @@ const handleSearch = () => {
 }
 
 watch(
-    [selectedType, selectedRiskLevel, selectedOrgUnit, selectedStatus, selectedCategory, selectedSite],
+    [
+        selectedType,
+        selectedRiskLevel,
+        selectedOrgUnit,
+        selectedStatus,
+        selectedCategory,
+        selectedSite,
+        selectedSource,
+    ],
     async () => {
         currentPage.value = 1
         await fetchNonConformities()
@@ -478,7 +528,9 @@ const fetchNonConformities = async () => {
                 selectedOrgUnit.value?.id || ''
             }&nonConformityTypeId=${selectedType.value?.id || ''}&categoryId=${
                 selectedCategory.value?.id || ''
-            }&siteId=${selectedSite.value?.id || ''}${sortParams}`,
+            }&siteId=${selectedSite.value?.id || ''}&source=${
+                selectedSource.value?.id || ''
+            }${sortParams}`,
             authStore
         )
         allNonConformities.value = response || []

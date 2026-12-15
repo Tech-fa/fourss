@@ -53,6 +53,12 @@ function repos() {
     hasPermissions: jest.fn(async () => ({ hasPermission: true, teamIds: [1] })),
     usersWithAccess: jest.fn(async () => []),
   };
+  const sitesService: any = {
+    assertSiteLink: jest.fn(),
+    formatSiteRef: jest.fn((site: { id: string; name: string; code?: string | null } | null) =>
+      site ? { id: site.id, name: site.name, code: site.code ?? null } : null,
+    ),
+  };
   const service = new RiskService(
     riskSettingRepository,
     factorRepository,
@@ -73,6 +79,9 @@ function repos() {
     },
     { syncHazardLinks: jest.fn(), removeLinksForAssessment: jest.fn() },
     permissionService,
+    { register: jest.fn() },
+    sitesService,
+    { applyRules: jest.fn() },
   );
   return {
     service,

@@ -15,6 +15,7 @@ import {
   UploadedFile,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { uploadLimits } from '../common/upload-limits';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -23,10 +24,16 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiProduces,
   ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import {
+  exportFilename,
+  exportResponse,
+} from '../export/export-response';
+import { resolveLocale } from '../common/resolvers/header-locale.resolver';
 import { AuditService } from './audit.service';
 import {
   CreateAuditRoleDto,
@@ -49,6 +56,7 @@ import {
   CreateAuditReportDto,
   UpdateAuditReportDto,
   ChangeAuditInstanceStatusDto,
+  IssueAuditReportDto,
   AuditRoleResponseDto,
   AuditActivityTypeDto,
   StandardDto,
@@ -61,7 +69,24 @@ import {
   AuditFindingDetailResponseDTO,
   AuditReportResponseDto,
   AuditInstanceAttachmentResponseDto,
+  ConvertChecklistReferencesDto,
+  ConvertChecklistReferencesResultDto,
+  AuditFindingGradeResponseDto,
+  CreateAuditFindingGradeDto,
+  UpdateAuditFindingGradeDto,
+  AuditSettingsResponseDto,
+  UpdateAuditSettingsDto,
+  CreateAuditorCompetenceRecordDto,
+  UpdateAuditorCompetenceRecordDto,
+  AuditorCompetenceRecordResponseDto,
+  AuditorCompetenceSummaryResponseDto,
+  AuditInstanceSaveResponseDto,
+  AuditProgramCoverageResponseDto,
+  AuditFrequencySuggestionsResponseDto,
+  RecordAuditFrequencyDecisionDto,
+  RecordAuditFrequencyDecisionResponseDto,
 } from './dtos';
+import { AuditCoverageService } from './audit-coverage.service';
 import {
   AuditFindingQueryDto,
   AuditIdResponseDto,
@@ -88,13 +113,16 @@ import type { Response } from 'express';
 import {
   auditRolePermission,
   auditPersonnelPermission,
+  auditorCompetencePermission,
   auditDocumentTypePermission,
   auditActivityTypePermission,
   auditProgramPermission,
   auditInstancePermission,
   auditChecklistResponsePermission,
   auditFindingPermission,
+  auditFindingGradesPermission,
   auditChecklistDefinitionPermission,
+  auditorCompetencePermission,
 } from '../permissions/permissions';
 import type { PaginationParams } from '../common/pagination';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -107,7 +135,10 @@ import {
 @ApiBearerAuth()
 @Controller('audits')
 export class AuditController {
-  constructor(private readonly auditService: AuditService) {}
+  constructor(
+    private readonly auditService: AuditService,
+    private readonly auditCoverageService: AuditCoverageService,
+  ) {}
   private logger = new Logger(AuditController.name);
 
   @Post('roles')
@@ -529,6 +560,143 @@ export class AuditController {
     );
   }
 
+  @Get('settings')
+  @ApiOperation({ summary: 'Get audit programme settings (lead competence rule).' })
+  @ApiOkResponse({ type: AuditSettingsResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['read'],
+  })
+  async getAuditSettings(@Res() res: Response) {
+    return formatResponse(
+      this.logger,
+      this.auditService.getAuditSettings(),
+      res,
+      'Audit settings fetched successfully',
+    );
+  }
+
+  @Put('settings')
+  @ApiOperation({ summary: 'Update audit programme settings.' })
+  @ApiBody({ type: UpdateAuditSettingsDto })
+  @ApiOkResponse({ type: AuditSettingsResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['update'],
+  })
+  async updateAuditSettings(
+    @Res() res: Response,
+    @Req() req,
+    @Body() dto: UpdateAuditSettingsDto,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.updateAuditSettings(dto, req.user),
+      res,
+      'Audit settings updated successfully',
+    );
+  }
+
+  @Get('personnels/:id/competence')
+  @ApiOperation({
+    summary: 'Get auditor competence summary (records, audits performed, lead competence).',
+  })
+  @ApiOkResponse({ type: AuditorCompetenceSummaryResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditorCompetencePermission.subject,
+    actions: ['read'],
+  })
+  async getPersonnelCompetence(@Res() res: Response, @Param('id') id: string) {
+    return formatResponse(
+      this.logger,
+      this.auditService.getPersonnelCompetence(id),
+      res,
+      'Auditor competence fetched successfully',
+    );
+  }
+
+  @Post('personnels/:id/competence-records')
+  @ApiOperation({ summary: 'Add an auditor competence record.' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: CreateAuditorCompetenceRecordDto })
+  @ApiOkResponse({ type: AuditorCompetenceRecordResponseDto })
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
+  @hasPermission({
+    subject: auditorCompetencePermission.subject,
+    actions: ['create'],
+  })
+  async createCompetenceRecord(
+    @Res() res: Response,
+    @Req() req,
+    @Param('id') personnelId: string,
+    @Body() dto: CreateAuditorCompetenceRecordDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.createCompetenceRecord(personnelId, dto, req.user, file),
+      res,
+      'Competence record created successfully',
+    );
+  }
+
+  @Put('personnels/:id/competence-records/:recordId')
+  @ApiOperation({ summary: 'Update an auditor competence record.' })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ type: UpdateAuditorCompetenceRecordDto })
+  @ApiOkResponse({ type: AuditorCompetenceRecordResponseDto })
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
+  @hasPermission({
+    subject: auditorCompetencePermission.subject,
+    actions: ['update'],
+  })
+  async updateCompetenceRecord(
+    @Res() res: Response,
+    @Req() req,
+    @Param('id') personnelId: string,
+    @Param('recordId') recordId: string,
+    @Body() dto: UpdateAuditorCompetenceRecordDto,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.updateCompetenceRecord(
+        personnelId,
+        recordId,
+        dto,
+        req.user,
+        file,
+      ),
+      res,
+      'Competence record updated successfully',
+    );
+  }
+
+  @Delete('personnels/:id/competence-records/:recordId')
+  @ApiOperation({ summary: 'Soft-delete an auditor competence record.' })
+  @ApiOkResponse({ type: AuditIdResponseDto })
+  @hasPermission({
+    subject: auditorCompetencePermission.subject,
+    actions: ['delete'],
+  })
+  async deleteCompetenceRecord(
+    @Res() res: Response,
+    @Param('id') personnelId: string,
+    @Param('recordId') recordId: string,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.deleteCompetenceRecord(personnelId, recordId),
+      res,
+      'Competence record deleted successfully',
+    );
+  }
+
   @Post('document-types')
   @ApiOperation({ summary: 'Create an audit document type.' })
   @ApiBody({ type: CreateAuditDocumentTypeDto })
@@ -812,6 +980,81 @@ export class AuditController {
     );
   }
 
+  @Get('programs/:id/coverage')
+  @ApiOperation({ summary: 'Get audit programme coverage by year for clauses, sites, and processes.' })
+  @ApiQuery({
+    name: 'standardVersionId',
+    required: true,
+    description: 'Standard version used for applicable clauses.',
+  })
+  @ApiOkResponse({ type: AuditProgramCoverageResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['read'],
+  })
+  async getAuditProgramCoverage(
+    @Res() res: Response,
+    @Param('id') id: string,
+    @Query('standardVersionId') standardVersionId: string,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditCoverageService.getCoverage(id, standardVersionId),
+      res,
+      'Audit program coverage fetched successfully',
+    );
+  }
+
+  @Get('programs/:id/frequency-suggestions')
+  @ApiOperation({ summary: 'Get risk-based audit frequency suggestions per site and process.' })
+  @ApiOkResponse({ type: AuditFrequencySuggestionsResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['read'],
+  })
+  async getAuditFrequencySuggestions(
+    @Res() res: Response,
+    @Param('id') id: string,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditCoverageService.getFrequencySuggestions(id),
+      res,
+      'Audit frequency suggestions fetched successfully',
+    );
+  }
+
+  @Post('programs/:id/frequency-decisions')
+  @ApiOperation({ summary: 'Record accept or override of a suggested audit frequency.' })
+  @ApiBody({ type: RecordAuditFrequencyDecisionDto })
+  @ApiOkResponse({ type: RecordAuditFrequencyDecisionResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditProgramPermission.subject,
+    actions: ['update'],
+  })
+  async recordAuditFrequencyDecision(
+    @Res() res: Response,
+    @Req() req,
+    @Param('id') id: string,
+    @Body() body: RecordAuditFrequencyDecisionDto,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditCoverageService.recordFrequencyDecision(id, body, req.user.email),
+      res,
+      'Audit frequency decision recorded successfully',
+    );
+  }
+
   @Get('programs/:id')
   @ApiOperation({ summary: 'Get one audit program.' })
   @ApiOkResponse({ type: AuditProgramDto })
@@ -1029,6 +1272,110 @@ export class AuditController {
     );
   }
 
+  @Post('checklist-definitions/convert-references')
+  @ApiOperation({
+    summary:
+      'Convert checklist question reference text into clause links for ISO 45001.',
+  })
+  @ApiBody({ type: ConvertChecklistReferencesDto })
+  @ApiOkResponse({ type: ConvertChecklistReferencesResultDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: auditChecklistDefinitionPermission.subject,
+    actions: ['update'],
+  })
+  async convertChecklistReferences(
+    @Body() body: ConvertChecklistReferencesDto,
+    @Res() res: Response,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.convertChecklistReferences(body.standardVersionId),
+      res,
+      'Checklist references converted successfully',
+    );
+  }
+
+  @Get('finding-grades')
+  @ApiOperation({ summary: 'List configurable audit finding grades.' })
+  @ApiOkResponse({ type: AuditFindingGradeResponseDto, isArray: true })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: auditFindingGradesPermission.subject,
+    actions: ['read'],
+  })
+  async listFindingGrades(@Res() res: Response) {
+    return formatResponse(
+      this.logger,
+      this.auditService.listFindingGrades(),
+      res,
+      'Finding grades fetched successfully',
+    );
+  }
+
+  @Post('finding-grades')
+  @ApiOperation({ summary: 'Create an audit finding grade.' })
+  @ApiBody({ type: CreateAuditFindingGradeDto })
+  @ApiOkResponse({ type: AuditFindingGradeResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditFindingGradesPermission.subject,
+    actions: ['create'],
+  })
+  async createFindingGrade(
+    @Body() body: CreateAuditFindingGradeDto,
+    @Res() res: Response,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.createFindingGrade(body),
+      res,
+      'Finding grade created successfully',
+    );
+  }
+
+  @Put('finding-grades/:id')
+  @ApiOperation({ summary: 'Update an audit finding grade.' })
+  @ApiBody({ type: UpdateAuditFindingGradeDto })
+  @ApiOkResponse({ type: AuditFindingGradeResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditFindingGradesPermission.subject,
+    actions: ['update'],
+  })
+  async updateFindingGrade(
+    @Param('id') id: string,
+    @Body() body: UpdateAuditFindingGradeDto,
+    @Res() res: Response,
+  ) {
+    return formatResponse(
+      this.logger,
+      this.auditService.updateFindingGrade(id, body),
+      res,
+      'Finding grade updated successfully',
+    );
+  }
+
+  @Delete('finding-grades/:id')
+  @ApiOperation({ summary: 'Delete an audit finding grade.' })
+  @ApiOkResponse({ description: 'Finding grade deleted.' })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditFindingGradesPermission.subject,
+    actions: ['delete'],
+  })
+  async deleteFindingGrade(@Param('id') id: string, @Res() res: Response) {
+    return formatResponse(
+      this.logger,
+      this.auditService.deleteFindingGrade(id).then(() => undefined),
+      res,
+      'Finding grade deleted successfully',
+    );
+  }
+
   @Delete('checklist-definitions/:id')
   @ApiOperation({ summary: 'Delete a checklist definition.' })
   @ApiOkResponse({
@@ -1155,6 +1502,61 @@ export class AuditController {
     );
   }
 
+  @Get('instances/:id/report/preview')
+  @ApiOperation({ summary: 'Preview the generated audit report PDF.' })
+  @ApiProduces('application/pdf')
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditInstancePermission.subject,
+    actions: ['preview_report'],
+  })
+  async previewAuditReport(
+    @Param('id') id: string,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    const locale = resolveLocale(req.headers['accept-language']);
+    const buffer = await this.auditService.previewAuditReportPdf(
+      id,
+      req.user,
+      locale,
+    );
+    exportResponse(
+      res,
+      buffer,
+      exportFilename(`audit-report-${id}`, 'pdf'),
+      'pdf',
+    );
+  }
+
+  @Post('instances/:id/report/issue')
+  @ApiOperation({ summary: 'Issue the audit report as a stored PDF record.' })
+  @ApiBody({ type: IssueAuditReportDto })
+  @ApiOkResponse({ type: AuditIdResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: auditInstancePermission.subject,
+    actions: ['issue_report'],
+  })
+  async issueAuditReport(
+    @Param('id') id: string,
+    @Body() body: IssueAuditReportDto,
+    @Res() res: Response,
+    @Req() req,
+  ) {
+    const locale = resolveLocale(req.headers['accept-language']);
+    return formatResponse(
+      this.logger,
+      this.auditService.issueAuditReport(id, body, req.user, locale),
+      res,
+      'Audit report issued successfully',
+    );
+  }
+
   @Get('instances/:id')
   @ApiOperation({ summary: 'Get one audit instance.' })
   @ApiOkResponse({ type: AuditInstanceResponseDto })
@@ -1249,11 +1651,7 @@ export class AuditController {
   ) {
     return formatResponse(
       this.logger,
-      this.auditService.changeAuditInstanceStatus(
-        id,
-        changeStatusDto.status,
-        req.user,
-      ),
+      this.auditService.changeAuditInstanceStatus(id, changeStatusDto, req.user),
       res,
       'Audit instance status updated successfully',
     );
@@ -1274,7 +1672,7 @@ export class AuditController {
     subject: auditFindingPermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(FilesInterceptor('files'))
+  @UseInterceptors(FilesInterceptor('files', { limits: uploadLimits() }))
   async createAuditFinding(
     @Body() createAuditFindingDto: CreateAuditFindingDto,
     @Res() res,
@@ -1389,7 +1787,7 @@ export class AuditController {
     subject: auditFindingPermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(FilesInterceptor('files'))
+  @UseInterceptors(FilesInterceptor('files', { limits: uploadLimits() }))
   async updateAuditFinding(
     @Res() res: Response,
     @Req() req,
@@ -1445,7 +1843,7 @@ export class AuditController {
     subject: auditInstancePermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createAuditReport(
     @Param('instanceId') instanceId: string,
     @Body() createAuditReportDto: CreateAuditReportDto,
@@ -1650,7 +2048,7 @@ export class AuditController {
     subject: auditChecklistResponsePermission.subject,
     actions: ['create', 'update'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createAuditInstanceAttachment(
     @Param('instanceId') instanceId: string,
     @UploadedFile() file: Express.Multer.File,
@@ -1708,7 +2106,7 @@ export class AuditController {
     subject: auditChecklistResponsePermission.subject,
     actions: ['create', 'update'],
   })
-  @UseInterceptors(FilesInterceptor('files'))
+  @UseInterceptors(FilesInterceptor('files', { limits: uploadLimits() }))
   async bulkCreateUpdateAuditChecklistResponses(
     @Body() bulkDto: BulkCreateUpdateAuditChecklistResponseDto,
     @Res() res: Response,

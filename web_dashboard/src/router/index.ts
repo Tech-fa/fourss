@@ -6,6 +6,10 @@ import { usersRoutes } from "@/components/admin/users/routes";
 import { ref } from "vue";
 import { permissionsRoutes } from "@/components/admin/permissions/routes";
 import { reminderRoutes } from "@/components/admin/reminders/routes";
+import { purgeRoutes } from "@/components/admin/purge/routes";
+import { importsRoutes } from "@/components/admin/imports/routes";
+import { evidenceRulesRoutes } from "@/components/evidence/rules/routes";
+import { evidenceBinderRoutes } from "@/components/evidence/routes";
 import { documentRoutes } from "@/components/document/routes";
 import { sharedStandardsRoutes, SHARED_STANDARD_DOCUMENT, SHARED_STANDARD_LIST, standardsRoutes } from "@/components/standards/routes";
 import { playgroundRoutes } from "@/components/playground/routes";
@@ -14,8 +18,15 @@ import { auditRoutes } from "@/components/audit/routes.js";
 import { nonConformityRoutes } from "@/components/non-conformities/routes";
 import { tasksRoutes } from "@/components/tasks/routes";
 import { riskRoutes } from "@/components/risks/routes";
-import { hazardsRoutes } from "@/components/hazards/routes";
 import { consultationRoutes } from "@/components/consultation/routes";
+import { hazardsRoutes } from "@/components/hazards/routes";
+import { legalRegisterRoutes } from "@/components/legal-register/routes";
+import { sitesRoutes } from "@/components/sites/routes";
+import { jobRolesRoutes } from "@/components/job-roles/routes";
+import { contextRoutes } from "@/components/context/routes";
+import { hoursWorkedRoutes } from "@/components/hours-worked/routes";
+import { contractorsRoutes } from "@/components/contractors/routes";
+import { gapRoutes } from "@/components/gap/routes";
 
 export const isRouteChanging = ref(false);
 
@@ -41,18 +52,29 @@ const router = createRouter({
         },
         ...orgUnitTypeRoutes,
         ...usersRoutes,
+        ...sitesRoutes,
+        ...jobRolesRoutes,
         ...permissionsRoutes,
         ...reminderRoutes,
+        ...purgeRoutes,
+        ...importsRoutes,
+        ...evidenceRulesRoutes,
+        ...evidenceBinderRoutes,
         ...documentRoutes,
         ...standardsRoutes,
         ...playgroundRoutes,
         ...integrationRoutes,
         ...auditRoutes,
+        ...gapRoutes,
         ...nonConformityRoutes,
         ...tasksRoutes,
         ...riskRoutes,
         ...hazardsRoutes,
         ...consultationRoutes,
+        ...legalRegisterRoutes,
+        ...contextRoutes,
+        ...hoursWorkedRoutes,
+        ...contractorsRoutes,
       ],
     },
     {

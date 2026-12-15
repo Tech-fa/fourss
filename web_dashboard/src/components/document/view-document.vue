@@ -351,6 +351,32 @@
                                     </div>
                                 </div>
 
+                                <ClauseLinksPanel
+                                    v-if="documentId"
+                                    class="col-span-2"
+                                    record-type="document"
+                                    :record-id="String(documentId)"
+                                    :record-version-id="
+                                        selectedVersion?.id ? String(selectedVersion.id) : undefined
+                                    "
+                                    :can-edit="canEditEvidenceLinks"
+                                    test-id="document-clause-links"
+                                />
+
+                                <LegalRequirementsPanel
+                                    v-if="documentId"
+                                    class="col-span-2"
+                                    record-type="document"
+                                    :record-id="String(documentId)"
+                                    :can-edit="
+                                        authStore.hasPermissions({
+                                            subject: 'legal_requirements',
+                                            actions: ['update'],
+                                        })
+                                    "
+                                    test-id="document-legal-requirements"
+                                />
+
                                 <!-- People -->
                                 <div class="bg-white border border-neutral-200 rounded-lg p-4 col-span-2 max-h-[5000px] overflow-y-auto"
                                     test-id="people-section">
@@ -621,6 +647,12 @@
                                                         :class="versionStatusBadgeClass(version.status)">
                                                         {{ documentStatusLabel(version.status) }}
                                                     </span>
+                                                    <span
+                                                        class="text-xs px-2 py-1 rounded-full bg-neutral-200 text-neutral-800"
+                                                        :test-id="`version-revision-kind-${version.versionNumber}`"
+                                                    >
+                                                        {{ revisionKindLabel(version.revisionKind) }}
+                                                    </span>
                                                     <span v-if="
                                                         documentData?.currentVersion ===
                                                         version.versionNumber
@@ -664,7 +696,37 @@
                                                     }}</span>
                                                 </div>
                                             </div>
+                                            <SignatureList
+                                                v-if="currentVersion == version.versionNumber && version.id"
+                                                class="w-full mt-2"
+                                                record-type="document_version"
+                                                :record-id="String(version.id)"
+                                                @click.stop
+                                            />
                                             <div class="flex items-center gap-2" @click.stop>
+                                                <IconTooltipButton
+                                                    v-if="
+                                                        documentData?.contentType === ContentType.EDITOR &&
+                                                        version.versionNumber > 1
+                                                    "
+                                                    buttonStyle="secondary"
+                                                    class="px-2 py-1 text-sm"
+                                                    :href="compareWithPreviousHref(version.versionNumber)"
+                                                    :aria-label="
+                                                        t('document.view.compare_with_previous_aria', {
+                                                            n: version.versionNumber
+                                                        })
+                                                    "
+                                                    :title="
+                                                        t('document.view.compare_with_previous_title', {
+                                                            n: version.versionNumber
+                                                        })
+                                                    "
+                                                    test-id="compare-with-previous-button"
+                                                    icon-class="fa-solid fa-code-compare"
+                                                    :text="t('document.view.compare_with_previous')"
+                                                    tooltip-placement="right"
+                                                />
                                                 <IconTooltipButton
                                                     v-if="version.status === DocumentStatus.PUBLISHED"
                                                     buttonStyle="secondary"
@@ -908,6 +970,9 @@ import IconTooltipButton from '../IconTooltipButton.vue'
 import Notice from '../Notice.vue'
 import AddContentContributorsDialog from './AddContentContributorsDialog.vue'
 import { userCanEditDocumentContent } from './document-content-access'
+import SignatureList from '../signatures/SignatureList.vue'
+import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
+import LegalRequirementsPanel from '../legal-register/LegalRequirementsPanel.vue'
 import { documentEditContentPath } from '@/agent/document-markdown'
 import {
     installAgentDocumentBridge,
@@ -1012,6 +1077,12 @@ const goToCompareVersions = () => {
     router.push(`/plan/documents/${documentId}/compare`)
 }
 
+const compareWithPreviousHref = (versionNumber: number) =>
+    `/plan/documents/${documentId}/compare?a=${versionNumber - 1}&b=${versionNumber}`
+
+const revisionKindLabel = (kind?: string | null) =>
+    kind === 'minor' ? t('document.version_change.revision_minor') : t('document.version_change.revision_major')
+
 const createNewVersion = () => {
     if (documentData.value?.contentType === ContentType.EDITOR) {
         router.push(`/plan/documents/${documentId}/new-version`)
@@ -1025,6 +1096,7 @@ const createNewVersion = () => {
     }
     dialogStore.openDialog(CreateNewVersionDialog, {
         documentId: String(documentId),
+        currentVersion: documentData.value?.currentVersion,
         dueDate: documentData.value?.dueDate,
         onConfirm: async () => {
             dialogStore.closeDialog()
@@ -1432,6 +1504,12 @@ const STATUSES_NEEDING_REVIEW_PAYLOAD: DocumentStatus[] = [
 
 const selectedVersion = computed(() =>
     documentData.value?.versions.find((v) => v.versionNumber === currentVersion.value)
+)
+
+const canEditEvidenceLinks = computed(
+    () =>
+        canEditDocumentContent.value &&
+        authStore.hasPermissions({ subject: 'evidence_links', actions: ['create', 'delete'] }),
 )
 
 const selectedVersionChecklistQuestions = computed(() => {

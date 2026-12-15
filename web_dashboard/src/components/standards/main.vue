@@ -1,6 +1,23 @@
 <template>
     <Breadcrumb :crumbs="breadcrumbCrumbs">
-        <Can subject="standards" :actions="['create']">
+        <div class="flex items-center gap-2">
+            <Can subject="standards" :actions="['read']">
+                <AppButton buttonStyle="secondary" href="/plan/standards/library">
+                    {{ t('standardsLibrary.library.title') }}
+                </AppButton>
+            </Can>
+            <Can subject="standard_crosswalks" :actions="['read']">
+                <AppButton buttonStyle="secondary" href="/plan/standards/crosswalks">
+                    {{ t('standardsCrosswalks.nav.crosswalks') }}
+                </AppButton>
+                <AppButton buttonStyle="secondary" href="/plan/standards/transitions">
+                    {{ t('standardsCrosswalks.nav.transitions') }}
+                </AppButton>
+                <AppButton buttonStyle="secondary" href="/plan/standards/cor-equivalency">
+                    {{ t('standardsCrosswalks.nav.cor_equivalency') }}
+                </AppButton>
+            </Can>
+            <Can subject="standards" :actions="['create']">
             <AppButton
                 buttonStyle="primary"
                 class="flex items-center gap-2"
@@ -10,7 +27,8 @@
                 <i class="fa-solid fa-plus"></i>
                 {{ t('implementations.main.add_button') }}
             </AppButton>
-        </Can>
+            </Can>
+        </div>
     </Breadcrumb>
 
     <main id="main-content" class="p-6">

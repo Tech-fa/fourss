@@ -39,11 +39,26 @@ import { NonConformityModule } from "./non-conformities/non-conformity.module";
 import { IntegrationModule } from "./integrations/integration.module";
 import { RiskModule } from "./risk/risk.module";
 import { HazardModule } from "./hazard/hazard.module";
+import { ExportModule } from "./export/export.module";
+import { SignaturesModule } from "./signatures/signatures.module";
+import { ActionsModule } from "./common/actions/actions.module";
+import { SitesModule } from "./sites/sites.module";
+import { JobRolesModule } from "./job-roles/job-roles.module";
+import { PurgeModule } from "./purge/purge.module";
+import { ImportsModule } from "./imports/imports.module";
 import { EvidenceModule } from "./evidence/evidence.module";
+import { LegalModule } from "./legal/legal.module";
+import { OrganizationModule } from "./organization/organization.module";
+import { HoursWorkedModule } from "./hours-worked/hours-worked.module";
+import { ContractorsModule } from "./contractors/contractors.module";
+import { CrosswalkModule } from "./crosswalk/crosswalk.module";
+import { GapModule } from "./gap/gap.module";
 import { ConsultationModule } from "./consultation/consultation.module";
+import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
 
 @Module({
   imports: [
+    ExportModule,
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: [".env.override", ".env.local", ".env", ".env.aws"],
@@ -74,6 +89,7 @@ import { ConsultationModule } from "./consultation/consultation.module";
     PermissionModule,
     HistoryModule,
     CommonModule,
+    ActionsModule,
     EmailHandlerModule,
     QueueModule,
     NotificationModule,
@@ -83,10 +99,22 @@ import { ConsultationModule } from "./consultation/consultation.module";
     RemindersModule,
     NonConformityModule,
     IntegrationModule,
-    EvidenceModule,
-    ConsultationModule,
     RiskModule,
     HazardModule,
+    LegalModule,
+    SignaturesModule,
+    SitesModule,
+    JobRolesModule,
+    PurgeModule,
+    ImportsModule,
+    EvidenceModule,
+    ConsultationModule,
+    OrganizationModule,
+    HoursWorkedModule,
+    ContractorsModule,
+    CrosswalkModule,
+    GapModule,
+    EvidenceBinderModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),

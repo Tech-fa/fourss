@@ -1,0 +1,123 @@
+{
+  "standard": {
+    "key": "fixture-std",
+    "name": "Fixture Standard",
+    "short_name": "Fixture",
+    "family": "Test",
+    "description": "Sample import for WI-2003 tests."
+  },
+  "version": {
+    "key": "fixture-std-2026",
+    "label": "Fixture Standard 2026",
+    "year": 2026,
+    "status": "current"
+  },
+  "clauses": [
+    {
+      "number": "4",
+      "title": "Context",
+      "kind": "clause",
+      "sort_order": 1,
+      "guidance": "Understand the organization and its context."
+    },
+    {
+      "number": "4.1",
+      "title": "Understanding the organization",
+      "parent_number": "4",
+      "kind": "clause",
+      "sort_order": 2
+    },
+    {
+      "number": "4.1.1",
+      "title": "Internal issues",
+      "parent_number": "4.1",
+      "kind": "clause",
+      "sort_order": 3,
+      "documented_information": [
+        {
+          "key": "context-register",
+          "title": "Context register",
+          "kind": "document",
+          "description": "Registers internal and external issues."
+        }
+      ]
+    },
+    {
+      "number": "5",
+      "title": "Leadership",
+      "kind": "clause",
+      "sort_order": 4
+    },
+    {
+      "number": "5.1",
+      "title": "Leadership and commitment",
+      "parent_number": "5",
+      "kind": "clause",
+      "sort_order": 5
+    },
+    {
+      "number": "5.1.1",
+      "title": "General",
+      "parent_number": "5.1",
+      "kind": "clause",
+      "sort_order": 6
+    },
+    {
+      "number": "6",
+      "title": "Planning",
+      "kind": "clause",
+      "sort_order": 7
+    },
+    {
+      "number": "6.1",
+      "title": "Actions to address risks",
+      "parent_number": "6",
+      "kind": "clause",
+      "sort_order": 8
+    },
+    {
+      "number": "6.1.1",
+      "title": "General planning",
+      "parent_number": "6.1",
+      "kind": "clause",
+      "sort_order": 9
+    },
+    {
+      "number": "6.1.2",
+      "title": "Hazard identification",
+      "parent_number": "6.1",
+      "kind": "clause",
+      "sort_order": 10,
+      "documented_information": [
+        {
+          "key": "hazard-log",
+          "title": "Hazard identification records",
+          "kind": "record",
+          "description": "Records of hazards identified."
+        }
+      ]
+    },
+    {
+      "number": "9",
+      "title": "Performance evaluation",
+      "kind": "element",
+      "sort_order": 11,
+      "scoring": {
+        "points_possible": 5,
+        "scoring_type": "all_or_nothing",
+        "verification_techniques": ["documentation", "interview"]
+      }
+    },
+    {
+      "number": "9.1",
+      "title": "Monitoring question",
+      "parent_number": "9",
+      "kind": "question",
+      "sort_order": 12,
+      "scoring": {
+        "points_possible": 1,
+        "scoring_type": "partial"
+      }
+    }
+  ]
+}

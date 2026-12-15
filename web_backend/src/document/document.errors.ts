@@ -248,6 +248,17 @@ export const DOCUMENT_ERROR_MAP = {
       'The document owner does not need to be added as a contributor',
   },
   DOC_129: { message: 'This person is not a contributor on this document' },
+  DOC_150: { message: 'Reason for change is required (3 to 2000 characters)' },
+  DOC_151: { message: 'Change summary is required (3 to 4000 characters)' },
+  DOC_152: {
+    message: 'Reason for change or change summary is too long',
+  },
+  DOC_153: {
+    message: 'Reason for change must be at least 3 characters after trimming',
+  },
+  DOC_154: {
+    message: 'Change summary must be at least 3 characters after trimming',
+  },
 } as const;
 
 export type DocumentErrorCode = keyof typeof DOCUMENT_ERROR_MAP;

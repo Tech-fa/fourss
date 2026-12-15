@@ -7,6 +7,7 @@ import {
   PrimaryGeneratedColumn,
 } from "typeorm";
 import { User } from "../user/user.entity";
+import { StandardVersion } from "./entities/standard-version.entity";
 import { StandardImplementationDocument } from "./standard-implementation-document.entity";
 import { ImplementationStatus } from "./standards.enums";
 
@@ -22,6 +23,18 @@ export class StandardImplementation {
 
   @Column({ name: "standard_name", type: "varchar", length: 255 })
   standardName: string;
+
+  @ManyToOne(() => StandardVersion, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "standard_version_id" })
+  standardVersion: StandardVersion | null;
+
+  @Column({
+    name: "standard_version_id",
+    type: "varchar",
+    length: 36,
+    nullable: true,
+  })
+  standardVersionId: string | null;
 
   @Column({
     type: "enum",

@@ -60,11 +60,47 @@
                         </AppButton>
                     </Can>
                 </div>
+                <div
+                    v-if="versionA && versionB"
+                    class="mt-4 grid gap-4 md:grid-cols-2"
+                    test-id="compare-version-metadata"
+                >
+                    <div
+                        v-for="slot in metadataSlots"
+                        :key="slot.side"
+                        class="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-sm"
+                    >
+                        <h3 class="font-semibold text-neutral-800 mb-2">
+                            {{ slot.title }}
+                        </h3>
+                        <dl class="space-y-1 text-neutral-700">
+                            <div>
+                                <dt class="inline font-medium">{{ t('document.version_change.reason_label') }}: </dt>
+                                <dd class="inline">{{ slot.reason }}</dd>
+                            </div>
+                            <div>
+                                <dt class="inline font-medium">{{ t('document.version_change.summary_label') }}: </dt>
+                                <dd class="inline whitespace-pre-wrap">{{ slot.summary }}</dd>
+                            </div>
+                            <div>
+                                <dt class="inline font-medium">{{ t('document.version_change.revision_kind_label') }}: </dt>
+                                <dd class="inline">{{ slot.kind }}</dd>
+                            </div>
+                            <div>
+                                <dt class="inline font-medium">{{ t('document.compare.author_label') }}: </dt>
+                                <dd class="inline">{{ slot.author }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
                 <p
                     v-if="documentData?.contentType !== ContentType.EDITOR"
                     class="mt-2 text-sm text-neutral-500"
                 >
                     {{ t('document.compare.editor_only') }}
+                </p>
+                <p v-else-if="showRedlineUnavailableNote" class="mt-2 text-sm text-amber-700">
+                    {{ t('document.compare.redline_unavailable_note') }}
                 </p>
                 <p v-else-if="contentErrorMessage" class="mt-2 text-sm text-red-600">
                     {{ contentErrorMessage }}
@@ -126,6 +162,7 @@
                                 {{ t('document.compare.changes_only_tab') }}
                             </button>
                             <button
+                                v-if="canShowRedlineTab"
                                 type="button"
                                 class="diff-tab-button"
                                 :class="{ 'diff-tab-button-active': activeDiffView === 'redline' }"
@@ -242,16 +279,24 @@ import {
     versionContentDocxSource,
     type VersionContentResponse
 } from '@/util/docx-content'
+import {
+    normalizeParagraphText,
+    paragraphsFromHtml,
+    paragraphsFromTexts,
+    type VersionParagraph
+} from '@/components/document/version-paragraphs'
+import { DOCUMENT_VERSION_INITIAL_REASON } from '@/components/document/document-version-constants'
 import Can from '../Can.vue'
 
 type SuperDocEditorInstance = InstanceType<typeof SuperDocEditor>
 type DiffView = 'changes' | 'redline'
 type CompactDiffLineType = 'context' | 'added' | 'removed'
 
-type ParagraphEntry = {
-    number: number
-    text: string
-    normalized: string
+type ParagraphEntry = VersionParagraph
+
+type ResolvedVersionContent = {
+    docxBlob: Blob | null
+    html: string | null
 }
 
 type CompactDiffLine = {
@@ -298,6 +343,7 @@ const redlinedDocKey = ref(0)
 const activeDiffView = ref<DiffView>('changes')
 const changesOnlyGroups = ref<CompactDiffGroup[]>([])
 const changesOnlyError = ref(false)
+const bothSidesDocx = ref(true)
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const CHANGE_CONTEXT_PARAGRAPHS = 2
@@ -363,8 +409,49 @@ const canCompare = computed(() => {
     return versionA.value != null && versionB.value != null
 })
 
-const showDiffView = computed(() => {
-    return compareDone.value && !contentLoading.value && !!redlinedDocBlob.value
+const showDiffView = computed(() => compareDone.value && !contentLoading.value)
+
+const canShowRedlineTab = computed(() => bothSidesDocx.value && !!redlinedDocBlob.value)
+
+const showRedlineUnavailableNote = computed(
+    () => compareDone.value && documentData.value?.contentType === ContentType.EDITOR && !bothSidesDocx.value
+)
+
+function displayReason(reason?: string | null): string {
+    if (!reason) return '—'
+    if (reason === DOCUMENT_VERSION_INITIAL_REASON) {
+        return t('document.version_change.initial_issue')
+    }
+    return reason
+}
+
+function displayAuthor(version: DocumentVersion): string {
+    const user = version.createdBy
+    if (!user) return '—'
+    return [user.fname, user.lname].filter(Boolean).join(' ') || '—'
+}
+
+function displayRevisionKind(version: DocumentVersion): string {
+    const kind = version.revisionKind ?? 'major'
+    return kind === 'minor'
+        ? t('document.version_change.revision_minor')
+        : t('document.version_change.revision_major')
+}
+
+const metadataSlots = computed(() => {
+    void locale.value
+    const build = (side: 'a' | 'b', version: DocumentVersion | null) => ({
+        side,
+        title:
+            side === 'a'
+                ? t('document.compare.version_a_meta', { n: version?.versionNumber ?? '—' })
+                : t('document.compare.version_b_meta', { n: version?.versionNumber ?? '—' }),
+        reason: displayReason(version?.reasonForChange),
+        summary: version?.changes?.trim() || '—',
+        kind: version ? displayRevisionKind(version) : '—',
+        author: version ? displayAuthor(version) : '—'
+    })
+    return [build('a', versionA.value), build('b', versionB.value)]
 })
 
 const changeGroupCount = computed(() => changesOnlyGroups.value.length)
@@ -394,19 +481,20 @@ async function fetchDocxBlob(url: string): Promise<Blob> {
     return asDocxBlob(await response.blob())
 }
 
-async function resolveVersionDocxBlob(version: DocumentVersion): Promise<Blob> {
+async function resolveVersionContent(version: DocumentVersion): Promise<ResolvedVersionContent> {
     const data = await apiGet<VersionContentResponse>(
         `/documents/${documentId}/versions/${version.id}/content`,
         authStore
     )
+    if (data.content && typeof data.content === 'string') {
+        return { docxBlob: null, html: data.content }
+    }
     const source = versionContentDocxSource(data)
-    if (source instanceof Blob) return asDocxBlob(source)
-    if (typeof source === 'string') return fetchDocxBlob(source)
-    throw new Error('LEGACY_HTML')
-}
-
-function normalizeParagraphText(text: string): string {
-    return text.replace(/\s+/g, ' ').trim()
+    if (source instanceof Blob) return { docxBlob: asDocxBlob(source), html: null }
+    if (typeof source === 'string') {
+        return { docxBlob: await fetchDocxBlob(source), html: null }
+    }
+    return { docxBlob: null, html: null }
 }
 
 async function extractDocxParagraphs(blob: Blob): Promise<ParagraphEntry[]> {
@@ -474,11 +562,24 @@ function buildCompactDiffGroups(
     return groups
 }
 
-async function buildChangesOnlyGroups(original: Blob, revised: Blob): Promise<CompactDiffGroup[]> {
+async function paragraphsFromResolved(content: ResolvedVersionContent): Promise<ParagraphEntry[]> {
+    if (content.html) {
+        return paragraphsFromHtml(content.html)
+    }
+    if (content.docxBlob) {
+        return extractDocxParagraphs(content.docxBlob)
+    }
+    return []
+}
+
+async function buildChangesOnlyGroups(
+    original: ResolvedVersionContent,
+    revised: ResolvedVersionContent
+): Promise<CompactDiffGroup[]> {
     const [diffModule, originalParagraphs, revisedParagraphs] = await Promise.all([
         import('diff'),
-        extractDocxParagraphs(original),
-        extractDocxParagraphs(revised)
+        paragraphsFromResolved(original),
+        paragraphsFromResolved(revised)
     ])
     return buildCompactDiffGroups(originalParagraphs, revisedParagraphs, diffModule.diffArrays)
 }
@@ -490,33 +591,40 @@ async function runCompare() {
     compareDone.value = false
     clearRedlinedDoc()
     try {
-        const [docxBlobA, docxBlobB] = await Promise.all([
-            resolveVersionDocxBlob(versionA.value),
-            resolveVersionDocxBlob(versionB.value)
+        const [contentA, contentB] = await Promise.all([
+            resolveVersionContent(versionA.value),
+            resolveVersionContent(versionB.value)
         ])
+        bothSidesDocx.value = Boolean(contentA.docxBlob && contentB.docxBlob)
 
-        if (!diffUtilRef.value) throw new Error('Diff editor not ready')
-        const changesOnlyPromise = buildChangesOnlyGroups(docxBlobA, docxBlobB).catch((error) => {
+        const changesOnlyPromise = buildChangesOnlyGroups(contentA, contentB).catch((error) => {
             console.error('Failed to build changes-only comparison', error)
             changesOnlyError.value = true
             return []
         })
-        const [{ blob: redlinedBlob }, compactGroups] = await Promise.all([
-            diffUtilRef.value.runDiff(docxBlobA, docxBlobB, superdocUser.value),
-            changesOnlyPromise
-        ])
+
+        let redlinePromise: Promise<{ blob: Blob } | null> = Promise.resolve(null)
+        if (bothSidesDocx.value && diffUtilRef.value && contentA.docxBlob && contentB.docxBlob) {
+            redlinePromise = diffUtilRef.value.runDiff(
+                contentA.docxBlob,
+                contentB.docxBlob,
+                superdocUser.value
+            )
+        }
+
+        const [redlineResult, compactGroups] = await Promise.all([redlinePromise, changesOnlyPromise])
         changesOnlyGroups.value = compactGroups
-        redlinedDocBlob.value = asDocxBlob(redlinedBlob)
-        redlinedDocKey.value += 1
-        activeDiffView.value = compactGroups.length > 0 || changesOnlyError.value ? 'changes' : 'redline'
+        if (redlineResult?.blob) {
+            redlinedDocBlob.value = asDocxBlob(redlineResult.blob)
+            redlinedDocKey.value += 1
+        }
+        activeDiffView.value =
+            !bothSidesDocx.value || compactGroups.length > 0 || changesOnlyError.value
+                ? 'changes'
+                : 'redline'
         compareDone.value = true
     } catch (e: unknown) {
         console.error('Failed to compare versions', e)
-        if (e instanceof Error && e.message === 'LEGACY_HTML') {
-            contentErrorKey.value = 'legacy_content'
-            toast.showToast(t('common.error'), t('document.compare.error_legacy_content'), 'error')
-            return
-        }
         contentErrorKey.value = e instanceof Error && e.message.includes('diff') ? 'diff_failed' : 'load_content'
         const apiMsg =
             e && typeof e === 'object' && 'response' in e
@@ -538,7 +646,16 @@ async function fetchDocument() {
         const data = await apiGet<Document>(`/documents/${documentId}`, authStore)
         documentData.value = data
         const versions = data.versions ?? []
-        if (versions.length >= 2) {
+        const queryA = Number(route.query.a)
+        const queryB = Number(route.query.b)
+        const pick = (n: number) =>
+            Number.isFinite(n) ? versions.find((v) => v.versionNumber === n) ?? null : null
+        const fromQueryA = pick(queryA)
+        const fromQueryB = pick(queryB)
+        if (fromQueryA && fromQueryB) {
+            versionA.value = fromQueryA
+            versionB.value = fromQueryB
+        } else if (versions.length >= 2) {
             const sorted = [...versions].sort((a, b) => b.versionNumber - a.versionNumber)
             versionA.value = sorted[1] ?? sorted[0] ?? null
             versionB.value = sorted[0] ?? null

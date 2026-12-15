@@ -668,6 +668,18 @@ const navigations = computed<NavItem[]>(() => [
                 icon: h('i', { class: 'fa-solid fa-users text-neutral-700 ' })
             },
             {
+                name: t('nav.sites'),
+                path: '/admin/sites',
+                subject: 'sites',
+                icon: h('i', { class: 'fa-solid fa-building text-neutral-700 ' })
+            },
+            {
+                name: t('nav.jobRoles'),
+                path: '/admin/job-roles',
+                subject: 'job_roles',
+                icon: h('i', { class: 'fa-solid fa-id-badge text-neutral-700 ' })
+            },
+            {
                 name: t('nav.permissionGroups'),
                 path: '/admin/permissions/roles',
                 subject: 'permissions',
@@ -684,6 +696,81 @@ const navigations = computed<NavItem[]>(() => [
                 path: '/admin/reminders',
                 subject: 'reminders',
                 icon: h('i', { class: 'fa-solid fa-bell text-neutral-700 ' })
+            },
+            {
+                name: t('purge.title'),
+                path: '/admin/purge',
+                subject: 'purge',
+                icon: h('i', { class: 'fa-solid fa-trash-can text-neutral-700 ' })
+            },
+            {
+                name: t('imports.title'),
+                path: '/admin/imports',
+                subject: 'imports',
+                icon: h('i', { class: 'fa-solid fa-file-csv text-neutral-700 ' })
+            },
+            {
+                name: t('evidence.rules.nav'),
+                path: '/admin/evidence-rules',
+                subject: 'evidence_rules',
+                icon: h('i', { class: 'fa-solid fa-link text-neutral-700 ' })
+            }
+        ]
+    },
+    {
+        name: t('nav.organization'),
+        path: '/organization/hours-worked',
+        icon: h('i', { class: 'fa-solid fa-building-columns text-neutral-700 ' }),
+        menuItems: [
+            {
+                name: t('nav.hoursWorked'),
+                path: '/organization/hours-worked',
+                subject: 'hours_worked',
+                icon: h('i', { class: 'fa-solid fa-clock text-neutral-700 ' })
+            }
+        ]
+    },
+    {
+        name: t('nav.operations'),
+        path: '/operations/contractors',
+        icon: h('i', { class: 'fa-solid fa-hard-hat text-neutral-700 ' }),
+        menuItems: [
+            {
+                name: t('nav.contractors'),
+                path: '/operations/contractors',
+                subject: 'contractors',
+                icon: h('i', { class: 'fa-solid fa-helmet-safety text-neutral-700 ' })
+            }
+        ]
+    },
+    {
+        name: t('nav.contextOfOrganization'),
+        path: '/context-of-organization/profile',
+        icon: h('i', { class: 'fa-solid fa-compass text-neutral-700 ' }),
+        menuItems: [
+            {
+                name: t('nav.contextProfile'),
+                path: '/context-of-organization/profile',
+                subject: 'organization_profile',
+                icon: h('i', { class: 'fa-solid fa-building text-neutral-700 ' })
+            },
+            {
+                name: t('nav.contextScope'),
+                path: '/context-of-organization/scope',
+                subject: 'ohs_scope',
+                icon: h('i', { class: 'fa-solid fa-border-all text-neutral-700 ' })
+            },
+            {
+                name: t('nav.contextIssues'),
+                path: '/context-of-organization/issues',
+                subject: 'issues',
+                icon: h('i', { class: 'fa-solid fa-list text-neutral-700 ' })
+            },
+            {
+                name: t('nav.contextInterestedParties'),
+                path: '/context-of-organization/interested-parties',
+                subject: 'interested_parties',
+                icon: h('i', { class: 'fa-solid fa-people-group text-neutral-700 ' })
             }
         ]
     },
@@ -698,6 +785,18 @@ const navigations = computed<NavItem[]>(() => [
         path: '/check/audits',
         subject: 'audits',
         icon: h('i', { class: 'fa-solid fa-clipboard-list text-neutral-700 ' })
+    },
+    {
+        name: t('nav.gapAssessments'),
+        path: '/check/gap-assessments',
+        subject: 'gap_assessments',
+        icon: h('i', { class: 'fa-solid fa-magnifying-glass-chart text-neutral-700 ' })
+    },
+    {
+        name: t('nav.evidenceBinder'),
+        path: '/check/evidence-binder',
+        subject: 'evidence_binder',
+        icon: h('i', { class: 'fa-solid fa-folder-open text-neutral-700 ' })
     },
     {
         name: t('nav.nonConformities'),
@@ -734,6 +833,12 @@ const navigations = computed<NavItem[]>(() => [
         path: '/do/consultation/report',
         subject: 'consultation_records',
         icon: h('i', { class: 'fa-solid fa-comments text-neutral-700 ' })
+    },
+    {
+        name: t('nav.legalRegister'),
+        path: '/plan/legal-register',
+        subject: 'legal_requirements',
+        icon: h('i', { class: 'fa-solid fa-gavel text-neutral-700 ' })
     },
     {
         name: t('nav.playground'),
