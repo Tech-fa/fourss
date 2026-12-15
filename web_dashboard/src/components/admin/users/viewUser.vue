@@ -163,6 +163,53 @@
                             </div>
                         </div>
 
+                        <div
+                            id="organization-info"
+                            class="border-t border-neutral-200 pt-6 space-y-4"
+                            test-id="user-organization-section"
+                        >
+                            <h3 class="text-lg mb-2">{{ t('admin_users.section_organization') }}</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="space-y-2">
+                                    <label class="text-sm text-neutral-600">{{
+                                        t('admin_users.label_primary_site')
+                                    }}</label>
+                                    <p class="text-neutral-900" test-id="user-primary-site">
+                                        {{
+                                            user.primarySite?.name ||
+                                            t('admin_users.field_not_provided')
+                                        }}
+                                    </p>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm text-neutral-600">{{
+                                        t('admin_users.label_manager')
+                                    }}</label>
+                                    <p class="text-neutral-900" test-id="user-manager">
+                                        <template v-if="user.manager">
+                                            {{ user.manager.fname }} {{ user.manager.lname }}
+                                            ({{ user.manager.email }})
+                                        </template>
+                                        <template v-else>
+                                            {{ t('admin_users.field_not_provided') }}
+                                        </template>
+                                    </p>
+                                </div>
+                                <div class="space-y-2 md:col-span-2">
+                                    <label class="text-sm text-neutral-600">{{
+                                        t('admin_users.label_job_roles')
+                                    }}</label>
+                                    <p class="text-neutral-900" test-id="user-job-roles">
+                                        {{
+                                            user.jobRoles?.length
+                                                ? user.jobRoles.map((r) => r.name).join(', ')
+                                                : t('admin_users.field_not_provided')
+                                        }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
                         <div id="activity-log" class="border-t border-neutral-200 pt-6">
                             <h3 class="text-lg mb-4">{{ t('admin_users.section_activity_log') }}</h3>
                             <div v-if="activities.length === 0" class="text-neutral-600 py-4">

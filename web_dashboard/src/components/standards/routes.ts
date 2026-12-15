@@ -1,4 +1,29 @@
+export const STANDARDS_LIBRARY_PATH = '/plan/standards/library'
+
+export const versionClausesPath = (versionId: string) =>
+    `${STANDARDS_LIBRARY_PATH}/${encodeURIComponent(versionId)}`
+
 export const standardsRoutes = [
+    {
+        path: STANDARDS_LIBRARY_PATH,
+        name: 'Standards Library',
+        component: () => import('./library.vue'),
+        meta: {
+            subject: 'standards',
+            actions: ['read'],
+            purpose: 'List standards and versions in the library.'
+        }
+    },
+    {
+        path: `${STANDARDS_LIBRARY_PATH}/:versionId`,
+        name: 'Standard Version Clauses',
+        component: () => import('./version-clauses.vue'),
+        meta: {
+            subject: 'standards',
+            actions: ['read'],
+            purpose: 'Browse the clause tree for one standard version.'
+        }
+    },
     {
         path: '/plan/standards',
         name: 'Standards',

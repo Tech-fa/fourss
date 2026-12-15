@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { API_ACCESS_DESCRIPTION } from './api-access'
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
+import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import {
     AGENT_SERVER_NAME,
@@ -85,5 +86,10 @@ describe('agent helper confirmation', () => {
         expect(serverNonConformity).toContain(NON_CONFORMITY_GUIDE)
         const serverIntegrations = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/integrations.ts'), 'utf8')
         expect(serverIntegrations).toContain(INTEGRATIONS_GUIDE)
+        const serverOrganization = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/organization.ts'),
+            'utf8'
+        )
+        expect(serverOrganization).toContain(ORGANIZATION_SETUP_GUIDE)
     })
 })

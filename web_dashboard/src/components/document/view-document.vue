@@ -664,6 +664,13 @@
                                                     }}</span>
                                                 </div>
                                             </div>
+                                            <SignatureList
+                                                v-if="currentVersion == version.versionNumber && version.id"
+                                                class="w-full mt-2"
+                                                record-type="document_version"
+                                                :record-id="String(version.id)"
+                                                @click.stop
+                                            />
                                             <div class="flex items-center gap-2" @click.stop>
                                                 <IconTooltipButton
                                                     v-if="version.status === DocumentStatus.PUBLISHED"
@@ -903,6 +910,7 @@ import IconTooltipButton from '../IconTooltipButton.vue'
 import Notice from '../Notice.vue'
 import AddContentContributorsDialog from './AddContentContributorsDialog.vue'
 import { userCanEditDocumentContent } from './document-content-access'
+import SignatureList from '../signatures/SignatureList.vue'
 import { documentEditContentPath } from '@/agent/document-markdown'
 import {
     installAgentDocumentBridge,

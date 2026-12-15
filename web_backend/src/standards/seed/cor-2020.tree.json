@@ -1,0 +1,222 @@
+{
+  "standard": {
+    "key": "cor",
+    "name": "IHSA COR 2020",
+    "family": "Occupational health and safety (Ontario)",
+    "description": "Ontario Certificate of Recognition audit elements. Customers import licensed audit questions separately."
+  },
+  "version": {
+    "key": "cor-2020",
+    "label": "IHSA COR 2020 (Audit Tool v2.0, October 2022)",
+    "year": 2020,
+    "status": "current"
+  },
+  "clauses": [
+    {
+      "number": "1",
+      "title": "Health & Safety Policy and Document & Record Control",
+      "kind": "element",
+      "sort_order": 1,
+      "scoring": {
+        "points_possible": 37,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "1.1",
+      "title": "Health & Safety Policy",
+      "kind": "element",
+      "sort_order": 2,
+      "scoring": {
+        "points_possible": 26,
+        "scoring_type": null
+      },
+      "parent_number": "1"
+    },
+    {
+      "number": "1.2",
+      "title": "Document & Record Control",
+      "kind": "element",
+      "sort_order": 3,
+      "scoring": {
+        "points_possible": 11,
+        "scoring_type": null
+      },
+      "parent_number": "1"
+    },
+    {
+      "number": "2",
+      "title": "Hazard Assessment, Analysis & Control",
+      "kind": "element",
+      "sort_order": 4,
+      "scoring": {
+        "points_possible": 52,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "3",
+      "title": "Controls",
+      "kind": "element",
+      "sort_order": 5,
+      "scoring": {
+        "points_possible": 39,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "4",
+      "title": "Procurement & Contractor Management",
+      "kind": "element",
+      "sort_order": 6,
+      "scoring": {
+        "points_possible": 26,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "5",
+      "title": "Company Rules",
+      "kind": "element",
+      "sort_order": 7,
+      "scoring": {
+        "points_possible": 18,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "6",
+      "title": "Personal Protective Equipment",
+      "kind": "element",
+      "sort_order": 8,
+      "scoring": {
+        "points_possible": 32,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "7",
+      "title": "Preventative Maintenance",
+      "kind": "element",
+      "sort_order": 9,
+      "scoring": {
+        "points_possible": 29,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "8",
+      "title": "Training & Communication",
+      "kind": "element",
+      "sort_order": 10,
+      "scoring": {
+        "points_possible": 66,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "8.1",
+      "title": "Training",
+      "kind": "element",
+      "sort_order": 11,
+      "scoring": {
+        "points_possible": 42,
+        "scoring_type": null
+      },
+      "parent_number": "8"
+    },
+    {
+      "number": "8.2",
+      "title": "Communication",
+      "kind": "element",
+      "sort_order": 12,
+      "scoring": {
+        "points_possible": 24,
+        "scoring_type": null
+      },
+      "parent_number": "8"
+    },
+    {
+      "number": "9",
+      "title": "Workplace Inspections",
+      "kind": "element",
+      "sort_order": 13,
+      "scoring": {
+        "points_possible": 37,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "10",
+      "title": "Investigations & Reporting",
+      "kind": "element",
+      "sort_order": 14,
+      "scoring": {
+        "points_possible": 39,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "11",
+      "title": "Emergency Preparedness",
+      "kind": "element",
+      "sort_order": 15,
+      "scoring": {
+        "points_possible": 55,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "12",
+      "title": "Statistics & Records",
+      "kind": "element",
+      "sort_order": 16,
+      "scoring": {
+        "points_possible": 25,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "13",
+      "title": "Legislation & Other Requirements",
+      "kind": "element",
+      "sort_order": 17,
+      "scoring": {
+        "points_possible": 23,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "14",
+      "title": "Management Review & Management of Change",
+      "kind": "element",
+      "sort_order": 18,
+      "scoring": {
+        "points_possible": 76,
+        "scoring_type": null
+      }
+    },
+    {
+      "number": "14.1",
+      "title": "Management Review",
+      "kind": "element",
+      "sort_order": 19,
+      "scoring": {
+        "points_possible": 53,
+        "scoring_type": null
+      },
+      "parent_number": "14"
+    },
+    {
+      "number": "14.2",
+      "title": "Management of Change",
+      "kind": "element",
+      "sort_order": 20,
+      "scoring": {
+        "points_possible": 23,
+        "scoring_type": null
+      },
+      "parent_number": "14"
+    }
+  ]
+}

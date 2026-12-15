@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class PurgeLog1794498890068 implements MigrationInterface {
-  name = 'PurgeLog1794498890068';
+export class PurgeLog1794498890070 implements MigrationInterface {
+  name = 'PurgeLog1794498890070';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`

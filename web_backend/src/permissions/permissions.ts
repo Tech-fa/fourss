@@ -126,6 +126,14 @@ export const standardsPermission = {
   module_included: true,
 };
 
+export const standardLibraryPermission = {
+  subject: "standard_library",
+  label: "Standards Library",
+  actions: actions,
+  service_tag: "standards",
+  base_route: "plan/standards/library",
+};
+
 export const playgroundsPermission = {
   subject: "playgrounds",
   label: "Playground",
@@ -261,6 +269,27 @@ export const hazardsPermission = {
   module_included: true,
 };
 
+export const sitesPermission = {
+  subject: "sites",
+  label: "Site",
+  actions: actions,
+  service_tag: "sites",
+  base_route: "admin/sites",
+  entity_route: "admin/sites/@@id@@",
+  entityName: "Site",
+  module_included: true,
+};
+
+export const jobRolesPermission = {
+  subject: "job_roles",
+  label: "Job Role",
+  actions: actions,
+  service_tag: "job_roles",
+  base_route: "admin/job-roles",
+  entityName: "JobRole",
+  module_included: true,
+};
+
 export const nonConformityTypePermission = {
   subject: "non_conformity_types",
   label: "Non-Conformity Type",
@@ -308,6 +337,14 @@ export const immediateActionPermission = {
   service_tag: "non_conformities",
   base_route: "act/non-conformities",
   entityName: "ImmediateAction",
+};
+
+export const signaturesPermission = {
+  subject: "signatures",
+  label: "Signature",
+  actions: ["create", "read"],
+  service_tag: "signatures",
+  base_route: "tasks",
 };
 
 export const immediateActionEvidencePermission = {
@@ -505,6 +542,7 @@ export const permissions: {
   documentAcknowledgementPermission,
   changeRequestPermission,
   standardsPermission,
+  standardLibraryPermission,
   playgroundsPermission,
   integrationsPermission,
   auditProgramPermission,
@@ -518,6 +556,8 @@ export const permissions: {
   auditFindingPermission,
   riskManagementPermission,
   hazardsPermission,
+  sitesPermission,
+  jobRolesPermission,
   nonConformityPermission,
   nonConformityTypePermission,
   nonConformityRiskLevelPermission,
@@ -525,6 +565,7 @@ export const permissions: {
   nonConformityCorrectiveActionPermission,
   caChangeRequestPermission,
   immediateActionPermission,
+  signaturesPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
@@ -543,11 +584,14 @@ export const permissionTree: {
   DocumentPermission,
   teamsPermission,
   standardsPermission,
+  standardLibraryPermission,
   playgroundsPermission,
   integrationsPermission,
   auditProgramPermission,
   riskManagementPermission,
   hazardsPermission,
+  sitesPermission,
+  jobRolesPermission,
   nonConformityPermission,
 };
 
@@ -555,6 +599,7 @@ export const processOwnerModules: PermissionTree[] = [
   DocumentPermission,
   standardsPermission,
   playgroundsPermission,
+  signaturesPermission,
 ];
 
 export const defaultRoles = [
@@ -586,14 +631,18 @@ export const defaultRoles = [
   },
   {
     name: "Process Owner",
-    permissions: processOwnerModules
-      .flatMap((module) => [module, ...(module.submodules ?? [])])
-      .flatMap((permission) =>
-        permission.actions.map((action) => ({
-          subject: permission.subject,
-          action,
-        })),
-      ),
+    permissions: [
+      ...processOwnerModules
+        .flatMap((module) => [module, ...(module.submodules ?? [])])
+        .flatMap((permission) =>
+          permission.actions.map((action) => ({
+            subject: permission.subject,
+            action,
+          })),
+        ),
+      { subject: sitesPermission.subject, action: "read" },
+      { subject: jobRolesPermission.subject, action: "read" },
+    ],
     description:
       "Process Owner role gives access to documents and related document settings",
   },

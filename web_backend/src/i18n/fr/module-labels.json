@@ -61,6 +61,7 @@
   "issues": "Problèmes",
   "scopes": "Portées",
   "sites": "Sites",
+  "job_roles": "Rôles d'emploi",
   "processes": "Processus",
   "objectives": "Objectifs",
   "objective_types": "Type d'objectif",
@@ -103,5 +104,7 @@
   "provider_evaluations": "Évaluation de prestataire",
   "control_profiles": "Profils de maîtrise",
   "standards": "Norme",
+  "standard_library": "Bibliothèque des normes",
+  "signatures": "Signature",
   "purge": "Purge"
 }

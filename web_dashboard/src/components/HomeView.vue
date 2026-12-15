@@ -668,6 +668,18 @@ const navigations = computed<NavItem[]>(() => [
                 icon: h('i', { class: 'fa-solid fa-users text-neutral-700 ' })
             },
             {
+                name: t('nav.sites'),
+                path: '/admin/sites',
+                subject: 'sites',
+                icon: h('i', { class: 'fa-solid fa-building text-neutral-700 ' })
+            },
+            {
+                name: t('nav.jobRoles'),
+                path: '/admin/job-roles',
+                subject: 'job_roles',
+                icon: h('i', { class: 'fa-solid fa-id-badge text-neutral-700 ' })
+            },
+            {
                 name: t('nav.permissionGroups'),
                 path: '/admin/permissions/roles',
                 subject: 'permissions',

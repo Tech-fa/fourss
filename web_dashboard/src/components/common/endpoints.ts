@@ -8,6 +8,39 @@ import type {
 
 export const IMMEDIATE_ACTION_ERROR_I18N_PREFIX = 'errors.immediate_action' as const
 
+export const listActions = async (
+    authStore: AuthStore,
+    params: {
+        parentType: string
+        parentId: string
+        assigneeId?: string
+    }
+) => apiGet('/actions', authStore, params)
+
+export const createAction = async (
+    authStore: AuthStore,
+    body: Record<string, unknown>
+) => apiPost('/actions', body, authStore)
+
+export const getActionById = async (id: string, authStore: AuthStore) =>
+    apiGet(`/actions/${id}`, authStore)
+
+export const updateActionStatus = async (
+    id: string,
+    status: string,
+    authStore: AuthStore
+) => apiPut(`/actions/${id}/status`, { status }, authStore)
+
+export const verifyAction = async (
+    id: string,
+    body: {
+        outcome: 'verified' | 'rejected'
+        verificationNote?: string
+        rejectionExplanation?: string
+    },
+    authStore: AuthStore
+) => apiPut(`/actions/${id}/verify`, body, authStore)
+
 export const usesNestedImmediateActionRoutes = (parent: string) =>
     parent === 'universal-controls' || parent.startsWith('risks/assessments/')
 

@@ -32,6 +32,14 @@
                             >
                         </div>
                         <div class="flex gap-3">
+                            <Can subject="non_conformities" :actions="['read']">
+                                <ExportButton
+                                    :endpoint="`non-conformities/${route.params.id}/export`"
+                                    :formats="['pdf']"
+                                    :filename-base="`non-conformity-${route.params.id}`"
+                                    test-id="nc-export-pdf-button"
+                                />
+                            </Can>
                             <Can subject="non_conformities" :actions="['amend_due_date']">
                                 <AppButton
                                     v-if="isOverdue"
@@ -168,6 +176,7 @@ import NonConformitiesDetails from './non-conformities-details.vue'
 import Tabs from '@/components/Tabs.vue'
 import AppButton from '../AppButton.vue'
 import Can from '../Can.vue'
+import ExportButton from '../common/ExportButton.vue'
 import InvestigationEvidence from './investigation-evidence.vue'
 import { ref, onMounted, onBeforeUnmount, computed, watch, nextTick, defineComponent, h } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
