@@ -730,6 +730,17 @@ const navigations = computed<NavItem[]>(() => [
         icon: h('i', { class: 'fa-solid fa-biohazard text-neutral-700 ' })
     },
     {
+        name: t('nav.psychosocialSurveys'),
+        path: '/plan/psychosocial-surveys',
+        subject: 'psychosocial_surveys',
+        icon: h('i', { class: 'fa-solid fa-comments text-neutral-700 ' })
+    },
+    {
+        name: t('nav.mySurveys'),
+        path: '/surveys',
+        icon: h('i', { class: 'fa-solid fa-clipboard text-neutral-700 ' })
+    },
+    {
         name: t('nav.playground'),
         path: '/plan/playground',
         subject: 'playgrounds',

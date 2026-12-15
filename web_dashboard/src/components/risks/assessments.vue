@@ -191,6 +191,8 @@
                             />
                         </div>
                     </section>
+
+                    <SurveyInputsPanel v-if="assessment?.id" :assessment-id="assessment.id" />
                 </div>
 
                 <ProcessLinksPanel
@@ -266,6 +268,7 @@ import Can from '../Can.vue'
 import Spinner from '../Spinner.vue'
 import Tabs from '../Tabs.vue'
 import ProcessLinksPanel from '../processes/process-links-panel.vue'
+import SurveyInputsPanel from '@/components/psychosocial-surveys/survey-inputs-panel.vue'
 import ProcessLinkModal, { type ProcessLinkOption } from '../processes/process-link-modal.vue'
 import { useRouter } from 'vue-router'
 import type { Risk, RiskAssessment, RiskRangeSetting, RiskStatus } from '@/util/interfaces'

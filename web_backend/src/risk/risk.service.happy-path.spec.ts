@@ -224,6 +224,7 @@ function buildHappyService() {
     immediateActionCommonService,
     hazardRiskAssessmentLinkService,
     permissionService,
+    { listAssessmentInputSignals: jest.fn() } as any,
   );
 
   return {

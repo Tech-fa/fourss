@@ -9,6 +9,7 @@ import {
 } from "typeorm";
 import { TrackChanges, ExcludeField } from "../history/track-changes.decorator";
 import { TeamMember } from "../teams/team-member.entity";
+import { Site } from "../site/site.entity";
 
 @Entity("users")
 @TrackChanges()
@@ -83,4 +84,11 @@ export class User {
 
   @Column({ name: "is_top_management", type: "boolean", default: false })
   isTopManagement?: boolean;
+
+  @ManyToOne(() => Site, { nullable: true })
+  @JoinColumn({ name: "primary_site_id" })
+  primarySite?: Site | null;
+
+  @Column({ name: "primary_site_id", type: "int", nullable: true })
+  primarySiteId?: number | null;
 }

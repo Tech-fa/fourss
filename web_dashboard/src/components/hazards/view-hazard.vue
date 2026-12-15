@@ -50,6 +50,12 @@
                         <p class="text-neutral-900">{{ formatRiskAssessments(hazard) }}</p>
                     </div>
                 </div>
+
+                <SurveySignalsPanel
+                    v-if="hazard.hazardType?.id"
+                    :hazard-type-id="hazard.hazardType.id"
+                    :team-id="hazard.teamId"
+                />
             </div>
         </main>
     </div>
@@ -67,6 +73,7 @@ import { useToast } from '@/stores/notification'
 import { formatApiErrorMessage } from '@/util/util'
 import type { OrganizationUnit } from '@/util/interfaces'
 import { getHazard, HAZARDS_ERROR_I18N_PREFIX, type Hazard } from './endpoints'
+import SurveySignalsPanel from '@/components/psychosocial-surveys/survey-signals-panel.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()

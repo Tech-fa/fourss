@@ -6,6 +6,7 @@ import { API_ACCESS_DESCRIPTION } from './api-access'
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { PSYCHOSOCIAL_SURVEY_GUIDE } from './psychosocial-survey'
 import {
     AGENT_SERVER_NAME,
     LEAVE_CONFIRMATION_TO_THE_USER,
@@ -85,5 +86,10 @@ describe('agent helper confirmation', () => {
         expect(serverNonConformity).toContain(NON_CONFORMITY_GUIDE)
         const serverIntegrations = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/integrations.ts'), 'utf8')
         expect(serverIntegrations).toContain(INTEGRATIONS_GUIDE)
+        const serverPsych = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/psychosocial-survey.ts'),
+            'utf8'
+        )
+        expect(serverPsych).toContain(PSYCHOSOCIAL_SURVEY_GUIDE)
     })
 })

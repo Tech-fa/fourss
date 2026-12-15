@@ -149,6 +149,16 @@ export const riskAssessmentPermission = {
   entityName: "RiskAssessment",
 };
 
+export const psychosocialSurveysPermission = {
+  subject: "psychosocial_surveys",
+  label: "Psychosocial Survey",
+  actions: actions,
+  service_tag: "psychosocial_surveys",
+  base_route: "plan/psychosocial-surveys",
+  entity_route: "plan/psychosocial-surveys/@@id@@/results",
+  entityName: "PsySurvey",
+};
+
 export const riskSettingPermission = {
   subject: "risk_settings",
   label: "Matrix Setting",
@@ -230,6 +240,7 @@ export const riskManagementPermission = {
     riskFactorPermission,
     riskRangePermission,
     riskTypesPermission,
+    psychosocialSurveysPermission,
   ],
   module_included: true,
 };

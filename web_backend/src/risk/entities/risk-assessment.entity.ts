@@ -7,6 +7,7 @@ import {
   PrimaryColumn,
 } from 'typeorm';
 import { Team } from '../../teams/team.entity';
+import { Site } from '../../site/site.entity';
 import { User } from '../../user/user.entity';
 import { TrackChanges } from '../../history/track-changes.decorator';
 import { ExcludeField } from '../../history/track-changes.decorator';
@@ -45,6 +46,13 @@ export class RiskAssessment {
 
   @Column({ name: 'team_id', type: 'int' })
   teamId: number;
+
+  @ManyToOne(() => Site, { nullable: true })
+  @JoinColumn({ name: 'site_id' })
+  site: Site | null;
+
+  @Column({ name: 'site_id', type: 'int', nullable: true })
+  siteId: number | null;
 
   @Column({ name: 'assessment_date', type: 'bigint' })
   assessmentDate: number;

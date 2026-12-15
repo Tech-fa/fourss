@@ -76,6 +76,7 @@ import {
   NotificationInfoResponse,
   NotificationRecipient,
 } from '../notification/notification-handler/dto';
+import { PsychosocialSurveyService } from '../psychosocial-survey/psychosocial-survey.service';
 
 @Injectable()
 export class RiskService implements NotificationInfo {
@@ -113,6 +114,7 @@ export class RiskService implements NotificationInfo {
     private readonly immediateActionCommonService: ImmediateActionCommonService,
     private readonly hazardRiskAssessmentLinkService: HazardRiskAssessmentLinkService,
     private readonly permissionService: PermissionService,
+    private readonly psychosocialSurveys: PsychosocialSurveyService,
   ) {
     this.riskActionConfig = {
       repository: this.riskRepository,
@@ -1435,5 +1437,20 @@ export class RiskService implements NotificationInfo {
       this.logger.error(`Error in getNotificationInfo: ${(error as Error).message}`);
       return none();
     }
+  }
+
+  async listAssessmentSurveyInputs(assessmentId: string) {
+    const assessment = await this.riskAssessmentRepository.findOne({
+      where: { id: assessmentId, deleted: false },
+      relations: [
+        'hazardLinks',
+        'hazardLinks.hazard',
+        'hazardLinks.hazard.hazardType',
+      ],
+    });
+    if (!assessment) {
+      throw new NotFoundException(riskHttpError('RISK_001'));
+    }
+    return this.psychosocialSurveys.listAssessmentInputSignals(assessment);
   }
 }

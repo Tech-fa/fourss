@@ -1,6 +1,7 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { PSYCHOSOCIAL_SURVEY_GUIDE } from './psychosocial-survey'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -43,6 +44,13 @@ const procedures: Procedure[] = [
             /five whys?/.test(intent) ||
             /\b5 whys?/.test(intent) ||
             /\bcapa\b/.test(intent)
+    },
+    {
+        guide: PSYCHOSOCIAL_SURVEY_GUIDE,
+        matches: (intent) =>
+            /psychosocial/.test(intent) ||
+            /well[- ]being/.test(intent) ||
+            /run a psychosocial survey/.test(intent)
     },
     {
         guide: INTEGRATIONS_GUIDE,

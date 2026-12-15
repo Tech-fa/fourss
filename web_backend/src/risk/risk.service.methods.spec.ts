@@ -73,6 +73,7 @@ function repos() {
     },
     { syncHazardLinks: jest.fn(), removeLinksForAssessment: jest.fn() },
     permissionService,
+    { listAssessmentInputSignals: jest.fn() } as any,
   );
   return {
     service,
