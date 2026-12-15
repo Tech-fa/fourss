@@ -106,5 +106,6 @@
   "standards": "Norme",
   "standard_library": "Bibliothèque des normes",
   "signatures": "Signature",
-  "purge": "Purge"
+  "purge": "Purge",
+  "imports": "Importations"
 }

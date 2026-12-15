@@ -110,6 +110,14 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - Dashboard: `web_dashboard/src/components/admin/purge/` at `/admin/purge` (agents must not purge; stated in route `meta.purpose`).
 - To register a new purgeable register: add `definitions/<register>.purge.ts` implementing `PurgeDefinition`, register in `purge.module.ts`, and add module label + dashboard type label.
 
+## CSV imports (WI-2012)
+
+- **Backend:** `web_backend/src/imports/` — `ImportKindRegistry`, `CsvImportService`, `import_batches` table, kinds `sites`, `site_areas`, `job_roles`, `people`. Preview via `UploadPolicy`; commit in one transaction; batches expire 24 h after preview.
+- **API:** `GET /imports/kinds`, `GET /imports/:kind/template`, `POST /imports/:kind/preview`, `GET /imports/batches/:id`, `POST /imports/batches/:id/commit`, `DELETE /imports/batches/:id`. Permission `imports` (`read`, `create`) plus each kind’s subject.
+- **Dashboard:** `/admin/imports` — `web_dashboard/src/components/admin/imports/`; `?kind=` preselects kind; Commit disabled while `errorCount > 0`.
+- **Agent helper:** `IMPORT_GUIDE` in `web_backend/src/agent-helper/imports.ts` and `web_dashboard/src/agent/imports.ts` (agent uploads; user commits).
+- **New kind:** see `docs/skill.md` (WI-2012 section).
+
 ## Rules
 
 - New endpoints: `@hasPermission` and entries in `web_backend/src/permissions/permissions.ts`.
@@ -141,3 +149,4 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2002: Sites, areas, job roles, user organization fields, risk assessment site/area links, Ontario business-day deadline helper, and admin dashboard modules with site-local date display.
 - WI-2006: Append-only `signatures` table and module; immutable sign-offs for document actions and action verification; dashboard SignaturePad and SignatureList.
 - WI-2008: UploadPolicy on all uploads, multer limits on interceptors, dashboard upload pre-check, and administrator purge (`/purge`, `/admin/purge`, hazards/risk assessments/reminder rules).
+- WI-2012: Generic CSV import framework (`import_batches`, four organization kinds), `/admin/imports` preview-and-commit UI, and `IMPORT_GUIDE` for the agent helper.

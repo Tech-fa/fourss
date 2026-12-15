@@ -49,6 +49,15 @@ export const purgePermission = {
   base_route: "admin/purge",
 };
 
+export const importsPermission = {
+  subject: "imports",
+  label: "Imports",
+  actions: ["read", "create"],
+  service_tag: "imports",
+  base_route: "admin/imports",
+  module_included: true,
+};
+
 export const approvalStrategyPermission = {
   subject: "approval_strategies",
   label: "Approval Strategy",
@@ -535,6 +544,7 @@ export const permissions: {
   userPermission,
   remindersPermission,
   purgePermission,
+  importsPermission,
   DocumentTypePermission,
   DocumentPermission,
   DocumentTemplatePermission,
@@ -581,6 +591,7 @@ export const permissionTree: {
   permissionPermission,
   remindersPermission,
   purgePermission,
+  importsPermission,
   DocumentPermission,
   teamsPermission,
   standardsPermission,

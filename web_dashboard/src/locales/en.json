@@ -3170,6 +3170,42 @@
             "JOB_ROLE_002": "A job role with this name already exists",
             "JOB_ROLE_003": "This job role cannot be deleted while someone is assigned to it"
         },
+        "imports": {
+            "IMPORT_001": "Unknown import kind",
+            "IMPORT_002": "File exceeds the 5 MB limit",
+            "IMPORT_003": "File exceeds the 2,000 row limit",
+            "IMPORT_004": "Required column is missing from the file",
+            "IMPORT_005": "Unknown column in the file",
+            "IMPORT_006": "The file has no data rows",
+            "IMPORT_007": "Import batch not found",
+            "IMPORT_008": "Import batch is not in preview status",
+            "IMPORT_009": "Import batch has expired",
+            "IMPORT_010": "Import batch has row errors and cannot be committed",
+            "IMPORT_011": "Only the user who created this import may commit or discard it",
+            "IMPORT_012": "File type is not allowed",
+            "IMPORT_013": "Duplicate value in file",
+            "IMPORT_014": "Invalid email address",
+            "IMPORT_015": "Unknown team",
+            "IMPORT_016": "Unknown role",
+            "IMPORT_017": "You may not assign this role",
+            "IMPORT_018": "Unknown job role",
+            "IMPORT_019": "Unknown site",
+            "IMPORT_020": "Manager was not found in the file or the system",
+            "IMPORT_021": "Manager chain cannot loop",
+            "IMPORT_022": "Required field is empty",
+            "IMPORT_023": "Invalid boolean value",
+            "IMPORT_024": "Invalid date",
+            "IMPORT_025": "Invalid time zone",
+            "IMPORT_026": "active_to must be on or after active_from",
+            "IMPORT_027": "Only one main office is allowed",
+            "IMPORT_028": "Unknown site type",
+            "IMPORT_029": "Site area already exists under this site",
+            "IMPORT_030": "Duplicate site code in file",
+            "IMPORT_031": "Duplicate site name in file",
+            "IMPORT_032": "Duplicate job role name in file",
+            "IMPORT_033": "Invalid job role category",
+            "IMPORT_034": "Unknown owner email"
+        },
         "permission": {
             "PERMISSION_017": "A user can only have one permission group per team"
         },
@@ -4141,6 +4177,36 @@
             "hazards": "Hazards",
             "risk_assessments": "Risk assessments",
             "reminder_rules": "Reminder rules"
+        }
+    },
+    "imports": {
+        "title": "Imports",
+        "subtitle": "Upload CSV files to preview every row, fix errors, then commit all rows or none.",
+        "kind_label": "Import kind",
+        "columns_help": "Template columns (required columns are marked with *):",
+        "template_button": "Download CSV template",
+        "file_label": "CSV file",
+        "commit_button": "Commit import",
+        "discard_button": "Discard preview",
+        "kinds": {
+            "sites": "Sites",
+            "site_areas": "Site areas",
+            "job_roles": "Job roles",
+            "people": "People"
+        },
+        "preview": {
+            "summary": "{file}: {rows} rows, {errors} errors",
+            "col_row": "Row",
+            "col_column": "Column",
+            "col_message": "Message",
+            "row_ok": "No issues"
+        },
+        "commit": {
+            "summary": "Result: {created} created, {updated} updated, {unchanged} unchanged",
+            "success": "Import committed."
+        },
+        "discard": {
+            "success": "Preview discarded."
         }
     }
 }

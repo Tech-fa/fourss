@@ -48,3 +48,31 @@ JSON file (max 5 MB): `standard`, `version`, `clauses[]` with optional `document
 - No `clause_applicability` row means applicable.
 - Not applicable requires justification (≥ 10 characters).
 - Implementation progress counts only documents on applicable clauses (custom documents always count).
+
+---
+
+# WI-2012 — Register a CSV import kind
+
+Add a kind provider in `web_backend/src/imports/kinds/`, register in `ImportsModule.onModuleInit`:
+
+```typescript
+this.registry.register({
+  kind: 'your_kind',
+  labelKey: 'imports.kinds.your_kind',
+  permission: { subject: 'your_subject', actions: ['create', 'update'] },
+  columns: [{ name: 'col', required: true, description: '…' }],
+  example: { col: 'sample' },
+  async validate(rows, ctx) {
+    return rows.map((row, index) => ({
+      row: index + 1,
+      data: row,
+      errors: [],
+    }));
+  },
+  async commit(rows, manager, user) {
+    return { created: 0, updated: 0, unchanged: 0 };
+  },
+});
+```
+
+Add dashboard locale keys under `imports.kinds.*` and `errors.imports.*` for new error codes. Shared endpoints handle preview and commit.
