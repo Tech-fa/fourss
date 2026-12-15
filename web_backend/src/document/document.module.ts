@@ -31,6 +31,7 @@ import { DocumentChecklistQuestion } from "./document-checklist-question.entity"
 import { DocumentAiSource } from "./document-ai-source.entity";
 import { DocumentAiIndexService } from "./document-ai-index.service";
 import { AgentRulesService } from "./agent-rules.service";
+import { SignaturesModule } from "../signatures/signatures.module";
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { AgentRulesService } from "./agent-rules.service";
     CommonModule,
     QueueModule,
     PermissionModule,
+    SignaturesModule,
   ],
   controllers: [DocumentController],
   providers: [

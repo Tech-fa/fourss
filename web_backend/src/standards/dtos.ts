@@ -18,13 +18,13 @@ import {
   ImplementationStatus,
   RequiredDocumentKind,
 } from "./standards.enums";
-import { STANDARD_KEYS } from "./standards.config";
+import { STANDARD_VERSION_KEYS } from "./standards.enums";
 
 export class CreateImplementationDto {
-  @ApiProperty({ enum: STANDARD_KEYS, example: "iso-9001-2015" })
+  @ApiProperty({ enum: STANDARD_VERSION_KEYS, example: "iso-9001-2015" })
   @IsString()
   @IsNotEmpty()
-  @IsIn(STANDARD_KEYS)
+  @IsIn([...STANDARD_VERSION_KEYS])
   standardKey: string;
 }
 
@@ -147,8 +147,11 @@ export class StandardImplementationSummaryResponseDto {
 }
 
 export class StandardListItemResponseDto {
-  @ApiProperty({ enum: STANDARD_KEYS })
+  @ApiProperty({ enum: STANDARD_VERSION_KEYS })
   key: string;
+
+  @ApiProperty({ format: "uuid" })
+  versionId: string;
 
   @ApiProperty()
   name: string;
@@ -237,13 +240,19 @@ export class ImplementationDocumentResponseDto {
 
   @ApiProperty({ description: "Unix epoch milliseconds." })
   updatedAt: number;
+
+  @ApiProperty({
+    description:
+      "True when the linked clause is marked not applicable to this organization.",
+  })
+  clauseNotApplicable: boolean;
 }
 
 export class ImplementationResponseDto {
   @ApiProperty()
   id: number;
 
-  @ApiProperty({ enum: STANDARD_KEYS })
+  @ApiProperty({ enum: STANDARD_VERSION_KEYS })
   standardKey: string;
 
   @ApiProperty()
@@ -283,4 +292,127 @@ export class OpenShareCodeDto {
   @IsNotEmpty()
   @MaxLength(4096)
   code: string;
+}
+
+export class StandardVersionIdParamDto {
+  @ApiProperty({ format: "uuid" })
+  @IsString()
+  @IsNotEmpty()
+  versionId: string;
+}
+
+export class ClauseIdParamDto {
+  @ApiProperty({ format: "uuid" })
+  @IsString()
+  @IsNotEmpty()
+  id: string;
+}
+
+export class SetClauseApplicabilityDto {
+  @ApiProperty()
+  applicable: boolean;
+
+  @ApiPropertyOptional({ minLength: 10 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  justification?: string;
+}
+
+export class SetClauseLicensedTextDto {
+  @ApiProperty({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100000)
+  licensedText?: string | null;
+}
+
+export class ImportStandardDto {
+  @ApiProperty({ type: "object", additionalProperties: true })
+  standard: Record<string, unknown>;
+
+  @ApiProperty({ type: "object", additionalProperties: true })
+  version: Record<string, unknown>;
+
+  @ApiProperty({ type: "array", items: { type: "object" } })
+  clauses: Record<string, unknown>[];
+}
+
+export class ImportStandardResultDto {
+  @ApiProperty()
+  added: number;
+
+  @ApiProperty()
+  updated: number;
+
+  @ApiProperty()
+  unchanged: number;
+
+  @ApiProperty({ type: [String] })
+  missingInFile: string[];
+}
+
+export class CorElementTotalDto {
+  @ApiProperty({ example: "6" })
+  number: string;
+
+  @ApiProperty({ example: 32 })
+  expected: number;
+
+  @ApiProperty({ example: 32 })
+  loaded: number;
+}
+
+export class CorGrandTotalDto {
+  @ApiProperty({ example: 554 })
+  expected: number;
+
+  @ApiProperty({ example: 554 })
+  loaded: number;
+}
+
+export class CorQuestionImportResultDto {
+  @ApiProperty()
+  added: number;
+
+  @ApiProperty()
+  updated: number;
+
+  @ApiProperty()
+  unchanged: number;
+
+  @ApiProperty({ type: [String] })
+  missingInFile: string[];
+
+  @ApiProperty({ type: [CorElementTotalDto] })
+  elementTotals: CorElementTotalDto[];
+
+  @ApiProperty({ type: CorGrandTotalDto })
+  grandTotal: CorGrandTotalDto;
+}
+
+export class LibraryStandardResponseDto {
+  @ApiProperty({ format: "uuid" })
+  id: string;
+
+  @ApiProperty({ nullable: true })
+  key: string | null;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ nullable: true })
+  shortName: string | null;
+
+  @ApiProperty({ nullable: true })
+  family: string | null;
+
+  @ApiProperty({ type: "array", items: { type: "object" } })
+  versions: {
+    id: string;
+    key: string;
+    label: string;
+    year: number;
+    status: string;
+  }[];
 }

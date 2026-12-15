@@ -18,6 +18,11 @@ import {
   QueryDeepPartialEntity,
 } from 'typeorm';
 
+import { EvidenceLinkService } from '../evidence/evidence-link.service';
+import {
+  EVIDENCE_RECORD_AUDIT_FINDING,
+  EVIDENCE_RECORD_AUDIT_INSTANCE,
+} from '../evidence/evidence-record-types';
 import { storedEvidenceUrl } from './evidence-file';
 import { AuditPersonnel } from './entities/audit-personnel.entity';
 import { AuditRole } from './entities/audit-role.entity';
@@ -112,7 +117,7 @@ import { auditHttpError } from './audit.errors';
 import { AuditProgramScheduleEntry } from './entities/audit-program-schedule-entry.entity';
 import { Standard } from './entities/standard.entity';
 import { StandardImplementation } from '../standards/standard-implementation.entity';
-import { getStandard } from '../standards/standards.catalog';
+import { StandardsCatalogService } from '../standards/standards-catalog.service';
 import { UsersService } from '../user/user.service';
 import {
   defaultAuditRoles,
@@ -181,6 +186,8 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly fileService: LocalFileService,
     private readonly queuePublisher: QueuePublisher,
     private readonly usersService: UsersService,
+    private readonly standardsCatalogService: StandardsCatalogService,
+    private readonly evidenceLinkService: EvidenceLinkService,
   ) {}
 
   async onModuleInit() {
@@ -542,7 +549,9 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     >,
   ): Promise<Standard> {
     const name = implementation.standardName.trim();
-    const description = getStandard(implementation.standardKey)?.description;
+    const description = (
+      await this.standardsCatalogService.getStandard(implementation.standardKey)
+    )?.description;
     const existing = await this.standardRepository
       .createQueryBuilder('standard')
       .where('LOWER(standard.name) = LOWER(:name)', { name })
@@ -3150,6 +3159,11 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       );
 
       await queryRunner.commitTransaction();
+      await this.evidenceLinkService.applyRules(
+        EVIDENCE_RECORD_AUDIT_FINDING,
+        auditFinding.id,
+        user.id,
+      );
       return { id: auditFinding.id };
     } catch (error) {
       await queryRunner.rollbackTransaction();
@@ -4007,6 +4021,11 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       savedAuditInstance,
       auditProgram,
       auditInstanceDto.teamMembers?.map((tm) => tm.auditPersonnel.id) || [],
+    );
+    await this.evidenceLinkService.applyRules(
+      EVIDENCE_RECORD_AUDIT_INSTANCE,
+      savedAuditInstance.id,
+      user.id,
     );
     return { id: savedAuditInstance.id };
   }

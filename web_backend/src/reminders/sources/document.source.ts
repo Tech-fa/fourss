@@ -26,7 +26,13 @@ type DocumentLike = {
   currentVersion?: number;
   dueDate?: number | string | null;
   approvalDueDate?: number | string | null;
-  createdBy?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
+  createdBy?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+  } | null;
+  siteId?: string | null;
   contributors?: Array<{
     user?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
   } | null>;
@@ -87,6 +93,8 @@ export function documentMatches(
       linkPath: `/plan/documents/${record.id}`,
       anchorAt,
       recipients,
+      ownerUserId: record.createdBy?.id ?? null,
+      siteId: record.siteId ?? null,
     });
   }
   return matches;

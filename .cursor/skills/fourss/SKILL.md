@@ -17,6 +17,14 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 | Locales | `web_dashboard/src/locales/{en,fr,ar}.json` |
 | OH&S spec | `docs/ohs-spec.md` |
 
+## Standards library (WI-2003)
+
+- **Data model:** `standards` (extended), `standard_versions`, `clauses`, `clause_scoring`, `clause_documented_information`, `clause_applicability`; implementations link via `standard_version_id` and `documented_information_id`.
+- **Backend:** `web_backend/src/standards/` — `ClauseService`, `ClauseTreeImporter`, `LibraryController`, `StandardsCatalogService`. Import JSON format in `clause-tree.schema.ts`. Public clause output must use `ClauseService.toPublicClause` (strips `licensedText`).
+- **Dashboard:** `/plan/standards/library` and `/plan/standards/library/:versionId` — `ClauseTree.vue`, clause drawer, import and applicability dialogs. Permission subject `standard_library` for import/applicability/licensed text; `standards:read` for trees.
+- **Legacy migration:** frozen JSON `web_backend/src/migrations/data/1795000000001-legacy-standards.json`; titles helper `web_backend/src/standards/seed/legacy-clause-titles.ts`.
+- **Agent helper:** `STANDARDS_LIBRARY_GUIDE` in `web_backend/src/agent-helper/standards-library.ts` and `web_dashboard/src/agent/standards-library.ts`.
+
 ## Agent helper (MCP)
 
 - Dashboard boot always starts the helper session (`web_dashboard/src/agent/helper-client.ts` → `bootAgentHelper`). There is no nav toggle and no `sessionStorage` opt-in.
@@ -35,8 +43,48 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 | Dashboard unit tests | `cd web_dashboard && npm run test:unit run` |
 | Dashboard build | `cd web_dashboard && npm run build` |
 | Full WI gate | `cd web_backend && npm test && cd ../web_dashboard && npm run test:unit run && npm run build` |
+| Export smoke (PDF + XLSX) | `cd web_backend && CHROMIUM_PATH="<chrome>" npm run export:smoke` |
+| Browser check (library / COR import) | Start API + dashboard per row above; open `/plan/standards/library`, ISO and COR version pages |
+
+## Register exports (WI-2007)
+
+- **Module:** `web_backend/src/export/` — global `ExportModule`, `ExportService.xlsx(columns, rows, options)`, `ExportService.pdf(template, data, options)`, `exportResponse()`, `ExportFormatQueryDto`, limits 50k XLSX / 2k PDF table rows, errors `EXPORT_001`–`EXPORT_003`.
+- **i18n:** `web_backend/src/i18n/{en,fr,ar}/exports.json`; dashboard `errors.export.*` and `export.*`.
+- **Endpoints:** `GET /non-conformities/export?format=xlsx`, `GET /hazards/export?format=xlsx`, `GET /non-conformities/:id/export?format=pdf` (list filters / team scoping same as list).
+- **PDF:** HTML templates in `web_backend/src/export/templates/` + per-report templates (e.g. `non-conformities/templates/non-conformity-report.template.ts`); Chromium via `CHROMIUM_PATH` (`deploy/api.Dockerfile` installs Debian chromium).
+- **Dashboard:** `web_dashboard/src/components/common/ExportButton.vue` — pass `endpoint`, `formats`, `filenameBase`, current filters as `filterParams`.
+- **Add a register XLSX:** declare `ExportColumn[]`, load rows with the same filters as the list (no pagination), call `ExportService.xlsx`, add `GET /<register>/export` before `GET :id`, wire `ExportButton` on the list view.
+- **Add a report PDF:** implement `PdfTemplate` with `esc()` on all values, build data in the service (team-scoped), `GET /<register>/:id/export?format=pdf`.
 
 After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
+
+## Standards library seeds (WI-2004)
+
+- ISO full tree: `web_backend/src/standards/seed/iso-45001-2018.tree.json` loaded by migration `1795000000002-seed-iso-45001-cor-2020.ts`.
+- COR element skeleton: `web_backend/src/standards/seed/cor-2020.tree.json`; customer questions via `cor-question-import.ts` and dashboard `cor-import-dialog.vue` on `cor-2020` version page.
+- COR validation rolls up sub-element question points for elements 1, 8, and 14; grand total must be 554.
+
+After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
+
+## Action engine (WI-2005)
+
+- **Backend:** global `ActionsModule` — `web_backend/src/common/actions/` (`ActionParentRegistry`, `ActionService`, `GET/POST /actions`).
+
+## Action change requests (WI-2011)
+
+- **Backend:** `action_change_requests` table, `ActionChangeRequestService`, routes on `ActionController` (`POST/GET /actions/:id/change-requests`, `PUT /actions/change-requests/:id/decision|cancel`). Approved changes go through `ActionService.applyApprovedChangeRequest`.
+- **Permission:** `action_change_requests` (service tag `actions`); Process Owner gets create/read/update.
+- **Dashboard:** `request-change-dialog.vue`, `change-request-banner.vue`, wired on `tasks/view-immediate-action.vue`; API helpers in `common/endpoints.ts`.
+- **Parents:** `nc` and `risk` register in `onModuleInit`; later registers call `ActionParentRegistry.register` (see `docs/SKILL.md`).
+- **Dashboard:** shared `web_dashboard/src/components/common/immediate-actions.vue` with `parent-type` and `parent-id`; tasks stay `/tasks/immediate-actions/:id`.
+- **Verification:** designated verifier, note required; owner cannot verify.
+
+## Sites, job roles and deadlines (WI-2002)
+
+- **Backend:** `web_backend/src/sites/` (`SitesService.assertSiteLink`, `timeZoneOf`), `web_backend/src/job-roles/`, migration `1794498890068-sites-and-job-roles.ts`. APIs `/sites`, `/sites/options`, `/sites/:id/areas`, `/job-roles`, `PUT /users/:id/organization`.
+- **Deadline helper:** All regulatory and business deadlines must use `web_backend/src/util/deadline.ts` (`addBusinessDays`, `addHours`, Ontario holidays). Backend zone math uses `@date-fns/tz`; default zone `America/Toronto`.
+- **Users:** `primary_site_id`, `manager_id`, `user_job_roles`; risk assessments optional `site_id` / `site_area_id`.
+- **Dashboard:** `/admin/sites`, `/admin/job-roles`; shared `SiteAreaSelect.vue`, `util/site-time.ts`, `SiteDate.vue`. Agent procedure `ORGANIZATION_SETUP_GUIDE` (`organization.ts` backend + dashboard).
 
 ## Risk and hazards (WI-2001)
 
@@ -47,6 +95,42 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** `/plan/risk-management`, `/plan/hazards` — routes in `risks/routes.ts` and `hazards/routes.ts`.
 
 4es multi-tenant/process/site links are **not** ported; assessments use required `team_id`.
+
+## Signatures (WI-2006)
+
+- Backend: `web_backend/src/signatures/` — `SignatureService.sign()`, `registerRecordType()`, `GET|POST /signatures`, immutability subscriber. Table `signatures` (append-only).
+- Wired on document approve/review/acknowledge/override and immediate-action verification.
+- Record types: `document_version`, `immediate_action` (read via API; signing from flows). Permission subject `signatures` (`create`, `read`).
+- Dashboard: `web_dashboard/src/components/signatures/SignaturePad.vue`, `SignatureList.vue`, `endpoints.ts`. Lists on document version history and `tasks/view-immediate-action.vue`.
+- How-to for later tickets: `docs/skill.md`.
+
+## Uploads (WI-2008)
+
+- Every upload goes through `UploadPolicy.check` in `web_backend/src/common/local-file.service.ts` (`uploadFile`, `saveBytes`). Limits: `web_backend/src/common/upload-limits.ts` on all `FileInterceptor` / `FilesInterceptor` / `AnyFilesInterceptor` routes; playground uses `playgroundUploadLimits()`.
+- Dashboard pre-check: `web_dashboard/src/util/upload-policy.ts` (keep in sync with `upload-policy.data.ts` via specs).
+- Errors: `UPLOAD_001`–`UPLOAD_006` in `upload.errors.ts`; dashboard keys `errors.upload.*`.
+
+## Evidence links (WI-2009)
+
+- Module: `web_backend/src/evidence/` — `EvidenceRecordRegistry`, `EvidenceLinkService`, `EvidenceRuleSeeder`, `GET|POST|PUT|DELETE /evidence`.
+- Tables: `clause_evidence_links`, `evidence_mapping_rules`; migrations `1795000000004-evidence-links.ts`, `1795000000005-evidence-links-from-implementations.ts`.
+- Permissions: `evidence_links` (Process Owner), `evidence_rules` (Admin). Registrations under `evidence/registrations/`; call `applyRules` after create on audit instance/finding, risk assessment, non-conformity.
+- Dashboard: `web_dashboard/src/components/evidence/` — `ClauseLinksPanel.vue`, `ClausePicker.vue`, `endpoints.ts`; admin rules at `/admin/evidence-rules` (`rules/routes.ts`, `rules/mainView.vue`). Panel on document detail, audit instance, audit finding edit, risk assessment detail, and NC Clauses tab; standards `clause-drawer.vue` lists linked records. Locales `evidence.*`; errors `errors.evidence.*`.
+- Agent: `EVIDENCE_LINKS_GUIDE` in `web_backend/src/agent-helper/evidence-links.ts` and `web_dashboard/src/agent/evidence-links.ts` (kept in sync via `helper-broker.spec.ts`). How to register a type: `docs/skill.md` (WI-2009 section).
+
+## Purge (WI-2008)
+
+- Module: `web_backend/src/purge/` — `PurgeRegistry.register(def)`, `PurgeService.registerGuard(guard)`, append-only `purge_log`, API under `/purge`.
+- Dashboard: `web_dashboard/src/components/admin/purge/` at `/admin/purge` (agents must not purge; stated in route `meta.purpose`).
+- To register a new purgeable register: add `definitions/<register>.purge.ts` implementing `PurgeDefinition`, register in `purge.module.ts`, and add module label + dashboard type label.
+
+## CSV imports (WI-2012)
+
+- **Backend:** `web_backend/src/imports/` — `ImportKindRegistry`, `CsvImportService`, `import_batches` table, kinds `sites`, `site_areas`, `job_roles`, `people`. Preview via `UploadPolicy`; commit in one transaction; batches expire 24 h after preview.
+- **API:** `GET /imports/kinds`, `GET /imports/:kind/template`, `POST /imports/:kind/preview`, `GET /imports/batches/:id`, `POST /imports/batches/:id/commit`, `DELETE /imports/batches/:id`. Permission `imports` (`read`, `create`) plus each kind’s subject.
+- **Dashboard:** `/admin/imports` — `web_dashboard/src/components/admin/imports/`; `?kind=` preselects kind; Commit disabled while `errorCount > 0`.
+- **Agent helper:** `IMPORT_GUIDE` in `web_backend/src/agent-helper/imports.ts` and `web_dashboard/src/agent/imports.ts` (agent uploads; user commits).
+- **New kind:** see `docs/skill.md` (WI-2012 section).
 
 ## Rules
 
@@ -69,8 +153,43 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - `document_versions.revision_kind` (`major` \| `minor`, default `major`). From v2 onward, `reason_for_change` and `changes` (change summary) are required before a version enters review (POST `/documents/:id/versions` and first content upload on pending versions). Errors `DOC_150`–`DOC_154`.
 - Dashboard: reason, change summary, and revision kind on new-version flows; version list revision chip and **Compare with previous**; compare page supports `?a=` / `?b=` query params, version metadata, and legacy HTML paragraph diff (`web_dashboard/src/components/document/version-paragraphs.ts`).
 
+## Context of organization (WI-2013)
+
+- **Backend:** `web_backend/src/organization/` — singleton `organization_profile` and `ohs_scopes` (+ `ohs_scope_sites`), team registers `context_issues` and `interested_parties`, routes `/organization/profile`, `/organization/scope`, `/context/issues`, `/context/interested-parties` with XLSX exports. Evidence types `context_issue` (4.1), `interested_party` (4.2), `ohs_scope` (4.3); scope document gets rule link to 4.3. Reminder sources `context_issue` and `interested_party` on `review_date`. Risk assessments accept `issueId` and `interestedPartyId`.
+- **Migration:** `1795000000006-organization-context.ts`.
+- **Dashboard:** `web_dashboard/src/components/context/` under `/context-of-organization/*`; `issues/endpoints.ts` and `interested-parties/endpoints.ts` re-export list helpers for risk assessment tabs.
+- **Agent helper:** `CONTEXT_REGISTER_GUIDE` in `web_backend/src/agent-helper/context-register.ts` and `web_dashboard/src/agent/context-register.ts`.
+
+## Contractors register (WI-2015)
+
+- **Backend:** `web_backend/src/contractors/` — tables `contractors`, `contractor_contacts`, `contractor_sites` (migration `1795000000008-contractors.ts`). API `/contractors` with certificate file uploads (`UploadPolicy`), computed certificate status via `certificate-status.ts` and `util/deadline.ts` (America/Toronto, 30-day expiring window). XLSX export `GET /contractors/export?format=xlsx`. Evidence record type `contractor` with default clauses `iso-45001:8.1.4.2`, `cor:4`. Reminder source `contractor_certificate` (anchors `wsib_clearance_expiry`, `insurance_expiry`, `cor_expiry`).
+- **Dashboard:** `web_dashboard/src/components/contractors/` at `/operations/contractors` — list with filters, add/edit form, detail tabs (contacts, certificates, sites, clauses).
+- **Permission:** `contractors` (`operations/contractors`).
+
+## Hours worked (WI-2014)
+
+- **Backend:** `web_backend/src/hours-worked/` — table `hours_worked`, API `/hours-worked` (list, summary, CRUD, XLSX export), `HoursWorkedService.totals()` for KPI rates (WI-2082). Import kind `hours_worked` via `HoursWorkedImportKind`. Period validation uses `util/deadline.ts` `currentYearMonth` (America/Toronto).
+- **Dashboard:** `web_dashboard/src/components/hours-worked/` at `/organization/hours-worked` — year grid, gap highlighting, dialog entry, import link to `/admin/imports?kind=hours_worked`, `ExportButton` → `GET /hours-worked/export?format=xlsx`.
+- **Migration:** `1795000000007-hours-worked.ts`.
+
+## Reminders (WI-2010)
+
+- **Backend:** `web_backend/src/reminders/` — `ReminderService.sendDueReminders` creates in-app notifications, immediate or digest email per `users.reminder_delivery`, writes `reminder_sends`, and evaluates `reminder_escalations` via `EscalationService`. API: `/reminders/escalations`, `/reminders/sent`, `PATCH /users/me/reminder-delivery`.
+- **Contract:** `ReminderMatch` sets `ownerUserId` and `siteId`; `ReminderRecipient` may include `userId`. Every new `ReminderSource` must populate these fields.
+- **Dashboard:** `/admin/reminders?tab=rules|escalations|sent`; Profile toggle for digest vs immediate email.
+- **Migration:** `1794498890069-reminder-delivery.ts` (escalations, sends, `users.reminder_delivery`, drops delivery FK for escalation ids, optional `site_id` on immediate actions). Sites and `users.manager_id` come from WI-2002 (`1794498890068-sites-and-job-roles.ts`).
+
 ## Changelog
 
+- WI-2015: Contractor companies register (API, certificates, reminders, evidence type `contractor`, XLSX export, dashboard `/operations/contractors`).
+- WI-2014: Monthly hours worked per site (`hours_worked`, CRUD/summary/totals, CSV import kind, XLSX export, and `/organization/hours-worked` grid).
+- WI-2013: Organization profile, OH&S scope, context and interested-party registers (API, exports, reminders, evidence), dashboard `/context-of-organization`, and risk assessment issue/party links.
+- WI-2011: Action due date and owner change requests (`action_change_requests`), decider workflow on action detail, notifications via `actions` service tag.
+- WI-2010: Reminder in-app and email delivery, daily digest preference, escalation rules, sent log, and admin UI tabs.
+- WI-2009: Clause evidence links API, mapping rules admin UI, `ClauseLinksPanel`/`ClausePicker` on five record screens, clause drawer linked records, dashboard `EVIDENCE_LINKS_GUIDE`.
+- WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.
+- WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.
+- WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.
 - WI-2019: Document version reason, change summary, revision kind, and compare-page redline for legacy HTML versions.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.
@@ -78,3 +197,8 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-4: Risk assessment list uses fourss team filter API and `team` query param; list API joins `createdBy` and accepts `organizationUnit` as a team alias.
 - FS-5: Risk assessment and risk list queries order by `createdAt` property paths so TypeORM list pagination does not crash.
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
+- WI-2004: ISO 45001 + Amd 1:2024 and COR 2020 seed trees, COR question import API/template, dashboard COR import dialog and clause tree scoring badges.
+- WI-2002: Sites, areas, job roles, user organization fields, risk assessment site/area links, Ontario business-day deadline helper, and admin dashboard modules with site-local date display.
+- WI-2006: Append-only `signatures` table and module; immutable sign-offs for document actions and action verification; dashboard SignaturePad and SignatureList.
+- WI-2008: UploadPolicy on all uploads, multer limits on interceptors, dashboard upload pre-check, and administrator purge (`/purge`, `/admin/purge`, hazards/risk assessments/reminder rules).
+- WI-2012: Generic CSV import framework (`import_batches`, four organization kinds), `/admin/imports` preview-and-commit UI, and `IMPORT_GUIDE` for the agent helper.

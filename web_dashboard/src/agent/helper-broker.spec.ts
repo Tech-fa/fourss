@@ -5,6 +5,10 @@ import { describe, expect, it } from 'vitest'
 import { API_ACCESS_DESCRIPTION } from './api-access'
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
+import { ORGANIZATION_SETUP_GUIDE } from './organization'
+import { CONTEXT_REGISTER_GUIDE } from './context-register'
+import { IMPORT_GUIDE } from './imports'
+import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import {
     AGENT_SERVER_NAME,
@@ -85,5 +89,29 @@ describe('agent helper confirmation', () => {
         expect(serverNonConformity).toContain(NON_CONFORMITY_GUIDE)
         const serverIntegrations = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/integrations.ts'), 'utf8')
         expect(serverIntegrations).toContain(INTEGRATIONS_GUIDE)
+        const serverOrganization = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/organization.ts'),
+            'utf8'
+        )
+        expect(serverOrganization).toContain(ORGANIZATION_SETUP_GUIDE)
+        const serverImports = readFileSync(resolve(webBackendRoot(), 'src/agent-helper/imports.ts'), 'utf8')
+        expect(serverImports).toContain(IMPORT_GUIDE)
+        const dashboardImports = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'imports.ts'), 'utf8')
+        expect(dashboardImports).toContain(IMPORT_GUIDE)
+        const serverEvidence = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/evidence-links.ts'),
+            'utf8'
+        )
+        expect(serverEvidence).toContain(EVIDENCE_LINKS_GUIDE)
+        const serverContext = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/context-register.ts'),
+            'utf8'
+        )
+        expect(serverContext).toContain(CONTEXT_REGISTER_GUIDE)
+        const dashboardContext = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'context-register.ts'),
+            'utf8'
+        )
+        expect(dashboardContext).toContain(CONTEXT_REGISTER_GUIDE)
     })
 })

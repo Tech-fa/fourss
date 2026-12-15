@@ -41,6 +41,23 @@ export const remindersPermission = {
   base_route: "admin/reminders",
 };
 
+export const purgePermission = {
+  subject: "purge",
+  label: "Purge",
+  actions: ["read", "delete"],
+  service_tag: "purge",
+  base_route: "admin/purge",
+};
+
+export const importsPermission = {
+  subject: "imports",
+  label: "Imports",
+  actions: ["read", "create"],
+  service_tag: "imports",
+  base_route: "admin/imports",
+  module_included: true,
+};
+
 export const approvalStrategyPermission = {
   subject: "approval_strategies",
   label: "Approval Strategy",
@@ -116,6 +133,14 @@ export const standardsPermission = {
   entity_route: "plan/standards/@@id@@",
   entityName: "StandardImplementation",
   module_included: true,
+};
+
+export const standardLibraryPermission = {
+  subject: "standard_library",
+  label: "Standards Library",
+  actions: actions,
+  service_tag: "standards",
+  base_route: "plan/standards/library",
 };
 
 export const playgroundsPermission = {
@@ -253,6 +278,84 @@ export const hazardsPermission = {
   module_included: true,
 };
 
+export const sitesPermission = {
+  subject: "sites",
+  label: "Site",
+  actions: actions,
+  service_tag: "sites",
+  base_route: "admin/sites",
+  entity_route: "admin/sites/@@id@@",
+  entityName: "Site",
+  module_included: true,
+};
+
+export const hoursWorkedPermission = {
+  subject: "hours_worked",
+  label: "Hours Worked",
+  actions: actions,
+  service_tag: "hours_worked",
+  base_route: "organization/hours-worked",
+  module_included: true,
+};
+
+export const contractorsPermission = {
+  subject: "contractors",
+  label: "Contractor",
+  actions: actions,
+  service_tag: "contractors",
+  base_route: "operations/contractors",
+  entity_route: "operations/contractors/@@id@@",
+  module_included: true,
+};
+
+export const jobRolesPermission = {
+  subject: "job_roles",
+  label: "Job Role",
+  actions: actions,
+  service_tag: "job_roles",
+  base_route: "admin/job-roles",
+  entityName: "JobRole",
+  module_included: true,
+};
+
+export const organizationProfilePermission = {
+  subject: "organization_profile",
+  label: "Organization Profile",
+  actions: ["read", "update"],
+  service_tag: "organization",
+  base_route: "context-of-organization/profile",
+  module_included: true,
+};
+
+export const ohsScopePermission = {
+  subject: "ohs_scope",
+  label: "OH&S Scope",
+  actions: ["read", "update"],
+  service_tag: "organization",
+  base_route: "context-of-organization/scope",
+  module_included: true,
+};
+
+export const issuesPermission = {
+  subject: "issues",
+  label: "Context Issue",
+  actions: actions,
+  service_tag: "organization",
+  base_route: "context-of-organization/issues",
+  entity_route: "context-of-organization/issues/@@id@@",
+  module_included: true,
+};
+
+export const interestedPartiesPermission = {
+  subject: "interested_parties",
+  label: "Interested Party",
+  actions: actions,
+  service_tag: "organization",
+  base_route: "context-of-organization/interested-parties",
+  entity_route: "context-of-organization/interested-parties/@@id@@",
+  module_included: true,
+};
+
 export const nonConformityTypePermission = {
   subject: "non_conformity_types",
   label: "Non-Conformity Type",
@@ -300,6 +403,39 @@ export const immediateActionPermission = {
   service_tag: "non_conformities",
   base_route: "act/non-conformities",
   entityName: "ImmediateAction",
+};
+
+export const actionChangeRequestPermission = {
+  subject: "action_change_requests",
+  label: "Action Change Request",
+  actions: actions,
+  service_tag: "actions",
+  base_route: "tasks/immediate-actions",
+  entityName: "ActionChangeRequest",
+};
+
+export const signaturesPermission = {
+  subject: "signatures",
+  label: "Signature",
+  actions: ["create", "read"],
+  service_tag: "signatures",
+  base_route: "tasks",
+};
+
+export const evidenceLinksPermission = {
+  subject: "evidence_links",
+  label: "Evidence Link",
+  actions: actions,
+  service_tag: "evidence",
+  base_route: "plan/documents",
+};
+
+export const evidenceRulesPermission = {
+  subject: "evidence_rules",
+  label: "Evidence Rules",
+  actions: actions,
+  service_tag: "evidence",
+  base_route: "admin/evidence-rules",
 };
 
 export const immediateActionEvidencePermission = {
@@ -489,6 +625,8 @@ export const permissions: {
   permissionPermission,
   userPermission,
   remindersPermission,
+  purgePermission,
+  importsPermission,
   DocumentTypePermission,
   DocumentPermission,
   DocumentTemplatePermission,
@@ -496,6 +634,7 @@ export const permissions: {
   documentAcknowledgementPermission,
   changeRequestPermission,
   standardsPermission,
+  standardLibraryPermission,
   playgroundsPermission,
   integrationsPermission,
   auditProgramPermission,
@@ -509,6 +648,14 @@ export const permissions: {
   auditFindingPermission,
   riskManagementPermission,
   hazardsPermission,
+  sitesPermission,
+  hoursWorkedPermission,
+  contractorsPermission,
+  jobRolesPermission,
+  organizationProfilePermission,
+  ohsScopePermission,
+  issuesPermission,
+  interestedPartiesPermission,
   nonConformityPermission,
   nonConformityTypePermission,
   nonConformityRiskLevelPermission,
@@ -516,6 +663,10 @@ export const permissions: {
   nonConformityCorrectiveActionPermission,
   caChangeRequestPermission,
   immediateActionPermission,
+  actionChangeRequestPermission,
+  signaturesPermission,
+  evidenceLinksPermission,
+  evidenceRulesPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
@@ -530,14 +681,25 @@ export const permissionTree: {
   userPermission,
   permissionPermission,
   remindersPermission,
+  purgePermission,
+  importsPermission,
   DocumentPermission,
   teamsPermission,
   standardsPermission,
+  standardLibraryPermission,
   playgroundsPermission,
   integrationsPermission,
   auditProgramPermission,
   riskManagementPermission,
   hazardsPermission,
+  sitesPermission,
+  hoursWorkedPermission,
+  contractorsPermission,
+  jobRolesPermission,
+  organizationProfilePermission,
+  ohsScopePermission,
+  issuesPermission,
+  interestedPartiesPermission,
   nonConformityPermission,
 };
 
@@ -545,6 +707,8 @@ export const processOwnerModules: PermissionTree[] = [
   DocumentPermission,
   standardsPermission,
   playgroundsPermission,
+  signaturesPermission,
+  evidenceLinksPermission,
 ];
 
 export const defaultRoles = [
@@ -564,6 +728,7 @@ export const defaultRoles = [
       .filter(
         (permission) =>
           permission.subject !== userPermission.subject &&
+          permission.subject !== purgePermission.subject &&
           permission.actions.includes("read"),
       )
       .map((permission) => ({
@@ -575,14 +740,21 @@ export const defaultRoles = [
   },
   {
     name: "Process Owner",
-    permissions: processOwnerModules
-      .flatMap((module) => [module, ...(module.submodules ?? [])])
-      .flatMap((permission) =>
-        permission.actions.map((action) => ({
-          subject: permission.subject,
-          action,
-        })),
-      ),
+    permissions: [
+      ...processOwnerModules
+        .flatMap((module) => [module, ...(module.submodules ?? [])])
+        .flatMap((permission) =>
+          permission.actions.map((action) => ({
+            subject: permission.subject,
+            action,
+          })),
+        ),
+      { subject: sitesPermission.subject, action: "read" },
+      { subject: jobRolesPermission.subject, action: "read" },
+      { subject: actionChangeRequestPermission.subject, action: "create" },
+      { subject: actionChangeRequestPermission.subject, action: "read" },
+      { subject: actionChangeRequestPermission.subject, action: "update" },
+    ],
     description:
       "Process Owner role gives access to documents and related document settings",
   },

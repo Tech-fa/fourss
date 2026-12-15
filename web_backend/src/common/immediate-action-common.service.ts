@@ -26,8 +26,14 @@ import {
 } from "../notification/notification-handler/dto";
 import { LocalFileService } from "./local-file.service";
 import { ApiProperty } from "@nestjs/swagger";
+import { ActionService } from "./actions/action.service";
+import {
+  ActionHierarchyLevel,
+  ActionPriority,
+} from "./immediate-action.entity";
 
 export interface ParentEntityConfig {
+  parentType: string;
   repository: Repository<any>;
   relationField: "nc" | "risk";
   entityName: string;
@@ -44,27 +50,43 @@ export interface CreateImmediateActionRequest {
   parentEntityId: string;
   description: string;
   assigneeUserId: string;
+  verifierUserId: string;
   dueDate?: number;
+  priority?: ActionPriority;
+  hierarchyLevel?: ActionHierarchyLevel | null;
+  hierarchyJustification?: string | null;
   evidenceType?: ImmediateActionEvidenceType;
 }
 
 export interface UpdateImmediateActionRequest {
   description?: string;
   assigneeUserId?: string;
+  verifierUserId?: string;
   dueDate?: number;
   status?: string;
   rejectionExplanation?: string;
   evidenceType?: ImmediateActionEvidenceType;
+  priority?: ActionPriority;
+  hierarchyLevel?: ActionHierarchyLevel | null;
+  hierarchyJustification?: string | null;
 }
 
 export interface ImmediateActionResponse {
   id: string;
   parentEntityId?: string;
-  parentType?: "nc" | "risk";
+  parentType?: string;
+  parentId?: string;
+  parentTitle?: string | null;
+  parentLink?: string | null;
   description: string;
   assignedTo: BaseUserDTO;
   createdBy: BaseUserDTO;
+  verifier?: BaseUserDTO | null;
   dueDate?: number;
+  priority?: ActionPriority;
+  hierarchyLevel?: ActionHierarchyLevel | null;
+  hierarchyJustification?: string | null;
+  verificationNote?: string | null;
   status: ImmediateActionStatus;
   evidenceType: ImmediateActionEvidenceType;
   verifiedBy?: BaseUserDTO;
@@ -120,6 +142,7 @@ export class ImmediateActionCommonService {
     @InjectRepository(ImmediateActionComment)
     private readonly commentRepository: Repository<ImmediateActionComment>,
     private readonly s3Service: LocalFileService,
+    private readonly actionService: ActionService,
   ) {}
 
   async createImmediateAction(
@@ -143,43 +166,22 @@ export class ImmediateActionCommonService {
 
     config.assertMutable?.(parentEntity);
 
-    if (permissionChecker && config.getOrgUnitId) {
-      const orgUnitIds = this.normalizeOrgUnitIds(
-        config.getOrgUnitId(parentEntity),
-      );
-      const hasAccess = await permissionChecker.checkAccess(user, orgUnitIds);
-      if (!hasAccess) {
-        throw new NotFoundException(
-          immediateActionHttpError("IMMEDIATE_ACTION_002"),
-        );
-      }
-    }
-
-    if (
-      config.relationField === "nc" &&
-      request.dueDate &&
-      (parentEntity as any)?.dueDate
-    ) {
-      if (request.dueDate > (parentEntity as any).dueDate) {
-        throw new BadRequestException(
-          immediateActionHttpError("IMMEDIATE_ACTION_003"),
-        );
-      }
-    }
-
-    const newAction = this.immediateActionRepository.create({
-      [config.relationField]: { id: request.parentEntityId },
-      description: request.description,
-      assignedTo: { id: request.assigneeUserId } as User,
-      dueDate: request.dueDate,
-      status: ImmediateActionStatus.OPEN,
-      evidenceType: request.evidenceType ?? ImmediateActionEvidenceType.FILE,
-      createdBy: { id: user.id } as User,
-      createdAt: Date.now(),
-    });
-
-    const savedAction = await this.immediateActionRepository.save(newAction);
-    return { id: savedAction.id };
+    return this.actionService.createAction(
+      {
+        parentType: config.parentType,
+        parentId: request.parentEntityId,
+        description: request.description,
+        assigneeUserId: request.assigneeUserId,
+        verifierUserId: request.verifierUserId,
+        dueDate: request.dueDate,
+        priority: request.priority,
+        hierarchyLevel: request.hierarchyLevel,
+        hierarchyJustification: request.hierarchyJustification,
+        evidenceType: request.evidenceType,
+      },
+      user,
+      { permissionChecker },
+    );
   }
 
   async getImmediateActions(
@@ -193,6 +195,7 @@ export class ImmediateActionCommonService {
       .leftJoinAndSelect("immediateAction.assignedTo", "assignedTo")
       .leftJoinAndSelect("immediateAction.verifiedBy", "verifiedBy")
       .leftJoinAndSelect("immediateAction.createdBy", "createdBy")
+      .leftJoinAndSelect("immediateAction.verifier", "verifier")
       .leftJoinAndSelect("immediateAction.evidence", "evidence")
       .leftJoinAndSelect("evidence.createdBy", "evidenceCreatedBy")
       .leftJoinAndSelect("immediateAction.comments", "comments")
@@ -203,11 +206,16 @@ export class ImmediateActionCommonService {
       );
 
     if (parentEntityId) {
-      query.andWhere(`${config.relationField}.id = :parentEntityId`, {
+      query.andWhere("immediateAction.parentType = :parentType", {
+        parentType: config.parentType,
+      });
+      query.andWhere("immediateAction.parentId = :parentEntityId", {
         parentEntityId,
       });
-    } else if (config.relationField) {
-      query.andWhere(`immediateAction.${config.relationField} IS NOT NULL`);
+    } else {
+      query.andWhere("immediateAction.parentType = :parentType", {
+        parentType: config.parentType,
+      });
     }
 
     if (filter.status) {
@@ -258,7 +266,9 @@ export class ImmediateActionCommonService {
     }
 
     const actions = await query.getMany();
-    return actions.map((action) => this.formatResponse(action));
+    return Promise.all(
+      actions.map((action) => this.formatResponse(action)),
+    );
   }
 
   async resolveImmediateActionForNotification(
@@ -356,11 +366,11 @@ export class ImmediateActionCommonService {
     } else if (this.IA_STATUS_METHODS[method]) {
       if (
         action.status === ImmediateActionStatus.READY_FOR_VERIFICATION &&
-        action.createdBy
+        action.verifier
       ) {
         addRecipient(
-          action.createdBy,
-          "marked an immediate action ready for your verification",
+          action.verifier,
+          "submitted an action for your verification",
         );
       } else if (
         action.status === ImmediateActionStatus.VERIFIED &&
@@ -369,12 +379,11 @@ export class ImmediateActionCommonService {
         addRecipient(action.assignedTo, "verified your immediate action");
       } else if (
         action.status === ImmediateActionStatus.REJECTED &&
-        action.createdBy
+        action.assignedTo
       ) {
         addRecipient(
-          action.createdBy,
-          creatorExtraMessage ??
-            "changed the status of an immediate action you created",
+          action.assignedTo,
+          creatorExtraMessage ?? "rejected your immediate action",
         );
       } else if (action.createdBy) {
         addRecipient(
@@ -405,6 +414,7 @@ export class ImmediateActionCommonService {
       where: { id: actionId },
       relations: [
         "assignedTo",
+        "verifier",
         "verifiedBy",
         "createdBy",
         config.relationField,
@@ -424,7 +434,7 @@ export class ImmediateActionCommonService {
       );
     }
 
-    return this.formatResponse(action);
+    return await this.formatResponse(action);
   }
 
   async updateImmediateAction(
@@ -434,126 +444,70 @@ export class ImmediateActionCommonService {
     config: ParentEntityConfig,
     permissionChecker?: PermissionChecker,
   ): Promise<void> {
-    const action = await this.immediateActionRepository.findOne({
-      where: { id: actionId },
-      relations: [
-        config.relationField,
-        ...(config.parentRelations?.map(
-          (relation) => `${config.relationField}.${relation}`,
-        ) ?? []),
-        "assignedTo",
-        "createdBy",
-      ],
-    });
-
-    if (!action) {
-      throw new NotFoundException(
-        immediateActionHttpError("IMMEDIATE_ACTION_005"),
-      );
-    }
-
+    const action = await this.actionService.loadAction(actionId, [
+      config.relationField,
+      ...(config.parentRelations?.map(
+        (relation) => `${config.relationField}.${relation}`,
+      ) ?? []),
+    ]);
     config.assertMutable?.(action[config.relationField]);
 
-    const allowAssigneeStatusUpdate = this.isAssigneeStatusOnlyUpdate(
-      action,
-      user.id,
-      request,
+    await this.actionService.updateAction(
+      actionId,
+      {
+        description: request.description,
+        assigneeUserId: request.assigneeUserId,
+        verifierUserId: request.verifierUserId,
+        dueDate: request.dueDate,
+        status: request.status as ImmediateActionStatus | undefined,
+        rejectionExplanation: request.rejectionExplanation,
+        evidenceType: request.evidenceType,
+        priority: request.priority,
+        hierarchyLevel: request.hierarchyLevel,
+        hierarchyJustification: request.hierarchyJustification,
+      },
+      user,
+      permissionChecker,
     );
+  }
 
-    if (permissionChecker && config.getOrgUnitId && !allowAssigneeStatusUpdate) {
-      const parentEntity = action[config.relationField];
-      const orgUnitIds = this.normalizeOrgUnitIds(
-        config.getOrgUnitId(parentEntity),
-      );
-      const hasAccess = await permissionChecker.checkAccess(user, orgUnitIds);
-      if (!hasAccess) {
-        throw new NotFoundException(
-          immediateActionHttpError("IMMEDIATE_ACTION_002"),
-        );
-      }
-    }
+  async verifyImmediateAction(
+    actionId: string,
+    outcome: ImmediateActionStatus.VERIFIED | ImmediateActionStatus.REJECTED,
+    user: any,
+    verificationNote?: string,
+    rejectionExplanation?: string,
+    permissionChecker?: PermissionChecker,
+  ): Promise<void> {
+    await this.actionService.verifyAction(
+      actionId,
+      outcome,
+      user,
+      verificationNote,
+      rejectionExplanation,
+      permissionChecker,
+    );
+  }
 
-    if (action.status === ImmediateActionStatus.VERIFIED) {
-      throw new BadRequestException(
-        immediateActionHttpError("IMMEDIATE_ACTION_006"),
-      );
-    }
-
-    if (request.status !== undefined) {
-      const previousStatus = action.status;
-      action.status = request.status as ImmediateActionStatus;
-
-      const now = Date.now();
-      switch (request.status) {
-        case ImmediateActionStatus.VERIFIED:
-          action.closedAt = now;
-          if (previousStatus === ImmediateActionStatus.READY_FOR_VERIFICATION) {
-            action.verifiedAt = now;
-            action.verifiedBy = { id: user.id } as User;
-          }
-          break;
-        case ImmediateActionStatus.READY_FOR_VERIFICATION:
-          action.appliedAt = now;
-          break;
-        case ImmediateActionStatus.REJECTED: {
-          const rejectionReason = request.rejectionExplanation?.trim();
-          if (!rejectionReason) {
-            throw new BadRequestException(
-              immediateActionHttpError("IMMEDIATE_ACTION_018"),
-            );
-          }
-          action.rejectionExplanation = rejectionReason;
-          break;
-        }
-      }
-    }
-
-    if (request.description !== undefined) {
-      action.description = request.description;
-    }
-
-    if (request.assigneeUserId !== undefined) {
-      action.assignedTo = { id: request.assigneeUserId } as User;
-      action.status = ImmediateActionStatus.OPEN;
-    }
-
-    if (request.dueDate !== undefined) {
-      const parentEntity = action[config.relationField];
-      if (
-        config.relationField === "nc" &&
-        request.dueDate &&
-        (parentEntity as any)?.dueDate
-      ) {
-        if (request.dueDate > (parentEntity as any).dueDate) {
-          throw new BadRequestException(
-            immediateActionHttpError("IMMEDIATE_ACTION_004"),
-          );
-        }
-      }
-      action.dueDate = request.dueDate;
-    }
-
-    if (request.evidenceType !== undefined) {
-      action.evidenceType = request.evidenceType;
-    }
-
-    if (request.rejectionExplanation !== undefined && !request.status) {
-      action.rejectionExplanation = request.rejectionExplanation;
-    }
-
-    await this.immediateActionRepository.save(action);
-
-    if (
-      request.status === ImmediateActionStatus.REJECTED &&
-      action.rejectionExplanation?.trim()
-    ) {
-      await this.createCommentInternal(
-        action,
-        action.rejectionExplanation.trim(),
-        user,
-        ImmediateActionCommentType.REJECTION,
-      );
-    }
+  async deleteImmediateActionById(
+    actionId: string,
+    user: any,
+    permissionChecker?: PermissionChecker,
+  ): Promise<void> {
+    const action = await this.actionService.loadAction(actionId);
+    const relationField =
+      action.parentType === "risk" ? ("risk" as const) : ("nc" as const);
+    await this.deleteImmediateAction(
+      actionId,
+      user,
+      {
+        parentType: action.parentType,
+        relationField,
+        entityName: action.parentType,
+        repository: { findOne: async () => ({ id: action.parentId }) },
+      },
+      permissionChecker,
+    );
   }
 
   async deleteImmediateAction(
@@ -771,36 +725,13 @@ export class ImmediateActionCommonService {
     return !hasOtherMutations;
   }
 
-  private formatResponse(action: ImmediateAction): ImmediateActionResponse {
-    const parentType = action.risk?.id ? "risk" : "nc";
-  const parentEntityId =
-      parentType === "risk" ? action.risk?.id : action.nc?.id;
+  private async formatResponse(
+    action: ImmediateAction,
+  ): Promise<ImmediateActionResponse> {
+    const dto = await this.actionService.formatResponse(action);
     return {
-      id: action.id,
-      parentEntityId,
-      parentType,
-      description: action.description,
-      assignedTo: this.formatUser(action.assignedTo),
-      createdBy: this.formatUser(action.createdBy),
-      dueDate: action.dueDate,
-      status: action.status,
-      evidenceType: action.evidenceType ?? ImmediateActionEvidenceType.FILE,
-      verifiedBy: action.verifiedBy
-        ? this.formatUser(action.verifiedBy)
-        : undefined,
-      verifiedAt: action.verifiedAt,
-      closedAt: action.closedAt,
-      appliedAt: action.appliedAt,
-      rejectionExplanation: action.rejectionExplanation,
-      createdAt: action.createdAt,
-      evidences:
-        action.evidence?.map((evidence) =>
-          this.formatEvidenceResponse(evidence),
-        ) || [],
-      comments: (action.comments || [])
-        .slice()
-        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
-        .map((comment) => this.formatCommentResponse(comment)),
+      ...dto,
+      parentEntityId: dto.parentId,
     };
   }
 

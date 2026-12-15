@@ -106,6 +106,15 @@ import {
   mapVersionCreatedBy,
   resolveFirstVersionChangeMetadata,
 } from "./document-version-change";
+import {
+  RECORD_TYPE_DOCUMENT_VERSION,
+  SignatureService,
+} from "../signatures/signature.service";
+import {
+  SignatureMeaning,
+  SignatureMethod,
+} from "../signatures/signature.entity";
+import { DataSource, EntityManager } from "typeorm";
 
 const DEFAULT_DOCUMENT_CATEGORIES = [
   { name: "Policy", categoryCode: "POL", description: "Policy documents" },
@@ -150,6 +159,8 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     private queuePublisher: QueuePublisher,
     private readonly i18n: I18nService,
     private readonly documentAiIndexService: DocumentAiIndexService,
+    private readonly signatureService: SignatureService,
+    private readonly dataSource: DataSource,
   ) {}
   private logger = new Logger(DocumentService.name);
   private defaultCategoriesReady = false;
@@ -2792,6 +2803,45 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     }
   }
 
+  private documentActionSignatureMeaning(
+    actionType: DocumentActionType,
+  ): SignatureMeaning | null {
+    switch (actionType) {
+      case DocumentActionType.APPROVED:
+      case DocumentActionType.OVERRIDE_APPROVED:
+        return SignatureMeaning.APPROVED;
+      case DocumentActionType.REVIEWED:
+        return SignatureMeaning.REVIEWED;
+      case DocumentActionType.ACKNOWLEDGED:
+        return SignatureMeaning.ACKNOWLEDGED;
+      default:
+        return null;
+    }
+  }
+
+  private async writeDocumentVersionSignature(
+    actionType: DocumentActionType,
+    docVersion: DocumentVersion,
+    signerId: string,
+    manager?: EntityManager,
+  ): Promise<void> {
+    const meaning = this.documentActionSignatureMeaning(actionType);
+    if (!meaning) {
+      return;
+    }
+    await this.signatureService.sign(
+      {
+        recordType: RECORD_TYPE_DOCUMENT_VERSION,
+        recordId: String(docVersion.id),
+        recordVersion: String(docVersion.versionNumber),
+        meaning,
+        signerId,
+        method: SignatureMethod.CLICK,
+      },
+      manager,
+    );
+  }
+
   async createDocumentAction(
     actionDto: CreateDocumentActionDto,
     documentId: string,
@@ -2970,9 +3020,16 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
           },
         });
         if (oppositeAction) {
-          // Update document status
-          oppositeAction.type = actionDto.type;
-          await this.documentActionRepository.save(oppositeAction);
+          await this.dataSource.transaction(async (manager) => {
+            oppositeAction.type = actionDto.type;
+            await manager.save(oppositeAction);
+            await this.writeDocumentVersionSignature(
+              actionDto.type,
+              docVersion,
+              user.id,
+              manager,
+            );
+          });
           if (actionDto.type === DocumentActionType.APPROVED) {
             this.enqueueDocumentAiIndex(document.id, docVersion.id);
           }
@@ -2989,6 +3046,11 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
             },
           });
           if (existingAction) {
+            await this.writeDocumentVersionSignature(
+              actionDto.type,
+              docVersion,
+              user.id,
+            );
             return {
               id: existingAction.id,
             };
@@ -3006,6 +3068,11 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
           },
         });
         if (existingAction) {
+          await this.writeDocumentVersionSignature(
+            actionDto.type,
+            docVersion,
+            user.id,
+          );
           return {
             id: existingAction.id,
           };
@@ -3026,7 +3093,16 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         } as Comment;
       }
 
-      const savedAction = await this.documentActionRepository.save(action);
+      const savedAction = await this.dataSource.transaction(async (manager) => {
+        const saved = await manager.save(action);
+        await this.writeDocumentVersionSignature(
+          actionDto.type,
+          docVersion,
+          user.id,
+          manager,
+        );
+        return saved;
+      });
 
       if (actionDto.type === DocumentActionType.APPROVED) {
         this.enqueueDocumentAiIndex(document.id, docVersion.id);
@@ -3481,7 +3557,15 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         createdDate: Date.now(),
       });
 
-      await this.documentActionRepository.save(action);
+      await this.dataSource.transaction(async (manager) => {
+        await manager.save(action);
+        await this.writeDocumentVersionSignature(
+          DocumentActionType.OVERRIDE_APPROVED,
+          latestVersion,
+          user.id,
+          manager,
+        );
+      });
     }
 
     await this.updateCurrentVersionStatus(

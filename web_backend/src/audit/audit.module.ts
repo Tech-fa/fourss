@@ -32,6 +32,7 @@ import { AuditProgramScheduleEntry } from './entities/audit-program-schedule-ent
 import { AuditProgramStandard } from './entities/audit-program-standard.entity';
 import { Standard } from './entities/standard.entity';
 import { StandardImplementation } from '../standards/standard-implementation.entity';
+import { StandardsModule } from '../standards/standards.module';
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -66,6 +67,7 @@ import { StandardImplementation } from '../standards/standard-implementation.ent
     PermissionModule,
     DocumentModule,
     QueueModule,
+    StandardsModule,
   ],
   controllers: [AuditController],
   providers: [AuditService],
