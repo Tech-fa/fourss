@@ -38,6 +38,13 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 
 After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
+## Sites, job roles and deadlines (WI-2002)
+
+- **Backend:** `web_backend/src/sites/` (`SitesService.assertSiteLink`, `timeZoneOf`), `web_backend/src/job-roles/`, migration `1794498890068-sites-and-job-roles.ts`. APIs `/sites`, `/sites/options`, `/sites/:id/areas`, `/job-roles`, `PUT /users/:id/organization`.
+- **Deadline helper:** All regulatory and business deadlines must use `web_backend/src/util/deadline.ts` (`addBusinessDays`, `addHours`, Ontario holidays). Backend zone math uses `@date-fns/tz`; default zone `America/Toronto`.
+- **Users:** `primary_site_id`, `manager_id`, `user_job_roles`; risk assessments optional `site_id` / `site_area_id`.
+- **Dashboard:** `/admin/sites`, `/admin/job-roles`; shared `SiteAreaSelect.vue`, `util/site-time.ts`, `SiteDate.vue`. Agent procedure `ORGANIZATION_SETUP_GUIDE` (`organization.ts` backend + dashboard).
+
 ## Risk and hazards (WI-2001)
 
 - **Backend:** `web_backend/src/risk/`, `web_backend/src/hazard/`. API base paths `/risks` and `/hazards`.
@@ -72,3 +79,4 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-4: Risk assessment list uses fourss team filter API and `team` query param; list API joins `createdBy` and accepts `organizationUnit` as a team alias.
 - FS-5: Risk assessment and risk list queries order by `createdAt` property paths so TypeORM list pagination does not crash.
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
+- WI-2002: Sites, areas, job roles, user organization fields, risk assessment site/area links, Ontario business-day deadline helper, and admin dashboard modules with site-local date display.
