@@ -9,6 +9,7 @@ import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
+import { INSPECTION_TEMPLATE_GUIDE } from './inspection-template'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
@@ -187,5 +188,16 @@ describe('agent helper confirmation', () => {
             'utf8',
         )
         expect(dashboardGap).toBe(serverGap)
+
+        const serverInspection = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/inspection-template.ts'),
+            'utf8',
+        )
+        expect(serverInspection).toContain(INSPECTION_TEMPLATE_GUIDE)
+        const dashboardInspection = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'inspection-template.ts'),
+            'utf8',
+        )
+        expect(dashboardInspection).toBe(serverInspection)
     })
 })

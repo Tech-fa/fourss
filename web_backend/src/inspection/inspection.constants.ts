@@ -1,0 +1,1 @@
+export const LEGAL_LINK_INSPECTION_TEMPLATE_ITEM = 'inspection_template_item';

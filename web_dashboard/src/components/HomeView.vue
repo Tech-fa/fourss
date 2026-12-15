@@ -793,6 +793,25 @@ const navigations = computed<NavItem[]>(() => [
         icon: h('i', { class: 'fa-solid fa-magnifying-glass-chart text-neutral-700 ' })
     },
     {
+        name: t('nav.inspections'),
+        path: '/check/inspections/templates',
+        icon: h('i', { class: 'fa-solid fa-clipboard-check text-neutral-700 ' }),
+        menuItems: [
+            {
+                name: t('nav.inspectionTemplates'),
+                path: '/check/inspections/templates',
+                subject: 'inspection_templates',
+                icon: h('i', { class: 'fa-solid fa-list-check text-neutral-700 ' })
+            },
+            {
+                name: t('nav.inspectionSettings'),
+                path: '/check/inspections/settings',
+                subject: 'equipment_types',
+                icon: h('i', { class: 'fa-solid fa-gear text-neutral-700 ' })
+            }
+        ]
+    },
+    {
         name: t('nav.evidenceBinder'),
         path: '/check/evidence-binder',
         subject: 'evidence_binder',

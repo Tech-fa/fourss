@@ -61,6 +61,12 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 - Nav entry opens `AgentHelperDialog` (`web_dashboard/src/components/agent/`) with MCP URL copy + full handoff text.
 - Backend broker: `web_backend/src/agent-helper/`. Dashboard handoff copy must stay in sync with `web_dashboard/src/agent/confirmation.ts` (`helper-broker.spec.ts` on both sides).
 
+## Inspection templates (WI-2063)
+
+- **Backend:** `web_backend/src/inspection/` at `/inspections/templates` and `/inspections/equipment-types`; versioned drafts (publish retires prior published); `LegalLinkRegistry` type `inspection_template_item`; migrations `1795400000000-inspection-templates.ts` and `1795400000001-inspection-starter-templates.ts`; starter data in `starter-templates.seed.ts`.
+- **Dashboard:** `/check/inspections/templates`, `.../templates/:id`, `.../templates/:id/builder`, `.../settings` under **Check → Inspections**; locales `inspections.*` and `errors.inspection.*`.
+- **Agent helper:** `INSPECTION_TEMPLATE_GUIDE` in `inspection-template.ts` (backend + dashboard).
+
 ## Commands (ticket runner `--test-cmd`)
 
 | What | Command |

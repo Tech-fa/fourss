@@ -13,6 +13,7 @@ import { NO_PROCEDURE } from './task-guide'
 import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 import { AgentHelperBroker, type HelperHttpRequest, type HelperHttpResponse } from './helper-broker'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
+import { INSPECTION_TEMPLATE_GUIDE } from './inspection-template'
 import { procedureForIntent } from './task-guide'
 
 function signal() {
@@ -251,6 +252,11 @@ describe('agent helper broker', () => {
         expect(procedureForIntent('ohsa compliance obligations')).toContain(
             LEGAL_REGISTER_GUIDE
         )
+    })
+
+    it('returns INSPECTION_TEMPLATE_GUIDE for inspection template intents', () => {
+        expect(procedureForIntent('inspection templates')).toContain(INSPECTION_TEMPLATE_GUIDE)
+        expect(procedureForIntent('build inspection template')).toContain(INSPECTION_TEMPLATE_GUIDE)
     })
 
     it('refuses submit_form without asking the page to click', async () => {
