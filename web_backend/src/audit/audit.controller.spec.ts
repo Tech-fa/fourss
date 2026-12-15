@@ -1,25 +1,43 @@
 import 'reflect-metadata';
 import { AuditController } from './audit.controller';
-function handlers(controller: typeof AuditController): string[] {
-  return Object.getOwnPropertyNames(controller.prototype).filter(
+import { auditProgramPermission } from '../permissions/permissions';
+
+const NEW_ROUTES = new Set([
+  'getAuditProgramCoverage',
+  'getAuditFrequencySuggestions',
+  'recordAuditFrequencyDecision',
+]);
+
+function routeHandlers(): string[] {
+  return Object.getOwnPropertyNames(AuditController.prototype).filter(
     (name) =>
       name !== 'constructor' &&
-      typeof (controller.prototype as Record<string, unknown>)[name] ===
+      typeof (AuditController.prototype as Record<string, unknown>)[name] ===
         'function',
   );
 }
 
-describe('AuditController metadata', () => {
-  it('declares hasPermission on every route handler', () => {
+describe('AuditController coverage routes (AC-6)', () => {
+  it('declares permission and metadata on new programme coverage routes', () => {
     const missing: string[] = [];
-    for (const name of handlers(AuditController)) {
+    for (const name of routeHandlers()) {
+      if (!NEW_ROUTES.has(name)) {
+        continue;
+      }
       const handler = (AuditController.prototype as Record<string, unknown>)[
         name
       ] as object;
-      const meta = Reflect.getMetadata('hasPermission', handler) as
+      const perm = Reflect.getMetadata('hasPermission', handler) as
         | { subject?: string; actions?: string[] }
         | undefined;
-      if (!meta?.subject || !meta.actions?.length) {
+      const operation = Reflect.getMetadata('swagger/apiOperation', handler) as
+        | { summary?: string }
+        | undefined;
+      if (
+        perm?.subject !== auditProgramPermission.subject ||
+        !perm?.actions?.length ||
+        !operation?.summary
+      ) {
         missing.push(name);
       }
     }

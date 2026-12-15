@@ -17,6 +17,11 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 | Locales | `web_dashboard/src/locales/{en,fr,ar}.json` |
 | OH&S spec | `docs/ohs-spec.md` |
 
+## Audit programme coverage and risk-based planning (WI-2024)
+
+- **Backend:** `audit-coverage.service.ts`, `coverage.ts`, planning signals in `audit/planning/`; `GET /audits/programs/:id/coverage?standardVersionId=`, `GET|POST .../frequency-suggestions` and `.../frequency-decisions`; migration `1795000000101-audit-coverage-planning.ts`.
+- **Dashboard:** `program-details.vue` tabs (schedule, coverage, planning) with `?tab=coverage|planning`; `program-coverage.vue`, `program-planning.vue`, `program-planning-decision-dialog.vue`; API helpers in `components/audit/endpoints.ts`; schedule/site/clause fields on `add-audit-program-form.vue`, `audit-program-amendment-modal.vue`, `schedule-audit-instance.vue`.
+
 ## Audit plan, sampling, lifecycle and issued report (WI-2023)
 
 - **Migration:** `1795000000100-audit-plan-report.ts` — plan columns on `audit_instances` and `audit_programs`, sampling on `audit_checklist_responses`, issue fields on `audit_reports`, link tables for auditees/worker reps and `audit_report_recipients`; statuses `POSTPONED`, `REPORT_ISSUED`, `FOLLOW_UP`, `CLOSED`.
@@ -194,8 +199,16 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - **Dashboard:** `/admin/reminders?tab=rules|escalations|sent`; Profile toggle for digest vs immediate email.
 - **Migration:** `1794498890069-reminder-delivery.ts` (escalations, sends, `users.reminder_delivery`, drops delivery FK for escalation ids, optional `site_id` on immediate actions). Sites and `users.manager_id` come from WI-2002 (`1794498890068-sites-and-job-roles.ts`).
 
+## Audit programme coverage (WI-2024)
+
+- **Migration:** `1795000000101-audit-coverage-planning.ts` — `audit_instances.site_id`, `audit_program_schedule_entries.site_id`, `audit_schedule_entry_clauses`, `audit_frequency_decisions`.
+- **API:** `GET /audits/programs/:id/coverage?standardVersionId=`, `GET /audits/programs/:id/frequency-suggestions`, `POST /audits/programs/:id/frequency-decisions`. Pure matrix in `web_backend/src/audit/coverage.ts`; `AuditCoverageService`; planning signals in `web_backend/src/audit/planning/` (`AuditPlanningSignalRegistry`, risk + findings).
+- **Dashboard:** `/check/audits/:id?tab=coverage|planning` — `program-coverage.vue`, `program-planning.vue`; schedule `siteId` / `clauseIds`; default programme duration 3 years.
+- **Errors:** `AUDIT_110`–`AUDIT_119`.
+
 ## Changelog
 
+- WI-2024: Programme coverage matrix, risk-based frequency suggestions/decisions, site and planned-clause schedule links, and Coverage/Planning tabs on audit programme detail.
 - WI-2023: Audit plan and sampling on instances and responses, extended lifecycle statuses, server PDF audit report preview/issue with recipients and clause 9.2 evidence, and dashboard/agent-helper updates.
 - WI-2022: Clause links on checklist questions, configurable finding grades, citation validation on nonconformities, clause search API, and audit dashboard/settings UI with tests.
 - WI-2015: Contractor companies register (API, certificates, reminders, evidence type `contractor`, XLSX export, dashboard `/operations/contractors`).

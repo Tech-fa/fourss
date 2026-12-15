@@ -205,6 +205,16 @@ export const AUDIT_ERROR_MAP = {
   AUDIT_107: { message: 'At least one report recipient is required to issue' },
   AUDIT_108: { message: 'Selected auditee team was not found' },
   AUDIT_109: { message: 'Selected user was not found' },
+  AUDIT_110: { message: 'Standard version not found' },
+  AUDIT_111: { message: 'One or more planned clauses are invalid for this version' },
+  AUDIT_112: { message: 'No frequency suggestion exists for this subject' },
+  AUDIT_113: { message: 'Site is required for a site frequency decision' },
+  AUDIT_114: { message: 'Process name is required for a process frequency decision' },
+  AUDIT_115: { message: 'A reason is required when overriding the suggested interval' },
+  AUDIT_116: { message: 'Interval in months is required when overriding' },
+  AUDIT_117: { message: 'Interval must be between 1 and 60 months' },
+  AUDIT_118: { message: 'Decision must be accepted or overridden' },
+  AUDIT_119: { message: 'Selected site was not found or is not active' },
 } as const;
 
 export type AuditErrorCode = keyof typeof AUDIT_ERROR_MAP;

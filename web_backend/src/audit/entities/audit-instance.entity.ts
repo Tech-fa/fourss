@@ -20,6 +20,7 @@ import { AuditInstanceChecklistVersion } from './audit-instance-checklist-versio
 import { AuditInstanceAuditeeTeam } from './audit-instance-auditee-team.entity';
 import { AuditInstanceAuditee } from './audit-instance-auditee.entity';
 import { AuditInstanceWorkerRep } from './audit-instance-worker-rep.entity';
+import { Site } from '../../sites/entities/site.entity';
 
 export enum AuditInstanceStatus {
   DRAFT = 'DRAFT',
@@ -121,6 +122,13 @@ export class AuditInstance {
 
   @Column({ name: 'location', type: 'varchar', length: 255, nullable: true })
   location?: string;
+
+  @ManyToOne(() => Site, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'site_id' })
+  site?: Site | null;
+
+  @Column({ name: 'site_id', type: 'varchar', length: 36, nullable: true })
+  siteId?: string | null;
 
   @Column({ name: 'created_at', type: 'bigint' })
   @ExcludeField()

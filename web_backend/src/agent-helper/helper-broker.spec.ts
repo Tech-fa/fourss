@@ -143,6 +143,14 @@ describe('agent helper broker', () => {
         )
         expect(resultBody(clauseLinks).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
         expect(resultBody(clauseLinks).content[0].text).toContain('clauseIds')
+
+        const coverage = await broker.handle(
+            mcp('task_guide', {
+                intent: 'which ISO 45001 clauses has the audit programme not covered',
+            })
+        )
+        expect(resultBody(coverage).content[0].text).toContain(AUDIT_PROGRAM_GUIDE)
+        expect(resultBody(coverage).content[0].text).toContain('coverage')
         expect(resultBody(audit).content[0].text).not.toContain('Working a non-conformity')
         expect(resultBody(audit).content[0].text).not.toContain('A connection is one row')
         expect(resultBody(audit).content[0].text.length).toBeGreaterThan(AUDIT_PROGRAM_GUIDE.length)
