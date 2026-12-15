@@ -1,4 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
+import { mkdtemp, readdir, rm } from 'fs/promises';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { LocalFileService } from './local-file.service';
 import { ImmediateActionCommonService } from './immediate-action-common.service';
 import {
   ImmediateAction,
@@ -134,5 +138,52 @@ describe('ImmediateActionCommonService risk parent (AC-9)', () => {
         riskConfig as any,
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+});
+
+describe('ImmediateActionCommonService evidence upload (AC-3)', () => {
+  it('refuses executable renamed photo.jpg without writing storage or files row', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'ia-evidence-upload-'));
+    const fileRows: unknown[] = [];
+    const fileRepo = {
+      save: jest.fn(async (row) => {
+        fileRows.push(row);
+        return { id: 'file-id', ...row };
+      }),
+      findOne: jest.fn(),
+    };
+    const localFiles = new LocalFileService(
+      { get: (key: string) => (key === 'FILE_STORAGE_DIR' ? dir : undefined) } as never,
+      fileRepo as never,
+    );
+
+    const service = new ImmediateActionCommonService(
+      {
+        findOne: jest.fn(async () => ({ id: 'action-1' })),
+      } as never,
+      { create: jest.fn(), save: jest.fn() } as never,
+      { create: jest.fn(), save: jest.fn() } as never,
+      localFiles,
+    );
+
+    try {
+      await expect(
+        service.createImmediateActionEvidence(
+          'action-1',
+          { id: 'user-1' },
+          {
+            originalname: 'photo.jpg',
+            mimetype: 'image/jpeg',
+            buffer: Buffer.from([0x4d, 0x5a, 0x90, 0x00]),
+          },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(fileRows).toHaveLength(0);
+      const stored = await readdir(dir);
+      expect(stored).toHaveLength(0);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

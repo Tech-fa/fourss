@@ -3409,6 +3409,14 @@
             "HAZARD_015": "Échec de la mise à jour du danger",
             "HAZARD_016": "Échec de la suppression du danger",
             "HAZARD_017": "Évaluation des risques introuvable"
+        },
+        "upload": {
+            "UPLOAD_001": "Ce type de fichier n’est pas autorisé.",
+            "UPLOAD_002": "Ce fichier est trop volumineux (maximum {maxMb} Mo).",
+            "UPLOAD_003": "Les fichiers vides ne peuvent pas être téléversés.",
+            "UPLOAD_004": "Le contenu du fichier ne correspond pas à son extension.",
+            "UPLOAD_005": "Les fichiers exécutables ne sont pas autorisés.",
+            "UPLOAD_006": "Les documents Office avec macros ne sont pas autorisés."
         }
     },
     "externalProvider": {
@@ -4099,6 +4107,40 @@
         },
         "view": {
             "title": "Détails du danger"
+        }
+    },
+    "purge": {
+        "title": "Purge",
+        "subtitle": "Supprimer définitivement les enregistrements supprimés. Les agents ne doivent pas purger.",
+        "tab_records": "Records",
+        "tab_log": "Log",
+        "type_label": "Record type",
+        "reason_label": "Reason",
+        "reason_placeholder": "Why these records should be permanently removed",
+        "search": "Search deleted records…",
+        "select_all": "Select all on this page",
+        "purge_button": "Purger la sélection",
+        "confirm_title": "Confirm purge",
+        "confirm_message": "You are about to permanently purge {count} record(s). This cannot be undone.",
+        "confirm_button": "Purger définitivement",
+        "cancel_button": "Annuler",
+        "col_title": "Title",
+        "col_updated": "Updated",
+        "col_result": "Result",
+        "col_purged_at": "Purged at",
+        "col_purged_by": "Purged by",
+        "col_files_removed": "Files removed",
+        "result_purged": "Purged",
+        "result_blocked": "Blocked",
+        "result_not_deleted": "Not deleted",
+        "result_not_found": "Not found",
+        "toast_purged": "Purge finished.",
+        "toast_failed": "Purge failed. Try again.",
+        "toast_load_failed": "Could not load purge data.",
+        "types": {
+            "hazards": "Dangers",
+            "risk_assessments": "Évaluations des risques",
+            "reminder_rules": "Règles de rappel"
         }
     }
 }

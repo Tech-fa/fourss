@@ -3417,6 +3417,14 @@
             "HAZARD_015": "تعذّر تحديث الخطر",
             "HAZARD_016": "تعذّر حذف الخطر",
             "HAZARD_017": "تقييم المخاطر غير موجود"
+        },
+        "upload": {
+            "UPLOAD_001": "نوع الملف هذا غير مسموح.",
+            "UPLOAD_002": "حجم الملف كبير جداً (الحد الأقصى {maxMb} ميجابايت).",
+            "UPLOAD_003": "لا يمكن رفع ملفات فارغة.",
+            "UPLOAD_004": "محتوى الملف لا يطابق الامتداد.",
+            "UPLOAD_005": "الملفات التنفيذية غير مسموحة.",
+            "UPLOAD_006": "مستندات Office التي تحتوي على ماكرو غير مسموحة."
         }
     },
     "legal": {
@@ -4099,6 +4107,40 @@
         },
         "view": {
             "title": "تفاصيل الخطر"
+        }
+    },
+    "purge": {
+        "title": "التطهير",
+        "subtitle": "إزالة السجلات المحذوفة نهائياً. يجب ألا يقوم الوكلاء بالتطهير.",
+        "tab_records": "Records",
+        "tab_log": "Log",
+        "type_label": "Record type",
+        "reason_label": "Reason",
+        "reason_placeholder": "Why these records should be permanently removed",
+        "search": "Search deleted records…",
+        "select_all": "Select all on this page",
+        "purge_button": "تطهير المحدد",
+        "confirm_title": "Confirm purge",
+        "confirm_message": "You are about to permanently purge {count} record(s). This cannot be undone.",
+        "confirm_button": "تطهير نهائي",
+        "cancel_button": "إلغاء",
+        "col_title": "Title",
+        "col_updated": "Updated",
+        "col_result": "Result",
+        "col_purged_at": "Purged at",
+        "col_purged_by": "Purged by",
+        "col_files_removed": "Files removed",
+        "result_purged": "Purged",
+        "result_blocked": "Blocked",
+        "result_not_deleted": "Not deleted",
+        "result_not_found": "Not found",
+        "toast_purged": "Purge finished.",
+        "toast_failed": "Purge failed. Try again.",
+        "toast_load_failed": "Could not load purge data.",
+        "types": {
+            "hazards": "المخاطر",
+            "risk_assessments": "تقييمات المخاطر",
+            "reminder_rules": "قواعد التذكير"
         }
     }
 }

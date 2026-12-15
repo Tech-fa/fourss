@@ -105,5 +105,6 @@
   "control_profiles": "Control Profile",
   "standards": "Standard",
   "standard_library": "Standards Library",
-  "signatures": "Signature"
+  "signatures": "Signature",
+  "purge": "Purge"
 }

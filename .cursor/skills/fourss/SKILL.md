@@ -98,6 +98,18 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - Dashboard: `web_dashboard/src/components/signatures/SignaturePad.vue`, `SignatureList.vue`, `endpoints.ts`. Lists on document version history and `tasks/view-immediate-action.vue`.
 - How-to for later tickets: `docs/skill.md`.
 
+## Uploads (WI-2008)
+
+- Every upload goes through `UploadPolicy.check` in `web_backend/src/common/local-file.service.ts` (`uploadFile`, `saveBytes`). Limits: `web_backend/src/common/upload-limits.ts` on all `FileInterceptor` / `FilesInterceptor` / `AnyFilesInterceptor` routes; playground uses `playgroundUploadLimits()`.
+- Dashboard pre-check: `web_dashboard/src/util/upload-policy.ts` (keep in sync with `upload-policy.data.ts` via specs).
+- Errors: `UPLOAD_001`–`UPLOAD_006` in `upload.errors.ts`; dashboard keys `errors.upload.*`.
+
+## Purge (WI-2008)
+
+- Module: `web_backend/src/purge/` — `PurgeRegistry.register(def)`, `PurgeService.registerGuard(guard)`, append-only `purge_log`, API under `/purge`.
+- Dashboard: `web_dashboard/src/components/admin/purge/` at `/admin/purge` (agents must not purge; stated in route `meta.purpose`).
+- To register a new purgeable register: add `definitions/<register>.purge.ts` implementing `PurgeDefinition`, register in `purge.module.ts`, and add module label + dashboard type label.
+
 ## Rules
 
 - New endpoints: `@hasPermission` and entries in `web_backend/src/permissions/permissions.ts`.
@@ -128,3 +140,4 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - WI-2004: ISO 45001 + Amd 1:2024 and COR 2020 seed trees, COR question import API/template, dashboard COR import dialog and clause tree scoring badges.
 - WI-2002: Sites, areas, job roles, user organization fields, risk assessment site/area links, Ontario business-day deadline helper, and admin dashboard modules with site-local date display.
 - WI-2006: Append-only `signatures` table and module; immutable sign-offs for document actions and action verification; dashboard SignaturePad and SignatureList.
+- WI-2008: UploadPolicy on all uploads, multer limits on interceptors, dashboard upload pre-check, and administrator purge (`/purge`, `/admin/purge`, hazards/risk assessments/reminder rules).

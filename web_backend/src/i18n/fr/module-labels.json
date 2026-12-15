@@ -105,5 +105,6 @@
   "control_profiles": "Profils de maîtrise",
   "standards": "Norme",
   "standard_library": "Bibliothèque des normes",
-  "signatures": "Signature"
+  "signatures": "Signature",
+  "purge": "Purge"
 }

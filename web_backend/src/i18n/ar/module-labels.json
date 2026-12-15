@@ -105,5 +105,6 @@
   "control_profiles": "ملفات تعريف الرقابة",
   "standards": "معيار",
   "standard_library": "مكتبة المعايير",
-  "signatures": "توقيع"
+  "signatures": "توقيع",
+  "purge": "التطهير"
 }

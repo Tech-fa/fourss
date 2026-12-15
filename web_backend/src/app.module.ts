@@ -44,6 +44,7 @@ import { SignaturesModule } from "./signatures/signatures.module";
 import { ActionsModule } from "./common/actions/actions.module";
 import { SitesModule } from "./sites/sites.module";
 import { JobRolesModule } from "./job-roles/job-roles.module";
+import { PurgeModule } from "./purge/purge.module";
 
 @Module({
   imports: [
@@ -93,6 +94,7 @@ import { JobRolesModule } from "./job-roles/job-roles.module";
     SignaturesModule,
     SitesModule,
     JobRolesModule,
+    PurgeModule,
     ScheduleModule.forRoot(),
     AgentHelperModule,
     TypeOrmModule.forFeature([User, Role, Team, TeamMember]),
