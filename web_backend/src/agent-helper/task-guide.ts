@@ -14,6 +14,7 @@ import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 import { RISK_ASSESSMENT_GUIDE } from './risk-assessment'
+import { INSPECTION_TEMPLATE_GUIDE } from './inspection-template'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -198,6 +199,14 @@ const procedures: Procedure[] = [
             /concerns?/.test(intent) ||
             /raise a concern/.test(intent) ||
             /anonymous report/.test(intent)
+    },
+    {
+        guide: INSPECTION_TEMPLATE_GUIDE,
+        matches: (intent) =>
+            /inspection templates?/.test(intent) ||
+            /inspection checklists?/.test(intent) ||
+            /publish(?:\s+\S+){0,6}\s+inspection template/.test(intent) ||
+            /build(?:\s+\S+){0,6}\s+inspection template/.test(intent)
     }
 ]
 

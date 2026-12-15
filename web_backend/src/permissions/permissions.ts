@@ -730,6 +730,28 @@ export const gapTemplatesPermission = {
   base_route: "check/gap-assessments/templates",
 };
 
+const inspectionTemplateActions = [...actions, "publish"];
+
+export const inspectionTemplatesPermission = {
+  subject: "inspection_templates",
+  label: "Inspection templates",
+  actions: inspectionTemplateActions,
+  service_tag: "inspection",
+  base_route: "check/inspections/templates",
+  entity_route: "check/inspections/templates/@@id@@",
+  entityName: "InspectionTemplate",
+  module_included: true,
+  submodules: [],
+};
+
+export const equipmentTypesPermission = {
+  subject: "equipment_types",
+  label: "Equipment types",
+  actions: actions,
+  service_tag: "inspection",
+  base_route: "check/inspections/settings",
+};
+
 export const gapAssessmentsPermission = {
   subject: "gap_assessments",
   label: "Gap Assessment",
@@ -808,6 +830,8 @@ export const permissions: {
   auditProgramPermission,
   gapAssessmentsPermission,
   gapTemplatesPermission,
+  inspectionTemplatesPermission,
+  equipmentTypesPermission,
   auditRolePermission,
   auditPersonnelPermission,
   auditDocumentTypePermission,
@@ -880,6 +904,8 @@ export const permissionTree: {
   interestedPartiesPermission,
   nonConformityPermission,
   ohsOpportunitiesPermission,
+  inspectionTemplatesPermission,
+  equipmentTypesPermission,
 };
 
 export const processOwnerModules: PermissionTree[] = [
