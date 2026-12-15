@@ -2,6 +2,7 @@ import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
+import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { IMPORT_GUIDE } from './imports'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { DOCUMENT_EDITOR_RULE, HELPER_OFF_MESSAGE, LEAVE_CONFIRMATION_TO_THE_USER, PLATFORM_CONTEXT, STAY_ON_PAGE_RULE, SUBMIT_FORM_REFUSAL, TASK_GUIDE_DESCRIPTION, TASK_GUIDE_RULE } from './instructions'
@@ -187,6 +188,12 @@ describe('agent helper broker', () => {
         )
         expect(resultBody(csvImport).content[0].text).toContain(IMPORT_GUIDE)
         expect(resultBody(csvImport).content[0].text).not.toContain('Creating an audit program')
+
+        const crosswalk = await broker.handle(
+            mcp('task_guide', { intent: 'map the COR questions to ISO 45001 clauses' })
+        )
+        expect(resultBody(crosswalk).content[0].text).toContain(STANDARD_TRANSITION_GUIDE)
+        expect(resultBody(crosswalk).content[0].text).not.toContain(AUDIT_PROGRAM_GUIDE)
 
         const both = await broker.handle(
             mcp('task_guide', { intent: 'Create the audit program and a non-conformity.' })

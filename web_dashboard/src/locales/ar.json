@@ -3242,6 +3242,68 @@
             "not_applicable_chip": "غير قابل للتطبيق"
         }
     },
+    "standardsCrosswalks": {
+        "nav": {
+            "crosswalks": "الجسور",
+            "transitions": "الانتقالات",
+            "cor_equivalency": "معادلة COR"
+        },
+        "crosswalks": {
+            "title": "جسور البنود",
+            "purpose": "ربط البنود بين إصدارات المعايير أو بين COR وISO 45001.",
+            "source_version_label": "الإصدار المصدر",
+            "target_version_label": "الإصدار الهدف",
+            "load_button": "تحميل الجسور",
+            "import_file_label": "ملف CSV للجسور",
+            "import_button": "استيراد CSV",
+            "add_button": "إضافة ربط",
+            "delete_button": "حذف",
+            "relation_label": "العلاقة",
+            "note_label": "ملاحظة",
+            "source_clause_label": "البند المصدر",
+            "target_clause_label": "البند الهدف",
+            "save_mapping": "حفظ الربط",
+            "table_source": "المصدر",
+            "table_target": "الهدف",
+            "table_relation": "العلاقة",
+            "import_success": "اكتمل الاستيراد",
+            "empty": "لا توجد جسور لهذا الزوج من الإصدارات."
+        },
+        "transitions": {
+            "title": "انتقالات إصدار المعيار",
+            "report_title": "تقرير الانتقال",
+            "from_version_label": "من الإصدار",
+            "to_version_label": "إلى الإصدار",
+            "load_report": "تحميل التقرير",
+            "export_button": "تصدير Excel",
+            "create_plan": "إنشاء خطة",
+            "open_plan": "فتح الخطة",
+            "bulk_remap": "إعادة ربط المُعاد ترقيمها",
+            "dismiss_note_label": "ملاحظة التجاهل",
+            "dismiss_button": "تجاهل",
+            "remap_button": "إعادة ربط المراجع",
+            "new_clause_label": "البند الجديد",
+            "status_open": "مفتوح",
+            "status_completed": "مكتمل",
+            "classification": "التصنيف",
+            "references": "المراجع"
+        },
+        "corEquivalency": {
+            "title": "معادلة COR مع ISO 45001",
+            "certificate_slot": "شهادة ISO 45001",
+            "report_slot": "تقرير تدقيق جهة الاعتماد",
+            "status_complete": "مكتمل",
+            "status_missing": "مفقود",
+            "status_expired": "منتهٍ",
+            "status_not_ontario": "لا يشمل أونتاريو",
+            "document_label": "المستند",
+            "covers_ontario_label": "يشمل عمليات أونتاريو",
+            "issued_on_label": "تاريخ الإصدار",
+            "expires_on_label": "تاريخ الانتهاء",
+            "note_label": "ملاحظة",
+            "save_button": "حفظ رابط المستند"
+        }
+    },
     "userNotifications": {
         "empty": "لا توجد لديك إشعارات.",
         "title": "الإشعارات",
@@ -3473,6 +3535,25 @@
             "EXPORT_001": "عدد الصفوف كبير جداً للتصدير. ضيّق عوامل التصفية وحاول مرة أخرى.",
             "EXPORT_002": "فشل إنشاء ملف التصدير.",
             "EXPORT_003": "صيغة التصدير هذه غير متاحة هنا."
+        },
+        "crosswalk": {
+            "CROSSWALK_001": "الجسر غير موجود",
+            "CROSSWALK_002": "البند المصدر أو الهدف غير موجود",
+            "CROSSWALK_003": "يجب أن ينتمي البندان إلى إصدارين مختلفين",
+            "CROSSWALK_004": "هذا الزوج من البنود مربوط مسبقاً",
+            "CROSSWALK_005": "إصدار المعيار غير موجود",
+            "CROSSWALK_006": "تقارن الانتقال إصدارين من نفس المعيار",
+            "CROSSWALK_007": "خطة الانتقال غير موجودة",
+            "CROSSWALK_008": "عنصر الانتقال غير موجود",
+            "CROSSWALK_009": "البند الهدف غير صالح لإعادة الربط",
+            "CROSSWALK_010": "عنصر الانتقال ليس معلقاً",
+            "CROSSWALK_011": "ملف CSV للجسور فارغ أو غير صالح",
+            "CROSSWALK_012": "رقم البند غير موجود في هذا الإصدار",
+            "CROSSWALK_013": "مستند معادلة COR غير موجود",
+            "CROSSWALK_014": "المستند المرتبط غير موجود",
+            "CROSSWALK_015": "يوجد مستند معادلة نشط من هذا النوع",
+            "CROSSWALK_016": "إعادة الربط الجماعي للمعاد ترقيمها فقط",
+            "CROSSWALK_017": "التجاهل يتطلب ملاحظة"
         },
         "evidence": {
             "EVIDENCE_001": "نوع سجل الدليل غير معروف",

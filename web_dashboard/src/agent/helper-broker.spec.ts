@@ -7,6 +7,7 @@ import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
+import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
@@ -129,5 +130,15 @@ describe('agent helper confirmation', () => {
             'utf8'
         )
         expect(dashboardContext).toContain(CONTEXT_REGISTER_GUIDE)
+        const serverTransition = readFileSync(
+            resolve(webBackendRoot(), 'src/agent-helper/standard-transition.ts'),
+            'utf8'
+        )
+        expect(serverTransition).toContain(STANDARD_TRANSITION_GUIDE)
+        const dashboardTransition = readFileSync(
+            resolve(dirname(fileURLToPath(import.meta.url)), 'standard-transition.ts'),
+            'utf8'
+        )
+        expect(dashboardTransition).toBe(serverTransition)
     })
 })

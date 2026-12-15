@@ -7,6 +7,7 @@ import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
+import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -124,6 +125,15 @@ const procedures: Procedure[] = [
             /climate\s+change\s+determination/.test(intent) ||
             /oh&s\s+scope/.test(intent) ||
             /organization\s+profile/.test(intent)
+    },
+    {
+        guide: STANDARD_TRANSITION_GUIDE,
+        matches: (intent) =>
+            /crosswalk/.test(intent) ||
+            /transition/.test(intent) ||
+            /new version of the standard/.test(intent) ||
+            /cor equivalency/.test(intent) ||
+            /map the cor questions to iso 45001 clauses/.test(intent)
     }
 ]
 

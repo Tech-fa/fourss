@@ -37,6 +37,14 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 - **Agent helper:** `AUDIT_PROGRAM_GUIDE` documents `clauseIds`, `gradeId`, `clauseId`; `task_guide` matches clause-link intents.
 - **Verification:** `docs/verification/WI-2022.md`.
 
+## Crosswalks and version transitions (WI-2026)
+
+- **Tables:** `clause_crosswalks`, `standard_transitions`, `standard_transition_items`, `cor_equivalency_documents`; seed `1795000000202-seed-cor-iso-crosswalk.ts` (19 COR element → ISO 45001:2018 rows).
+- **Backend:** `web_backend/src/crosswalk/` — `CrosswalkService.mappedClauses`, `transition.ts` classification, `TransitionService`, `CorEquivalencyService`; `ClauseReferenceRegistry` in `web_backend/src/standards/clause-references.ts` with `checklist_question` and `evidence_link` providers (pinned document versions copied on remap).
+- **API:** `/standards/crosswalks`, `/standards/versions/:toVersionId/transition`, `/standards/transitions`, `/standards/cor-equivalency`; permission submodule `standard_crosswalks`; action parent `standard_transition_item`.
+- **Dashboard:** `/plan/standards/crosswalks`, `/plan/standards/transitions`, `/plan/standards/transitions/:id`, `/plan/standards/cor-equivalency`; locale block `standardsCrosswalks.*`.
+- **Agent helper:** `STANDARD_TRANSITION_GUIDE` in `standard-transition.ts` (backend + dashboard).
+
 ## Standards library (WI-2003)
 
 - **Data model:** `standards` (extended), `standard_versions`, `clauses`, `clause_scoring`, `clause_documented_information`, `clause_applicability`; implementations link via `standard_version_id` and `documented_information_id`.
@@ -217,6 +225,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 - WI-2025: Auditor impartiality reasons on team members, competence records, configurable lead competence rule, certificate expiry reminders, and dashboard/API surfaces.
 - WI-2024: Programme coverage matrix, risk-based frequency suggestions/decisions, site and planned-clause schedule links, and Coverage/Planning tabs on audit programme detail.
+- WI-2026: Clause crosswalks, COR–ISO seed, version transition report/plan with reference remap, COR equivalency checklist, dashboard routes, and `STANDARD_TRANSITION_GUIDE`.
 - WI-2023: Audit plan and sampling on instances and responses, extended lifecycle statuses, server PDF audit report preview/issue with recipients and clause 9.2 evidence, and dashboard/agent-helper updates.
 - WI-2022: Clause links on checklist questions, configurable finding grades, citation validation on nonconformities, clause search API, and audit dashboard/settings UI with tests.
 - WI-2015: Contractor companies register (API, certificates, reminders, evidence type `contractor`, XLSX export, dashboard `/operations/contractors`).

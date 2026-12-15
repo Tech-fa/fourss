@@ -134,6 +134,20 @@
     "hoursWorked": "Hours worked",
     "contractors": "Contractors"
   },
+  "crosswalk": {
+    "transition": {
+      "side": "Side",
+      "number": "Clause number",
+      "title": "Title",
+      "classification": "Classification",
+      "new_number": "New number",
+      "sheet": "Transition"
+    },
+    "references": {
+      "checklist_question": "Checklist questions",
+      "evidence_link": "Evidence links"
+    }
+  },
   "report": {
     "audit": {
       "title": "Internal audit report",
