@@ -127,6 +127,22 @@ export class AuditInstanceReminderSource implements ReminderSource {
       key: AuditInstanceStatus.ON_HOLD,
       labelKey: 'reminders.statuses.on_hold',
     },
+    {
+      key: AuditInstanceStatus.POSTPONED,
+      labelKey: 'reminders.statuses.postponed',
+    },
+    {
+      key: AuditInstanceStatus.REPORT_ISSUED,
+      labelKey: 'reminders.statuses.report_issued',
+    },
+    {
+      key: AuditInstanceStatus.FOLLOW_UP,
+      labelKey: 'reminders.statuses.follow_up',
+    },
+    {
+      key: AuditInstanceStatus.CLOSED,
+      labelKey: 'reminders.statuses.closed',
+    },
   ];
   defaultRecipientKeys = ['team'];
   defaultStatusKeys = [AuditInstanceStatus.SCHEDULED];

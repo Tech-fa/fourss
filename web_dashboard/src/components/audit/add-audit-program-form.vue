@@ -79,6 +79,19 @@
                                 required test-id="program-objective-input" />
                         </div>
 
+                        <div>
+                            <label class="block mb-2 text-sm">{{ t('audit.program_form.worker_consultation_date') }}</label>
+                            <AppInput v-model="workerConsultationDate" type="date" hide-icon
+                                test-id="program-worker-consultation-date" />
+                        </div>
+                        <div>
+                            <AppTextareaForm name="workerConsultationNotes"
+                                :label="t('audit.program_form.worker_consultation_notes')"
+                                :value="auditProgram?.workerConsultationNotes ?? undefined"
+                                :placeholder="t('audit.program_form.worker_consultation_notes_placeholder')"
+                                test-id="program-worker-consultation-notes" />
+                        </div>
+
                         <div v-if="!isScheduled">
                             <label class="block mb-2 text-sm">{{ t('audit.program_form.initial_status_label') }} <span
                                     class="text-red-700">*</span></label>
@@ -385,6 +398,7 @@ const auditProgram = ref<AuditProgram>()
 const isScheduled = ref(false)
 const selectedStandards = ref<StandardDto[]>([])
 const programStartDate = ref('')
+const workerConsultationDate = ref('')
 const programDuration = ref('')
 const createUuid = () => crypto.randomUUID()
 const createUiId = (prefix: string) => `${prefix}-${createUuid()}`
@@ -569,6 +583,9 @@ const fetchAuditProgram = async () => {
             selectedActivityType.value = response.auditActivityType
             selectedInitialStatus.value = statuses.value.find(s => s.id === response.status)
             programStartDate.value = response.startDate ? formatDateToInput(response.startDate) : ''
+            workerConsultationDate.value = response.workerConsultationAt
+                ? formatDateToInput(response.workerConsultationAt)
+                : ''
             programDuration.value = response.duration != null ? String(response.duration) : ''
             selectedStandards.value = response.standards || []
             isScheduled.value = response.status === AuditProgramStatus.SCHEDULED
@@ -924,6 +941,10 @@ const handleSubmit = async (values: any) => {
         title: values.programTitle,
         scope: values.programScope,
         objective: values.programObjective,
+        workerConsultationAt: workerConsultationDate.value
+            ? dateInputToUtcMillis(workerConsultationDate.value)
+            : undefined,
+        workerConsultationNotes: values.workerConsultationNotes,
         auditActivityTypeId: selectedActivityType.value.id,
         standardIds: selectedStandards.value.map((standard) => standard.id),
         duration: durationValue,

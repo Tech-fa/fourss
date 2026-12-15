@@ -31,6 +31,11 @@ interface ChecklistResponse {
     id?: string
     responseAnswer?: string
     auditorObservation?: string
+    samplePopulation?: string
+    samplePopulationSize?: number | null
+    sampleSize?: number | null
+    sampleMethod?: string | null
+    sampleRecordIds?: string[] | null
     auditInstanceId: string
     questionDefinitionId: string
     respondedByTeamMemberId?: string

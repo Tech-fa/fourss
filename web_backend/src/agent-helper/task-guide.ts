@@ -40,7 +40,9 @@ const procedures: Procedure[] = [
             /planned audits?/.test(intent) ||
             /\b(?:create|build|make|draft|schedule|plan|add|start|write|run|set up|setup)(?:\s+\S+){0,6}\s+audits?(?!\s+trail|\s+log)/.test(
                 intent
-            )
+            ) ||
+            /issue(?:\s+\S+){0,8}\s+audit reports?/.test(intent) ||
+            /audit reports?/.test(intent)
     },
     {
         guide: NON_CONFORMITY_GUIDE,
