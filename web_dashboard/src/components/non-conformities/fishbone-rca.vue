@@ -159,7 +159,13 @@ import AddCauseModal from './AddCauseModal.vue'
 import AppTextarea from '../AppTextarea.vue'
 import AppButton from '../AppButton.vue'
 import type { FishboneCategoryDto, FishboneResponseDTO, FishboneCauseDto } from '@/util/interfaces'
-import { createFishbone, updateFishbone, getRcaCeCategories, NON_CONFORMITY_ERROR_I18N_PREFIX } from './endpoints'
+import {
+    createFishbone,
+    updateFishbone,
+    getRcaCeCategories,
+    listNcCauseCategories,
+    NON_CONFORMITY_ERROR_I18N_PREFIX,
+} from './endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { formatApiErrorMessage } from '@/util/util'
@@ -294,6 +300,35 @@ function showDialog(categoryIndex: number) {
         }
     })
 }
+const FISHBONE_BONE_TO_CAUSE_KEY: Record<string, string> = {
+    Manpower: 'people',
+    Method: 'method',
+    Machine: 'equipment',
+    Material: 'materials',
+    Environment: 'environment',
+}
+
+function applyDefaultCauseCategories(
+    cats: FishboneCategoryDto[],
+    keyToId: Map<string, string>
+) {
+    const applyCause = (cause: FishboneCauseDto, boneName: string) => {
+        if (!cause.causeCategoryId) {
+            const key = FISHBONE_BONE_TO_CAUSE_KEY[boneName]
+            if (key) {
+                const id = keyToId.get(key)
+                if (id) cause.causeCategoryId = id
+            }
+        }
+        cause.children?.forEach((child) => applyCause(child, boneName))
+    }
+    for (const cat of cats) {
+        for (const cause of cat.causes || []) {
+            applyCause(cause, cat.name)
+        }
+    }
+}
+
 const saveFishbone = async () => {
     try {
         isLoading.value = true
@@ -314,9 +349,19 @@ const saveFishbone = async () => {
             return
         }
 
+        const causeCats = await listNcCauseCategories(authStore, true)
+        const keyToId = new Map<string, string>()
+        for (const c of causeCats || []) {
+            if (c.key) keyToId.set(c.key, c.id)
+        }
+        const categoriesPayload = JSON.parse(
+            JSON.stringify(categories.value)
+        ) as FishboneCategoryDto[]
+        applyDefaultCauseCategories(categoriesPayload, keyToId)
+
         const fishboneData = {
             effectStatement: effect.value,
-            categories: categories.value
+            categories: categoriesPayload,
         }
 
         let response

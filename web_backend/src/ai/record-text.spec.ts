@@ -13,7 +13,10 @@ describe('Evidence record text (AC-10)', () => {
   });
 
   it('every evidence registration defines textOf', () => {
-    const files = globSync('*.evidence-registration.ts', { cwd: registrationDir });
+    const files = globSync('*.evidence-registration.ts', {
+      cwd: registrationDir,
+      ignore: ['**/*.spec.ts'],
+    });
     expect(files.length).toBeGreaterThan(0);
     const missing: string[] = [];
     for (const file of files) {

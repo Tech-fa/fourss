@@ -1,3 +1,4 @@
+import { TrackChanges } from '../../history/track-changes.decorator';
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { NonConformity } from './non-conformity.entity';
 import { RootCauseAnalysis } from './root-cause-analysis.entity';
@@ -9,6 +10,7 @@ export enum InvestigationAction {
   NONE = 'none'
 }
 
+@TrackChanges()
 @Entity('investigations')
 export class Investigation {
   @PrimaryGeneratedColumn('uuid')
@@ -41,4 +43,7 @@ export class Investigation {
 
   @Column({ name: 'updated_at', type: 'bigint' })
   updatedAt: number;
+
+  @Column({ name: 'no_worker_participation_reason', type: 'text', nullable: true })
+  noWorkerParticipationReason: string | null;
 } 

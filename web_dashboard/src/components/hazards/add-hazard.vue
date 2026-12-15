@@ -70,7 +70,7 @@
                         <Select2
                             v-model="selectedHazardType"
                             :values="hazardTypes"
-                            :display="(val?: HazardType) => val?.name || ''"
+                            :display="hazardTypeLabel"
                             :placeholder="t('hazards.form.hazard_type_placeholder')"
                             test-id="hazard-type-select"
                         />
@@ -193,11 +193,12 @@ import { showTeamPicker, resolveSelectedTeams } from '@/util/teams-feature'
 import {
     createHazard,
     getHazard,
-    getHazardTypes,
+    getHazardTypeTree,
     HAZARDS_ERROR_I18N_PREFIX,
     updateHazard,
     type HazardType
 } from './endpoints'
+import { flattenHazardTypesForSelect, displayHazardTypeName } from './hazard-type-utils'
 
 type RiskAssessmentOption = { id: string | number; name: string }
 
@@ -214,7 +215,7 @@ const isRtl = computed(() => locale.value === 'ar')
 const showValidation = ref(false)
 const loading = ref(true)
 const isSubmitting = ref(false)
-const hazardTypes = ref<HazardType[]>([])
+const hazardTypes = ref<Array<HazardType & { label?: string }>>([])
 const teams = ref<OrganizationUnit[]>([])
 const selectedHazardType = ref<HazardType | null>(null)
 const selectedTeams = ref<OrganizationUnit[]>([])
@@ -280,9 +281,19 @@ const cancel = () => {
     router.push('/plan/hazards')
 }
 
+const hazardTypeLabel = (val?: HazardType & { label?: string }) =>
+    val?.label || (val ? displayHazardTypeName(val, t) : '')
+
 const fetchHazardTypes = async () => {
-    const response = await getHazardTypes(authStore, { page: 1, perPage: 100 })
-    hazardTypes.value = response?.data || []
+    const response = await getHazardTypeTree(authStore)
+    const flat = flattenHazardTypesForSelect(response?.data || [])
+    hazardTypes.value = flat.map((opt) => ({
+        id: opt.id,
+        name: opt.label,
+        label: opt.label,
+        isSystem: opt.isSystem,
+        parentId: opt.parentId ?? null
+    }))
 }
 
 const fetchRiskAssessments = async () => {

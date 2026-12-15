@@ -79,6 +79,19 @@
                                 required test-id="program-objective-input" />
                         </div>
 
+                        <div>
+                            <label class="block mb-2 text-sm">{{ t('audit.program_form.worker_consultation_date') }}</label>
+                            <AppInput v-model="workerConsultationDate" type="date" hide-icon
+                                test-id="program-worker-consultation-date" />
+                        </div>
+                        <div>
+                            <AppTextareaForm name="workerConsultationNotes"
+                                :label="t('audit.program_form.worker_consultation_notes')"
+                                :value="auditProgram?.workerConsultationNotes ?? undefined"
+                                :placeholder="t('audit.program_form.worker_consultation_notes_placeholder')"
+                                test-id="program-worker-consultation-notes" />
+                        </div>
+
                         <div v-if="!isScheduled">
                             <label class="block mb-2 text-sm">{{ t('audit.program_form.initial_status_label') }} <span
                                     class="text-red-700">*</span></label>
@@ -132,10 +145,30 @@
                                 </div>
                             </div>
                             <div class="my-4">
+                                <label class="block mb-2 text-sm">{{ t('audit.program_form.schedule_site_label') }}</label>
+                                <Select2
+                                    v-model="entry.siteOption"
+                                    :values="siteOptions"
+                                    :display="displaySiteOption"
+                                    :placeholder="t('audit.program_form.schedule_site_placeholder')"
+                                    optional
+                                />
+                            </div>
+                            <div class="my-4">
                                 <label class="block mb-2 text-sm">{{ t('audit.program_form.schedule_process_label')
                                     }} <span class="text-red-700">*</span></label>
                                 <AppInput v-model="entry.process"
                                     :placeholder="t('audit.program_form.schedule_process_placeholder')" hide-icon />
+                            </div>
+                            <div class="my-4">
+                                <label class="block mb-2 text-sm">{{ t('audit.program_form.schedule_clauses_label') }}</label>
+                                <SearcheableApiMultiSelect
+                                    v-model="entry.selectedClauses"
+                                    :results="entry.clauseSearchResults"
+                                    :placeholder="t('audit.program_form.schedule_clauses_placeholder')"
+                                    :display="clauseDisplay"
+                                    :changeQuery="(q: string) => searchClausesForEntry(entry, q)"
+                                />
                             </div>
                             <div class="mt-4">
                                 <label class="block mb-2 text-sm">{{ t('audit.program_form.schedule_notes_label')
@@ -334,7 +367,19 @@ import { apiPost, apiGet, apiPut, apiDelete } from '@/util/api'
 import { useAuthStore } from '@/stores/auth'
 import Can from '../Can.vue'
 import { useToast } from '@/stores/notification'
-import { type AuditActivityType, AUDIT_STATUS_OPTIONS, type AuditProgram, AuditProgramStatus, type StatusOption, type AuditProgramScheduleEntry, type StandardDto } from '@/util/interfaces'
+import {
+    type AuditActivityType,
+    AUDIT_STATUS_OPTIONS,
+    type AuditProgram,
+    AuditProgramStatus,
+    type StatusOption,
+    type AuditProgramScheduleEntry,
+    type StandardDto,
+    type ChecklistClauseLink
+} from '@/util/interfaces'
+import SearcheableApiMultiSelect from '../SearcheableApiMultiSelect.vue'
+import { getSiteOptions, type SiteSummary } from '@/components/sites/endpoints'
+import { searchClauses as searchClausesApi } from '@/components/standards/endpoints'
 import { useRouter, useRoute } from 'vue-router'
 import Spinner from '../Spinner.vue'
 import { formatDateToInput, formatDateToInputWithTime, formatApiErrorMessage, programCoveredYears, dateInputToUtcMillis, scheduleMonthInProgram } from '@/util/util'
@@ -385,6 +430,7 @@ const auditProgram = ref<AuditProgram>()
 const isScheduled = ref(false)
 const selectedStandards = ref<StandardDto[]>([])
 const programStartDate = ref('')
+const workerConsultationDate = ref('')
 const programDuration = ref('')
 const createUuid = () => crypto.randomUUID()
 const createUiId = (prefix: string) => `${prefix}-${createUuid()}`
@@ -399,6 +445,10 @@ type ScheduleEntryForm = {
     isUnplanned?: boolean
     amendmentReason?: string
     auditInstanceId?: string
+    siteOption?: SiteSummary
+    selectedClauses: ChecklistClauseLink[]
+    clauseSearchResults: ChecklistClauseLink[]
+    clauseSearchTimeout?: ReturnType<typeof setTimeout>
 }
 
 let scheduleEntryIdCounter = 1
@@ -423,6 +473,44 @@ const auditInstances = ref<Array<{
 
 
 const standardOptions = ref<StandardDto[]>([])
+const siteOptions = ref<SiteSummary[]>([])
+
+const displaySiteOption = (site?: SiteSummary) => site?.name || ''
+const clauseDisplay = (item: ChecklistClauseLink) =>
+    item?.number ? `${item.number} — ${item.title}` : item?.title || ''
+
+const searchClausesForEntry = (entry: ScheduleEntryForm, query: string) => {
+    if (entry.clauseSearchTimeout) clearTimeout(entry.clauseSearchTimeout)
+    entry.clauseSearchTimeout = setTimeout(async () => {
+        if (!query.trim()) {
+            entry.clauseSearchResults = []
+            return
+        }
+        try {
+            entry.clauseSearchResults = await searchClausesApi(query, authStore)
+        } catch {
+            entry.clauseSearchResults = []
+        }
+    }, 250)
+}
+
+const hydrateEntryClauses = async (clauseIds: string[]) => {
+    const loaded: ChecklistClauseLink[] = []
+    for (const id of clauseIds) {
+        try {
+            const clause = await apiGet<ChecklistClauseLink>(`/standards/clauses/${id}`, authStore)
+            loaded.push({
+                id: clause.id,
+                number: clause.number,
+                title: clause.title,
+                standardVersionId: (clause as any).standardVersionId
+            })
+        } catch {
+            loaded.push({ id, number: id, title: '', standardVersionId: '' })
+        }
+    }
+    return loaded
+}
 
 const monthOptions = computed(() => {
     void locale.value
@@ -536,8 +624,15 @@ const isInstanceCollapsed = (instanceId: string) => {
 onMounted(async () => {
     await fetchActivityTypes()
     await fetchStandards()
+    try {
+        siteOptions.value = (await getSiteOptions(authStore)) || []
+    } catch {
+        siteOptions.value = []
+    }
     if (isEdit) {
         await fetchAuditProgram()
+    } else {
+        programDuration.value = '3'
     }
 })
 
@@ -569,22 +664,37 @@ const fetchAuditProgram = async () => {
             selectedActivityType.value = response.auditActivityType
             selectedInitialStatus.value = statuses.value.find(s => s.id === response.status)
             programStartDate.value = response.startDate ? formatDateToInput(response.startDate) : ''
+            workerConsultationDate.value = response.workerConsultationAt
+                ? formatDateToInput(response.workerConsultationAt)
+                : ''
             programDuration.value = response.duration != null ? String(response.duration) : ''
             selectedStandards.value = response.standards || []
             isScheduled.value = response.status === AuditProgramStatus.SCHEDULED
-            scheduleEntries.value = (response.scheduleEntries || []).map((entry: AuditProgramScheduleEntry) => ({
-                uiId: `schedule-entry-${scheduleEntryIdCounter++}`,
-                id: entry.id,
-                yearOption: entry.year
-                    ? { id: Number(entry.year), name: String(entry.year) }
-                    : undefined,
-                monthOption: monthOptions.value.find((month) => month.id === entry.month),
-                process: entry.process || '',
-                notes: entry.notes || '',
-                isUnplanned: entry.isUnplanned,
-                amendmentReason: entry.amendmentReason,
-                auditInstanceId: entry.auditInstanceId
-            }))
+            const mappedEntries: ScheduleEntryForm[] = []
+            for (const entry of response.scheduleEntries || []) {
+                const formEntry: ScheduleEntryForm = {
+                    uiId: `schedule-entry-${scheduleEntryIdCounter++}`,
+                    id: entry.id,
+                    yearOption: entry.year
+                        ? { id: Number(entry.year), name: String(entry.year) }
+                        : undefined,
+                    monthOption: monthOptions.value.find((month) => month.id === entry.month),
+                    process: entry.process || '',
+                    notes: entry.notes || '',
+                    isUnplanned: entry.isUnplanned,
+                    amendmentReason: entry.amendmentReason,
+                    auditInstanceId: entry.auditInstanceId,
+                    siteOption: entry.siteId
+                        ? siteOptions.value.find((s) => s.id === entry.siteId)
+                        : undefined,
+                    selectedClauses: entry.clauseIds?.length
+                        ? await hydrateEntryClauses(entry.clauseIds)
+                        : [],
+                    clauseSearchResults: []
+                }
+                mappedEntries.push(formEntry)
+            }
+            scheduleEntries.value = mappedEntries
             sortScheduleEntriesByMonth()
             const scheduleEntriesByAuditInstanceId = new Map(
                 scheduleEntries.value
@@ -631,7 +741,9 @@ const addScheduleEntry = () => {
         uiId: createUiId('schedule-entry'),
         id: createUuid(),
         process: '',
-        notes: ''
+        notes: '',
+        selectedClauses: [],
+        clauseSearchResults: []
     })
 }
 
@@ -924,6 +1036,10 @@ const handleSubmit = async (values: any) => {
         title: values.programTitle,
         scope: values.programScope,
         objective: values.programObjective,
+        workerConsultationAt: workerConsultationDate.value
+            ? dateInputToUtcMillis(workerConsultationDate.value)
+            : undefined,
+        workerConsultationNotes: values.workerConsultationNotes,
         auditActivityTypeId: selectedActivityType.value.id,
         standardIds: selectedStandards.value.map((standard) => standard.id),
         duration: durationValue,
@@ -937,7 +1053,9 @@ const handleSubmit = async (values: any) => {
             notes: entry.notes,
             isUnplanned: entry.isUnplanned,
             amendmentReason: entry.amendmentReason,
-            auditInstanceId: entry.auditInstanceId
+            auditInstanceId: entry.auditInstanceId,
+            siteId: entry.siteOption?.id,
+            clauseIds: entry.selectedClauses.map((c) => c.id)
         }))
     }
     try {

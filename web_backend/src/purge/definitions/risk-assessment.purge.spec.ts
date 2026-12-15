@@ -24,7 +24,7 @@ describe('RiskAssessmentPurgeDefinition (AC-7)', () => {
           return riskIds.map((id, index) => ({
             id,
             riskAssessmentId: assessmentId,
-            initialRpnId: rpnIds[index],
+            currentRpnId: rpnIds[index],
             residualRpnId: rpnIds[index + 1] ?? null,
           }));
         }
@@ -74,7 +74,7 @@ describe('RiskAssessmentPurgeDefinition (AC-7)', () => {
           return [{ id: assessmentId, name: 'RA', deleted: true }];
         }
         if (entity === Risk) {
-          return [{ id: 'r1', riskAssessmentId: assessmentId, initialRpnId: 'p1', residualRpnId: null }];
+          return [{ id: 'r1', riskAssessmentId: assessmentId, currentRpnId: 'p1', residualRpnId: null }];
         }
         if (entity === ImmediateAction) {
           return [{ id: 'a1', riskId: 'r1' }];

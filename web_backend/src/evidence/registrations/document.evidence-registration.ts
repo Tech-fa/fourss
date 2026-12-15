@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { aiException } from '../../ai/ai.errors';
 import { DocumentAiIndexService } from '../../document/document-ai-index.service';
+import { In, Repository } from 'typeorm';
 import { Document } from '../../document/document.entity';
 import { DocumentVersion } from '../../document/document-version.entity';
 import { DocumentStatus } from '../../document/document.enums';
@@ -42,6 +43,23 @@ export class DocumentEvidenceRegistration implements OnModuleInit {
           relations: ['team'],
         });
         return doc?.team?.id ?? null;
+      },
+      teamsOf: async (ids) => {
+        const map = new Map<string, number | null>();
+        for (const id of ids) {
+          map.set(id, null);
+        }
+        if (ids.length === 0) {
+          return map;
+        }
+        const docs = await this.documentRepository.find({
+          where: { id: In(ids) },
+          relations: ['team'],
+        });
+        for (const doc of docs) {
+          map.set(doc.id, doc.team?.id ?? null);
+        }
+        return map;
       },
       link: (recordId) => `/plan/documents/${recordId}`,
       versions: {

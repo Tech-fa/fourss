@@ -15,6 +15,10 @@ export interface AuditFindingDraft {
     title?: string
     description?: string
     classificationId?: string
+    gradeId?: string
+    clauseId?: string | null
+    legalReference?: string | null
+    objectiveEvidence?: string | null
     severityId?: string | null
     teamMemberId?: string | null
     isNCRaised?: boolean

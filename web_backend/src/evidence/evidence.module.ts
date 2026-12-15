@@ -2,11 +2,13 @@ import { Global, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditFinding } from '../audit/entities/audit-finding.entity';
 import { AuditInstance } from '../audit/entities/audit-instance.entity';
+import { AuditReport } from '../audit/entities/audit-report.entity';
 import { File } from '../common/file.entity';
 import { Document } from '../document/document.entity';
 import { DocumentVersion } from '../document/document-version.entity';
 import { DocumentAiSource } from '../document/document-ai-source.entity';
 import { NonConformity } from '../non-conformities/entities/non-conformity.entity';
+import { WorkerConcern } from '../worker-concerns/entities/worker-concern.entity';
 import { PermissionModule } from '../permissions/permission.module';
 import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
 import { Clause } from '../standards/entities/clause.entity';
@@ -24,7 +26,11 @@ import { DocumentEvidenceRegistration } from './registrations/document.evidence-
 import { DocumentVersionEvidenceRegistration } from './registrations/document-version.evidence-registration';
 import { FileEvidenceRegistration } from './registrations/file.evidence-registration';
 import { NonConformityEvidenceRegistration } from './registrations/non-conformity.evidence-registration';
+import { WorkerConcernEvidenceRegistration } from './registrations/worker-concern.evidence-registration';
 import { RiskAssessmentEvidenceRegistration } from './registrations/risk-assessment.evidence-registration';
+import { LegalRequirement } from '../legal/entities/legal-requirement.entity';
+import { LegalRequirementEvidenceRegistration } from '../legal/legal-requirement.evidence-registration';
+import { AuditReportEvidenceRegistration } from './registrations/audit-report.evidence-registration';
 
 @Global()
 @Module({
@@ -44,6 +50,9 @@ import { RiskAssessmentEvidenceRegistration } from './registrations/risk-assessm
       AuditFinding,
       RiskAssessment,
       NonConformity,
+      WorkerConcern,
+      LegalRequirement,
+      AuditReport,
     ]),
   ],
   controllers: [EvidenceController],
@@ -58,6 +67,9 @@ import { RiskAssessmentEvidenceRegistration } from './registrations/risk-assessm
     AuditFindingEvidenceRegistration,
     RiskAssessmentEvidenceRegistration,
     NonConformityEvidenceRegistration,
+    WorkerConcernEvidenceRegistration,
+    LegalRequirementEvidenceRegistration,
+    AuditReportEvidenceRegistration,
   ],
   exports: [EvidenceRecordRegistry, EvidenceLinkService],
 })

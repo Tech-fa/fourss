@@ -11,6 +11,14 @@ import { ChecklistQuestionDefinition } from './checklist-question-definition.ent
 import { AuditTeamMember } from './audit-team-member.entity';
 import { AuditFinding } from './audit-finding.entity';
 
+export enum AuditSampleMethod {
+  RANDOM = 'random',
+  SYSTEMATIC = 'systematic',
+  JUDGEMENTAL = 'judgemental',
+  ALL = 'all',
+  OTHER = 'other',
+}
+
 @Entity('audit_checklist_responses')
 export class AuditChecklistResponse {
   @PrimaryGeneratedColumn('uuid')
@@ -39,4 +47,24 @@ export class AuditChecklistResponse {
 
   @Column({ name: 'responded_at', type: 'bigint', nullable: true })
   respondedAt?: number;
+
+  @Column({ name: 'sample_population', type: 'varchar', length: 255, nullable: true })
+  samplePopulation?: string | null;
+
+  @Column({ name: 'sample_population_size', type: 'int', nullable: true })
+  samplePopulationSize?: number | null;
+
+  @Column({ name: 'sample_size', type: 'int', nullable: true })
+  sampleSize?: number | null;
+
+  @Column({
+    name: 'sample_method',
+    type: 'enum',
+    enum: AuditSampleMethod,
+    nullable: true,
+  })
+  sampleMethod?: AuditSampleMethod | null;
+
+  @Column({ name: 'sample_record_ids', type: 'json', nullable: true })
+  sampleRecordIds?: string[] | null;
 }

@@ -6,6 +6,14 @@
             </div>
 
             <div class="p-6 space-y-4">
+                <div
+                    v-if="props.formType === 'Cause'"
+                    class="mb-2"
+                    test-id="cause-effect-category-field"
+                >
+                    <label class="block mb-2 text-sm">{{ t('nc.causeEffect.causeCategory') }}</label>
+                    <NcCauseCategorySelect v-model="causeCategoryId" test-id="cause-effect-category-select" />
+                </div>
                 <div class="flex gap-4">
                     <div class="flex-1" test-id="cause-effect-name-field">
                         <AppInputForm
@@ -50,6 +58,7 @@ import { Form } from 'vee-validate'
 import AppInputForm from '@/components/AppInputForm.vue'
 import AppInput from '@/components/AppInput.vue'
 import AppButton from '../AppButton.vue'
+import NcCauseCategorySelect from './NcCauseCategorySelect.vue'
 
 const { t } = useI18n()
 
@@ -59,9 +68,11 @@ const props = defineProps<{
     onClose: () => void
     hideDisplayOrder?: boolean
     existingValue?: string
+    existingCauseCategoryId?: string | null
 }>()
 
 const displayOrder = ref(1)
+const causeCategoryId = ref<string | null>(props.existingCauseCategoryId ?? null)
 const submitLoading = ref(false)
 
 const formTypeLabel = computed(() =>
@@ -93,7 +104,9 @@ const submitLabel = computed(() =>
 const handleSubmit = async (values: any) => {
     submitLoading.value = true
     const data = {
-        label: values.label
+        label: values.label,
+        causeCategoryId:
+            props.formType === 'Cause' ? causeCategoryId.value ?? undefined : undefined,
     }
     try {
         await props.onSubmit(data)

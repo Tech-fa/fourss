@@ -18,6 +18,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_assessments",
       actions: ["read"],
+      purpose: "List risk assessments for a process with filters.",
     },
     component: Main,
   },
@@ -27,6 +28,7 @@ export const riskRoutes = [
     meta: {
       subjects: ["risk_settings", "risk_factors", "risk_ranges"],
       actions: ["read"],
+      purpose: "Configure risk matrices, factors, ranges and related settings.",
     },
     component: RiskSettings,
   },
@@ -37,6 +39,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_factors",
       actions: ["create"],
+      purpose: "Create a risk scoring factor.",
     },
     component: AddFactor,
   },
@@ -46,6 +49,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_factors",
       actions: ["update"],
+      purpose: "Edit a risk scoring factor.",
     },
     component: AddFactor,
   },
@@ -55,6 +59,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_settings",
       actions: ["create"],
+      purpose: "Create a risk matrix (setting).",
     },
     component: AddMatrix,
   },
@@ -64,6 +69,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_settings",
       actions: ["update"],
+      purpose: "Edit a risk matrix and its ranges.",
     },
     component: AddMatrix,
   },
@@ -73,6 +79,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_assessments",
       actions: ["create"],
+      purpose: "Create a new risk assessment for a site.",
     },
     component: AddAssessment,
   },
@@ -82,6 +89,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_activities",
       actions: ["create"],
+      purpose: "Create an activity used on risk assessments.",
     },
     component: AddActivity,
   },
@@ -91,6 +99,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_activities",
       actions: ["update"],
+      purpose: "Edit a risk activity.",
     },
     component: AddActivity,
   },
@@ -100,6 +109,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_assessments",
       actions: ["update"],
+      purpose: "Edit risk assessment site, participants and metadata.",
     },
     component: AddAssessment,
   },
@@ -109,6 +119,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_assessments",
       actions: ["read"],
+      purpose: "View assessment details and its risks.",
     },
     component: Assessments,
   },
@@ -118,6 +129,7 @@ export const riskRoutes = [
     meta: {
       subject: "risks",
       actions: ["create"],
+      purpose: "Add a risk with exposure and context fields.",
     },
     component: AddRisk,
   },
@@ -127,6 +139,7 @@ export const riskRoutes = [
     meta: {
       subject: "risks",
       actions: ["update"],
+      purpose: "Edit risk exposure, causes and effects.",
     },
     component: AddRisk,
   },
@@ -136,6 +149,7 @@ export const riskRoutes = [
     meta: {
       subject: "risks",
       actions: ["read"],
+      purpose: "View three-stage scores, controls and actions for one risk.",
     },
     component: Risk,
   },
@@ -145,6 +159,7 @@ export const riskRoutes = [
     meta: {
       subject: "risk_operational_controls",
       actions: ["read", "update"],
+      purpose: "Deep-link to a planned control (immediate action) on a risk.",
     },
     component: Risk,
   },

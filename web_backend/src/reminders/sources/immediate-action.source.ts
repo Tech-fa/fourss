@@ -22,9 +22,25 @@ type ActionLike = {
   dueDate?: number | string | null;
   parentType?: string;
   parentId?: string;
-  assignedTo?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
-  createdBy?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
-  verifier?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
+  assignedTo?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+  } | null;
+  createdBy?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+  } | null;
+  verifier?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+  } | null;
+  siteId?: string | null;
 };
 
 export function immediateActionMatches(
@@ -58,6 +74,8 @@ export function immediateActionMatches(
       linkPath: `/tasks/immediate-actions/${record.id}`,
       anchorAt,
       recipients,
+      ownerUserId: record.assignedTo?.id ?? null,
+      siteId: record.siteId ?? null,
     });
   }
   return matches;

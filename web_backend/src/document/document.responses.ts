@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { ContentType, DocumentStatus } from "./document.enums";
+import { RevisionKind } from "./document-version.enums";
 import { DocumentActionType } from "./document-action.entity";
 import { DocumentChecklistQuestionType } from "./document-checklist-question.entity";
 import { ChangeRequestStatus } from "./change-request.entity";
@@ -65,6 +66,20 @@ export class DocumentTextResponseDto {
   pages?: DocumentTextPageDto[];
 }
 
+export class DocumentPersonResponseDto {
+  @ApiProperty({ format: "uuid" })
+  id: string;
+
+  @ApiProperty()
+  fname: string;
+
+  @ApiProperty()
+  lname: string;
+
+  @ApiProperty({ format: "email" })
+  email: string;
+}
+
 export class VersionContentResponseDto {
   @ApiProperty({ nullable: true })
   content: string | null;
@@ -74,6 +89,18 @@ export class VersionContentResponseDto {
 
   @ApiPropertyOptional()
   contentBase64?: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  reasonForChange?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  changes?: string | null;
+
+  @ApiPropertyOptional({ enum: RevisionKind })
+  revisionKind?: RevisionKind;
+
+  @ApiPropertyOptional({ type: DocumentPersonResponseDto })
+  createdBy?: DocumentPersonResponseDto;
 }
 
 export class VersionFileUploadedResponseDto {
@@ -155,20 +182,6 @@ export class DocumentActionResultResponseDto {
 
   @ApiProperty()
   message: string;
-}
-
-export class DocumentPersonResponseDto {
-  @ApiProperty({ format: "uuid" })
-  id: string;
-
-  @ApiProperty()
-  fname: string;
-
-  @ApiProperty()
-  lname: string;
-
-  @ApiProperty({ format: "email" })
-  email: string;
 }
 
 export class OrderedDocumentPersonResponseDto extends DocumentPersonResponseDto {
@@ -348,6 +361,12 @@ export class DocumentVersionListItemResponseDto {
 
   @ApiProperty({ nullable: true })
   reasonForChange: string | null;
+
+  @ApiProperty({ enum: RevisionKind })
+  revisionKind: RevisionKind;
+
+  @ApiPropertyOptional({ type: () => DocumentPersonResponseDto })
+  createdBy?: DocumentPersonResponseDto;
 
   @ApiProperty({ nullable: true })
   changeRequestId: number | null;
@@ -603,6 +622,12 @@ export class DocumentVersionDetailResponseDto {
 
   @ApiProperty({ nullable: true })
   reasonForChange: string | null;
+
+  @ApiProperty({ enum: RevisionKind })
+  revisionKind: RevisionKind;
+
+  @ApiPropertyOptional({ type: () => DocumentPersonResponseDto })
+  createdBy?: DocumentPersonResponseDto;
 
   @ApiProperty({ nullable: true })
   changeRequestId: number | null;

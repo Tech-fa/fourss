@@ -45,6 +45,15 @@
                             test-id="all-findings-raised-nc-select"
                         />
                     </span>
+                    <span style="min-width: 150px" test-id="all-findings-grade-filter">
+                        <Select2
+                            v-model="selectedGrade"
+                            :values="gradeFilterOptions"
+                            :display="gradeFilterLabel"
+                            :placeholder="t('audit.all_findings.filter_grade')"
+                            test-id="all-findings-grade-select"
+                        />
+                    </span>
                     <span style="min-width: 150px" test-id="all-findings-team-member-filter">
                         <Select2
                             v-model="selectedTeamMember"
@@ -121,7 +130,14 @@ import { RouterLink, useRouter } from 'vue-router'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { useDialog } from '@/stores/dialog'
 import { useToast } from '@/stores/notification'
-import { AUDIT_FINDING_CLASSIFICATION_OPTIONS, type AuditFindingResponseDTO, type StatusOption } from '@/util/interfaces'
+import {
+    AUDIT_FINDING_CLASSIFICATION_OPTIONS,
+    type AuditFindingGrade,
+    type AuditFindingResponseDTO,
+    type StatusOption
+} from '@/util/interfaces'
+import { listFindingGrades } from './endpoints'
+import { gradeDisplayName } from '@/util/audit-grades'
 
 
 const { t, locale } = useI18n()
@@ -141,6 +157,8 @@ const raisedNCs = computed(() => [
 ])
 const listTeamMembers = ref<any[]>([])
 const selectedTeamMember = ref<any>(null)
+const selectedGrade = ref<any>(null)
+const gradeFilterOptions = ref<Array<{ id: string; name: string; colour?: string; raw?: AuditFindingGrade }>>([])
 const isLoading = ref(false)
 const allAuditFindingsEntities = ref<any[]>([])
 const auditFindingsEntities = ref<any[]>([])
@@ -172,7 +190,7 @@ watch(
     { immediate: true }
 )
 
-watch([selectedClassification,selectedRaisedNC,selectedTeamMember],async () => {
+watch([selectedClassification, selectedRaisedNC, selectedTeamMember, selectedGrade], async () => {
     currentPage.value = 1
     await fetchAuditFindings()
 })
@@ -187,9 +205,10 @@ const fetchAuditFindings = async () => {
         const classificationParam = selectedClassification.value?.id ? `&classification=${selectedClassification.value.id}` : ''
         const raisedNcParam = selectedRaisedNC.value?.id ? `&raisedNc=${selectedRaisedNC.value.id}` : ''
         const teamMemberParam = selectedTeamMember.value?.id ? `&teamMemberId=${selectedTeamMember.value.id}` : ''
+        const gradeParam = selectedGrade.value?.id ? `&gradeId=${selectedGrade.value.id}` : ''
         
         const response = await apiGet<AuditFindingResponseDTO[]>(
-            `/audits/findings?auditInstanceId=${props.auditInstanceId}${searchParam}${classificationParam}${raisedNcParam}${teamMemberParam}`,
+            `/audits/findings?auditInstanceId=${props.auditInstanceId}${searchParam}${classificationParam}${raisedNcParam}${teamMemberParam}${gradeParam}`,
             authStore
         ) 
 
@@ -232,12 +251,19 @@ const classificationFieldLabel = (classification: string | undefined | null) => 
     return translated === key ? snakeToCamelCase(classification) : translated
 }
 
-const findingsTableCols = ['title', 'question', 'classification', 'nc_raised', 'evidence_count', 'recorded_by']
+const gradeFilterLabel = (item: { id?: string; name?: string } | null) => item?.name || ''
+
+const findingGradeLabel = (finding: AuditFindingResponseDTO) => {
+    if (finding.grade) return gradeDisplayName(finding.grade, t)
+    return classificationFieldLabel(finding.classification)
+}
+
+const findingsTableCols = ['title', 'question', 'grade', 'nc_raised', 'evidence_count', 'recorded_by']
 
 const findingsColumnLabels = computed(() => ({
     title: t('audit.all_findings.col_title'),
     question: t('audit.all_findings.col_question'),
-    classification: t('audit.all_findings.col_classification'),
+    grade: t('audit.all_findings.col_grade'),
     nc_raised: t('audit.all_findings.col_nc_raised'),
     evidence_count: t('audit.all_findings.col_evidence_count'),
     recorded_by: t('audit.all_findings.col_recorded_by')
@@ -248,7 +274,7 @@ const findingRows = computed(() =>
         id: finding.id,
         title: finding.title,
         question: finding.questionText || t('audit.all_findings.question_general'),
-        classification: classificationFieldLabel(finding.classification),
+        grade: findingGradeLabel(finding),
         nc_raised: finding.nonConformity?.id
             ? markRaw(
                   defineComponent({
@@ -369,7 +395,21 @@ const handleDelete = async (item: any) => {
     })
 }
 
-onMounted(() => {
-    fetchAuditFindings()
+onMounted(async () => {
+    try {
+        const grades = await listFindingGrades(authStore)
+        gradeFilterOptions.value = [
+            { id: '', name: t('audit.all_findings.filter_all_grades') },
+            ...grades.map((g) => ({
+                id: g.id,
+                name: gradeDisplayName(g, t),
+                colour: g.colour,
+                raw: g
+            }))
+        ]
+    } catch {
+        gradeFilterOptions.value = [{ id: '', name: t('audit.all_findings.filter_all_grades') }]
+    }
+    await fetchAuditFindings()
 })
 </script>

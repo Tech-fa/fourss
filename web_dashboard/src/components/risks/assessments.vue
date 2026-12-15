@@ -227,6 +227,20 @@
                         "
                         test-id="assessment-clause-links"
                     />
+
+                    <LegalRequirementsPanel
+                        v-if="assessment?.id"
+                        record-type="risk_assessment"
+                        :record-id="String(assessment.id)"
+                        :can-edit="
+                            canUpdateAssessment &&
+                            authStore.hasPermissions({
+                                subject: 'legal_requirements',
+                                actions: ['update'],
+                            })
+                        "
+                        test-id="assessment-legal-requirements"
+                    />
                 </div>
 
                 <ProcessLinksPanel
@@ -284,6 +298,10 @@
                     @unlink="(itemId) => unlinkItem('hazards', itemId)"
                 />
             </div>
+            <ConsultationPanel
+                record-type="risk_assessment"
+                :record-id="String(assessment.id)"
+            />
         </template>
     </main>
 </template>
@@ -303,7 +321,9 @@ import Spinner from '../Spinner.vue'
 import Tabs from '../Tabs.vue'
 import ProcessLinksPanel from '../processes/process-links-panel.vue'
 import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
+import LegalRequirementsPanel from '../legal-register/LegalRequirementsPanel.vue'
 import ProcessLinkModal, { type ProcessLinkOption } from '../processes/process-link-modal.vue'
+import ConsultationPanel from '../consultation/ConsultationPanel.vue'
 import { useRouter } from 'vue-router'
 import type { Risk, RiskAssessment, RiskRangeSetting, RiskStatus } from '@/util/interfaces'
 import { useDialog } from '@/stores/dialog'
@@ -604,7 +624,7 @@ const totalRisks = ref(0)
 const perPage = ref(5)
 const totalPages = ref(1)
 
-const columns = ['Risk', 'Created By', 'Causes', 'Effects', 'Initial risk', 'Residual risk', 'Source', 'Status']
+const columns = ['Risk', 'Created By', 'Causes', 'Effects', 'Current risk', 'Residual risk', 'Source', 'Status']
 
 const riskColumnLabels = computed(() => {
     void locale.value
@@ -613,7 +633,7 @@ const riskColumnLabels = computed(() => {
         'Created By': t('risks.assessment_detail.col_created_by'),
         Causes: t('risks.assessment_detail.col_causes'),
         Effects: t('risks.assessment_detail.col_effects'),
-        'Initial risk': t('risks.assessment_detail.col_pre_rpn'),
+        'Current risk': t('risks.assessment_detail.col_current_rpn'),
         'Residual risk': t('risks.assessment_detail.col_post_rpn'),
         Source: t('risks.assessment_detail.col_source'),
         Status: t('risks.assessment_detail.col_status')
@@ -628,32 +648,35 @@ const mapRiskRows = (riskList: any[]) => {
         'Created By': risk.createdBy?.fname + ' ' + risk.createdBy?.lname,
         Causes: risk.causes.join('\n'),
         Effects: risk.effects.join('\n'),
-        'Initial risk': risk.initialRpn?.score
-            ? h(
-                  'span',
-                  {
-                      class: 'flex flex-row items-center gap-2'
-                  },
-                  [
-                      h('i', {
-                          class: 'fa-solid fa-circle text-sm',
-                          style: {
-                              color: assessment?.value?.riskSetting?.riskRanges.find(
+        'Current risk': (() => {
+            const current = risk.currentRpn ?? risk.initialRpn
+            const score = current?.score
+            return score
+                ? h(
+                      'span',
+                      {
+                          class: 'flex flex-row items-center gap-2'
+                      },
+                      [
+                          h('i', {
+                              class: 'fa-solid fa-circle text-sm',
+                              style: {
+                                  color: assessment?.value?.riskSetting?.riskRanges.find(
+                                      (range: RiskRangeSetting) =>
+                                          range.min <= score && range.max >= score
+                                  )?.range.color
+                              }
+                          }),
+                          `${score} ${
+                              assessment?.value?.riskSetting?.riskRanges.find(
                                   (range: RiskRangeSetting) =>
-                                      range.min <= risk.initialRpn?.score &&
-                                      range.max >= risk.initialRpn?.score
-                              )?.range.color
-                          }
-                      }),
-                      `${risk.initialRpn?.score} ${
-                          assessment?.value?.riskSetting?.riskRanges.find(
-                              (range: RiskRangeSetting) =>
-                                  range.min <= risk.initialRpn?.score && range.max >= risk.initialRpn?.score
-                          )?.range.title
-                      }`
-                  ]
-              )
-            : na,
+                                      range.min <= score && range.max >= score
+                              )?.range.title
+                          }`
+                      ]
+                  )
+                : na
+        })(),
         'Residual risk': risk.residualRpn?.score
             ? h(
                   'span',

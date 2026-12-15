@@ -122,6 +122,52 @@
             </div>
         </div>
 
+        <!-- Source and requirement -->
+        <div
+            id="source-requirement"
+            class="bg-white border border-neutral-200 rounded-lg p-6"
+            test-id="nc-source-requirement-section"
+        >
+            <h3 class="text-lg text-neutral-900 mb-4">{{ $t('nc.details.sourceRequirement') }}</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div test-id="nc-detail-source">
+                    <label class="block text-sm text-neutral-600 mb-1">{{ $t('nc.details.source') }}</label>
+                    <p class="text-neutral-900">{{ sourceLabel }}</p>
+                </div>
+                <div test-id="nc-detail-legal-reference">
+                    <label class="block text-sm text-neutral-600 mb-1">{{ $t('nc.details.legalReference') }}</label>
+                    <p class="text-neutral-900">
+                        {{ (nonConformity as any).legalReference || $t('nc.details.notProvided') }}
+                    </p>
+                </div>
+                <div class="col-span-2" test-id="nc-detail-clauses">
+                    <label class="block text-sm text-neutral-600 mb-1">{{ $t('nc.details.clauses') }}</label>
+                    <p v-if="clauseLabels.length" class="text-neutral-900">{{ clauseLabels.join('; ') }}</p>
+                    <p v-else class="text-neutral-500 italic">{{ $t('nc.details.noClauses') }}</p>
+                </div>
+                <div v-if="(nonConformity as any).siteArea || (nonConformity as any).siteAreaId" test-id="nc-detail-site-area">
+                    <label class="block text-sm text-neutral-600 mb-1">{{ $t('nc.details.siteArea') }}</label>
+                    <p class="text-neutral-900">
+                        {{
+                            (nonConformity as any).siteArea?.name ||
+                            (nonConformity as any).siteAreaId ||
+                            $t('nc.details.notProvided')
+                        }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <NcExtentPanel
+            v-if="showExtentPanel"
+            :nc-id="nonConformity.id"
+            :can-edit="!!canEdit"
+            :extent-status="(nonConformity as any).extentStatus"
+            :extent-description="(nonConformity as any).extentDescription"
+            :reviews="(nonConformity as any).riskAssessmentReviews"
+            @updated="emit('refresh')"
+        />
+
         <!-- Problem Statement -->
         <div id="problem-statement" class="bg-white border border-neutral-200 rounded-lg p-6">
             <h3 class="text-lg text-neutral-900 mb-4">{{ $t('nc.details.problemStatement') }}</h3>
@@ -211,12 +257,16 @@ import { useI18n } from 'vue-i18n'
 import { type NonConformityResponseDTO } from '@/util/interfaces'
 import { formatDateToDay, formatNcProblemStatement, ncDisplayStatus } from '@/util/util'
 import FileUploader from '../FileUploader.vue'
+import NcExtentPanel from './nc-extent-panel.vue'
+import { ncSourceLabel } from '@/util/nc-sources'
 
 interface Props {
     nonConformity: NonConformityResponseDTO
+    canEdit?: boolean
 }
 
 const props = defineProps<Props>()
+const emit = defineEmits<{ refresh: [] }>()
 const { t } = useI18n()
 
 const displayStatus = computed(() => ncDisplayStatus(props.nonConformity))
@@ -246,4 +296,22 @@ const findingLink = computed(() =>
 const findingLabel = computed(
     () => props.nonConformity?.finding?.title || props.nonConformity?.findingId || ''
 )
+
+const showExtentPanel = computed(() => !!props.nonConformity?.id)
+
+const sourceLabel = computed(() => {
+    const src = (props.nonConformity as { source?: string }).source
+    if (!src) return t('nc.details.notProvided')
+    return ncSourceLabel(src, t)
+})
+
+const clauseLabels = computed(() => {
+    const clauses = (props.nonConformity as { clauses?: Array<{ number?: string; title?: string }> })
+        .clauses
+    if (!clauses?.length) return [] as string[]
+    return clauses.map((c) => {
+        if (c.number && c.title) return `${c.number} — ${c.title}`
+        return c.title || c.number || ''
+    })
+})
 </script>
