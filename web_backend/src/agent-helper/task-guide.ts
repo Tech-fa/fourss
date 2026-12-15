@@ -18,6 +18,7 @@ import { GAP_ASSESSMENT_GUIDE } from './gap-assessment'
 import { RISK_ASSESSMENT_GUIDE } from './risk-assessment'
 import { OHS_MEETING_GUIDE } from './ohs-meetings'
 import { READINESS_SCAN_GUIDE } from './readiness-scan'
+import { DOCUMENT_REVIEW_GUIDE } from './document-review'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -205,6 +206,16 @@ const procedures: Procedure[] = [
             /hazard assessment/.test(intent) ||
             /risk register/.test(intent) ||
             /hazard identification/.test(intent)
+    },
+    {
+        guide: DOCUMENT_REVIEW_GUIDE,
+        matches: (intent) =>
+            /periodic review/.test(intent) ||
+            /document review/.test(intent) ||
+            /review the policy/.test(intent) ||
+            /record the annual review/.test(intent) ||
+            (/annual review/.test(intent) &&
+                /(policy|policies|document|harassment|ohs)/.test(intent)),
     },
     {
         guide: LEGAL_REGISTER_GUIDE,

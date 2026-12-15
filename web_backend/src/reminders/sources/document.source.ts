@@ -15,7 +15,7 @@ import {
 } from '../reminder.logic';
 
 const ANCHORS = {
-  due_date: 'dueDate',
+  next_review_date: 'nextReviewDate',
   approval_due_date: 'approvalDueDate',
 } as const;
 
@@ -24,7 +24,7 @@ type DocumentLike = {
   title?: string | null;
   deleted?: boolean;
   currentVersion?: number;
-  dueDate?: number | string | null;
+  nextReviewDate?: number | string | null;
   approvalDueDate?: number | string | null;
   createdBy?: {
     id?: string;
@@ -32,6 +32,13 @@ type DocumentLike = {
     fname?: string | null;
     lname?: string | null;
   } | null;
+  owner?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+  } | null;
+  ownerId?: string | null;
   siteId?: string | null;
   contributors?: Array<{
     user?: { email?: string | null; fname?: string | null; lname?: string | null } | null;
@@ -57,6 +64,9 @@ function recipientsFor(
 ): ReminderRecipient[] {
   const people: Array<ReminderRecipient | null> = [];
   if (keys.includes('creator')) people.push(personRecipient(record.createdBy));
+  if (keys.includes('owner')) {
+    people.push(personRecipient(record.owner ?? null));
+  }
   if (keys.includes('contributors')) {
     for (const contributor of record.contributors ?? []) {
       people.push(personRecipient(contributor?.user));
@@ -83,6 +93,12 @@ export function documentMatches(
     if (record.deleted) continue;
     const status = currentStatus(record);
     if (!status || !rule.statusKeys.includes(status)) continue;
+    if (
+      rule.anchorKey === 'next_review_date' &&
+      status !== DocumentStatus.PUBLISHED
+    ) {
+      continue;
+    }
     const anchorAt = timestampInWindow(record[anchor], from, to);
     if (anchorAt == null) continue;
     const recipients = recipientsFor(record, rule.recipientKeys);
@@ -93,7 +109,7 @@ export function documentMatches(
       linkPath: `/plan/documents/${record.id}`,
       anchorAt,
       recipients,
-      ownerUserId: record.createdBy?.id ?? null,
+      ownerUserId: record.owner?.id ?? record.ownerId ?? record.createdBy?.id ?? null,
       siteId: record.siteId ?? null,
     });
   }
@@ -107,9 +123,9 @@ export class DocumentReminderSource implements ReminderSource {
   emailNoun = 'document';
   anchors = [
     {
-      key: 'due_date',
-      labelKey: 'reminders.anchors.due_date',
-      emailLabel: 'due date',
+      key: 'next_review_date',
+      labelKey: 'reminders.anchors.next_review_date',
+      emailLabel: 'next review date',
     },
     {
       key: 'approval_due_date',
@@ -119,6 +135,7 @@ export class DocumentReminderSource implements ReminderSource {
   ];
   recipients = [
     { key: 'creator', labelKey: 'reminders.recipients.creator' },
+    { key: 'owner', labelKey: 'reminders.recipients.owner' },
     { key: 'contributors', labelKey: 'reminders.recipients.contributors' },
     { key: 'approvers', labelKey: 'reminders.recipients.approvers' },
   ];
@@ -134,7 +151,7 @@ export class DocumentReminderSource implements ReminderSource {
     { key: DocumentStatus.IN_REVIEW, labelKey: 'reminders.statuses.in_review' },
     { key: DocumentStatus.OBSOLETE, labelKey: 'reminders.statuses.obsolete' },
   ];
-  defaultRecipientKeys = ['creator'];
+  defaultRecipientKeys = ['owner'];
   defaultStatusKeys = [
     DocumentStatus.VALID,
     DocumentStatus.INVALID,
@@ -156,9 +173,12 @@ export class DocumentReminderSource implements ReminderSource {
   ): Promise<ReminderMatch[]> {
     const anchor = ANCHORS[rule.anchorKey as keyof typeof ANCHORS];
     if (!anchor || rule.statusKeys.length === 0) return [];
+    const column =
+      anchor === 'nextReviewDate' ? 'next_review_date' : 'approval_due_date';
     const rows = await this.documents
       .createQueryBuilder('document')
       .leftJoinAndSelect('document.createdBy', 'createdBy')
+      .leftJoinAndSelect('document.owner', 'owner')
       .leftJoinAndSelect('document.contributors', 'contributor')
       .leftJoinAndSelect('contributor.user', 'contributorUser')
       .leftJoinAndSelect('document.approvalStrategy', 'strategy')
@@ -171,7 +191,7 @@ export class DocumentReminderSource implements ReminderSource {
       )
       .where('document.deleted = :deleted', { deleted: false })
       .andWhere('version.status IN (:...statuses)', { statuses: rule.statusKeys })
-      .andWhere(`document.${anchor} BETWEEN :from AND :to`, { from, to })
+      .andWhere(`document.${column} BETWEEN :from AND :to`, { from, to })
       .getMany();
     return documentMatches(rows, rule, from, to);
   }

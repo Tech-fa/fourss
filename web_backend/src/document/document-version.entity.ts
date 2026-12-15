@@ -27,6 +27,9 @@ export class DocumentVersion {
   @Column({ name: "created_at", type: "bigint" })
   createdAt: number;
 
+  @Column({ name: "published_at", type: "bigint", nullable: true })
+  publishedAt: number | null;
+
   @ManyToOne(() => User)
   @JoinColumn({ name: "created_by" })
   createdBy: User;

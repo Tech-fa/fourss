@@ -138,5 +138,6 @@
   "imports": "Importations",
   "gap_assessments": "Évaluations d'écarts",
   "gap_templates": "Modèles d'écarts",
-  "consultation_records": "Registre de consultation"
+  "consultation_records": "Registre de consultation",
+  "review": "Enregistrer la révision périodique"
 }

@@ -111,6 +111,16 @@
                         icon-class="fa-solid fa-file-circle-plus" :text="t('document.view.view_change_request')" />
 
                 </Can>
+                <Can subject="documents" :actions="['review']">
+                    <IconTooltipButton
+                        v-if="documentData"
+                        buttonStyle="secondary"
+                        test-id="record-periodic-review-button"
+                        icon-class="fa-solid fa-clipboard-check"
+                        :text="t('document.review.record_button')"
+                        @click="openReviewDialog"
+                    />
+                </Can>
             </div>
         </BreadCrums>
         <div v-if="isLoading" class="flex items-center justify-center h-screen">
@@ -326,6 +336,30 @@
                                                 {{ documentData?.currentVersion }}
                                             </p>
                                         </div>
+                                        <div test-id="document-next-review-field" class="min-w-0">
+                                            <h3 class="text-sm text-neutral-500">
+                                                {{ t('document.review.next_review_date') }}
+                                            </h3>
+                                            <p class="text-sm text-neutral-900" test-id="document-next-review-value">
+                                                {{
+                                                    documentData?.nextReviewDate
+                                                        ? formatDateToDay(Number(documentData.nextReviewDate))
+                                                        : t('document.review.not_scheduled')
+                                                }}
+                                            </p>
+                                        </div>
+                                        <div test-id="document-review-status-field" class="min-w-0">
+                                            <h3 class="text-sm text-neutral-500 mb-1">
+                                                {{ t('document.review.columns.review_status') }}
+                                            </h3>
+                                            <DocumentReviewStatusChip
+                                                :status="documentData?.reviewStatus || 'not_scheduled'"
+                                            />
+                                        </div>
+                                        <div v-if="documentData?.site" test-id="document-site-field" class="min-w-0">
+                                            <h3 class="text-sm text-neutral-500">{{ t('document.review.form.site') }}</h3>
+                                            <p class="text-sm text-neutral-900">{{ documentData.site.name }}</p>
+                                        </div>
                                         <AppButton v-if="
                                             (documentData?.contentType === ContentType.EDITOR &&
                                                 canViewOrDownloadEditorContent) ||
@@ -377,6 +411,41 @@
                                     test-id="document-legal-requirements"
                                 />
 
+                                <div
+                                    v-if="reviewHistory.length"
+                                    class="bg-white border border-neutral-200 rounded-lg p-4 col-span-2"
+                                    test-id="document-review-history"
+                                >
+                                    <h2 class="text-lg mb-4">{{ t('document.review.history_title') }}</h2>
+                                    <ul class="space-y-3">
+                                        <li
+                                            v-for="entry in reviewHistory"
+                                            :key="entry.id"
+                                            class="border-b border-neutral-100 pb-3 last:border-0"
+                                            :test-id="`document-review-entry-${entry.id}`"
+                                        >
+                                            <div class="flex flex-wrap items-center gap-2 text-sm">
+                                                <span class="font-medium">{{
+                                                    formatLocalDate(entry.reviewedAt)
+                                                }}</span>
+                                                <span class="text-neutral-500">·</span>
+                                                <span>{{
+                                                    entry.outcome === 'revise'
+                                                        ? t('document.review.dialog.outcome_revise')
+                                                        : t('document.review.dialog.outcome_no_change')
+                                                }}</span>
+                                                <span
+                                                    v-if="entry.reviewer"
+                                                    class="text-neutral-600"
+                                                >
+                                                    — {{ entry.reviewer.fname }} {{ entry.reviewer.lname }}
+                                                </span>
+                                            </div>
+                                            <p class="text-sm text-neutral-700 mt-1">{{ entry.comment }}</p>
+                                        </li>
+                                    </ul>
+                                </div>
+
                                 <!-- People -->
                                 <div class="bg-white border border-neutral-200 rounded-lg p-4 col-span-2 max-h-[5000px] overflow-y-auto"
                                     test-id="people-section">
@@ -390,13 +459,12 @@
                                             </h3>
                                             <div class="flex items-center gap-2" test-id="owner-value">
                                                 <MemberIcon :member="{
-                                                    fname: documentData?.createdBy?.fname || '',
-                                                    lname: documentData?.createdBy?.lname || '',
+                                                    fname: documentOwner?.fname || '',
+                                                    lname: documentOwner?.lname || '',
                                                     image: '',
                                                     index: 0
                                                 }" />
-                                                <span>{{ documentData?.createdBy?.fname }}
-                                                    {{ documentData?.createdBy?.lname }}</span>
+                                                <span>{{ documentOwner?.fname }} {{ documentOwner?.lname }}</span>
                                             </div>
                                         </div>
 
@@ -938,7 +1006,7 @@ import { useRoute } from 'vue-router'
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { apiDelete, apiGet, apiPost, apiPut, apiPutFormData, renewToken } from '@/util/api'
-import type { Document, ChangeRequest, DocumentVersion } from '@/util/interfaces'
+import type { Document, ChangeRequest, DocumentVersion, DocumentReviewRecord } from '@/util/interfaces'
 import { ContentType, DocumentStatus } from '@/util/interfaces'
 import { useToast } from '@/stores/notification'
 import router from '@/router'
@@ -947,6 +1015,7 @@ import Spinner from '../Spinner.vue'
 import Can from '../Can.vue'
 import Comments from '../knowledge/Comments.vue'
 import {
+    formatDateToDay,
     formatLocalDate,
     snakeToCamelCase,
     generatePdfFromHtml,
@@ -962,6 +1031,9 @@ import type { VersionAcknowledgement } from './VersionAcknowledgementsDialog.vue
 import DocumentStatusManager from './DocumentStatusManager.vue'
 import UploadVersionFileDialog from './UploadVersionFileDialog.vue'
 import CreateNewVersionDialog from './CreateNewVersion.vue'
+import DocumentReviewDialog from './DocumentReviewDialog.vue'
+import DocumentReviewStatusChip from './DocumentReviewStatusChip.vue'
+import { listDocumentReviews } from './endpoints'
 import DocumentContentBody from './DocumentContentBody.vue'
 import DocumentFilePreview from './DocumentFilePreview.vue'
 import DocumentChecklistViewer from './DocumentChecklistViewer.vue'
@@ -1000,6 +1072,33 @@ const downloadingVersionId = ref<number | null>(null)
 const historyRefreshTrigger = ref(0)
 
 const changeRequest = ref<ChangeRequest | null>(null)
+const reviewHistory = ref<DocumentReviewRecord[]>([])
+
+const documentOwner = computed(
+    () => documentData.value?.owner || documentData.value?.createdBy || null,
+)
+
+const openReviewDialog = () => {
+    if (!documentData.value) return
+    dialogStore.openDialog(DocumentReviewDialog, {
+        documentId: String(documentId),
+        documentTitle: documentData.value.title,
+        onCancel: () => dialogStore.closeDialog(),
+        onSuccess: async () => {
+            dialogStore.closeDialog()
+            await fetchDocument(true)
+            await loadReviewHistory()
+        },
+    })
+}
+
+const loadReviewHistory = async () => {
+    try {
+        reviewHistory.value = await listDocumentReviews(String(documentId), authStore)
+    } catch {
+        reviewHistory.value = []
+    }
+}
 
 const DOCUMENT_STATUS_I18N: Record<string, string> = {
     pending: 'document.main.status_labels.pending',
@@ -1097,7 +1196,6 @@ const createNewVersion = () => {
     dialogStore.openDialog(CreateNewVersionDialog, {
         documentId: String(documentId),
         currentVersion: documentData.value?.currentVersion,
-        dueDate: documentData.value?.dueDate,
         onConfirm: async () => {
             dialogStore.closeDialog()
             toast.showToast(t('common.success'), t('document.view.toast_new_version_ok'), 'success')
@@ -1813,7 +1911,7 @@ const fetchDocument = async (skipLoading = false, callback = () => { }) => {
                 ? queryVersion
                 : data.versions[data.versions.length - 1].versionNumber
         changeRequest.value = data.changeRequest as ChangeRequest
-        // Fetch change request for this document
+        await loadReviewHistory()
     } catch (error: any) {
         console.error('Error fetching document:', error)
         const raw = formatApiErrorMessage(error.response?.data, t, 'errors.document')

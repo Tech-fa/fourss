@@ -2,6 +2,8 @@ import {
   BadRequestException,
   ConflictException,
   HttpException,
+  forwardRef,
+  Inject,
   Injectable,
   Logger,
   NotFoundException,
@@ -119,6 +121,19 @@ import {
   LEGAL_LINK_DOCUMENT,
   LegalLinkRegistry,
 } from "../legal/legal-link.registry";
+import { DocumentReviewService } from "./document-review.service";
+import { SitesService } from "../sites/sites.service";
+import { OhsaPolicyKind } from "./document-ohsa-policy.enum";
+import {
+  computeNextReviewDate,
+  laterOf,
+  REVIEW_DUE_SOON_DAYS,
+} from "./document-review.logic";
+import {
+  addCalendarDays,
+  DEFAULT_TIME_ZONE,
+  startOfLocalDay,
+} from "../util/deadline";
 
 const DEFAULT_DOCUMENT_CATEGORIES = [
   { name: "Policy", categoryCode: "POL", description: "Policy documents" },
@@ -166,6 +181,9 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     private readonly signatureService: SignatureService,
     private readonly dataSource: DataSource,
     private readonly legalLinkRegistry: LegalLinkRegistry,
+    @Inject(forwardRef(() => DocumentReviewService))
+    private readonly documentReviewService: DocumentReviewService,
+    private readonly sitesService: SitesService,
   ) {}
   private logger = new Logger(DocumentService.name);
   private defaultCategoriesReady = false;
@@ -193,53 +211,75 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     });
   }
 
-  async createNewVersionOfDocuments(): Promise<number> {
-    try {
-      const now = Date.now();
-      const expiringDocuments = await this.documentRepository
-        .createQueryBuilder("document")
-        .select(["document.id"])
-        .where("document.deleted = :deleted", { deleted: false })
-        .andWhere("document.dueDate IS NOT NULL")
-        .andWhere("document.dueDate > 0")
-        .andWhere("document.dueDate + 86400000 <= :now", { now })
-        .andWhereExists(
-          this.versionRepo
-            .createQueryBuilder("document_versions")
-            .select("1")
-            .where("document_versions.document_id = document.id")
-            .andWhere("document_versions.status = :status", {
-              status: DocumentStatus.PUBLISHED,
-            })
-            .andWhere(
-              "document_versions.version_number = (SELECT MAX(dv2.version_number) FROM document_versions dv2 WHERE dv2.document_id = document.id)",
-            ),
-        )
-        .getMany();
-
-      if (!expiringDocuments || expiringDocuments.length === 0) {
-        return 0;
+  private async applyDocumentReviewMetadata(
+    document: Document,
+    dto: {
+      reviewFrequencyMonths?: number;
+      nextReviewDate?: number | null;
+      ownerId?: string;
+      siteId?: string | null;
+      ohsaPolicy?: OhsaPolicyKind | null;
+    },
+    documentId?: string,
+  ): Promise<void> {
+    if (dto.reviewFrequencyMonths != null) {
+      if (dto.reviewFrequencyMonths < 1 || dto.reviewFrequencyMonths > 60) {
+        throw new BadRequestException(documentHttpError("DOC_139"));
       }
-
-      for (const document of expiringDocuments) {
-        const newVersion = this.versionRepo.create({
-          document,
-          versionNumber: document.currentVersion + 1,
-          content: document.description,
-          file: "",
-          changes: undefined,
-          status: DocumentStatus.PENDING,
-          createdAt: now,
-        });
-        await this.versionRepo.save(newVersion);
+      document.reviewFrequencyMonths = dto.reviewFrequencyMonths;
+    } else if (document.reviewFrequencyMonths == null) {
+      document.reviewFrequencyMonths = 12;
+    }
+    if (dto.ownerId !== undefined) {
+      if (dto.ownerId) {
+        const owner = await this.documentRepository.manager
+          .getRepository(User)
+          .findOne({ where: { id: dto.ownerId } });
+        if (!owner?.isActive || owner.deleted) {
+          throw new BadRequestException(documentHttpError("DOC_137"));
+        }
+        document.ownerId = dto.ownerId;
+      } else {
+        document.ownerId = null;
       }
-      return expiringDocuments.length;
-    } catch (error) {
-      this.logger.error(
-        "Error marking documents obsolete",
-        error?.stack || error,
-      );
-      throw error;
+    }
+    if (dto.siteId !== undefined) {
+      if (dto.siteId) {
+        await this.sitesService.assertSiteLink(dto.siteId, null);
+        document.siteId = dto.siteId;
+      } else {
+        document.siteId = null;
+      }
+    }
+    if (dto.ohsaPolicy !== undefined) {
+      document.ohsaPolicy = dto.ohsaPolicy;
+    }
+    await this.documentReviewService.assertOhsaPolicyRules(
+      document,
+      dto.ohsaPolicy ?? document.ohsaPolicy,
+      dto.reviewFrequencyMonths,
+      documentId,
+    );
+    if (dto.nextReviewDate !== undefined) {
+      document.nextReviewDate = dto.nextReviewDate ?? null;
+    } else if (
+      dto.reviewFrequencyMonths != null &&
+      document.lastReviewedAt == null
+    ) {
+      const version = await this.versionRepo.findOne({
+        where: {
+          documentId: document.id,
+          versionNumber: document.currentVersion,
+        },
+      });
+      if (version?.publishedAt) {
+        const tz = await this.sitesService.timeZoneOf(document.siteId);
+        document.nextReviewDate = computeNextReviewDate(
+          laterOf(version.publishedAt, document.lastReviewedAt),
+          document.reviewFrequencyMonths,
+          tz,
+        );
+      }
     }
   }
 
@@ -279,7 +319,6 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         (includeNewer || version.versionNumber <= document.currentVersion),
     );
     if (!toExpire.length) {
-      await this.documentRepository.update({ id: document.id }, { dueDate: 0 });
       return;
     }
 
@@ -298,39 +337,8 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       );
     await this.documentRepository.update(
       { id: document.id },
-      { currentVersion: current.versionNumber, dueDate: 0 },
+      { currentVersion: current.versionNumber },
     );
-  }
-
-  async expireDocumentsPastDueDate(): Promise<number> {
-    try {
-      const now = Date.now();
-      const expiringDocuments = await this.documentRepository
-        .createQueryBuilder("document")
-        .leftJoinAndSelect("document.versions", "version")
-        .where("document.deleted = :deleted", { deleted: false })
-        .andWhere("document.dueDate IS NOT NULL")
-        .andWhere("document.dueDate > 0")
-        .andWhere("document.dueDate + 86400000 <= :now", { now })
-        .getMany();
-
-      if (!expiringDocuments.length) {
-        return 0;
-      }
-
-      let expiredCount = 0;
-      for (const document of expiringDocuments) {
-        await this.expireDocumentVersions(document);
-        expiredCount += 1;
-      }
-      return expiredCount;
-    } catch (error) {
-      this.logger.error(
-        "Error marking documents expired",
-        error?.stack || error,
-      );
-      throw error;
-    }
   }
 
   async createDocument(dto: CreateDocumentDto, user: any, file: any) {
@@ -446,6 +454,9 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         documentTemplate: documentTemplate ?? undefined,
       });
 
+      document.ownerId = dtoBody.ownerId ?? user.id;
+      document.reviewFrequencyMonths = dtoBody.reviewFrequencyMonths ?? 12;
+      await this.applyDocumentReviewMetadata(document, dtoBody);
       await queryRunner.manager.getRepository(Document).save(document);
 
       const versionNumber = dtoBody.versionNumber || 1;
@@ -490,6 +501,22 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       await queryRunner.manager.save(docVersion);
 
       await queryRunner.commitTransaction();
+
+      if (docVersion.status === DocumentStatus.PUBLISHED) {
+        const savedDoc = await this.documentRepository.findOne({
+          where: { id: document.id },
+        });
+        const savedVer = await this.versionRepo.findOne({
+          where: { id: docVersion.id },
+        });
+        if (savedDoc && savedVer) {
+          await this.documentReviewService.onVersionPublished(
+            savedDoc,
+            savedVer,
+            Date.now(),
+          );
+        }
+      }
 
       if (documentDraftId) {
         await this.deleteDocumentDraft(documentDraftId, user);
@@ -566,6 +593,8 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       .leftJoinAndSelect("document.documentType", "documentType")
       .leftJoinAndSelect("document.team", "team")
       .leftJoinAndSelect("document.createdBy", "createdBy")
+      .leftJoinAndSelect("document.owner", "owner")
+      .leftJoinAndSelect("document.site", "site")
       .leftJoinAndSelect(
         "document.versions",
         "latestVersion",
@@ -628,6 +657,63 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       );
     }
 
+    if (filterDto.ownerId) {
+      qb.andWhere("document.owner_id = :ownerId", {
+        ownerId: filterDto.ownerId,
+      });
+    }
+
+    if (filterDto.siteId) {
+      qb.andWhere("document.site_id = :siteId", { siteId: filterDto.siteId });
+    }
+
+    if (filterDto.reviewStatus === "not_scheduled") {
+      qb.andWhere("document.next_review_date IS NULL");
+    } else if (filterDto.reviewStatus === "in_revision") {
+      qb.andWhere(
+        `EXISTS (
+          SELECT 1 FROM document_reviews dr
+          INNER JOIN change_requests cr ON cr.id = dr.change_request_id
+          WHERE dr.document_id = document.id AND dr.deleted = 0
+            AND dr.outcome = 'revise'
+            AND dr.reviewed_at = (
+              SELECT MAX(dr2.reviewed_at) FROM document_reviews dr2
+              WHERE dr2.document_id = document.id AND dr2.deleted = 0
+            )
+            AND (
+              cr.status = 'active'
+              OR (
+                cr.status = 'accepted'
+                AND latestVersion.status != 'published'
+              )
+            )
+        )`,
+      );
+    } else if (
+      filterDto.reviewStatus === "overdue" ||
+      filterDto.reviewStatus === "due_soon" ||
+      filterDto.reviewStatus === "current"
+    ) {
+      const tz = DEFAULT_TIME_ZONE;
+      const todayStart = startOfLocalDay(Date.now(), tz);
+      const dueSoonEnd = addCalendarDays(
+        todayStart,
+        REVIEW_DUE_SOON_DAYS,
+        tz,
+      );
+      qb.andWhere("document.next_review_date IS NOT NULL");
+      if (filterDto.reviewStatus === "overdue") {
+        qb.andWhere("document.next_review_date < :todayStart", { todayStart });
+      } else if (filterDto.reviewStatus === "due_soon") {
+        qb.andWhere(
+          "document.next_review_date >= :todayStart AND document.next_review_date < :dueSoonEnd",
+          { todayStart, dueSoonEnd },
+        );
+      } else {
+        qb.andWhere("document.next_review_date >= :dueSoonEnd", { dueSoonEnd });
+      }
+    }
+
     qb.andWhere(
       new Brackets((qb) => {
         qb.where("team.id IN (:...teamIds)", {
@@ -667,6 +753,16 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         "document.isPublic",
         "document.isAiAccessible",
         "document.currentVersion",
+        "document.nextReviewDate",
+        "document.reviewFrequencyMonths",
+        "document.lastReviewedAt",
+        "document.ohsaPolicy",
+        "document.requiresPosting",
+        "owner.id",
+        "owner.fname",
+        "owner.lname",
+        "site.id",
+        "site.name",
         "documentType.id",
         "documentType.name",
         "team.id",
@@ -682,10 +778,16 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
 
     // Get change request counts for each document
 
-    const documentsWithChangeRequests = documents.map((doc) => ({
-      ...doc,
-      totalChangeRequests: 0,
-    }));
+    const documentsWithChangeRequests = await Promise.all(
+      documents.map(async (doc) => ({
+        ...doc,
+        totalChangeRequests: 0,
+        reviewStatus: await this.documentReviewService.resolveReviewStatus(
+          doc,
+          doc.versions?.find((v) => v.versionNumber === doc.currentVersion),
+        ),
+      })),
+    );
 
     return {
       data: documentsWithChangeRequests,
@@ -722,6 +824,8 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       .leftJoinAndSelect("document.contentContributors", "contentContributors")
       .leftJoinAndSelect("contentContributors.user", "contentContributorUser")
       .leftJoinAndSelect("document.createdBy", "createdBy")
+      .leftJoinAndSelect("document.owner", "owner")
+      .leftJoinAndSelect("document.site", "site")
       .leftJoinAndSelect("document.approvalStrategy", "approvalStrategy")
       .leftJoinAndSelect(
         "approvalStrategy.documentApprovers",
@@ -765,6 +869,15 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         document.team.id,
       );
     }
+
+    const currentVersion = document.versions?.find(
+      (v) => v.versionNumber === document.currentVersion,
+    );
+    (document as Document & { reviewStatus?: string }).reviewStatus =
+      await this.documentReviewService.resolveReviewStatus(
+        document,
+        currentVersion,
+      );
 
     return document;
   }
@@ -1525,7 +1638,7 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         document.isPublic = dto.isPublic;
       }
       document.isAiAccessible = true;
-      document.dueDate = dto.dueDate;
+      await this.applyDocumentReviewMetadata(document, dto, id);
 
       document.updatedAt = new Date().valueOf();
 
@@ -4227,6 +4340,17 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
             version.documentId,
             version.versionNumber,
           );
+          const publishedAt = Date.now();
+          const freshVersion = await this.versionRepo.findOne({
+            where: { id: version.id },
+          });
+          if (freshVersion) {
+            await this.documentReviewService.onVersionPublished(
+              document,
+              freshVersion,
+              publishedAt,
+            );
+          }
         }
       }
       if (status === DocumentStatus.PUBLISHED) {
@@ -4990,17 +5114,22 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         }
       }
 
-      if (dto.dueDate !== undefined) {
-        await queryRunner.manager.update(
-          Document,
-          { id: document.id },
-          { dueDate: dto.dueDate || 0 },
-        );
-      }
-
       await queryRunner.commitTransaction();
 
       if (version.status === DocumentStatus.PUBLISHED) {
+        const savedDoc = await this.documentRepository.findOne({
+          where: { id: document.id },
+        });
+        const savedVer = await this.versionRepo.findOne({
+          where: { id: version.id },
+        });
+        if (savedDoc && savedVer) {
+          await this.documentReviewService.onVersionPublished(
+            savedDoc,
+            savedVer,
+            Date.now(),
+          );
+        }
         this.enqueueDocumentAiIndex(document.id, version.id);
       }
 

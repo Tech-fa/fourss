@@ -65,7 +65,7 @@ export class NcParticipant {
   @Column({ name: 'user_id', nullable: true })
   userId: string | null;
 
-  @Column({ name: 'external_name', nullable: true, length: 255 })
+  @Column({ name: 'external_name', type: 'varchar', length: 255, nullable: true })
   externalName: string | null;
 
   @Column({

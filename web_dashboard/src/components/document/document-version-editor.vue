@@ -79,33 +79,6 @@
         </div>
 
         <div
-            v-if="showExpiryFields"
-            class="shrink-0 border-b border-neutral-200 bg-white px-4 py-3 space-y-3"
-            test-id="document-version-editor-expiry"
-        >
-            <ToggleSwitch
-                v-model="neverExpires"
-                :label="neverExpires ? t('document.form.never_expires') : t('document.form.expires')"
-                active-color="bg-blue-600"
-                test-id="version-editor-never-expires-toggle"
-                @update:modelValue="onNeverExpiresChange"
-            />
-            <div v-if="!neverExpires" class="max-w-xs">
-                <label class="block text-sm mb-1">{{ t('document.form.valid_until') }}</label>
-                <AppInput
-                    name="dueDate"
-                    :label="t('document.form.due_date')"
-                    type="date"
-                    :placeholder="t('document.form.due_date_placeholder')"
-                    v-model="dueDate"
-                    :hide-icon="true"
-                    :disabled="isSubmitting || isDraftSubmitting"
-                    test-id="version-editor-due-date-input"
-                />
-            </div>
-        </div>
-
-        <div
             v-if="showLinkedDraftNotice"
             class="flex shrink-0 flex-col gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm text-neutral-700 sm:flex-row sm:items-center sm:justify-between"
             test-id="document-version-editor-draft-notice"
@@ -151,7 +124,6 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import AppButton from '../AppButton.vue'
 import AppInput from '../AppInput.vue'
-import ToggleSwitch from '../ToggleSwitch.vue'
 import SuperDocEditor from '../SuperDocEditor.vue'
 import { appendDiagrams, diagramsForEditorDocument } from './document-diagrams'
 import { normalizeDiagramMap, type DiagramMap } from '../superdoc/diagram/diagram-model'
@@ -166,7 +138,7 @@ import {
     versionContentDocxSource,
     type VersionContentResponse
 } from '@/util/docx-content'
-import { appendDocumentDueDate, documentDueDateFormState, formatApiErrorMessage, getSuperdocUserFromAuth } from '@/util/util'
+import { formatApiErrorMessage, getSuperdocUserFromAuth } from '@/util/util'
 import type {
     Document,
     DocumentDraftDetail,
@@ -230,17 +202,12 @@ const formData = ref({
     revisionKind: 'major' as 'major' | 'minor',
     selectedTemplateId: null as string | null
 })
-const neverExpires = ref(true)
-const dueDate = ref('')
-
 const DOCX_MIME =
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 const isCreateNewVersionDraft = computed(
     () => fillPendingVersionId.value === null && !isEditVersion.value
 )
-
-const showExpiryFields = computed(() => isCreateNewVersionDraft.value)
 
 const targetVersionNumber = computed(() => {
     if (fillPendingVersionId.value != null && pendingVersion.value) {
@@ -262,10 +229,6 @@ const requireReasonField = computed(
 )
 
 const requireSummaryField = computed(() => targetVersionNumber.value >= 2)
-
-const onNeverExpiresChange = (value: boolean) => {
-    if (value) dueDate.value = ''
-}
 
 const isNewVersionWithDocumentDraft = computed(
     () => isCreateNewVersionDraft.value && !!linkedDraftId.value
@@ -563,10 +526,6 @@ const fetchDocument = async () => {
             revisionKind: fillPending?.revisionKind ?? 'major',
             selectedTemplateId: document.documentTemplate?.id ?? null
         }
-        const expiry = documentDueDateFormState(document.dueDate)
-        neverExpires.value = expiry.neverExpires
-        dueDate.value = expiry.dueDate
-
         let docxUrl: string | Blob | null = null
 
         if (
@@ -923,7 +882,6 @@ const handleSubmit = async () => {
         if (linkedDraftId.value) {
             versionForm.append('documentDraftId', linkedDraftId.value)
         }
-        appendDocumentDueDate(versionForm, dueDate.value, neverExpires.value)
         await apiPostFormData(`/documents/${documentId.value}/versions`, versionForm, authStore)
         toast.showToast(t('common.success'), t('document.form.toast_new_version_ok'), 'success')
         router.push(cancelPath.value)
