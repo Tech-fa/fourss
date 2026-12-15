@@ -78,6 +78,7 @@
   "non_conformity_representatives": "Non-Conformity Representative",
   "non_conformity_corrective_actions": "Non-conformity Corrective Action",
   "ca_change_requests": "CA Change Request",
+  "action_change_requests": "Action Change Request",
   "immediate_actions": "Immediate Action",
   "ca_effectiveness_evidences": "CA Effectiveness Evidence",
   "root_cause_analyses": "Root Cause Analysis",

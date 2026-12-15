@@ -69,6 +69,12 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 ## Action engine (WI-2005)
 
 - **Backend:** global `ActionsModule` — `web_backend/src/common/actions/` (`ActionParentRegistry`, `ActionService`, `GET/POST /actions`).
+
+## Action change requests (WI-2011)
+
+- **Backend:** `action_change_requests` table, `ActionChangeRequestService`, routes on `ActionController` (`POST/GET /actions/:id/change-requests`, `PUT /actions/change-requests/:id/decision|cancel`). Approved changes go through `ActionService.applyApprovedChangeRequest`.
+- **Permission:** `action_change_requests` (service tag `actions`); Process Owner gets create/read/update.
+- **Dashboard:** `request-change-dialog.vue`, `change-request-banner.vue`, wired on `tasks/view-immediate-action.vue`; API helpers in `common/endpoints.ts`.
 - **Parents:** `nc` and `risk` register in `onModuleInit`; later registers call `ActionParentRegistry.register` (see `docs/SKILL.md`).
 - **Dashboard:** shared `web_dashboard/src/components/common/immediate-actions.vue` with `parent-type` and `parent-id`; tasks stay `/tasks/immediate-actions/:id`.
 - **Verification:** designated verifier, note required; owner cannot verify.
@@ -143,6 +149,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2011: Action due date and owner change requests (`action_change_requests`), decider workflow on action detail, notifications via `actions` service tag.
 - WI-2010: Reminder in-app and email delivery, daily digest preference, escalation rules, sent log, and admin UI tabs.
 - WI-2009: Clause evidence links API, mapping rules admin UI, `ClauseLinksPanel`/`ClausePicker` on five record screens, clause drawer linked records, dashboard `EVIDENCE_LINKS_GUIDE`.
 - WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.

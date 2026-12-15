@@ -3113,6 +3113,40 @@
             "ready_for_verification": "Prête à vérifier",
             "verified": "Vérifiée",
             "rejected": "Rejetée"
+        },
+        "requestChange": "Demander un changement"
+    },
+    "actionChangeRequest": {
+        "requestButton": "Demander un changement",
+        "typeLabel": "Type de changement",
+        "typeDueDate": "Nouvelle échéance",
+        "typeOwner": "Nouveau responsable",
+        "newDueDateLabel": "Échéance proposée",
+        "newOwnerLabel": "Responsable proposé",
+        "reasonLabel": "Motif",
+        "decisionNoteLabel": "Note de décision",
+        "submit": "Envoyer la demande",
+        "saveError": "Impossible d'enregistrer la demande",
+        "cancel": "Annuler la demande",
+        "cancelError": "Impossible d'annuler la demande",
+        "pendingOwner": "Votre demande de changement ({type}) est en attente.",
+        "bannerTitle": "Demande de changement en attente",
+        "proposedDueDate": "Échéance demandée : {date}",
+        "proposedOwner": "Nouveau responsable demandé : {name}",
+        "approve": "Approuver",
+        "reject": "Rejeter",
+        "decidedSuccess": "Décision enregistrée",
+        "decideError": "Impossible d'enregistrer la décision",
+        "historyTitle": "Demandes de changement",
+        "type": {
+            "due_date": "Échéance",
+            "owner": "Responsable"
+        },
+        "status": {
+            "pending": "En attente",
+            "approved": "Approuvée",
+            "rejected": "Rejetée",
+            "cancelled": "Annulée"
         }
     },
     "signatures": {
@@ -3151,6 +3185,23 @@
         }
     },
     "errors": {
+        "action_change_request": {
+            "ACTION_CR_001": "Seul le responsable de l'action peut demander un changement",
+            "ACTION_CR_002": "Un motif d'au moins 10 caractères est requis",
+            "ACTION_CR_003": "L'échéance proposée doit être aujourd'hui ou plus tard",
+            "ACTION_CR_004": "L'échéance proposée dépasse la date maximale autorisée",
+            "ACTION_CR_005": "Le responsable proposé ne peut pas être le responsable actuel ou le vérificateur",
+            "ACTION_CR_006": "Une demande en attente de ce type existe déjà pour cette action",
+            "ACTION_CR_007": "Les actions vérifiées ne peuvent pas avoir de demande de changement",
+            "ACTION_CR_008": "Seul le vérificateur ou le créateur peut décider",
+            "ACTION_CR_009": "Le demandeur ne peut pas décider sa propre demande",
+            "ACTION_CR_010": "Le responsable proposé doit être un utilisateur actif avec accès à cette action",
+            "ACTION_CR_011": "Demande de changement introuvable",
+            "ACTION_CR_012": "Seules les demandes en attente peuvent être décidées ou annulées",
+            "ACTION_CR_013": "Seul le demandeur peut annuler une demande en attente",
+            "ACTION_CR_014": "Type de demande invalide ou valeur proposée manquante",
+            "ACTION_CR_015": "Action introuvable"
+        },
         "export": {
             "EXPORT_001": "Trop de lignes à exporter. Affinez les filtres et réessayez.",
             "EXPORT_002": "Échec du rendu de l'export.",
