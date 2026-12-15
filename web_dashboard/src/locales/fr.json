@@ -20,7 +20,8 @@
         "riskManagement": "Gestion des risques",
         "hazards": "Dangers",
         "sites": "Sites",
-        "jobRoles": "Rôles"
+        "jobRoles": "Rôles",
+        "evidenceRules": "Règles de preuve"
     },
     "reminders": {
         "title": "Rappels",
@@ -105,6 +106,43 @@
             "published": "Publié",
             "in_review": "En revue",
             "obsolete": "Obsolète"
+        },
+        "tabs": {
+            "rules": "Règles",
+            "escalations": "Escalades",
+            "sent": "Journal des envois"
+        },
+        "escalations": {
+            "add": "Ajouter une escalade",
+            "edit": "Modifier l'escalade",
+            "level": "Niveau",
+            "overdue_days": "Jours de retard",
+            "recipients": "Notifier",
+            "recipient_manager": "Gestionnaire",
+            "recipient_site_owner": "Responsable du site",
+            "recipient_top_management": "Direction",
+            "save": "Enregistrer l'escalade",
+            "delete_confirm": "Supprimer cette escalade?",
+            "toast_saved": "Escalade enregistrée."
+        },
+        "sent": {
+            "source_filter": "Source",
+            "recipient_filter": "Destinataire",
+            "kind_filter": "Type",
+            "kind_all": "Tous les types",
+            "kind_reminder": "Rappel",
+            "kind_escalation": "Escalade",
+            "apply_filters": "Appliquer les filtres",
+            "search": "Rechercher dans le journal…",
+            "col_source": "Source",
+            "col_record": "Enregistrement",
+            "col_recipient": "Destinataire",
+            "col_channel": "Canal",
+            "col_kind": "Type",
+            "col_sent_at": "Envoyé (Toronto)",
+            "channel_email": "Courriel",
+            "channel_in_app": "Dans l'appli",
+            "channel_digest": "Résumé"
         }
     },
     "comments": {
@@ -180,6 +218,13 @@
         "no": "Non",
         "save": "Enregistrer",
         "yes": "Oui"
+    },
+    "export": {
+        "buttonLabel": "Exporter",
+        "menuLabel": "Formats d'export",
+        "toExcel": "Exporter vers Excel",
+        "toPdf": "Exporter en PDF",
+        "failed": "Échec de l'export. Réessayez ou affinez les filtres."
     },
     "statuses": {
         "active": "Actif",
@@ -1396,7 +1441,12 @@
         "loadErrorMsg": "Échec du chargement des données de profil",
         "updateSuccess": "Profil mis à jour avec succès",
         "updateError": "Erreur lors de la mise à jour du profil",
-        "updateErrorMsg": "Échec de la mise à jour du profil"
+        "updateErrorMsg": "Échec de la mise à jour du profil",
+        "reminderDeliveryTitle": "Courriels de rappel",
+        "reminderDeliveryImmediate": "Un par rappel",
+        "reminderDeliveryDigest": "Résumé quotidien",
+        "reminderDeliverySaved": "Préférence de rappel enregistrée",
+        "reminderDeliveryError": "Impossible d'enregistrer la préférence de rappel"
     },
     "audit": {
         "settings": {
@@ -3099,6 +3149,41 @@
             "cancelled": "Annulée"
         }
     },
+    "signatures": {
+        "pad": {
+            "heading": "Panneau de signature",
+            "tabsLabel": "Mode de signature",
+            "tabDraw": "Dessiner",
+            "tabType": "Saisir",
+            "drawLabel": "Dessinez votre signature",
+            "typeLabel": "Saisissez votre nom complet",
+            "clear": "Effacer",
+            "confirm": "Confirmer la signature"
+        },
+        "list": {
+            "heading": "Signatures",
+            "loading": "Chargement des signatures…",
+            "empty": "Aucune signature pour le moment.",
+            "loadError": "Impossible de charger les signatures.",
+            "version": "Version {version}",
+            "drawnAlt": "Signature dessinée par {name}"
+        },
+        "meanings": {
+            "approved": "Approuvé",
+            "reviewed": "Révisé",
+            "acknowledged": "Accusé de réception",
+            "attended": "Présent",
+            "completed": "Terminé",
+            "verified": "Vérifié",
+            "witnessed": "Attesté",
+            "reported": "Signalé"
+        },
+        "methods": {
+            "click": "Approbation par clic",
+            "typed": "Saisie",
+            "drawn": "Dessin"
+        }
+    },
     "errors": {
         "action_change_request": {
             "ACTION_CR_001": "Seul le responsable de l'action peut demander un changement",
@@ -3116,6 +3201,35 @@
             "ACTION_CR_013": "Seul le demandeur peut annuler une demande en attente",
             "ACTION_CR_014": "Type de demande invalide ou valeur proposée manquante",
             "ACTION_CR_015": "Action introuvable"
+        },
+        "export": {
+            "EXPORT_001": "Trop de lignes à exporter. Affinez les filtres et réessayez.",
+            "EXPORT_002": "Échec du rendu de l'export.",
+            "EXPORT_003": "Ce format d'export n'est pas disponible ici."
+        },
+        "evidence": {
+            "EVIDENCE_001": "Type d'enregistrement de preuve inconnu",
+            "EVIDENCE_002": "Enregistrement introuvable",
+            "EVIDENCE_003": "Clause introuvable",
+            "EVIDENCE_004": "Cette clause est déjà liée à l'enregistrement",
+            "EVIDENCE_005": "Lien de preuve introuvable",
+            "EVIDENCE_006": "La note doit comporter au plus 2000 caractères",
+            "EVIDENCE_007": "Règle de correspondance introuvable",
+            "EVIDENCE_008": "Une règle existe déjà pour ce type et cette clause",
+            "EVIDENCE_009": "L'épinglage de version n'est pas pris en charge pour ce type",
+            "EVIDENCE_010": "Version d'enregistrement introuvable"
+        },
+        "signatures": {
+            "SIGNATURE_001": "Les signatures ne peuvent pas être modifiées ni supprimées",
+            "SIGNATURE_002": "Signature introuvable",
+            "SIGNATURE_003": "Les signatures dessinées doivent être une URL de données PNG",
+            "SIGNATURE_004": "L'image de signature est trop volumineuse",
+            "SIGNATURE_005": "Les signatures saisies exigent un nom",
+            "SIGNATURE_006": "Type d'enregistrement de signature inconnu",
+            "SIGNATURE_007": "Signification non autorisée pour ce type",
+            "SIGNATURE_008": "La signature directe n'est pas autorisée pour ce type",
+            "SIGNATURE_009": "Signataire introuvable",
+            "SIGNATURE_010": "Enregistrement introuvable"
         },
         "playground": {
             "PG_001": "Vous n'avez pas accès à cette équipe",
@@ -3172,6 +3286,17 @@
             "JOB_ROLE_001": "Rôle introuvable",
             "JOB_ROLE_002": "Un rôle porte déjà ce nom",
             "JOB_ROLE_003": "Ce rôle ne peut pas être supprimé tant qu'une personne y est assignée"
+        },
+        "reminders": {
+            "REMINDER_001": "Destinataire d'escalade inconnu",
+            "REMINDER_002": "Date de rappel inconnue pour ce type d'enregistrement",
+            "REMINDER_003": "Les jours de retard doivent être au moins 1",
+            "REMINDER_004": "Les jours de retard du niveau 2 doivent être supérieurs au niveau 1 pour le même type et la même date",
+            "REMINDER_005": "Escalade de rappel introuvable",
+            "REMINDER_006": "Une escalade existe déjà pour ce niveau",
+            "REMINDER_007": "Statut de rappel inconnu pour ce type d'enregistrement",
+            "REMINDER_008": "Les destinataires d'escalade ne peuvent pas être vides",
+            "REMINDER_009": "Préférence de livraison de rappel invalide"
         },
         "permission": {
             "PERMISSION_017": "Un utilisateur ne peut avoir qu'un seul groupe d'autorisations par équipe"
@@ -3401,6 +3526,14 @@
             "HAZARD_015": "Échec de la mise à jour du danger",
             "HAZARD_016": "Échec de la suppression du danger",
             "HAZARD_017": "Évaluation des risques introuvable"
+        },
+        "upload": {
+            "UPLOAD_001": "Ce type de fichier n’est pas autorisé.",
+            "UPLOAD_002": "Ce fichier est trop volumineux (maximum {maxMb} Mo).",
+            "UPLOAD_003": "Les fichiers vides ne peuvent pas être téléversés.",
+            "UPLOAD_004": "Le contenu du fichier ne correspond pas à son extension.",
+            "UPLOAD_005": "Les fichiers exécutables ne sont pas autorisés.",
+            "UPLOAD_006": "Les documents Office avec macros ne sont pas autorisés."
         }
     },
     "externalProvider": {
@@ -4091,6 +4224,122 @@
         },
         "view": {
             "title": "Détails du danger"
+        }
+    },
+    "evidence": {
+        "panel": {
+            "title": "Clauses",
+            "tab_clauses": "Clauses",
+            "add": "Lier des clauses",
+            "remove": "Retirer le lien",
+            "remove_confirm": "Retirer ce lien de clause ?",
+            "empty": "Aucun lien de clause.",
+            "loading": "Chargement des liens…",
+            "load_error": "Impossible de charger les liens de clauses.",
+            "added": "Liens de clauses ajoutés.",
+            "add_failed": "Impossible d'ajouter les liens.",
+            "removed": "Lien retiré.",
+            "remove_failed": "Impossible de retirer le lien.",
+            "pin_version": "Épingler à cette version",
+            "unpin_version": "Suivre la version actuelle",
+            "pin_failed": "Impossible de mettre à jour l'épinglage.",
+            "version_pinned": "Épinglé : {label}",
+            "version_current": "Actuelle : {label}",
+            "not_applicable": "Non applicable",
+            "source_manual": "Manuel",
+            "source_rule": "Règle",
+            "source_ai": "IA"
+        },
+        "picker": {
+            "version_label": "Version de norme",
+            "version_placeholder": "Choisir une version",
+            "loading_clauses": "Chargement des clauses…",
+            "no_clauses": "Aucune clause dans cette version.",
+            "selected_count": "{count} clause(s) sélectionnée(s)",
+            "note_label": "Note (facultatif)",
+            "note_placeholder": "Ce que prouve cette preuve",
+            "add_links": "Ajouter les liens",
+            "load_versions_failed": "Impossible de charger les versions.",
+            "load_clauses_failed": "Impossible de charger les clauses."
+        },
+        "drawer": {
+            "linked_records": "Enregistrements liés",
+            "loading": "Chargement des enregistrements…",
+            "empty": "Aucun enregistrement lié à cette clause.",
+            "untitled_record": "Enregistrement sans titre",
+            "load_error": "Impossible de charger les enregistrements."
+        },
+        "rules": {
+            "nav": "Règles de preuve",
+            "title": "Règles de preuve",
+            "subtitle": "Les règles par défaut lient automatiquement les nouveaux enregistrements aux clauses. Désactivez, supprimez ou appliquez une règle aux enregistrements existants.",
+            "record_type_label": "Type d'enregistrement",
+            "record_type_placeholder": "Choisir un type",
+            "add_rule": "Ajouter une règle",
+            "col_record_type": "Type",
+            "col_clause": "Clause",
+            "col_standard": "Norme",
+            "col_enabled": "Activée",
+            "col_actions": "Actions",
+            "enabled": "Oui",
+            "disabled": "Non",
+            "toggle_enabled": "Activer la règle pour la clause {clause}",
+            "seeded_badge": "Par défaut",
+            "apply": "Appliquer aux existants",
+            "delete": "Supprimer",
+            "delete_confirm": "Supprimer cette règle ?",
+            "empty": "Aucune règle.",
+            "load_failed": "Impossible de charger les règles.",
+            "added": "Règle ajoutée.",
+            "add_failed": "Impossible d'ajouter la règle.",
+            "update_failed": "Impossible de mettre à jour la règle.",
+            "apply_result": "{count} nouveau(x) lien(s).",
+            "apply_failed": "Impossible d'appliquer la règle.",
+            "deleted": "Règle supprimée.",
+            "delete_failed": "Impossible de supprimer la règle."
+        },
+        "recordTypes": {
+            "document": "Document",
+            "document_version": "Version de document",
+            "file": "Fichier",
+            "audit_instance": "Audit",
+            "audit_finding": "Constat d'audit",
+            "risk_assessment": "Évaluation des risques",
+            "non_conformity": "Non-conformité"
+        }
+    },
+    "purge": {
+        "title": "Purge",
+        "subtitle": "Supprimer définitivement les enregistrements supprimés. Les agents ne doivent pas purger.",
+        "tab_records": "Records",
+        "tab_log": "Log",
+        "type_label": "Record type",
+        "reason_label": "Reason",
+        "reason_placeholder": "Why these records should be permanently removed",
+        "search": "Search deleted records…",
+        "select_all": "Select all on this page",
+        "purge_button": "Purger la sélection",
+        "confirm_title": "Confirm purge",
+        "confirm_message": "You are about to permanently purge {count} record(s). This cannot be undone.",
+        "confirm_button": "Purger définitivement",
+        "cancel_button": "Annuler",
+        "col_title": "Title",
+        "col_updated": "Updated",
+        "col_result": "Result",
+        "col_purged_at": "Purged at",
+        "col_purged_by": "Purged by",
+        "col_files_removed": "Files removed",
+        "result_purged": "Purged",
+        "result_blocked": "Blocked",
+        "result_not_deleted": "Not deleted",
+        "result_not_found": "Not found",
+        "toast_purged": "Purge finished.",
+        "toast_failed": "Purge failed. Try again.",
+        "toast_load_failed": "Could not load purge data.",
+        "types": {
+            "hazards": "Dangers",
+            "risk_assessments": "Évaluations des risques",
+            "reminder_rules": "Règles de rappel"
         }
     }
 }

@@ -1,0 +1,78 @@
+{
+  "layout": {
+    "organizationPlaceholder": "اسم المنظمة",
+    "generatedAt": "تاريخ الإنشاء",
+    "generatedBy": "أنشئ بواسطة",
+    "page": "صفحة"
+  },
+  "booleans": {
+    "yes": "نعم",
+    "no": "لا"
+  },
+  "columns": {
+    "nc": {
+      "reference": "المرجع",
+      "problemStatement": "بيان المشكلة",
+      "team": "الفريق",
+      "type": "النوع",
+      "category": "الفئة",
+      "riskLevel": "مستوى المخاطر",
+      "status": "الحالة",
+      "dateReported": "تاريخ الإبلاغ",
+      "dueDate": "تاريخ الاستحقاق",
+      "responsiblePerson": "الشخص المسؤول",
+      "representative": "الممثل",
+      "needsInvestigation": "يتطلب تحقيقاً",
+      "immediateActionsOpen": "إجراءات فورية مفتوحة",
+      "correctiveActionsOpen": "إجراءات تصحيحية مفتوحة",
+      "createdAt": "تاريخ الإنشاء"
+    },
+    "hazard": {
+      "name": "الاسم",
+      "hazardType": "نوع الخطر",
+      "description": "الوصف",
+      "linkedAssessmentsCount": "التقييمات المرتبطة",
+      "createdBy": "أنشئ بواسطة",
+      "createdAt": "تاريخ الإنشاء"
+    }
+  },
+  "enums": {
+    "ncStatus": {
+      "OPEN": "مفتوح",
+      "CLOSED": "مغلق",
+      "OVERDUE": "متأخر"
+    },
+    "immediateActionStatus": {
+      "open": "مفتوح",
+      "submitted": "مُقدَّم",
+      "verified": "مُتحقق",
+      "rejected": "مرفوض"
+    },
+    "correctiveActionStatus": {
+      "OPEN": "مفتوح",
+      "APPLIED": "مُطبَّق",
+      "VERIFIED": "مُتحقق",
+      "CLOSED": "مغلق"
+    }
+  },
+  "sheet": {
+    "nonConformities": "حالات عدم المطابقة",
+    "hazards": "المخاطر"
+  },
+  "report": {
+    "nc": {
+      "title": "تقرير عدم المطابقة",
+      "details": "التفاصيل",
+      "investigation": "ملخص التحقيق",
+      "rootCauses": "الأسباب الجذرية",
+      "immediateActions": "الإجراءات الفورية",
+      "correctiveActions": "الإجراءات التصحيحية",
+      "owner": "المسؤول",
+      "dueDate": "تاريخ الاستحقاق",
+      "status": "الحالة",
+      "problemStatement": "بيان المشكلة",
+      "noInvestigation": "لا يوجد تحقيق مسجل.",
+      "smokeArabicSample": "عينة باللغة العربية"
+    }
+  }
+}

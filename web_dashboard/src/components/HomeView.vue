@@ -696,6 +696,18 @@ const navigations = computed<NavItem[]>(() => [
                 path: '/admin/reminders',
                 subject: 'reminders',
                 icon: h('i', { class: 'fa-solid fa-bell text-neutral-700 ' })
+            },
+            {
+                name: t('purge.title'),
+                path: '/admin/purge',
+                subject: 'purge',
+                icon: h('i', { class: 'fa-solid fa-trash-can text-neutral-700 ' })
+            },
+            {
+                name: t('evidence.rules.nav'),
+                path: '/admin/evidence-rules',
+                subject: 'evidence_rules',
+                icon: h('i', { class: 'fa-solid fa-link text-neutral-700 ' })
             }
         ]
     },

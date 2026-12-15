@@ -81,6 +81,7 @@ function repos() {
     permissionService,
     { register: jest.fn() },
     sitesService,
+    { applyRules: jest.fn() },
   );
   return {
     service,

@@ -43,7 +43,20 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 | Dashboard unit tests | `cd web_dashboard && npm run test:unit run` |
 | Dashboard build | `cd web_dashboard && npm run build` |
 | Full WI gate | `cd web_backend && npm test && cd ../web_dashboard && npm run test:unit run && npm run build` |
+| Export smoke (PDF + XLSX) | `cd web_backend && CHROMIUM_PATH="<chrome>" npm run export:smoke` |
 | Browser check (library / COR import) | Start API + dashboard per row above; open `/plan/standards/library`, ISO and COR version pages |
+
+## Register exports (WI-2007)
+
+- **Module:** `web_backend/src/export/` — global `ExportModule`, `ExportService.xlsx(columns, rows, options)`, `ExportService.pdf(template, data, options)`, `exportResponse()`, `ExportFormatQueryDto`, limits 50k XLSX / 2k PDF table rows, errors `EXPORT_001`–`EXPORT_003`.
+- **i18n:** `web_backend/src/i18n/{en,fr,ar}/exports.json`; dashboard `errors.export.*` and `export.*`.
+- **Endpoints:** `GET /non-conformities/export?format=xlsx`, `GET /hazards/export?format=xlsx`, `GET /non-conformities/:id/export?format=pdf` (list filters / team scoping same as list).
+- **PDF:** HTML templates in `web_backend/src/export/templates/` + per-report templates (e.g. `non-conformities/templates/non-conformity-report.template.ts`); Chromium via `CHROMIUM_PATH` (`deploy/api.Dockerfile` installs Debian chromium).
+- **Dashboard:** `web_dashboard/src/components/common/ExportButton.vue` — pass `endpoint`, `formats`, `filenameBase`, current filters as `filterParams`.
+- **Add a register XLSX:** declare `ExportColumn[]`, load rows with the same filters as the list (no pagination), call `ExportService.xlsx`, add `GET /<register>/export` before `GET :id`, wire `ExportButton` on the list view.
+- **Add a report PDF:** implement `PdfTemplate` with `esc()` on all values, build data in the service (team-scoped), `GET /<register>/:id/export?format=pdf`.
+
+After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
 ## Standards library seeds (WI-2004)
 
@@ -83,6 +96,34 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 4es multi-tenant/process/site links are **not** ported; assessments use required `team_id`.
 
+## Signatures (WI-2006)
+
+- Backend: `web_backend/src/signatures/` — `SignatureService.sign()`, `registerRecordType()`, `GET|POST /signatures`, immutability subscriber. Table `signatures` (append-only).
+- Wired on document approve/review/acknowledge/override and immediate-action verification.
+- Record types: `document_version`, `immediate_action` (read via API; signing from flows). Permission subject `signatures` (`create`, `read`).
+- Dashboard: `web_dashboard/src/components/signatures/SignaturePad.vue`, `SignatureList.vue`, `endpoints.ts`. Lists on document version history and `tasks/view-immediate-action.vue`.
+- How-to for later tickets: `docs/skill.md`.
+
+## Uploads (WI-2008)
+
+- Every upload goes through `UploadPolicy.check` in `web_backend/src/common/local-file.service.ts` (`uploadFile`, `saveBytes`). Limits: `web_backend/src/common/upload-limits.ts` on all `FileInterceptor` / `FilesInterceptor` / `AnyFilesInterceptor` routes; playground uses `playgroundUploadLimits()`.
+- Dashboard pre-check: `web_dashboard/src/util/upload-policy.ts` (keep in sync with `upload-policy.data.ts` via specs).
+- Errors: `UPLOAD_001`–`UPLOAD_006` in `upload.errors.ts`; dashboard keys `errors.upload.*`.
+
+## Evidence links (WI-2009)
+
+- Module: `web_backend/src/evidence/` — `EvidenceRecordRegistry`, `EvidenceLinkService`, `EvidenceRuleSeeder`, `GET|POST|PUT|DELETE /evidence`.
+- Tables: `clause_evidence_links`, `evidence_mapping_rules`; migrations `1795000000004-evidence-links.ts`, `1795000000005-evidence-links-from-implementations.ts`.
+- Permissions: `evidence_links` (Process Owner), `evidence_rules` (Admin). Registrations under `evidence/registrations/`; call `applyRules` after create on audit instance/finding, risk assessment, non-conformity.
+- Dashboard: `web_dashboard/src/components/evidence/` — `ClauseLinksPanel.vue`, `ClausePicker.vue`, `endpoints.ts`; admin rules at `/admin/evidence-rules` (`rules/routes.ts`, `rules/mainView.vue`). Panel on document detail, audit instance, audit finding edit, risk assessment detail, and NC Clauses tab; standards `clause-drawer.vue` lists linked records. Locales `evidence.*`; errors `errors.evidence.*`.
+- Agent: `EVIDENCE_LINKS_GUIDE` in `web_backend/src/agent-helper/evidence-links.ts` and `web_dashboard/src/agent/evidence-links.ts` (kept in sync via `helper-broker.spec.ts`). How to register a type: `docs/skill.md` (WI-2009 section).
+
+## Purge (WI-2008)
+
+- Module: `web_backend/src/purge/` — `PurgeRegistry.register(def)`, `PurgeService.registerGuard(guard)`, append-only `purge_log`, API under `/purge`.
+- Dashboard: `web_dashboard/src/components/admin/purge/` at `/admin/purge` (agents must not purge; stated in route `meta.purpose`).
+- To register a new purgeable register: add `definitions/<register>.purge.ts` implementing `PurgeDefinition`, register in `purge.module.ts`, and add module label + dashboard type label.
+
 ## Rules
 
 - New endpoints: `@hasPermission` and entries in `web_backend/src/permissions/permissions.ts`.
@@ -99,9 +140,19 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
+## Reminders (WI-2010)
+
+- **Backend:** `web_backend/src/reminders/` — `ReminderService.sendDueReminders` creates in-app notifications, immediate or digest email per `users.reminder_delivery`, writes `reminder_sends`, and evaluates `reminder_escalations` via `EscalationService`. API: `/reminders/escalations`, `/reminders/sent`, `PATCH /users/me/reminder-delivery`.
+- **Contract:** `ReminderMatch` sets `ownerUserId` and `siteId`; `ReminderRecipient` may include `userId`. Every new `ReminderSource` must populate these fields.
+- **Dashboard:** `/admin/reminders?tab=rules|escalations|sent`; Profile toggle for digest vs immediate email.
+- **Migration:** `1794498890069-reminder-delivery.ts` (escalations, sends, `users.reminder_delivery`, drops delivery FK for escalation ids, optional `site_id` on immediate actions). Sites and `users.manager_id` come from WI-2002 (`1794498890068-sites-and-job-roles.ts`).
+
 ## Changelog
 
 - WI-2011: Action due date and owner change requests (`action_change_requests`), decider workflow on action detail, notifications via `actions` service tag.
+- WI-2010: Reminder in-app and email delivery, daily digest preference, escalation rules, sent log, and admin UI tabs.
+- WI-2009: Clause evidence links API, mapping rules admin UI, `ClauseLinksPanel`/`ClausePicker` on five record screens, clause drawer linked records, dashboard `EVIDENCE_LINKS_GUIDE`.
+- WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.
 - WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
@@ -112,3 +163,5 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
 - WI-2004: ISO 45001 + Amd 1:2024 and COR 2020 seed trees, COR question import API/template, dashboard COR import dialog and clause tree scoring badges.
 - WI-2002: Sites, areas, job roles, user organization fields, risk assessment site/area links, Ontario business-day deadline helper, and admin dashboard modules with site-local date display.
+- WI-2006: Append-only `signatures` table and module; immutable sign-offs for document actions and action verification; dashboard SignaturePad and SignatureList.
+- WI-2008: UploadPolicy on all uploads, multer limits on interceptors, dashboard upload pre-check, and administrator purge (`/purge`, `/admin/purge`, hazards/risk assessments/reminder rules).

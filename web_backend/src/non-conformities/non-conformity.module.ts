@@ -35,6 +35,7 @@ import { RCAFishbone } from './entities/rca-fishbone.entity';
 import { NCCorrectiveActionCauses } from './entities/nc-corrective-action-causes.entity';
 import { RootCauseAnalysisPerformer } from './entities/root-cause-analysis-performer.entity';
 import { User } from '../user/user.entity';
+import { NonConformityExportService } from './non-conformity-export.service';
 
 @Module({
   imports: [
@@ -75,7 +76,11 @@ import { User } from '../user/user.entity';
     QueueModule,
     ],
     controllers: [NonConformityController],
-    providers: [NonConformityService],
+    providers: [
+      NonConformityService,
+      ImmediateActionCommonService,
+      NonConformityExportService,
+    ],
     exports: [NonConformityService],
 })
 export class NonConformityModule {}

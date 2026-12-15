@@ -105,5 +105,9 @@
   "provider_evaluations": "Évaluation de prestataire",
   "control_profiles": "Profils de maîtrise",
   "standards": "Norme",
-  "standard_library": "Bibliothèque des normes"
+  "standard_library": "Bibliothèque des normes",
+  "signatures": "Signature",
+  "evidence_links": "Lien de preuve",
+  "evidence_rules": "Règles de preuve",
+  "purge": "Purge"
 }

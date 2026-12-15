@@ -20,7 +20,8 @@
         "riskManagement": "إدارة المخاطر",
         "hazards": "الأخطار",
         "sites": "المواقع",
-        "jobRoles": "الأدوار الوظيفية"
+        "jobRoles": "الأدوار الوظيفية",
+        "evidenceRules": "قواعد الأدلة"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -105,6 +106,43 @@
             "published": "منشور",
             "in_review": "قيد المراجعة",
             "obsolete": "ملغى الصلاحية"
+        },
+        "tabs": {
+            "rules": "القواعد",
+            "escalations": "التصعيد",
+            "sent": "سجل الإرسال"
+        },
+        "escalations": {
+            "add": "إضافة تصعيد",
+            "edit": "تعديل التصعيد",
+            "level": "المستوى",
+            "overdue_days": "أيام التأخير",
+            "recipients": "إشعار",
+            "recipient_manager": "المدير",
+            "recipient_site_owner": "مالك الموقع",
+            "recipient_top_management": "الإدارة العليا",
+            "save": "حفظ التصعيد",
+            "delete_confirm": "حذف هذا التصعيد؟",
+            "toast_saved": "تم حفظ التصعيد."
+        },
+        "sent": {
+            "source_filter": "المصدر",
+            "recipient_filter": "المستلم",
+            "kind_filter": "النوع",
+            "kind_all": "كل الأنواع",
+            "kind_reminder": "تذكير",
+            "kind_escalation": "تصعيد",
+            "apply_filters": "تطبيق المرشحات",
+            "search": "البحث في سجل الإرسال…",
+            "col_source": "المصدر",
+            "col_record": "السجل",
+            "col_recipient": "المستلم",
+            "col_channel": "القناة",
+            "col_kind": "النوع",
+            "col_sent_at": "وقت الإرسال (تورونتو)",
+            "channel_email": "بريد",
+            "channel_in_app": "داخل التطبيق",
+            "channel_digest": "ملخص"
         }
     },
     "comments": {
@@ -180,6 +218,13 @@
         "no": "لا",
         "save": "حفظ",
         "yes": "نعم"
+    },
+    "export": {
+        "buttonLabel": "تصدير",
+        "menuLabel": "صيغ التصدير",
+        "toExcel": "تصدير إلى Excel",
+        "toPdf": "تصدير إلى PDF",
+        "failed": "فشل التصدير. أعد المحاولة أو ضيّق عوامل التصفية."
     },
     "statuses": {
         "active": "نشط",
@@ -1211,7 +1256,12 @@
         "loadErrorMsg": "فشل تحميل بيانات الملف الشخصي",
         "updateSuccess": "تم تحديث الملف الشخصي بنجاح",
         "updateError": "خطأ في تحديث الملف الشخصي",
-        "updateErrorMsg": "فشل تحديث الملف الشخصي"
+        "updateErrorMsg": "فشل تحديث الملف الشخصي",
+        "reminderDeliveryTitle": "رسائل التذكير",
+        "reminderDeliveryImmediate": "رسالة لكل تذكير",
+        "reminderDeliveryDigest": "ملخص يومي",
+        "reminderDeliverySaved": "تم حفظ تفضيل التذكير",
+        "reminderDeliveryError": "تعذر حفظ تفضيل التذكير"
     },
     "audit": {
         "settings": {
@@ -3107,6 +3157,41 @@
             "cancelled": "ملغى"
         }
     },
+    "signatures": {
+        "pad": {
+            "heading": "لوحة التوقيع",
+            "tabsLabel": "طريقة التوقيع",
+            "tabDraw": "رسم",
+            "tabType": "كتابة",
+            "drawLabel": "ارسم توقيعك",
+            "typeLabel": "اكتب اسمك الكامل",
+            "clear": "مسح",
+            "confirm": "تأكيد التوقيع"
+        },
+        "list": {
+            "heading": "التوقيعات",
+            "loading": "جارٍ تحميل التوقيعات…",
+            "empty": "لا توجد توقيعات بعد.",
+            "loadError": "تعذّر تحميل التوقيعات.",
+            "version": "الإصدار {version}",
+            "drawnAlt": "توقيع مرسوم من {name}"
+        },
+        "meanings": {
+            "approved": "موافق عليه",
+            "reviewed": "مُراجَع",
+            "acknowledged": "مُقرّ به",
+            "attended": "حاضر",
+            "completed": "مكتمل",
+            "verified": "مُتحقَّق",
+            "witnessed": "مُشهَد",
+            "reported": "مُبلَّغ"
+        },
+        "methods": {
+            "click": "موافقة بنقرة",
+            "typed": "مكتوب",
+            "drawn": "مرسوم"
+        }
+    },
     "errors": {
         "action_change_request": {
             "ACTION_CR_001": "يمكن لمالك الإجراء فقط طلب تغيير",
@@ -3124,6 +3209,35 @@
             "ACTION_CR_013": "يمكن للمقدم فقط إلغاء طلب معلق",
             "ACTION_CR_014": "نوع طلب غير صالح أو قيمة مقترحة مفقودة",
             "ACTION_CR_015": "لم يُعثر على الإجراء"
+        },
+        "export": {
+            "EXPORT_001": "عدد الصفوف كبير جداً للتصدير. ضيّق عوامل التصفية وحاول مرة أخرى.",
+            "EXPORT_002": "فشل إنشاء ملف التصدير.",
+            "EXPORT_003": "صيغة التصدير هذه غير متاحة هنا."
+        },
+        "evidence": {
+            "EVIDENCE_001": "نوع سجل الدليل غير معروف",
+            "EVIDENCE_002": "السجل غير موجود",
+            "EVIDENCE_003": "البند غير موجود",
+            "EVIDENCE_004": "هذا البند مرتبط بالفعل بالسجل",
+            "EVIDENCE_005": "رابط الدليل غير موجود",
+            "EVIDENCE_006": "يجب ألا تتجاوز الملاحظة 2000 حرف",
+            "EVIDENCE_007": "قاعدة الربط غير موجودة",
+            "EVIDENCE_008": "توجد قاعدة لهذا النوع والبند بالفعل",
+            "EVIDENCE_009": "تثبيت الإصدار غير مدعوم لهذا النوع",
+            "EVIDENCE_010": "إصدار السجل غير موجود"
+        },
+        "signatures": {
+            "SIGNATURE_001": "لا يمكن تغيير التوقيعات أو حذفها",
+            "SIGNATURE_002": "التوقيع غير موجود",
+            "SIGNATURE_003": "يجب أن تكون التوقيعات المرسومة عنوان URL لصورة PNG",
+            "SIGNATURE_004": "صورة التوقيع كبيرة جداً",
+            "SIGNATURE_005": "التوقيع المكتوب يتطلب اسماً",
+            "SIGNATURE_006": "نوع سجل التوقيع غير معروف",
+            "SIGNATURE_007": "المعنى غير مسموح لهذا النوع",
+            "SIGNATURE_008": "التوقيع المباشر غير مسموح لهذا النوع",
+            "SIGNATURE_009": "الموقّع غير موجود",
+            "SIGNATURE_010": "السجل غير موجود"
         },
         "playground": {
             "PG_001": "ليست لديك صلاحية الوصول إلى هذا الفريق",
@@ -3180,6 +3294,17 @@
             "JOB_ROLE_001": "الدور الوظيفي غير موجود",
             "JOB_ROLE_002": "يوجد دور بهذا الاسم مسبقاً",
             "JOB_ROLE_003": "لا يمكن حذف الدور ما دام معيناً لشخص"
+        },
+        "reminders": {
+            "REMINDER_001": "مستلم تصعيد غير معروف",
+            "REMINDER_002": "تاريخ تذكير غير معروف لنوع السجل هذا",
+            "REMINDER_003": "يجب أن تكون أيام التأخير 1 على الأقل",
+            "REMINDER_004": "يجب أن تكون أيام التأخير للمستوى 2 أكبر من المستوى 1 لنفس النوع والتاريخ",
+            "REMINDER_005": "تصعيد التذكير غير موجود",
+            "REMINDER_006": "يوجد تصعيد بالفعل لهذا المستوى",
+            "REMINDER_007": "حالة تذكير غير معروفة لنوع السجل هذا",
+            "REMINDER_008": "لا يمكن أن تكون مفاتيح مستلمي التصعيد فارغة",
+            "REMINDER_009": "تفضيل تسليم التذكير غير صالح"
         },
         "permission": {
             "PERMISSION_017": "يمكن للمستخدم امتلاك مجموعة صلاحيات واحدة فقط لكل فريق"
@@ -3409,6 +3534,14 @@
             "HAZARD_015": "تعذّر تحديث الخطر",
             "HAZARD_016": "تعذّر حذف الخطر",
             "HAZARD_017": "تقييم المخاطر غير موجود"
+        },
+        "upload": {
+            "UPLOAD_001": "نوع الملف هذا غير مسموح.",
+            "UPLOAD_002": "حجم الملف كبير جداً (الحد الأقصى {maxMb} ميجابايت).",
+            "UPLOAD_003": "لا يمكن رفع ملفات فارغة.",
+            "UPLOAD_004": "محتوى الملف لا يطابق الامتداد.",
+            "UPLOAD_005": "الملفات التنفيذية غير مسموحة.",
+            "UPLOAD_006": "مستندات Office التي تحتوي على ماكرو غير مسموحة."
         }
     },
     "legal": {
@@ -4091,6 +4224,122 @@
         },
         "view": {
             "title": "تفاصيل الخطر"
+        }
+    },
+    "evidence": {
+        "panel": {
+            "title": "البنود",
+            "tab_clauses": "البنود",
+            "add": "ربط بنود",
+            "remove": "إزالة الرابط",
+            "remove_confirm": "إزالة رابط هذا البند؟",
+            "empty": "لا توجد روابط للبنود بعد.",
+            "loading": "جاري تحميل روابط البنود…",
+            "load_error": "تعذر تحميل روابط البنود.",
+            "added": "تمت إضافة روابط البنود.",
+            "add_failed": "تعذر إضافة روابط البنود.",
+            "removed": "تمت إزالة رابط البند.",
+            "remove_failed": "تعذر إزالة رابط البند.",
+            "pin_version": "تثبيت على هذا الإصدار",
+            "unpin_version": "متابعة الإصدار الحالي",
+            "pin_failed": "تعذر تحديث تثبيت الإصدار.",
+            "version_pinned": "مثبت: {label}",
+            "version_current": "الحالي: {label}",
+            "not_applicable": "غير قابل للتطبيق",
+            "source_manual": "يدوي",
+            "source_rule": "قاعدة",
+            "source_ai": "ذكاء اصطناعي"
+        },
+        "picker": {
+            "version_label": "إصدار المعيار",
+            "version_placeholder": "اختر إصداراً",
+            "loading_clauses": "جاري تحميل البنود…",
+            "no_clauses": "لا توجد بنود في هذا الإصدار.",
+            "selected_count": "{count} بند/بنود محددة",
+            "note_label": "ملاحظة (اختياري)",
+            "note_placeholder": "ما الذي تثبته هذه الأدلة",
+            "add_links": "إضافة الروابط",
+            "load_versions_failed": "تعذر تحميل إصدارات المعايير.",
+            "load_clauses_failed": "تعذر تحميل البنود."
+        },
+        "drawer": {
+            "linked_records": "السجلات المرتبطة",
+            "loading": "جاري تحميل السجلات…",
+            "empty": "لا سجلات مرتبطة بهذا البند.",
+            "untitled_record": "سجل بدون عنوان",
+            "load_error": "تعذر تحميل السجلات المرتبطة."
+        },
+        "rules": {
+            "nav": "قواعد الأدلة",
+            "title": "قواعد الأدلة",
+            "subtitle": "تربط القواعد الافتراضية السجلات الجديدة بالبنود تلقائياً. عطّل أو احذف أو طبّق قاعدة على السجلات الحالية.",
+            "record_type_label": "نوع السجل",
+            "record_type_placeholder": "اختر نوعاً",
+            "add_rule": "إضافة قاعدة",
+            "col_record_type": "النوع",
+            "col_clause": "البند",
+            "col_standard": "المعيار",
+            "col_enabled": "مفعّلة",
+            "col_actions": "إجراءات",
+            "enabled": "نعم",
+            "disabled": "لا",
+            "toggle_enabled": "تفعيل القاعدة للبند {clause}",
+            "seeded_badge": "افتراضية",
+            "apply": "تطبيق على الحالية",
+            "delete": "حذف",
+            "delete_confirm": "حذف قاعدة الربط هذه؟",
+            "empty": "لا توجد قواعد بعد.",
+            "load_failed": "تعذر تحميل قواعد الأدلة.",
+            "added": "تمت إضافة القاعدة.",
+            "add_failed": "تعذر إضافة القاعدة.",
+            "update_failed": "تعذر تحديث القاعدة.",
+            "apply_result": "تم إنشاء {count} رابط/روابط جديدة.",
+            "apply_failed": "تعذر تطبيق القاعدة.",
+            "deleted": "تم حذف القاعدة.",
+            "delete_failed": "تعذر حذف القاعدة."
+        },
+        "recordTypes": {
+            "document": "مستند",
+            "document_version": "إصدار المستند",
+            "file": "ملف",
+            "audit_instance": "تدقيق",
+            "audit_finding": "نتيجة تدقيق",
+            "risk_assessment": "تقييم مخاطر",
+            "non_conformity": "عدم مطابقة"
+        }
+    },
+    "purge": {
+        "title": "التطهير",
+        "subtitle": "إزالة السجلات المحذوفة نهائياً. يجب ألا يقوم الوكلاء بالتطهير.",
+        "tab_records": "Records",
+        "tab_log": "Log",
+        "type_label": "Record type",
+        "reason_label": "Reason",
+        "reason_placeholder": "Why these records should be permanently removed",
+        "search": "Search deleted records…",
+        "select_all": "Select all on this page",
+        "purge_button": "تطهير المحدد",
+        "confirm_title": "Confirm purge",
+        "confirm_message": "You are about to permanently purge {count} record(s). This cannot be undone.",
+        "confirm_button": "تطهير نهائي",
+        "cancel_button": "إلغاء",
+        "col_title": "Title",
+        "col_updated": "Updated",
+        "col_result": "Result",
+        "col_purged_at": "Purged at",
+        "col_purged_by": "Purged by",
+        "col_files_removed": "Files removed",
+        "result_purged": "Purged",
+        "result_blocked": "Blocked",
+        "result_not_deleted": "Not deleted",
+        "result_not_found": "Not found",
+        "toast_purged": "Purge finished.",
+        "toast_failed": "Purge failed. Try again.",
+        "toast_load_failed": "Could not load purge data.",
+        "types": {
+            "hazards": "المخاطر",
+            "risk_assessments": "تقييمات المخاطر",
+            "reminder_rules": "قواعد التذكير"
         }
     }
 }

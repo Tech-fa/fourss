@@ -6,6 +6,7 @@ import { ImmediateActionComment } from '../immediate-action-comment.entity';
 import { ImmediateActionCommonService } from '../immediate-action-common.service';
 import { CommonModule } from '../common.module';
 import { PermissionModule } from '../../permissions/permission.module';
+import { SignaturesModule } from '../../signatures/signatures.module';
 import { ActionParentRegistry } from './action-parent.registry';
 import { ActionService } from './action.service';
 import { ActionController } from './action.controller';
@@ -25,6 +26,7 @@ import { User } from '../../user/user.entity';
     ]),
     CommonModule,
     PermissionModule,
+    SignaturesModule,
   ],
   controllers: [ActionController],
   providers: [

@@ -41,6 +41,14 @@ export const remindersPermission = {
   base_route: "admin/reminders",
 };
 
+export const purgePermission = {
+  subject: "purge",
+  label: "Purge",
+  actions: ["read", "delete"],
+  service_tag: "purge",
+  base_route: "admin/purge",
+};
+
 export const approvalStrategyPermission = {
   subject: "approval_strategies",
   label: "Approval Strategy",
@@ -340,6 +348,30 @@ export const actionChangeRequestPermission = {
   entityName: "ActionChangeRequest",
 };
 
+export const signaturesPermission = {
+  subject: "signatures",
+  label: "Signature",
+  actions: ["create", "read"],
+  service_tag: "signatures",
+  base_route: "tasks",
+};
+
+export const evidenceLinksPermission = {
+  subject: "evidence_links",
+  label: "Evidence Link",
+  actions: actions,
+  service_tag: "evidence",
+  base_route: "plan/documents",
+};
+
+export const evidenceRulesPermission = {
+  subject: "evidence_rules",
+  label: "Evidence Rules",
+  actions: actions,
+  service_tag: "evidence",
+  base_route: "admin/evidence-rules",
+};
+
 export const immediateActionEvidencePermission = {
   subject: "immediate_action_evidence",
   label: "Immediate Action Evidence",
@@ -527,6 +559,7 @@ export const permissions: {
   permissionPermission,
   userPermission,
   remindersPermission,
+  purgePermission,
   DocumentTypePermission,
   DocumentPermission,
   DocumentTemplatePermission,
@@ -558,6 +591,9 @@ export const permissions: {
   caChangeRequestPermission,
   immediateActionPermission,
   actionChangeRequestPermission,
+  signaturesPermission,
+  evidenceLinksPermission,
+  evidenceRulesPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
@@ -572,6 +608,7 @@ export const permissionTree: {
   userPermission,
   permissionPermission,
   remindersPermission,
+  purgePermission,
   DocumentPermission,
   teamsPermission,
   standardsPermission,
@@ -590,6 +627,8 @@ export const processOwnerModules: PermissionTree[] = [
   DocumentPermission,
   standardsPermission,
   playgroundsPermission,
+  signaturesPermission,
+  evidenceLinksPermission,
 ];
 
 export const defaultRoles = [
@@ -609,6 +648,7 @@ export const defaultRoles = [
       .filter(
         (permission) =>
           permission.subject !== userPermission.subject &&
+          permission.subject !== purgePermission.subject &&
           permission.actions.includes("read"),
       )
       .map((permission) => ({

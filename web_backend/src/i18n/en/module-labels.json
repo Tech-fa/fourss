@@ -105,5 +105,9 @@
   "provider_evaluations": "Provider Evaluation",
   "control_profiles": "Control Profile",
   "standards": "Standard",
-  "standard_library": "Standards Library"
+  "standard_library": "Standards Library",
+  "signatures": "Signature",
+  "evidence_links": "Evidence Link",
+  "evidence_rules": "Evidence Rules",
+  "purge": "Purge"
 }

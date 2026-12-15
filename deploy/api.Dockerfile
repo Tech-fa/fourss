@@ -2,6 +2,12 @@ FROM node:22-bookworm
 
 WORKDIR /app
 
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends chromium fonts-noto-core \
+  && rm -rf /var/lib/apt/lists/*
+
+ENV CHROMIUM_PATH=/usr/bin/chromium
+
 COPY web_backend/package.json web_backend/package-lock.json ./
 RUN npm ci
 

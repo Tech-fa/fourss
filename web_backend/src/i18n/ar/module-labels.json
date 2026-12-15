@@ -105,5 +105,9 @@
   "provider_evaluations": "تقييم المورد",
   "control_profiles": "ملفات تعريف الرقابة",
   "standards": "معيار",
-  "standard_library": "مكتبة المعايير"
+  "standard_library": "مكتبة المعايير",
+  "signatures": "توقيع",
+  "evidence_links": "رابط الأدلة",
+  "evidence_rules": "قواعد الأدلة",
+  "purge": "التطهير"
 }

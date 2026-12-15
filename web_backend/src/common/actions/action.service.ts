@@ -37,6 +37,15 @@ import {
 } from '../immediate-action-common.service';
 import { ActionResponseDto } from './dtos';
 import { getLocalStartOfDay } from '../../util/helper-util';
+import { DataSource } from 'typeorm';
+import {
+  RECORD_TYPE_IMMEDIATE_ACTION,
+  SignatureService,
+} from '../../signatures/signature.service';
+import {
+  SignatureMeaning,
+  SignatureMethod,
+} from '../../signatures/signature.entity';
 
 export type CreateActionParams = {
   parentType: string;
@@ -73,6 +82,8 @@ export class ActionService {
     private readonly commentRepository: Repository<ImmediateActionComment>,
   private readonly parentRegistry: ActionParentRegistry,
     private readonly permissionService: PermissionService,
+    private readonly signatureService: SignatureService,
+    private readonly dataSource: DataSource,
   ) {}
 
   async listActions(
@@ -396,6 +407,7 @@ export class ActionService {
     permissionChecker?: PermissionChecker,
   ): Promise<void> {
     const action = await this.loadAction(id, ['assignedTo', 'verifier']);
+    const recordVersionBefore = action.updatedAt ?? action.createdAt;
 
     if (action.status !== ImmediateActionStatus.READY_FOR_VERIFICATION) {
       throw new BadRequestException(
@@ -455,7 +467,28 @@ export class ActionService {
       );
     }
 
-    await this.actionRepository.save(action);
+    await this.dataSource.transaction(async (manager) => {
+      await manager.save(action);
+      if (outcome === ImmediateActionStatus.VERIFIED) {
+        await this.signatureService.sign(
+          {
+            recordType: RECORD_TYPE_IMMEDIATE_ACTION,
+            recordId: action.id,
+            recordVersion: `updated:${recordVersionBefore}`,
+            meaning: SignatureMeaning.VERIFIED,
+            signerId: user.id,
+            method: SignatureMethod.CLICK,
+            content: {
+              description: action.description,
+              dueDate: action.dueDate ?? null,
+              ownerId: action.assignedTo?.id ?? null,
+              verificationNote: action.verificationNote ?? null,
+            },
+          },
+          manager,
+        );
+      }
+    });
   }
 
   async formatResponse(action: ImmediateAction): Promise<ActionResponseDto> {

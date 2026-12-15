@@ -16,6 +16,8 @@ describe('ActionService (AC-2, AC-5, AC-6)', () => {
     createQueryBuilder: jest.Mock;
   };
   let permissionService: { hasPermissions: jest.Mock };
+  let signatureService: { sign: jest.Mock };
+  let dataSource: { transaction: jest.Mock };
   let service: ActionService;
 
   const teamT1 = 7;
@@ -39,13 +41,21 @@ describe('ActionService (AC-2, AC-5, AC-6)', () => {
       createQueryBuilder: jest.fn(),
     };
     permissionService = {
-      hasPermissions: jest.fn().mockResolvedValue(true),
+      hasPermissions: jest.fn().mockResolvedValue({ hasPermission: true, teamIds: [teamT1] }),
+    };
+    signatureService = { sign: jest.fn(async () => ({ id: 'sig-1' })) };
+    dataSource = {
+      transaction: jest.fn(async (cb: (manager: { save: jest.Mock }) => unknown) =>
+        cb({ save: actionRepo.save }),
+      ),
     };
     service = new ActionService(
       actionRepo as any,
       { create: jest.fn(), save: jest.fn() } as any,
       registry,
       permissionService as any,
+      signatureService as any,
+      dataSource as any,
     );
   });
 
@@ -148,6 +158,18 @@ describe('ActionService (AC-2, AC-5, AC-6)', () => {
       },
     );
     expect(actionRepo.save).toHaveBeenCalled();
+    expect(signatureService.sign).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recordType: 'immediate_action',
+        recordId: 'a1',
+        meaning: 'verified',
+        method: 'click',
+        content: expect.objectContaining({
+          verificationNote: 'Saw guard installed on press 4, photo attached',
+        }),
+      }),
+      expect.anything(),
+    );
   });
 
   it('legacy: owner cannot verify without verifier (AC-6)', async () => {

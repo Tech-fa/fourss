@@ -80,6 +80,8 @@ import {
 import { SitesService } from '../sites/sites.service';
 
 import { ActionParentRegistry } from '../common/actions/action-parent.registry';
+import { EvidenceLinkService } from '../evidence/evidence-link.service';
+import { EVIDENCE_RECORD_RISK_ASSESSMENT } from '../evidence/evidence-record-types';
 
 @Injectable()
 export class RiskService implements NotificationInfo, OnModuleInit {
@@ -119,6 +121,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
     private readonly permissionService: PermissionService,
     private readonly actionParentRegistry: ActionParentRegistry,
     private readonly sitesService: SitesService,
+    private readonly evidenceLinkService: EvidenceLinkService,
   ) {
     this.riskActionConfig = {
       parentType: 'risk',
@@ -853,6 +856,11 @@ export class RiskService implements NotificationInfo, OnModuleInit {
         dto.hazardIds,
       );
     }
+    await this.evidenceLinkService.applyRules(
+      EVIDENCE_RECORD_RISK_ASSESSMENT,
+      saved.id,
+      user.id,
+    );
     return this.findRiskAssessment(saved.id, user);
   }
 
