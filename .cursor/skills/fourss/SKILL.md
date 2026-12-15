@@ -134,8 +134,16 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - TypeORM `orderBy` on query builders must use entity property names (e.g. `a.createdAt`), not SQL column names (`a.created_at`), or `getMany()` can throw when combining order-by with joined selects.
 - Ported risk views still call `resolveProcessId`; fourss returns stub `fourss` so settings/add hrefs resolve to `/plan/risk-management/...` (not the list path).
 
+## Reminders (WI-2010)
+
+- **Backend:** `web_backend/src/reminders/` — `ReminderService.sendDueReminders` creates in-app notifications, immediate or digest email per `users.reminder_delivery`, writes `reminder_sends`, and evaluates `reminder_escalations` via `EscalationService`. API: `/reminders/escalations`, `/reminders/sent`, `PATCH /users/me/reminder-delivery`.
+- **Contract:** `ReminderMatch` sets `ownerUserId` and `siteId`; `ReminderRecipient` may include `userId`. Every new `ReminderSource` must populate these fields.
+- **Dashboard:** `/admin/reminders?tab=rules|escalations|sent`; Profile toggle for digest vs immediate email.
+- **Migration:** `1794498890069-reminder-delivery.ts` (escalations, sends, `users.reminder_delivery`, drops delivery FK for escalation ids, optional `site_id` on immediate actions). Sites and `users.manager_id` come from WI-2002 (`1794498890068-sites-and-job-roles.ts`).
+
 ## Changelog
 
+- WI-2010: Reminder in-app and email delivery, daily digest preference, escalation rules, sent log, and admin UI tabs.
 - WI-2009: Clause evidence links API, mapping rules admin UI, `ClauseLinksPanel`/`ClausePicker` on five record screens, clause drawer linked records, dashboard `EVIDENCE_LINKS_GUIDE`.
 - WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.

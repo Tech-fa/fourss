@@ -61,7 +61,6 @@ export class RiskAssessment {
 
   @Column({ name: 'site_area_id', type: 'varchar', length: 36, nullable: true })
   siteAreaId: string | null;
-
   @Column({ name: 'assessment_date', type: 'bigint' })
   assessmentDate: number;
 
