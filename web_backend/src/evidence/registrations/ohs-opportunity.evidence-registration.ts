@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OhsOpportunity } from '../../ohs-opportunity/entities/ohs-opportunity.entity';
 import { ohsOpportunitiesPermission } from '../../permissions/permissions';
+import { recordTextFromFields } from '../../ai/record-text';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
 import { EVIDENCE_RECORD_OHS_OPPORTUNITY } from '../evidence-record-types';
 
@@ -44,6 +45,17 @@ export class OhsOpportunityEvidenceRegistration implements OnModuleInit {
           select: ['id'],
         });
         return rows.map((r) => r.id);
+      },
+      textOf: async (recordId) => {
+        const row = await this.opportunityRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        if (!row) return { title: '', text: '' };
+        return recordTextFromFields(row.title, [
+          row.description,
+          row.benefit,
+          row.statusReason,
+        ]);
       },
     });
   }

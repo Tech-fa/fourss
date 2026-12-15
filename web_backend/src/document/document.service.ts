@@ -776,12 +776,14 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       isAiAccessible: !!document.isAiAccessible,
       currentVersion: document.currentVersion,
     });
+    const pages = pagesFromOffsets(stored.text, stored.pageOffsets);
     return {
       id: document.id,
       title: document.title,
       documentCode: document.documentCode,
       versionId: stored.versionId,
       text: stored.text,
+      ...(pages?.length ? { pages } : {}),
     };
   }
 
@@ -6035,4 +6037,18 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       );
     }
   }
+}
+
+function pagesFromOffsets(
+  fullText: string,
+  offsets: number[] | null | undefined,
+): { number: number; text: string }[] | undefined {
+  if (!offsets?.length) return undefined;
+  const pages: { number: number; text: string }[] = [];
+  for (let i = 0; i < offsets.length; i += 1) {
+    const start = offsets[i];
+    const end = i + 1 < offsets.length ? offsets[i + 1] : fullText.length;
+    pages.push({ number: i + 1, text: fullText.slice(start, end) });
+  }
+  return pages;
 }

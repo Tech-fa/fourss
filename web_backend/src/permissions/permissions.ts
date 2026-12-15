@@ -541,6 +541,44 @@ export const evidenceRulesPermission = {
   base_route: "admin/evidence-rules",
 };
 
+export const aiSettingsPermission = {
+  subject: "ai_settings",
+  label: "AI Settings",
+  actions: ["read", "update"],
+  service_tag: "ai",
+  base_route: "admin/ai",
+};
+
+export const aiCallLogsPermission = {
+  subject: "ai_call_logs",
+  label: "AI Call Log",
+  actions: ["read"],
+  service_tag: "ai",
+  base_route: "admin/ai",
+};
+
+export const aiSuggestionsPermission = {
+  subject: "ai_suggestions",
+  label: "AI Suggestions",
+  actions: ["create", "read", "update"],
+  service_tag: "ai",
+  base_route: "plan/documents",
+};
+
+export const aiAssistantsPermission = {
+  subject: "ai_assistants",
+  label: "AI assistants",
+  actions: [],
+  service_tag: "ai",
+  base_route: "admin/ai",
+  module_included: true,
+  submodules: [
+    aiSettingsPermission,
+    aiCallLogsPermission,
+    aiSuggestionsPermission,
+  ],
+};
+
 export const evidenceBinderPermission = {
   subject: "evidence_binder",
   label: "Evidence Binder",
@@ -850,6 +888,10 @@ export const permissions: {
   signaturesPermission,
   evidenceLinksPermission,
   evidenceRulesPermission,
+  aiAssistantsPermission,
+  aiSettingsPermission,
+  aiCallLogsPermission,
+  aiSuggestionsPermission,
   evidenceBinderPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
@@ -891,6 +933,7 @@ export const permissionTree: {
   issuesPermission,
   interestedPartiesPermission,
   nonConformityPermission,
+  aiAssistantsPermission,
   ohsOpportunitiesPermission,
   ohsMeetingsPermission,
 };

@@ -73,7 +73,13 @@ describe('ClauseLinksPanel (AC-7)', () => {
                 recordVersionId: '2',
                 canEdit: true,
             },
-            global: { plugins: [i18n], stubs: { Can: { template: '<div><slot /></div>' } } },
+            global: {
+                plugins: [i18n],
+                stubs: {
+                    Can: { template: '<div><slot /></div>' },
+                    AiSuggestionsPanel: true,
+                },
+            },
         })
         await flushPromises()
         const panel = wrapper.get('[test-id="clause-links-panel"]')
@@ -100,7 +106,13 @@ describe('ClauseLinksPanel (AC-7)', () => {
                 recordVersionId: '2',
                 canEdit: true,
             },
-            global: { plugins: [i18n], stubs: { Can: { template: '<div><slot /></div>' } } },
+            global: {
+                plugins: [i18n],
+                stubs: {
+                    Can: { template: '<div><slot /></div>' },
+                    AiSuggestionsPanel: true,
+                },
+            },
         })
         await flushPromises()
         await wrapper.get('[test-id="clause-link-pin-toggle-link-1"]').trigger('click')
@@ -117,7 +129,13 @@ describe('ClauseLinksPanel (AC-7)', () => {
         })
         const wrapper = mount(ClauseLinksPanel, {
             props: { recordType: 'document', recordId: 'doc-1', canEdit: false },
-            global: { plugins: [i18n], stubs: { Can: { template: '<div><slot /></div>' } } },
+            global: {
+                plugins: [i18n],
+                stubs: {
+                    Can: { template: '<div><slot /></div>' },
+                    AiSuggestionsPanel: true,
+                },
+            },
         })
         await flushPromises()
         expect(wrapper.find('[test-id="clause-links-add-button"]').exists()).toBe(false)

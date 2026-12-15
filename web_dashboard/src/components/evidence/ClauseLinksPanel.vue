@@ -117,6 +117,11 @@
             </ul>
         </div>
         </template>
+        <AiSuggestionsPanel
+            :record-type="recordType"
+            :record-id="recordId"
+            :can-edit="canEdit"
+        />
     </section>
 </template>
 
@@ -125,6 +130,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppButton from '../AppButton.vue'
 import Can from '../Can.vue'
+import AiSuggestionsPanel from '@/components/ai/AiSuggestionsPanel.vue'
 import ClausePicker from './ClausePicker.vue'
 import {
     createEvidenceLinks,

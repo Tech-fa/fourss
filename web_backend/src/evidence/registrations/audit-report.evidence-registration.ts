@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuditReport } from '../../audit/entities/audit-report.entity';
 import { auditInstancePermission } from '../../permissions/permissions';
+import { recordTextFromFields } from '../../ai/record-text';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
 import { EVIDENCE_RECORD_AUDIT_REPORT } from '../evidence-record-types';
 
@@ -37,6 +38,18 @@ export class AuditReportEvidenceRegistration implements OnModuleInit {
       },
       teamOf: async () => null,
       link: (recordId) => `/check/audits/reports/${recordId}`,
+      textOf: async (recordId) => {
+        const row = await this.reportRepository.findOne({
+          where: { id: recordId },
+          relations: ['auditInstance'],
+        });
+        if (!row) return { title: '', text: '' };
+        const composedTitle =
+          row.auditInstance?.auditId && row.issueNumber != null
+            ? `${row.auditInstance.auditId} report issue ${row.issueNumber}`
+            : row.title;
+        return recordTextFromFields(composedTitle, [row.description, row.notes]);
+      },
     });
   }
 }

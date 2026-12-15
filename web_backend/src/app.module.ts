@@ -47,6 +47,7 @@ import { JobRolesModule } from "./job-roles/job-roles.module";
 import { PurgeModule } from "./purge/purge.module";
 import { ImportsModule } from "./imports/imports.module";
 import { EvidenceModule } from "./evidence/evidence.module";
+import { AiModule } from "./ai/ai.module";
 import { WorkerConcernsModule } from "./worker-concerns/worker-concerns.module";
 import { LegalModule } from "./legal/legal.module";
 import { OrganizationModule } from "./organization/organization.module";
@@ -57,7 +58,6 @@ import { GapModule } from "./gap/gap.module";
 import { ConsultationModule } from "./consultation/consultation.module";
 import { EvidenceBinderModule } from "./evidence-binder/evidence-binder.module";
 import { OhsOpportunityModule } from "./ohs-opportunity/ohs-opportunity.module";
-import { OhsMeetingsModule } from "./ohs-meetings/ohs-meetings.module";
 import { OhsMeetingsModule } from "./ohs-meetings/ohs-meetings.module";
 
 @Module({
@@ -112,6 +112,7 @@ import { OhsMeetingsModule } from "./ohs-meetings/ohs-meetings.module";
     PurgeModule,
     ImportsModule,
     EvidenceModule,
+    AiModule,
     WorkerConcernsModule,
     ConsultationModule,
     OrganizationModule,

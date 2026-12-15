@@ -11,6 +11,7 @@ import {
   Res,
   Query,
   UseInterceptors,
+  UseGuards,
   UploadedFiles,
   UploadedFile,
 } from "@nestjs/common";
@@ -72,6 +73,10 @@ import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import { uploadLimits } from '../common/upload-limits';
 import { PaginationDto } from "../common/pagination";
 import { HistoryInterceptor } from "../history/history.interceptor";
+import { AiFeature } from "../ai/ai-feature.decorator";
+import { AiFeatureGuard } from "../ai/ai-feature.guard";
+import { AiCallLogInterceptor } from "../ai/ai-call-log.interceptor";
+import { AiFeatureKey } from "../ai/ai-features";
 import {
   CatalogErrorResponseDto,
   UnauthorizedResponseDto,
@@ -1050,6 +1055,9 @@ export class DocumentController {
   @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @AiFeature(AiFeatureKey.DOCUMENT_TEXT)
+  @UseGuards(AiFeatureGuard)
+  @UseInterceptors(AiCallLogInterceptor)
   @hasPermission({ subject: DocumentPermission.subject, actions: ["read_text"] })
   async getDocumentText(@Param("id") id: string, @Req() req, @Res() res) {
     return formatResponse(

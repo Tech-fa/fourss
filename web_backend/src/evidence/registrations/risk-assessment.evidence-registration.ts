@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { riskAssessmentPermission } from '../../permissions/permissions';
 import { RiskAssessment } from '../../risk/entities/risk-assessment.entity';
+import { recordTextFromFields } from '../../ai/record-text';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
 import { EVIDENCE_RECORD_RISK_ASSESSMENT } from '../evidence-record-types';
 
@@ -44,6 +45,21 @@ export class RiskAssessmentEvidenceRegistration implements OnModuleInit {
           select: ['id'],
         });
         return rows.map((r) => r.id);
+      },
+      textOf: async (recordId) => {
+        const row = await this.assessmentRepository.findOne({
+          where: { id: recordId, deleted: false },
+          relations: ['risks'],
+        });
+        if (!row) {
+          return { title: '', text: '' };
+        }
+        const riskLines = (row.risks ?? []).flatMap((risk) => [
+          risk.name,
+          ...(risk.causes ?? []),
+          ...(risk.effects ?? []),
+        ]);
+        return recordTextFromFields(row.name, riskLines);
       },
     });
   }

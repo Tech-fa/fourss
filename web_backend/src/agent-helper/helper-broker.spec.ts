@@ -9,11 +9,11 @@ import { IMPORT_GUIDE } from './imports'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
 import { CONSULTATION_GUIDE } from './consultation'
 import { DOCUMENT_EDITOR_RULE, HELPER_OFF_MESSAGE, LEAVE_CONFIRMATION_TO_THE_USER, PLATFORM_CONTEXT, STAY_ON_PAGE_RULE, SUBMIT_FORM_REFUSAL, TASK_GUIDE_DESCRIPTION, TASK_GUIDE_RULE } from './instructions'
-import { NO_PROCEDURE } from './task-guide'
+import { CLAUSE_SUGGESTION_GUIDE } from './clause-suggestions'
+import { NO_PROCEDURE, procedureForIntent } from './task-guide'
 import { WORKER_CONCERNS_GUIDE } from './worker-concerns'
 import { AgentHelperBroker, type HelperHttpRequest, type HelperHttpResponse } from './helper-broker'
 import { LEGAL_REGISTER_GUIDE } from './legal-register'
-import { procedureForIntent } from './task-guide'
 
 function signal() {
     return new AbortController().signal
@@ -225,6 +225,17 @@ describe('agent helper broker', () => {
         expect(resultBody(both).content[0].text).toContain(NON_CONFORMITY_GUIDE)
         expect(resultBody(both).content[0].text).not.toContain('A connection is one row')
 
+        const clauses = await broker.handle(
+            mcp('task_guide', { intent: 'suggest clauses for this record' })
+        )
+        expect(resultBody(clauses).content[0].text).toContain(CLAUSE_SUGGESTION_GUIDE)
+
+        const cor = await broker.handle(
+            mcp('task_guide', { intent: 'which COR questions does this inspection prove' })
+        )
+        expect(resultBody(cor).content[0].text).toContain(CLAUSE_SUGGESTION_GUIDE)
+
+        expect(procedureForIntent('change my password')).toBe(NO_PROCEDURE)
         const concern = await broker.handle(
             mcp('task_guide', { intent: 'I want to raise a concern anonymously.' })
         )

@@ -51,15 +51,44 @@ function fakeRequest(overrides: Partial<Request> & { user?: { id?: string } } = 
     } as Request & { user?: { id?: string } }
 }
 
+function mockSettings(enabled: boolean) {
+    return {
+        isFeatureEnabled: jest.fn().mockResolvedValue(enabled),
+        getSnapshot: jest.fn().mockResolvedValue({
+            enabled,
+            disabledFeatures: enabled ? [] : ['agent_helper'],
+            envLocked: false,
+        }),
+        onSettingsChanged: jest.fn().mockReturnValue(() => undefined),
+    }
+}
+
 describe('agent helper controller', () => {
+    it('refuses session when agent_helper is off (AC-3)', async () => {
+        const controller = new AgentHelperController(
+            mockSettings(false) as any,
+            {
+                append: jest.fn().mockResolvedValue('log-1'),
+                modelFromHeaders: jest.fn().mockReturnValue(null),
+                clientFromHeaders: jest.fn().mockReturnValue(null),
+            } as any,
+        )
+        const res = fakeResponse()
+        await controller.open(
+            fakeRequest({ path: '/__agent-helper/session', user: { id: 'user-1' } }),
+            res.res,
+        )
+        expect(res.read().statusCode).toBe(403)
+    })
+
     it('gives a signed-in user a token and refuses everyone else', async () => {
         const controller = new AgentHelperController()
         const missing = fakeResponse()
-        controller.open(fakeRequest({ path: '/__agent-helper/session' }), missing.res)
+        await controller.open(fakeRequest({ path: '/__agent-helper/session' }), missing.res)
         expect(missing.read().statusCode).toBe(401)
 
         const opened = fakeResponse()
-        controller.open(fakeRequest({ path: '/__agent-helper/session', user: { id: 'user-1' } }), opened.res)
+        await controller.open(fakeRequest({ path: '/__agent-helper/session', user: { id: 'user-1' } }), opened.res)
         const token = (opened.read().payload as { token: string }).token
         expect(token).toEqual(expect.any(String))
 
@@ -71,7 +100,7 @@ describe('agent helper controller', () => {
     it('keeps one token for a login across reloads and mints a new one after that login ends', async () => {
         const controller = new AgentHelperController()
         const first = fakeResponse()
-        controller.open(fakeRequest({ user: { id: 'user-1' } }), first.res)
+        await controller.open(fakeRequest({ user: { id: 'user-1' } }), first.res)
         const firstToken = (first.read().payload as { token: string }).token
 
         const reloaded = fakeResponse()
@@ -85,7 +114,7 @@ describe('agent helper controller', () => {
         )
 
         const second = fakeResponse()
-        controller.open(fakeRequest({ user: { id: 'user-1' } }), second.res)
+        await controller.open(fakeRequest({ user: { id: 'user-1' } }), second.res)
         expect((second.read().payload as { token: string }).token).toBe(firstToken)
 
         const listed = fakeResponse()
@@ -100,7 +129,7 @@ describe('agent helper controller', () => {
         expect(listed.read().statusCode).toBe(200)
 
         const ended = fakeResponse()
-        controller.end(fakeRequest({ user: { id: 'user-1' } }), ended.res)
+        await controller.end(fakeRequest({ user: { id: 'user-1' } }), ended.res)
         expect(ended.read().statusCode).toBe(204)
 
         const stale = fakeResponse()
@@ -115,29 +144,29 @@ describe('agent helper controller', () => {
         expect(stale.read().statusCode).toBe(401)
 
         const nextLogin = fakeResponse()
-        controller.open(fakeRequest({ user: { id: 'user-1' } }), nextLogin.res)
+        await controller.open(fakeRequest({ user: { id: 'user-1' } }), nextLogin.res)
         expect((nextLogin.read().payload as { token: string }).token).not.toBe(firstToken)
     })
 
-    it('adopts the token this login already published and will not take another user\'s', () => {
+    it('adopts the token this login already published and will not take another user\'s', async () => {
         const controller = new AgentHelperController()
         const kept = 'a'.repeat(43)
         const opened = fakeResponse()
-        controller.open(
+        await controller.open(
             fakeRequest({ user: { id: 'user-1' }, body: { token: kept } }),
             opened.res
         )
         expect((opened.read().payload as { token: string }).token).toBe(kept)
 
         const again = fakeResponse()
-        controller.open(
+        await controller.open(
             fakeRequest({ user: { id: 'user-1' }, body: { token: 'b'.repeat(43) } }),
             again.res
         )
         expect((again.read().payload as { token: string }).token).toBe(kept)
 
         const other = fakeResponse()
-        controller.open(
+        await controller.open(
             fakeRequest({ user: { id: 'user-2' }, body: { token: kept } }),
             other.res
         )

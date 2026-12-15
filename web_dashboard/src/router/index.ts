@@ -7,6 +7,7 @@ import { ref } from "vue";
 import { permissionsRoutes } from "@/components/admin/permissions/routes";
 import { reminderRoutes } from "@/components/admin/reminders/routes";
 import { purgeRoutes } from "@/components/admin/purge/routes";
+import { aiRoutes } from "@/components/ai/routes";
 import { importsRoutes } from "@/components/admin/imports/routes";
 import { evidenceRulesRoutes } from "@/components/evidence/rules/routes";
 import { evidenceBinderRoutes } from "@/components/evidence/routes";
@@ -60,7 +61,8 @@ const router = createRouter({
         ...permissionsRoutes,
         ...reminderRoutes,
         ...purgeRoutes,
-        ...importsRoutes,
+        ...aiRoutes,
+                ...importsRoutes,
         ...evidenceRulesRoutes,
         ...evidenceBinderRoutes,
         ...documentRoutes,

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { File } from '../../common/file.entity';
 import { DocumentPermission } from '../../permissions/permissions';
+import { recordTextFromFields } from '../../ai/record-text';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
 import { EVIDENCE_RECORD_FILE } from '../evidence-record-types';
 
@@ -28,6 +29,16 @@ export class FileEvidenceRegistration implements OnModuleInit {
       date: async () => null,
       teamOf: async () => null,
       link: (recordId) => `/files/${recordId}`,
+      textOf: async (recordId) => {
+        const file = await this.fileRepository.findOne({
+          where: { id: recordId },
+        });
+        if (!file) {
+          return { title: '', text: '' };
+        }
+        return recordTextFromFields(file.fileName ?? recordId, [file.fileName]);
+      },
+      filesOf: async (recordId) => [recordId],
     });
   }
 }

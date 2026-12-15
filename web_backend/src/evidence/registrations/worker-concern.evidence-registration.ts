@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WorkerConcern } from '../../worker-concerns/entities/worker-concern.entity';
 import { workerConcernsPermission } from '../../permissions/permissions';
+import { recordTextFromFields } from '../../ai/record-text';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
 import { EVIDENCE_RECORD_WORKER_CONCERN } from '../evidence-record-types';
 
@@ -44,6 +45,13 @@ export class WorkerConcernEvidenceRegistration implements OnModuleInit {
           select: ['id'],
         });
         return rows.map((r) => r.id);
+      },
+      textOf: async (recordId) => {
+        const row = await this.concernRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        if (!row) return { title: '', text: '' };
+        return recordTextFromFields(row.title, [row.description]);
       },
     });
   }

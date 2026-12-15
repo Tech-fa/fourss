@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OhsMeeting } from '../../ohs-meetings/entities/ohs-meeting.entity';
 import { ohsMeetingsPermission } from '../../permissions/permissions';
+import { recordTextFromFields } from '../../ai/record-text';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';
 import { EVIDENCE_RECORD_OHS_MEETING } from '../evidence-record-types';
 
@@ -44,6 +45,13 @@ export class OhsMeetingEvidenceRegistration implements OnModuleInit {
           select: ['id'],
         });
         return rows.map((r) => r.id);
+      },
+      textOf: async (recordId) => {
+        const row = await this.meetingRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        if (!row) return { title: '', text: '' };
+        return recordTextFromFields(row.title, [row.location, row.minutes]);
       },
     });
   }
