@@ -3065,7 +3065,54 @@
             "rejected": "Rejetée"
         }
     },
+    "signatures": {
+        "pad": {
+            "heading": "Panneau de signature",
+            "tabsLabel": "Mode de signature",
+            "tabDraw": "Dessiner",
+            "tabType": "Saisir",
+            "drawLabel": "Dessinez votre signature",
+            "typeLabel": "Saisissez votre nom complet",
+            "clear": "Effacer",
+            "confirm": "Confirmer la signature"
+        },
+        "list": {
+            "heading": "Signatures",
+            "loading": "Chargement des signatures…",
+            "empty": "Aucune signature pour le moment.",
+            "loadError": "Impossible de charger les signatures.",
+            "version": "Version {version}",
+            "drawnAlt": "Signature dessinée par {name}"
+        },
+        "meanings": {
+            "approved": "Approuvé",
+            "reviewed": "Révisé",
+            "acknowledged": "Accusé de réception",
+            "attended": "Présent",
+            "completed": "Terminé",
+            "verified": "Vérifié",
+            "witnessed": "Attesté",
+            "reported": "Signalé"
+        },
+        "methods": {
+            "click": "Approbation par clic",
+            "typed": "Saisie",
+            "drawn": "Dessin"
+        }
+    },
     "errors": {
+        "signatures": {
+            "SIGNATURE_001": "Les signatures ne peuvent pas être modifiées ni supprimées",
+            "SIGNATURE_002": "Signature introuvable",
+            "SIGNATURE_003": "Les signatures dessinées doivent être une URL de données PNG",
+            "SIGNATURE_004": "L'image de signature est trop volumineuse",
+            "SIGNATURE_005": "Les signatures saisies exigent un nom",
+            "SIGNATURE_006": "Type d'enregistrement de signature inconnu",
+            "SIGNATURE_007": "Signification non autorisée pour ce type",
+            "SIGNATURE_008": "La signature directe n'est pas autorisée pour ce type",
+            "SIGNATURE_009": "Signataire introuvable",
+            "SIGNATURE_010": "Enregistrement introuvable"
+        },
         "playground": {
             "PG_001": "Vous n'avez pas accès à cette équipe",
             "PG_002": "Terrain de jeu introuvable",

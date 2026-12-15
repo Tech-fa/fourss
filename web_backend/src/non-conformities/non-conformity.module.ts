@@ -35,7 +35,6 @@ import { RCAFishbone } from './entities/rca-fishbone.entity';
 import { NCCorrectiveActionCauses } from './entities/nc-corrective-action-causes.entity';
 import { RootCauseAnalysisPerformer } from './entities/root-cause-analysis-performer.entity';
 import { User } from '../user/user.entity';
-
 @Module({
   imports: [
     TypeOrmModule.forFeature([

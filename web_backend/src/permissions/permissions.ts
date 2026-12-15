@@ -331,6 +331,14 @@ export const immediateActionPermission = {
   entityName: "ImmediateAction",
 };
 
+export const signaturesPermission = {
+  subject: "signatures",
+  label: "Signature",
+  actions: ["create", "read"],
+  service_tag: "signatures",
+  base_route: "tasks",
+};
+
 export const immediateActionEvidencePermission = {
   subject: "immediate_action_evidence",
   label: "Immediate Action Evidence",
@@ -548,6 +556,7 @@ export const permissions: {
   nonConformityCorrectiveActionPermission,
   caChangeRequestPermission,
   immediateActionPermission,
+  signaturesPermission,
   immediateActionEvidencePermission,
   rootCauseAnalysisPermission,
   investigationPermission,
@@ -580,6 +589,7 @@ export const processOwnerModules: PermissionTree[] = [
   DocumentPermission,
   standardsPermission,
   playgroundsPermission,
+  signaturesPermission,
 ];
 
 export const defaultRoles = [

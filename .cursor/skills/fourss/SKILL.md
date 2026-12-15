@@ -77,6 +77,14 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 4es multi-tenant/process/site links are **not** ported; assessments use required `team_id`.
 
+## Signatures (WI-2006)
+
+- Backend: `web_backend/src/signatures/` — `SignatureService.sign()`, `registerRecordType()`, `GET|POST /signatures`, immutability subscriber. Table `signatures` (append-only).
+- Wired on document approve/review/acknowledge/override and immediate-action verification.
+- Record types: `document_version`, `immediate_action` (read via API; signing from flows). Permission subject `signatures` (`create`, `read`).
+- Dashboard: `web_dashboard/src/components/signatures/SignaturePad.vue`, `SignatureList.vue`, `endpoints.ts`. Lists on document version history and `tasks/view-immediate-action.vue`.
+- How-to for later tickets: `docs/skill.md`.
+
 ## Rules
 
 - New endpoints: `@hasPermission` and entries in `web_backend/src/permissions/permissions.ts`.
@@ -105,3 +113,4 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - FS-6: Agent helper last-tab-wins ownership (no 409 on reload/second tab); `resolveProcessId` stub fixes risk settings and add-assessment buttons on `/plan/risk-management`.
 - WI-2004: ISO 45001 + Amd 1:2024 and COR 2020 seed trees, COR question import API/template, dashboard COR import dialog and clause tree scoring badges.
 - WI-2002: Sites, areas, job roles, user organization fields, risk assessment site/area links, Ontario business-day deadline helper, and admin dashboard modules with site-local date display.
+- WI-2006: Append-only `signatures` table and module; immutable sign-offs for document actions and action verification; dashboard SignaturePad and SignatureList.
