@@ -1,0 +1,53 @@
+import { Injectable, Logger } from '@nestjs/common';
+
+export type EvidenceVersionInfo = { id: string; label: string };
+
+export type EvidenceRecordDefinition = {
+  type: string;
+  title: (recordId: string) => Promise<string | null>;
+  date: (recordId: string) => Promise<number | null>;
+  teamOf: (recordId: string) => Promise<number | null>;
+  defaultClauses: string[];
+  permissionSubject: string;
+  link: (recordId: string) => string;
+  versions?: {
+    current: (recordId: string) => Promise<EvidenceVersionInfo | null>;
+    get: (
+      recordId: string,
+      versionId: string,
+    ) => Promise<EvidenceVersionInfo | null>;
+  };
+  listRecordIds?: () => Promise<string[]>;
+};
+
+@Injectable()
+export class EvidenceRecordRegistry {
+  private readonly logger = new Logger(EvidenceRecordRegistry.name);
+  private readonly defs = new Map<string, EvidenceRecordDefinition>();
+
+  register(def: EvidenceRecordDefinition): void {
+    if (this.defs.has(def.type)) {
+      throw new Error(`Evidence record type "${def.type}" is already registered`);
+    }
+    this.defs.set(def.type, def);
+    this.logger.log(`Registered evidence record type "${def.type}"`);
+  }
+
+  get(type: string): EvidenceRecordDefinition | undefined {
+    return this.defs.get(type);
+  }
+
+  require(type: string): EvidenceRecordDefinition {
+    const def = this.defs.get(type);
+    if (!def) {
+      throw new Error(`Unknown evidence record type "${type}"`);
+    }
+    return def;
+  }
+
+  list(): EvidenceRecordDefinition[] {
+    return [...this.defs.values()].sort((a, b) =>
+      a.type.localeCompare(b.type),
+    );
+  }
+}

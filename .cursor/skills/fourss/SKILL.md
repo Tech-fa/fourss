@@ -104,6 +104,14 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 - Dashboard pre-check: `web_dashboard/src/util/upload-policy.ts` (keep in sync with `upload-policy.data.ts` via specs).
 - Errors: `UPLOAD_001`–`UPLOAD_006` in `upload.errors.ts`; dashboard keys `errors.upload.*`.
 
+## Evidence links (WI-2009)
+
+- Module: `web_backend/src/evidence/` — `EvidenceRecordRegistry`, `EvidenceLinkService`, `EvidenceRuleSeeder`, `GET|POST|PUT|DELETE /evidence`.
+- Tables: `clause_evidence_links`, `evidence_mapping_rules`; migrations `1795000000004-evidence-links.ts`, `1795000000005-evidence-links-from-implementations.ts`.
+- Permissions: `evidence_links` (Process Owner), `evidence_rules` (Admin). Registrations under `evidence/registrations/`; call `applyRules` after create on audit instance/finding, risk assessment, non-conformity.
+- Dashboard: `web_dashboard/src/components/evidence/` — `ClauseLinksPanel.vue`, `ClausePicker.vue`, `endpoints.ts`; admin rules at `/admin/evidence-rules` (`rules/routes.ts`, `rules/mainView.vue`). Panel on document detail, audit instance, audit finding edit, risk assessment detail, and NC Clauses tab; standards `clause-drawer.vue` lists linked records. Locales `evidence.*`; errors `errors.evidence.*`.
+- Agent: `EVIDENCE_LINKS_GUIDE` in `web_backend/src/agent-helper/evidence-links.ts` and `web_dashboard/src/agent/evidence-links.ts` (kept in sync via `helper-broker.spec.ts`). How to register a type: `docs/skill.md` (WI-2009 section).
+
 ## Purge (WI-2008)
 
 - Module: `web_backend/src/purge/` — `PurgeRegistry.register(def)`, `PurgeService.registerGuard(guard)`, append-only `purge_log`, API under `/purge`.
@@ -128,6 +136,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2009: Clause evidence links API, mapping rules admin UI, `ClauseLinksPanel`/`ClausePicker` on five record screens, clause drawer linked records, dashboard `EVIDENCE_LINKS_GUIDE`.
 - WI-2007: Shared `ExportService` (XLSX + PDF/Chromium), NC and hazard register Excel exports, NC report PDF, `ExportButton.vue`, and export i18n.
 - WI-2005: One action engine — `/actions`, parent registry, verifier and hierarchy rules, parent-agnostic My tasks, shared immediate-actions panel.
 - WI-2003: Versioned standards clause model in MySQL, legacy config migrated to data, standards library UI, applicability and private licensed text, `ClauseService`/`ClauseTreeImporter`.

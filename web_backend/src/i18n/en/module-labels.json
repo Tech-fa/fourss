@@ -106,5 +106,7 @@
   "standards": "Standard",
   "standard_library": "Standards Library",
   "signatures": "Signature",
+  "evidence_links": "Evidence Link",
+  "evidence_rules": "Evidence Rules",
   "purge": "Purge"
 }
