@@ -23,15 +23,52 @@ export function countryFromHostingRegion(region: string | undefined): string | n
   return REGION_COUNTRY[key] ?? null;
 }
 
-export function resolveHostingCountry(
-  hostingCountry: string | undefined,
-  hostingRegion: string | undefined,
-): string | null {
-  const direct = hostingCountry?.trim().toUpperCase();
-  if (direct && /^[A-Z]{2}$/.test(direct)) {
-    return direct;
+/** AWS region id to ISO country (common prefixes; unlisted regions are unknown). */
+export function countryFromAwsRegion(region: string | undefined): string | null {
+  if (!region?.trim()) return null;
+  const r = region.trim().toLowerCase();
+  if (r.startsWith('ca-')) return 'CA';
+  if (
+    r.startsWith('us-') ||
+    r.startsWith('sa-') ||
+    r === 'us-gov-east-1' ||
+    r === 'us-gov-west-1'
+  ) {
+    return 'US';
   }
-  return countryFromHostingRegion(hostingRegion);
+  if (r.startsWith('eu-')) {
+    if (r.startsWith('eu-central') || r.startsWith('eu-west-3')) return 'DE';
+    if (r.startsWith('eu-west-2')) return 'GB';
+    if (r.startsWith('eu-west-1') || r.startsWith('eu-south')) return 'IE';
+    if (r.startsWith('eu-north')) return 'SE';
+    return null;
+  }
+  if (r.startsWith('ap-south')) return 'IN';
+  if (r.startsWith('ap-southeast')) return 'SG';
+  if (r.startsWith('ap-northeast')) return 'JP';
+  if (r.startsWith('ap-east')) return 'HK';
+  if (r.startsWith('me-')) return 'AE';
+  if (r.startsWith('af-')) return 'ZA';
+  if (r.startsWith('il-')) return 'IL';
+  return null;
+}
+
+/** GCP region id to ISO country (Fourss hosting targets). */
+export function countryFromGcpRegion(region: string | undefined): string | null {
+  if (!region?.trim()) return null;
+  const r = region.trim().toLowerCase();
+  if (r.startsWith('northamerica-northeast')) return 'CA';
+  if (r.startsWith('us-') || r.startsWith('northamerica-northwest')) return 'US';
+  if (r.startsWith('europe-west1') || r.startsWith('europe-west3')) return 'DE';
+  if (r.startsWith('europe-west2')) return 'GB';
+  if (r.startsWith('europe-west4') || r.startsWith('europe-west6')) return 'NL';
+  if (r.startsWith('europe-west')) return 'BE';
+  if (r.startsWith('europe-north')) return 'FI';
+  if (r.startsWith('australia-')) return 'AU';
+  if (r.startsWith('asia-south')) return 'IN';
+  if (r.startsWith('asia-southeast')) return 'SG';
+  if (r.startsWith('asia-northeast')) return 'JP';
+  return null;
 }
 
 const LOCAL_HOSTS = new Set([

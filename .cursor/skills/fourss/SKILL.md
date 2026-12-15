@@ -327,8 +327,8 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Data residency (WI-2099)
 
-- API: `web_backend/src/residency/` — `GET /system/data-residency`, startup warn logs, `region-country.ts` DigitalOcean map.
-- Env: `DATA_RESIDENCY` (default `CA`), `HOSTING_REGION`, `EMAIL_TRANSPORT` / `SMTP_*`, `EMAIL_MINIMAL=auto|false`.
+- API: `web_backend/src/residency/` — `GET /system/data-residency`, startup warn logs, `hosting-location.ts` (DigitalOcean / AWS / GCP metadata on `169.254.169.254` or `metadata.google.internal`), `region-country.ts` region→country maps.
+- Env: `DATA_RESIDENCY` (default `CA`), `EMAIL_TRANSPORT` / `SMTP_*`, `EMAIL_MINIMAL=auto|false`. Hosting region/country are **not** read from `.env` (FS-9).
 - Email: nodemailer SMTP transport; minimal notification/reminder bodies when mail leaves Canada (Resend counts as outside).
 - AI: migration `1795000000007-ai-cross-border-ack.ts`; acknowledgement on `/admin/ai` gates `AiFeatureGuard` and agent helper.
 - Dashboard: `/admin/data-residency`, home banner when status is `not_compliant`; permission `data_residency:read`.
@@ -343,6 +343,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- FS-9: Data residency report uses cloud instance metadata for hosting region and country instead of `HOSTING_REGION` / `HOSTING_COUNTRY` env vars (`HostingLocationService`).
 - WI-2016: Unified inbox API (`InboxSource` registry, six built-in sources, `inbox:read` migration), dashboard `/inbox` with overdue nav badge, and `/tasks` redirect.
 - WI-2099: Canadian data residency report, SMTP/minimal email, AI cross-border acknowledgement, admin residency page, and deployment guide.
 - WI-2093: AI readiness scan drafts gap assessments with verified citations, human review UI, and agent procedure.

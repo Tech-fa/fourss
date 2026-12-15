@@ -5,14 +5,13 @@ Fourss can report whether an installation keeps OH&S data in Canada (NFR-PRV-01)
 ## Host the server in Canada
 
 - In **Buho Deploy**, choose DigitalOcean region **tor1** (Toronto), or install on a server physically located in Canada.
-- Set `HOSTING_REGION=tor1` (or your region slug) and optional `HOSTING_COUNTRY=CA` in the API `.env`. Buho will write `HOSTING_REGION` in a future desktop-shell release (WI-2099 out of scope here).
+- The API reads the droplet **region from DigitalOcean metadata** (link-local `169.254.169.254`) at startup. Do not rely on `HOSTING_REGION` in `.env`; it is not used for the compliance report.
 
 ## Environment variables
 
 | Variable | Purpose |
 |----------|---------|
 | `DATA_RESIDENCY` | `CA` (default) or `none` |
-| `HOSTING_REGION` | e.g. `tor1` — mapped to country when `HOSTING_COUNTRY` is empty |
 | `EMAIL_TRANSPORT` | `resend` (default) or `smtp` |
 | `SMTP_*` | Canadian SMTP relay when `EMAIL_TRANSPORT=smtp` |
 | `SMTP_COUNTRY` | `CA` when using a Canadian relay |
@@ -37,7 +36,7 @@ Administrators with **Data residency** permission open **Admin → Data residenc
 
 The report checks:
 
-- Hosting country (DigitalOcean region map or `HOSTING_COUNTRY`)
+- Hosting country (cloud metadata region: DigitalOcean, AWS, or GCP maps in `web_backend/src/residency/region-country.ts`)
 - Database, Redis, RabbitMQ, and file storage on this server
 - Email transport country and minimal mode
 - AI acknowledgement when AI features are on

@@ -12,11 +12,11 @@ import {
   DataResidencyReportDto,
   ResidencyReasonCode,
 } from './dtos';
+import { HostingLocationService } from './hosting-location.service';
 import {
   hostFromAmqpUri,
   hostFromRedisUri,
   isOnThisServer,
-  resolveHostingCountry,
 } from './region-country';
 
 function storeNotCompliant(
@@ -61,6 +61,7 @@ export class ResidencyService implements OnModuleInit {
 
   constructor(
     private readonly config: ConfigService,
+    private readonly hostingLocation: HostingLocationService,
     private readonly emailService: EmailService,
     private readonly aiSettings: AiSettingsService,
     @InjectRepository(Integration)
@@ -97,11 +98,9 @@ export class ResidencyService implements OnModuleInit {
 
   async buildReport(): Promise<DataResidencyReportDto> {
     const required = this.isResidencyRequired();
-    const hostingRegion = this.config.get<string>('HOSTING_REGION')?.trim() || null;
-    const hostingCountry = resolveHostingCountry(
-      this.config.get<string>('HOSTING_COUNTRY'),
-      hostingRegion ?? undefined,
-    );
+    const hosting = await this.hostingLocation.getLocation();
+    const hostingRegion = hosting.region;
+    const hostingCountry = hosting.country;
 
     const dbHost =
       this.config.get<string>('DB_HOST') ??
