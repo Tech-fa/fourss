@@ -27,6 +27,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js",
     "migration:run": "npm run typeorm migration:run -- -d ./src/db/database.ts",
+    "migration:validate-metadata": "ts-node -r tsconfig-paths/register ./scripts/validate-entity-metadata.ts",
     "migration:generate": "npm run typeorm migration:generate  -- -d ./src/db/database.ts  ./src/migrations/$NAME",
     "migration:create": "npm run typeorm migration:create ./src/migrations/$NAME",
     "migration:revert": "npm run typeorm migration:revert -- -d ./src/db/database.ts",
