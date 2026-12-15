@@ -14,6 +14,7 @@ import {
   UseInterceptors,
   UploadedFiles,
   UploadedFile,
+  BadRequestException,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import {
@@ -25,10 +26,19 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiQuery,
+  ApiProduces,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { NonConformityService } from './non-conformity.service';
+import { NonConformityExportService } from './non-conformity-export.service';
+import { ExportFormatQueryDto } from '../export/export-format-query.dto';
+import {
+  exportFilename,
+  exportResponse,
+} from '../export/export-response';
+import { exportHttpError } from '../export/export.errors';
+import { resolveLocale } from '../common/resolvers/header-locale.resolver';
 import { ImmediateActionStatus } from '../common/immediate-action.entity';
 import {
   CreateCategoryDto,
@@ -121,10 +131,12 @@ import {
 } from '../permissions/permissions';
 
 import { AnyFilesInterceptor, FileInterceptor } from '@nestjs/platform-express';
+import { uploadLimits } from '../common/upload-limits';
 import {
   CreateImmediateActionCommentDto,
   UpdateImmediateActionStatusDto,
 } from '../common/immediate-action.dto';
+import { VerifyActionDto } from '../common/actions/dtos';
 import {
   CatalogErrorResponseDto,
   UnauthorizedResponseDto,
@@ -134,7 +146,23 @@ import {
 @ApiBearerAuth()
 @Controller('non-conformities')
 export class NonConformityController {
-  constructor(private readonly nonConformityService: NonConformityService) {}
+  constructor(
+    private readonly nonConformityService: NonConformityService,
+    private readonly nonConformityExportService: NonConformityExportService,
+  ) {}
+
+  private exportLocale(req: { headers?: Record<string, string> }): string {
+    return resolveLocale(req.headers?.['x-locale']);
+  }
+
+  private generatedBy(req: {
+    user?: { fname?: string; lname?: string; email?: string };
+  }): string {
+    const u = req.user;
+    if (!u) return '';
+    const name = `${u.fname ?? ''} ${u.lname ?? ''}`.trim();
+    return name || u.email || '';
+  }
 
   private readonly logger = new Logger(NonConformityController.name);
 
@@ -1285,7 +1313,7 @@ export class NonConformityController {
     subject: nonConformityPermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(AnyFilesInterceptor())
+  @UseInterceptors(AnyFilesInterceptor({ limits: uploadLimits() }))
   async createNonConformity(
     @Body() createNonConformityDto: CreateNonConformityDto,
     @Res() res: Response,
@@ -1384,6 +1412,74 @@ export class NonConformityController {
     );
   }
 
+  @Get('export')
+  @ApiOperation({ summary: 'Export the non-conformity register to Excel.' })
+  @ApiProduces(
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  )
+  @ApiQuery({ name: 'format', enum: ['xlsx'], required: true })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: nonConformityPermission.subject,
+    actions: ['read'],
+  })
+  async exportNonConformities(
+    @Res() res: Response,
+    @Req() req,
+    @Query() filter: NonConformityQueryDto,
+    @Query() formatQuery: ExportFormatQueryDto,
+  ) {
+    if (formatQuery.format !== 'xlsx') {
+      throw new BadRequestException(exportHttpError('EXPORT_003'));
+    }
+    const buffer = await this.nonConformityExportService.exportRegisterXlsx(
+      req.user,
+      filter,
+      this.exportLocale(req),
+    );
+    exportResponse(
+      res,
+      buffer,
+      exportFilename('non-conformities', 'xlsx'),
+      'xlsx',
+    );
+  }
+
+  @Get(':id/export')
+  @ApiOperation({ summary: 'Export a non-conformity report to PDF.' })
+  @ApiProduces('application/pdf')
+  @ApiQuery({ name: 'format', enum: ['pdf'], required: true })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
+  @hasPermission({
+    subject: nonConformityPermission.subject,
+    actions: ['read'],
+  })
+  async exportNonConformityReport(
+    @Param('id') id: string,
+    @Res() res: Response,
+    @Req() req,
+    @Query() formatQuery: ExportFormatQueryDto,
+  ) {
+    if (formatQuery.format !== 'pdf') {
+      throw new BadRequestException(exportHttpError('EXPORT_003'));
+    }
+    const buffer = await this.nonConformityExportService.exportReportPdf(
+      id,
+      req.user,
+      this.exportLocale(req),
+      this.generatedBy(req),
+    );
+    exportResponse(
+      res,
+      buffer,
+      exportFilename(`non-conformity-${id}`, 'pdf'),
+      'pdf',
+    );
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get one nonconformity.' })
   @ApiOkResponse({ type: NonConformityResponseDTO })
@@ -1421,7 +1517,7 @@ export class NonConformityController {
     subject: nonConformityPermission.subject,
     actions: ['close'],
   })
-  @UseInterceptors(AnyFilesInterceptor())
+  @UseInterceptors(AnyFilesInterceptor({ limits: uploadLimits() }))
   async closeNonConformity(
     @Param('id') id: string,
     @Body() closeDto: CloseNonConformityDto,
@@ -1484,7 +1580,7 @@ export class NonConformityController {
     subject: nonConformityPermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(AnyFilesInterceptor())
+  @UseInterceptors(AnyFilesInterceptor({ limits: uploadLimits() }))
   async updateNonConformity(
     @Body() updateNonConformityDto: UpdateNonConformityDto,
     @Res() res: Response,
@@ -1748,31 +1844,38 @@ export class NonConformityController {
 
   // Verify immediate action endpoint (specific permission required)
   @Put('immediate-actions/:id/verify')
-  @ApiOperation({ summary: 'Verify an immediate action.' })
+  @ApiOperation({
+    summary:
+      'Verify or reject an immediate action that is ready for verification.',
+  })
+  @ApiBody({ type: VerifyActionDto })
   @ApiOkResponse({
-    description: 'Immediate action verified. Response body is empty.',
+    description: 'Verification recorded. Response body is empty.',
   })
   @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
   @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
   @ApiNotFoundResponse({ type: CatalogErrorResponseDto })
   @hasPermission({
     subject: immediateActionPermission.subject,
-    actions: ['verify_action'],
+    actions: ['update'],
   })
   async verifyImmediateAction(
     @Param('id') id: string,
+    @Body() body: VerifyActionDto,
     @Res() res: Response,
     @Req() req,
   ) {
     return formatResponse(
       this.logger,
-      this.nonConformityService.updateImmediateActionStatus(
+      this.nonConformityService.verifyImmediateAction(
         id,
-        ImmediateActionStatus.VERIFIED,
+        body.outcome,
         req.user,
+        body.verificationNote,
+        body.rejectionExplanation,
       ),
       res,
-      'Immediate action verified successfully',
+      'Immediate action verification recorded',
     );
   }
 
@@ -1789,7 +1892,7 @@ export class NonConformityController {
     subject: immediateActionEvidencePermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createImmediateActionEvidence(
     @UploadedFile() file: Express.Multer.File,
     @Param('immediateActionId') immediateActionId: string,
@@ -1908,7 +2011,7 @@ export class NonConformityController {
     subject: caEffectivenessEvidencePermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createCaEffectivenessEvidence(
     @Res() res: Response,
     @Req() req,
@@ -2196,7 +2299,7 @@ export class NonConformityController {
     subject: investigationEvidencePermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createInvestigationEvidence(
     @Body() createInvestigationEvidenceDto: CreateInvestigationEvidenceDto,
     @UploadedFile() file: Express.Multer.File,
@@ -2276,7 +2379,7 @@ export class NonConformityController {
     subject: investigationEvidencePermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async updateInvestigationEvidence(
     @Param('id') id: string,
     @Body() updateInvestigationEvidenceDto: UpdateInvestigationEvidenceDto,

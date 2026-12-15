@@ -3,7 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuditInstance } from '../audit/entities/audit-instance.entity';
 import { ImmediateAction } from '../common/immediate-action.entity';
 import { Document } from '../document/document.entity';
-import { Site } from '../organization/site.entity';
+import { Site } from '../sites/entities/site.entity';
 import { NCCorrectiveAction } from '../non-conformities/entities/nc-corrective-action.entity';
 import { NonConformity } from '../non-conformities/entities/non-conformity.entity';
 import { NotificationModule } from '../notification/notification.module';

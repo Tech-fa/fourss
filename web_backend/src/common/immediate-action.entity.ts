@@ -14,8 +14,23 @@ import { Risk } from "../risk/entities/risk.entity";
 import { ImmediateActionEvidence } from "./evidence.entity";
 import { ImmediateActionComment } from "./immediate-action-comment.entity";
 import { ImmediateActionEvidenceType } from "./immediate-action-evidence-type";
+import { TrackChanges, ExcludeField } from "../history/track-changes.decorator";
 
 export { ImmediateActionEvidenceType } from "./immediate-action-evidence-type";
+
+export enum ActionPriority {
+  LOW = "low",
+  MEDIUM = "medium",
+  HIGH = "high",
+}
+
+export enum ActionHierarchyLevel {
+  ELIMINATION = "elimination",
+  SUBSTITUTION = "substitution",
+  ENGINEERING = "engineering",
+  ADMINISTRATIVE = "administrative",
+  PPE = "ppe",
+}
 
 export enum ImmediateActionStatus {
   OPEN = "open",
@@ -25,9 +40,16 @@ export enum ImmediateActionStatus {
 }
 
 @Entity("immediate_actions")
+@TrackChanges()
 export class ImmediateAction {
   @PrimaryGeneratedColumn("uuid")
   id: string;
+
+  @Column({ name: "parent_type", type: "varchar", length: 32 })
+  parentType: string;
+
+  @Column({ name: "parent_id", type: "varchar", length: 36 })
+  parentId: string;
 
   @ManyToOne(() => NonConformity, { nullable: true })
   @JoinColumn({ name: "nc_id" })
@@ -61,6 +83,35 @@ export class ImmediateAction {
   })
   status: ImmediateActionStatus;
 
+  @Column({
+    name: "priority",
+    type: "enum",
+    enum: ActionPriority,
+    default: ActionPriority.MEDIUM,
+  })
+  priority: ActionPriority;
+
+  @Column({
+    name: "hierarchy_level",
+    type: "enum",
+    enum: ActionHierarchyLevel,
+    nullable: true,
+  })
+  hierarchyLevel: ActionHierarchyLevel | null;
+
+  @Column({ name: "hierarchy_justification", type: "text", nullable: true })
+  hierarchyJustification: string | null;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: "verifier_id" })
+  verifier: User | null;
+
+  @Column({ name: "verifier_id", type: "varchar", length: 255, nullable: true })
+  verifierId: string | null;
+
+  @Column({ name: "verification_note", type: "text", nullable: true })
+  verificationNote: string | null;
+
   @ManyToOne(() => User, { nullable: true })
   @JoinColumn({ name: "verified_by_id" })
   verifiedBy: User;
@@ -92,6 +143,7 @@ export class ImmediateAction {
   @Column({ name: "created_at", type: "bigint" })
   createdAt: number;
 
+  @ExcludeField()
   @Column({ name: "updated_at", type: "bigint", nullable: true })
   updatedAt?: number;
 

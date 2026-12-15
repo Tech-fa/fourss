@@ -9,6 +9,8 @@ import {
 } from "typeorm";
 import { TrackChanges, ExcludeField } from "../history/track-changes.decorator";
 import { TeamMember } from "../teams/team-member.entity";
+import { Site } from "../sites/entities/site.entity";
+import { UserJobRole } from "../job-roles/entities/user-job-role.entity";
 
 @Entity("users")
 @TrackChanges()
@@ -84,12 +86,19 @@ export class User {
   @Column({ name: "is_top_management", type: "boolean", default: false })
   isTopManagement?: boolean;
 
-  @ManyToOne(() => User, { nullable: true })
-  @JoinColumn({ name: "manager_id" })
-  manager?: User | null;
+  @Column({ name: "primary_site_id", type: "varchar", length: 36, nullable: true })
+  primarySiteId?: string | null;
+
+  @ManyToOne(() => Site, { nullable: true })
+  @JoinColumn({ name: "primary_site_id" })
+  primarySite?: Site | null;
 
   @Column({ name: "manager_id", type: "varchar", length: 255, nullable: true })
   managerId?: string | null;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: "manager_id" })
+  manager?: User | null;
 
   @Column({
     name: "reminder_delivery",
@@ -98,4 +107,7 @@ export class User {
     default: "immediate",
   })
   reminderDelivery: "immediate" | "daily_digest";
+
+  @OneToMany(() => UserJobRole, (link) => link.user)
+  userJobRoles?: UserJobRole[];
 }

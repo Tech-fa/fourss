@@ -120,6 +120,7 @@
 
 <script setup lang="ts">
 import { apiGet } from '@/util/api'
+import { checkUploadClient, uploadMaxMbClient } from '@/util/upload-policy'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -160,7 +161,7 @@ const props = defineProps({
     },
     maxSizeMB: {
         type: Number,
-        default: 10
+        default: uploadMaxMbClient()
     },
     showTrash: {
         type: Boolean,
@@ -183,19 +184,22 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 const getMaxFileSize = () => props.maxSizeMB * 1024 * 1024
-const FORBIDDEN_EXTENSIONS = ['exe', 'bat', 'cmd', 'sh', 'js', 'msi', 'com', 'scr', 'pif', 'cpl', 'jar', 'vbs', 'wsf', 'ps1']
 
-const handleFileUpload = (event: Event) => {
+const uploadErrorMessage = (code: string) =>
+    t(`errors.upload.${code}`, t('common.file_uploader.toast_forbidden_type'))
+
+const handleFileUpload = async (event: Event) => {
     const input = event.target as HTMLInputElement
     if (input.files && input.files[0]) {
         const file = input.files[0]
 
-        // File size check
         const maxSize = getMaxFileSize()
         if (file.size > maxSize) {
             toast.showToast(
                 t('common.error'),
-                t('common.file_uploader.toast_file_too_large', { size: props.maxSizeMB }),
+                t('errors.upload.UPLOAD_002', {
+                    maxMb: String(props.maxSizeMB)
+                }),
                 'error'
             )
             input.value = ''
@@ -203,34 +207,30 @@ const handleFileUpload = (event: Event) => {
             return
         }
 
-        // File extension/type check
-        const allowed = props.accept
-            .split(',')
-            .map(ext => ext.replace('.', '').toLowerCase().trim())
-            .filter(Boolean)
-        const ext = file.name.split('.').pop()?.toLowerCase()
-
-        // Forbidden extension check (move before allowed check)
-        if (ext && FORBIDDEN_EXTENSIONS.includes(ext)) {
-            toast.showToast(
-                t('common.error'),
-                t('common.file_uploader.toast_forbidden_type'),
-                'error'
-            )
+        const policy = await checkUploadClient(file)
+        if (!policy.ok) {
+            toast.showToast(t('common.error'), uploadErrorMessage(policy.code), 'error')
             input.value = ''
             emit('update:modelValue', null)
             return
         }
 
-        if (!ext || (props.accept !== '*/*' && !allowed.includes(ext))) {
-            toast.showToast(
-                t('common.error'),
-                t('common.file_uploader.toast_invalid_type', { list: allowed.join(', ') }),
-                'error'
-            )
-            input.value = ''
-            emit('update:modelValue', null)
-            return
+        if (props.accept !== '*/*') {
+            const allowed = props.accept
+                .split(',')
+                .map(ext => ext.replace('.', '').toLowerCase().trim())
+                .filter(Boolean)
+            const ext = file.name.split('.').pop()?.toLowerCase()
+            if (!ext || !allowed.includes(ext)) {
+                toast.showToast(
+                    t('common.error'),
+                    t('common.file_uploader.toast_invalid_type', { list: allowed.join(', ') }),
+                    'error'
+                )
+                input.value = ''
+                emit('update:modelValue', null)
+                return
+            }
         }
         emit('update:modelValue', file)
     }

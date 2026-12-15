@@ -61,6 +61,7 @@
   "issues": "Issues",
   "scopes": "Scopes",
   "sites": "Sites",
+  "job_roles": "Job Roles",
   "processes": "Processes",
   "objectives": "Objectives",
   "objective_types": "Objective Type",
@@ -102,5 +103,10 @@
   "supporting_documents": "Supporting Document",
   "provider_evaluations": "Provider Evaluation",
   "control_profiles": "Control Profile",
-  "standards": "Standard"
+  "standards": "Standard",
+  "standard_library": "Standards Library",
+  "signatures": "Signature",
+  "evidence_links": "Evidence Link",
+  "evidence_rules": "Evidence Rules",
+  "purge": "Purge"
 }

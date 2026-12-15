@@ -69,6 +69,13 @@
                         </div>
                     </div>
 
+                    <SignatureList
+                        v-if="immediateAction?.id"
+                        class="mt-4"
+                        record-type="immediate_action"
+                        :record-id="immediateAction.id"
+                    />
+
                     <div class="flex flex-wrap items-center gap-2 mt-4">
                         <Can :subject="permissionSubject" :actions="['update', 'update_own']">
                             <AppButton
@@ -272,6 +279,7 @@ import RejectEvidenceModal from '../non-conformities/RejectEvidenceModal.vue'
 import Comments from '../knowledge/Comments.vue'
 import type { ImmediateActionCommentResponseDTO } from '@/util/interfaces'
 import { ImmediateActionCommentType } from '@/util/interfaces'
+import SignatureList from '../signatures/SignatureList.vue'
 
 type ImmediateActionParentType = 'nc' | 'ofi' | 'universalControl' | 'risk' | 'managementReviewMeeting'
 

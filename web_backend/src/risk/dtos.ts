@@ -173,6 +173,14 @@ export class RiskAssessmentDto {
   @IsOptional()
   @IsUUID('4', { each: true })
   hazardIds?: string[];
+
+  @IsUUID('4')
+  @IsOptional()
+  siteId?: string | null;
+
+  @IsUUID('4')
+  @IsOptional()
+  siteAreaId?: string | null;
 }
 
 export class RiskDto {
@@ -212,9 +220,27 @@ export class CreateRiskImmediateActionDto {
   @IsString()
   assigned_to_id: string;
 
+  @IsString()
+  verifier_id: string;
+
   @IsNumber()
   @IsOptional()
   due_date?: number;
+
+  @IsOptional()
+  priority?: 'low' | 'medium' | 'high';
+
+  @IsOptional()
+  hierarchy_level?:
+    | 'elimination'
+    | 'substitution'
+    | 'engineering'
+    | 'administrative'
+    | 'ppe';
+
+  @IsString()
+  @IsOptional()
+  hierarchy_justification?: string;
 }
 
 export class UpdateRiskImmediateActionDto {

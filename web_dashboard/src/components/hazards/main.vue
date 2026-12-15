@@ -24,6 +24,16 @@
                             iconClass="fa-solid fa-plus"
                         />
                     </Can>
+
+                    <Can subject="hazards" :actions="['read']">
+                        <ExportButton
+                            endpoint="hazards/export"
+                            :formats="['xlsx']"
+                            filename-base="hazards"
+                            :filter-params="hazardExportFilters"
+                            test-id="hazards-export-button"
+                        />
+                    </Can>
                 </div>
             </div>
         </BreadCrums>
@@ -82,6 +92,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import IconTooltipButton from '../IconTooltipButton.vue'
+import ExportButton from '../common/ExportButton.vue'
 import BreadCrums from '../breadCrums.vue'
 import Select2 from '../Select2.vue'
 import Table from '../Table.vue'
@@ -111,6 +122,12 @@ const router = useRouter()
 const authStore = useAuthStore()
 const toast = useToast()
 const dialogStore = useDialog()
+
+const hazardExportFilters = computed(() => ({
+    search: searchQuery.value || undefined,
+    hazardTypeId: selectedHazardType.value?.id || undefined,
+    teamId: selectedOrgUnit.value?.id || undefined,
+}))
 
 const searchQuery = ref('')
 const loading = ref(true)

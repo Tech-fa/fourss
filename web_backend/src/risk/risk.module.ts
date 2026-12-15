@@ -18,10 +18,10 @@ import { Rpn } from './entities/rpn.entity';
 import { ImmediateAction } from '../common/immediate-action.entity';
 import { ImmediateActionEvidence } from '../common/evidence.entity';
 import { ImmediateActionComment } from '../common/immediate-action-comment.entity';
-import { ImmediateActionCommonService } from '../common/immediate-action-common.service';
 import { CommonModule } from '../common/common.module';
 import { HazardModule } from '../hazard/hazard.module';
 import { PermissionModule } from '../permissions/permission.module';
+import { SitesModule } from '../sites/sites.module';
 
 @Module({
   imports: [
@@ -46,9 +46,10 @@ import { PermissionModule } from '../permissions/permission.module';
     CommonModule,
     HazardModule,
     PermissionModule,
+    SitesModule,
   ],
   controllers: [RiskController],
-  providers: [RiskService, ImmediateActionCommonService],
+  providers: [RiskService],
   exports: [RiskService],
 })
 export class RiskModule {}

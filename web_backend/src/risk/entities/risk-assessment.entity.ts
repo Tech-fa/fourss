@@ -15,6 +15,8 @@ import { RiskActivity } from './risk-activity.entity';
 import { RiskSetting } from './risk-setting.entity';
 import { RiskType } from './risk-type.entity';
 import { Risk } from './risk.entity';
+import { Site } from '../../sites/entities/site.entity';
+import { SiteArea } from '../../sites/entities/site-area.entity';
 
 @Entity('risk_assessments')
 @TrackChanges()
@@ -46,9 +48,19 @@ export class RiskAssessment {
   @Column({ name: 'team_id', type: 'int' })
   teamId: number;
 
+  @ManyToOne(() => Site, { nullable: true })
+  @JoinColumn({ name: 'site_id' })
+  site: Site | null;
+
   @Column({ name: 'site_id', type: 'varchar', length: 36, nullable: true })
   siteId: string | null;
 
+  @ManyToOne(() => SiteArea, { nullable: true })
+  @JoinColumn({ name: 'site_area_id' })
+  siteArea: SiteArea | null;
+
+  @Column({ name: 'site_area_id', type: 'varchar', length: 36, nullable: true })
+  siteAreaId: string | null;
   @Column({ name: 'assessment_date', type: 'bigint' })
   assessmentDate: number;
 

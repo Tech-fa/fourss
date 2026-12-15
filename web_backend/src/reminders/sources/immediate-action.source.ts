@@ -20,6 +20,8 @@ type ActionLike = {
   description?: string | null;
   status?: string;
   dueDate?: number | string | null;
+  parentType?: string;
+  parentId?: string;
   assignedTo?: {
     id?: string;
     email?: string | null;
@@ -27,6 +29,12 @@ type ActionLike = {
     lname?: string | null;
   } | null;
   createdBy?: {
+    id?: string;
+    email?: string | null;
+    fname?: string | null;
+    lname?: string | null;
+  } | null;
+  verifier?: {
     id?: string;
     email?: string | null;
     fname?: string | null;
@@ -53,6 +61,9 @@ export function immediateActionMatches(
         : null,
       rule.recipientKeys.includes('creator')
         ? personRecipient(record.createdBy)
+        : null,
+      rule.recipientKeys.includes('verifier')
+        ? personRecipient(record.verifier)
         : null,
     ]);
     if (!recipients.length) continue;
@@ -85,6 +96,7 @@ export class ImmediateActionReminderSource implements ReminderSource {
   recipients = [
     { key: 'assignee', labelKey: 'reminders.recipients.assignee' },
     { key: 'creator', labelKey: 'reminders.recipients.creator' },
+    { key: 'verifier', labelKey: 'reminders.recipients.verifier' },
   ];
   statuses = [
     { key: ImmediateActionStatus.OPEN, labelKey: 'reminders.statuses.open' },
@@ -119,6 +131,7 @@ export class ImmediateActionReminderSource implements ReminderSource {
       .createQueryBuilder('action')
       .leftJoinAndSelect('action.assignedTo', 'assignedTo')
       .leftJoinAndSelect('action.createdBy', 'createdBy')
+      .leftJoinAndSelect('action.verifier', 'verifier')
       .where('action.status IN (:...statuses)', { statuses: rule.statusKeys })
       .andWhere('action.dueDate BETWEEN :from AND :to', { from, to })
       .getMany();

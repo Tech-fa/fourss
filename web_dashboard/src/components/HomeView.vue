@@ -668,6 +668,18 @@ const navigations = computed<NavItem[]>(() => [
                 icon: h('i', { class: 'fa-solid fa-users text-neutral-700 ' })
             },
             {
+                name: t('nav.sites'),
+                path: '/admin/sites',
+                subject: 'sites',
+                icon: h('i', { class: 'fa-solid fa-building text-neutral-700 ' })
+            },
+            {
+                name: t('nav.jobRoles'),
+                path: '/admin/job-roles',
+                subject: 'job_roles',
+                icon: h('i', { class: 'fa-solid fa-id-badge text-neutral-700 ' })
+            },
+            {
                 name: t('nav.permissionGroups'),
                 path: '/admin/permissions/roles',
                 subject: 'permissions',
@@ -684,6 +696,18 @@ const navigations = computed<NavItem[]>(() => [
                 path: '/admin/reminders',
                 subject: 'reminders',
                 icon: h('i', { class: 'fa-solid fa-bell text-neutral-700 ' })
+            },
+            {
+                name: t('purge.title'),
+                path: '/admin/purge',
+                subject: 'purge',
+                icon: h('i', { class: 'fa-solid fa-trash-can text-neutral-700 ' })
+            },
+            {
+                name: t('evidence.rules.nav'),
+                path: '/admin/evidence-rules',
+                subject: 'evidence_rules',
+                icon: h('i', { class: 'fa-solid fa-link text-neutral-700 ' })
             }
         ]
     },

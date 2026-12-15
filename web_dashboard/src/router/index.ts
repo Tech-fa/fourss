@@ -6,6 +6,8 @@ import { usersRoutes } from "@/components/admin/users/routes";
 import { ref } from "vue";
 import { permissionsRoutes } from "@/components/admin/permissions/routes";
 import { reminderRoutes } from "@/components/admin/reminders/routes";
+import { purgeRoutes } from "@/components/admin/purge/routes";
+import { evidenceRulesRoutes } from "@/components/evidence/rules/routes";
 import { documentRoutes } from "@/components/document/routes";
 import { sharedStandardsRoutes, SHARED_STANDARD_DOCUMENT, SHARED_STANDARD_LIST, standardsRoutes } from "@/components/standards/routes";
 import { playgroundRoutes } from "@/components/playground/routes";
@@ -15,6 +17,8 @@ import { nonConformityRoutes } from "@/components/non-conformities/routes";
 import { tasksRoutes } from "@/components/tasks/routes";
 import { riskRoutes } from "@/components/risks/routes";
 import { hazardsRoutes } from "@/components/hazards/routes";
+import { sitesRoutes } from "@/components/sites/routes";
+import { jobRolesRoutes } from "@/components/job-roles/routes";
 
 export const isRouteChanging = ref(false);
 
@@ -40,8 +44,12 @@ const router = createRouter({
         },
         ...orgUnitTypeRoutes,
         ...usersRoutes,
+        ...sitesRoutes,
+        ...jobRolesRoutes,
         ...permissionsRoutes,
         ...reminderRoutes,
+        ...purgeRoutes,
+        ...evidenceRulesRoutes,
         ...documentRoutes,
         ...standardsRoutes,
         ...playgroundRoutes,

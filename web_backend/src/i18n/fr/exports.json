@@ -1,0 +1,78 @@
+{
+  "layout": {
+    "organizationPlaceholder": "Nom de l'organisation",
+    "generatedAt": "Généré le",
+    "generatedBy": "Généré par",
+    "page": "Page"
+  },
+  "booleans": {
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "columns": {
+    "nc": {
+      "reference": "Référence",
+      "problemStatement": "Énoncé du problème",
+      "team": "Équipe",
+      "type": "Type",
+      "category": "Catégorie",
+      "riskLevel": "Niveau de risque",
+      "status": "Statut",
+      "dateReported": "Date signalée",
+      "dueDate": "Date d'échéance",
+      "responsiblePerson": "Personne responsable",
+      "representative": "Représentant",
+      "needsInvestigation": "Enquête requise",
+      "immediateActionsOpen": "Actions immédiates ouvertes",
+      "correctiveActionsOpen": "Actions correctives ouvertes",
+      "createdAt": "Créé le"
+    },
+    "hazard": {
+      "name": "Nom",
+      "hazardType": "Type de danger",
+      "description": "Description",
+      "linkedAssessmentsCount": "Évaluations liées",
+      "createdBy": "Créé par",
+      "createdAt": "Créé le"
+    }
+  },
+  "enums": {
+    "ncStatus": {
+      "OPEN": "Ouvert",
+      "CLOSED": "Fermé",
+      "OVERDUE": "En retard"
+    },
+    "immediateActionStatus": {
+      "open": "Ouvert",
+      "submitted": "Soumis",
+      "verified": "Vérifié",
+      "rejected": "Rejeté"
+    },
+    "correctiveActionStatus": {
+      "OPEN": "Ouvert",
+      "APPLIED": "Appliqué",
+      "VERIFIED": "Vérifié",
+      "CLOSED": "Fermé"
+    }
+  },
+  "sheet": {
+    "nonConformities": "Non-conformités",
+    "hazards": "Dangers"
+  },
+  "report": {
+    "nc": {
+      "title": "Rapport de non-conformité",
+      "details": "Détails",
+      "investigation": "Résumé de l'enquête",
+      "rootCauses": "Causes profondes",
+      "immediateActions": "Actions immédiates",
+      "correctiveActions": "Actions correctives",
+      "owner": "Responsable",
+      "dueDate": "Échéance",
+      "status": "Statut",
+      "problemStatement": "Énoncé du problème",
+      "noInvestigation": "Aucune enquête enregistrée.",
+      "smokeArabicSample": "عينة باللغة العربية"
+    }
+  }
+}
