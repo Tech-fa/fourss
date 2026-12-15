@@ -32,7 +32,8 @@
         "hoursWorked": "ساعات العمل",
         "operations": "العمليات",
         "contractors": "المقاولون",
-        "gapAssessments": "تقييمات الفجوات"
+        "gapAssessments": "تقييمات الفجوات",
+        "legalRegister": "السجل القانوني"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -4169,6 +4170,30 @@
             "GAP_027": "Site or team is invalid",
             "GAP_028": "Interviewee role is required",
             "GAP_029": "Lead assessor is invalid"
+        },
+        "legal": {
+            "LEGAL_001": "Invalid jurisdiction",
+            "LEGAL_002": "Invalid instrument type",
+            "LEGAL_003": "Title is required",
+            "LEGAL_004": "Citation is required",
+            "LEGAL_005": "Source URL must be http or https",
+            "LEGAL_006": "Instrument not found",
+            "LEGAL_007": "Instrument has requirements",
+            "LEGAL_008": "Applicability rationale is required",
+            "LEGAL_009": "Owner is not an active user",
+            "LEGAL_010": "Topic not found",
+            "LEGAL_011": "Site area does not belong to a chosen site",
+            "LEGAL_012": "Instrument not found for requirement",
+            "LEGAL_013": "Legal requirement not found",
+            "LEGAL_014": "Unknown link record type",
+            "LEGAL_015": "Linked record not found",
+            "LEGAL_016": "Topic name already exists",
+            "LEGAL_017": "Team not accessible",
+            "LEGAL_018": "Invalid applicability",
+            "LEGAL_019": "Section is required",
+            "LEGAL_020": "Summary is required",
+            "LEGAL_021": "Job role not found",
+            "LEGAL_022": "Site not found"
         }
     },
     "legal": {
@@ -5530,6 +5555,152 @@
         "clauseRefs": {
             "question": "Gap template question",
             "item": "Gap assessment item"
+        }
+    },
+    "legalRegister": {
+        "register": {
+            "subtitle": "تصفح الالتزامات القانونية مجمعة حسب المصدر القانوني.",
+            "instruments_link": "Instruments",
+            "empty": "No requirements match your filters.",
+            "load_failed": "Could not load the legal register.",
+            "view_instrument": "View instrument"
+        },
+        "instruments": {
+            "title": "Legal instruments",
+            "entity_name": "instrument",
+            "search_placeholder": "Search by title or citation…",
+            "add_button": "Add instrument",
+            "col_citation": "Citation",
+            "col_requirements": "Requirements",
+            "load_failed": "Could not load instruments.",
+            "delete_confirm": "Delete this instrument?",
+            "deleted": "Instrument deleted."
+        },
+        "instrument": {
+            "view_title": "Instrument",
+            "form": {
+                "title_add": "Add legal instrument",
+                "title_edit": "Edit legal instrument",
+                "type": "Instrument type",
+                "source_url": "Source URL",
+                "issuer": "Issuer",
+                "version": "Version label",
+                "notes": "Notes",
+                "created": "Instrument created.",
+                "updated": "Instrument updated.",
+                "save_failed": "Could not save the instrument.",
+                "load_failed": "Could not load the instrument."
+            }
+        },
+        "requirement": {
+            "add_button": "Add requirement",
+            "list_title": "Requirements",
+            "empty_for_instrument": "No requirements under this instrument yet.",
+            "view_title": "Requirement",
+            "load_failed": "Could not load this requirement.",
+            "tabs": {
+                "details": "Details",
+                "links": "Links",
+                "clauses": "Clauses",
+                "history": "History"
+            },
+            "links_empty": "No linked records.",
+            "links_hidden": "{count} linked record(s) hidden by permissions.",
+            "link_type": "Record type",
+            "link_record": "Record",
+            "link_search": "Search records…",
+            "add_link": "Add link",
+            "link_added": "Link added.",
+            "links_save_failed": "Could not save links.",
+            "form": {
+                "title_add": "Add legal requirement",
+                "title_edit": "Edit legal requirement",
+                "section": "Section",
+                "summary": "Summary",
+                "summary_hint": "Write your plain-language summary. Do not paste statute text.",
+                "topic": "Topic",
+                "rationale": "Applicability rationale",
+                "all_sites": "Applies to all sites",
+                "team": "Team",
+                "owner": "Owner",
+                "instrument_placeholder": "Search instruments by title or citation…",
+                "owner_placeholder": "Search users…",
+                "instrument_required": "Choose an instrument.",
+                "section_required": "Section is required.",
+                "summary_required": "Summary is required.",
+                "topic_required": "Topic is required.",
+                "applicability_required": "Applicability is required.",
+                "rationale_required": "Rationale is required for this applicability.",
+                "owner_required": "Owner is required.",
+                "team_required": "Team is required.",
+                "validation_failed": "Fix the highlighted fields.",
+                "saved": "Requirement saved.",
+                "save_failed": "Could not save the requirement."
+            },
+            "remove_link": "إزالة"
+        },
+        "filters": {
+            "search": "Search",
+            "search_placeholder": "Section or summary…",
+            "jurisdiction": "Jurisdiction",
+            "topic": "Topic",
+            "applicability": "Applicability",
+            "any": "Any"
+        },
+        "jurisdiction": {
+            "federal": "Federal",
+            "ontario": "Ontario",
+            "municipal": "Municipal"
+        },
+        "applicability": {
+            "applicable": "Applicable",
+            "partly": "Partly applicable",
+            "not_applicable": "Not applicable"
+        },
+        "instrumentType": {
+            "act": "Act",
+            "regulation": "Regulation",
+            "code": "Code",
+            "standard": "Standard",
+            "permit": "Permit",
+            "order": "Order",
+            "contract": "Contract",
+            "collective_agreement": "Collective agreement",
+            "corporate_standard": "Corporate standard"
+        },
+        "linkTypes": {
+            "hazard": "Hazard",
+            "document": "Document",
+            "risk_assessment": "Risk assessment",
+            "risk": "Risk"
+        },
+        "settings": {
+            "title": "Legal topics",
+            "subtitle": "Topics group requirements in the register.",
+            "topic_name": "Topic name",
+            "add_topic": "Add topic",
+            "topic_added": "Topic added.",
+            "topic_deleted": "Topic deleted.",
+            "save_failed": "Could not save the topic.",
+            "delete_failed": "Could not delete the topic.",
+            "delete_topic": "حذف"
+        },
+        "panel": {
+            "title": "Legal requirements",
+            "loading": "Loading legal requirements…",
+            "empty": "No legal requirements linked.",
+            "link": "Link requirement",
+            "unlink": "Unlink",
+            "link_dialog_title": "Link a requirement",
+            "link_dialog_hint": "Search for a requirement to link to this record.",
+            "pick_requirement": "Requirement",
+            "search_placeholder": "Search requirements…",
+            "link_confirm": "Link",
+            "linked": "Requirement linked.",
+            "unlinked": "Requirement unlinked.",
+            "load_failed": "Could not load linked requirements.",
+            "link_failed": "Could not link the requirement.",
+            "unlink_failed": "Could not unlink the requirement."
         }
     }
 }

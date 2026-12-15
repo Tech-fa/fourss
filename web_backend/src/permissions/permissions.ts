@@ -287,6 +287,49 @@ export const hazardsPermission = {
   module_included: true,
 };
 
+export const legalInstrumentsPermission = {
+  subject: "legal_instruments",
+  label: "Legal Instrument",
+  actions: actions,
+  service_tag: "legal",
+  base_route: "plan/legal-register/instruments",
+  entity_route: "plan/legal-register/instruments/@@id@@",
+  entityName: "LegalInstrument",
+};
+
+export const legalRequirementsPermission = {
+  subject: "legal_requirements",
+  label: "Legal Requirement",
+  actions: actions,
+  service_tag: "legal",
+  base_route: "plan/legal-register",
+  entity_route: "plan/legal-register/requirements/@@id@@",
+  entityName: "LegalRequirement",
+};
+
+export const legalTopicsPermission = {
+  subject: "legal_topics",
+  label: "Legal Topic",
+  actions: actions,
+  service_tag: "legal",
+  base_route: "plan/legal-register/settings",
+  entityName: "LegalTopic",
+};
+
+export const legalRegisterPermission = {
+  subject: "legal_register",
+  label: "Legal Register",
+  actions: [],
+  service_tag: "legal",
+  base_route: "plan/legal-register",
+  submodules: [
+    legalInstrumentsPermission,
+    legalRequirementsPermission,
+    legalTopicsPermission,
+  ],
+  module_included: true,
+};
+
 export const sitesPermission = {
   subject: "sites",
   label: "Site",
@@ -722,6 +765,7 @@ export const permissions: {
   auditFindingPermission,
   riskManagementPermission,
   hazardsPermission,
+  legalRegisterPermission,
   sitesPermission,
   hoursWorkedPermission,
   contractorsPermission,
@@ -769,6 +813,7 @@ export const permissionTree: {
   gapAssessmentsPermission,
   riskManagementPermission,
   hazardsPermission,
+  legalRegisterPermission,
   sitesPermission,
   hoursWorkedPermission,
   contractorsPermission,

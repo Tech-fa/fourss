@@ -227,6 +227,20 @@
                         "
                         test-id="assessment-clause-links"
                     />
+
+                    <LegalRequirementsPanel
+                        v-if="assessment?.id"
+                        record-type="risk_assessment"
+                        :record-id="String(assessment.id)"
+                        :can-edit="
+                            canUpdateAssessment &&
+                            authStore.hasPermissions({
+                                subject: 'legal_requirements',
+                                actions: ['update'],
+                            })
+                        "
+                        test-id="assessment-legal-requirements"
+                    />
                 </div>
 
                 <ProcessLinksPanel
@@ -303,6 +317,7 @@ import Spinner from '../Spinner.vue'
 import Tabs from '../Tabs.vue'
 import ProcessLinksPanel from '../processes/process-links-panel.vue'
 import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
+import LegalRequirementsPanel from '../legal-register/LegalRequirementsPanel.vue'
 import ProcessLinkModal, { type ProcessLinkOption } from '../processes/process-link-modal.vue'
 import { useRouter } from 'vue-router'
 import type { Risk, RiskAssessment, RiskRangeSetting, RiskStatus } from '@/util/interfaces'

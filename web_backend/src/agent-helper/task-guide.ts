@@ -6,6 +6,7 @@ import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
 import { IMPORT_GUIDE } from './imports'
 import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { LEGAL_REGISTER_GUIDE } from './legal-register'
 import { EVIDENCE_BINDER_GUIDE } from './evidence-binder'
 import { CONTEXT_REGISTER_GUIDE } from './context-register'
 import { STANDARD_TRANSITION_GUIDE } from './standard-transition'
@@ -156,6 +157,17 @@ const procedures: Procedure[] = [
             /gap analysis/.test(intent) ||
             /iso 45001 gap/.test(intent) ||
             /\/check\/gap-assessments/.test(intent)
+    },
+    {
+        guide: LEGAL_REGISTER_GUIDE,
+        matches: (intent) =>
+            /legal register/.test(intent) ||
+            /legal requirements?/.test(intent) ||
+            /legislation/.test(intent) ||
+            /regulations?/.test(intent) ||
+            /\bohsa\b/.test(intent) ||
+            /instruments?/.test(intent) ||
+            /compliance obligations?/.test(intent)
     }
 ]
 

@@ -829,6 +829,12 @@ const navigations = computed<NavItem[]>(() => [
         icon: h('i', { class: 'fa-solid fa-biohazard text-neutral-700 ' })
     },
     {
+        name: t('nav.legalRegister'),
+        path: '/plan/legal-register',
+        subject: 'legal_requirements',
+        icon: h('i', { class: 'fa-solid fa-gavel text-neutral-700 ' })
+    },
+    {
         name: t('nav.playground'),
         path: '/plan/playground',
         subject: 'playgrounds',

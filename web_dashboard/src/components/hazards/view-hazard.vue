@@ -50,6 +50,19 @@
                         <p class="text-neutral-900">{{ formatRiskAssessments(hazard) }}</p>
                     </div>
                 </div>
+
+                <LegalRequirementsPanel
+                    v-if="hazard.id"
+                    record-type="hazard"
+                    :record-id="hazard.id"
+                    :can-edit="
+                        authStore.hasPermissions({
+                            subject: 'legal_requirements',
+                            actions: ['update'],
+                        })
+                    "
+                    test-id="hazard-legal-requirements"
+                />
             </div>
         </main>
     </div>
@@ -66,6 +79,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { formatApiErrorMessage } from '@/util/util'
 import type { OrganizationUnit } from '@/util/interfaces'
+import LegalRequirementsPanel from '../legal-register/LegalRequirementsPanel.vue'
 import { getHazard, HAZARDS_ERROR_I18N_PREFIX, type Hazard } from './endpoints'
 
 const { t, locale } = useI18n()

@@ -115,6 +115,10 @@ import {
   SignatureMethod,
 } from "../signatures/signature.entity";
 import { DataSource, EntityManager } from "typeorm";
+import {
+  LEGAL_LINK_DOCUMENT,
+  LegalLinkRegistry,
+} from "../legal/legal-link.registry";
 
 const DEFAULT_DOCUMENT_CATEGORIES = [
   { name: "Policy", categoryCode: "POL", description: "Policy documents" },
@@ -161,12 +165,32 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     private readonly documentAiIndexService: DocumentAiIndexService,
     private readonly signatureService: SignatureService,
     private readonly dataSource: DataSource,
+    private readonly legalLinkRegistry: LegalLinkRegistry,
   ) {}
   private logger = new Logger(DocumentService.name);
   private defaultCategoriesReady = false;
 
   async onModuleInit() {
     await this.ensureDefaultDocumentCategories();
+    this.legalLinkRegistry.register({
+      type: LEGAL_LINK_DOCUMENT,
+      permissionSubject: DocumentPermission.subject,
+      teamOf: async (recordId) => {
+        const doc = await this.documentRepository.findOne({
+          where: { id: recordId, deleted: false },
+          relations: ["team"],
+        });
+        if (!doc?.team) return null;
+        return [doc.team.id];
+      },
+      title: async (recordId) => {
+        const doc = await this.documentRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return doc?.title ?? null;
+      },
+      link: (recordId) => `/plan/documents/${recordId}`,
+    });
   }
 
   async createNewVersionOfDocuments(): Promise<number> {
