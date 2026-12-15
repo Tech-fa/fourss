@@ -15,6 +15,7 @@ import {
   UploadedFile,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { uploadLimits } from '../common/upload-limits';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -1384,7 +1385,7 @@ export class AuditController {
     subject: auditFindingPermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(FilesInterceptor('files'))
+  @UseInterceptors(FilesInterceptor('files', { limits: uploadLimits() }))
   async createAuditFinding(
     @Body() createAuditFindingDto: CreateAuditFindingDto,
     @Res() res,
@@ -1499,7 +1500,7 @@ export class AuditController {
     subject: auditFindingPermission.subject,
     actions: ['update'],
   })
-  @UseInterceptors(FilesInterceptor('files'))
+  @UseInterceptors(FilesInterceptor('files', { limits: uploadLimits() }))
   async updateAuditFinding(
     @Res() res: Response,
     @Req() req,
@@ -1555,7 +1556,7 @@ export class AuditController {
     subject: auditInstancePermission.subject,
     actions: ['create'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createAuditReport(
     @Param('instanceId') instanceId: string,
     @Body() createAuditReportDto: CreateAuditReportDto,
@@ -1760,7 +1761,7 @@ export class AuditController {
     subject: auditChecklistResponsePermission.subject,
     actions: ['create', 'update'],
   })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file', { limits: uploadLimits() }))
   async createAuditInstanceAttachment(
     @Param('instanceId') instanceId: string,
     @UploadedFile() file: Express.Multer.File,
@@ -1818,7 +1819,7 @@ export class AuditController {
     subject: auditChecklistResponsePermission.subject,
     actions: ['create', 'update'],
   })
-  @UseInterceptors(FilesInterceptor('files'))
+  @UseInterceptors(FilesInterceptor('files', { limits: uploadLimits() }))
   async bulkCreateUpdateAuditChecklistResponses(
     @Body() bulkDto: BulkCreateUpdateAuditChecklistResponseDto,
     @Res() res: Response,

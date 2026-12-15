@@ -9,6 +9,7 @@ import { HazardRiskAssessmentLinkService } from './hazard-risk-assessment-link.s
 import { RiskAssessment } from '../risk/entities/risk-assessment.entity';
 import { PermissionModule } from '../permissions/permission.module';
 import { TeamModule } from '../teams/team.module';
+import { HazardExportService } from './hazard-export.service';
 
 @Module({
   imports: [
@@ -22,7 +23,7 @@ import { TeamModule } from '../teams/team.module';
     TeamModule,
   ],
   controllers: [HazardController],
-  providers: [HazardService, HazardRiskAssessmentLinkService],
+  providers: [HazardService, HazardRiskAssessmentLinkService, HazardExportService],
   exports: [HazardService, HazardRiskAssessmentLinkService],
 })
 export class HazardModule {}

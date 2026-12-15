@@ -1,4 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   ArrayNotEmpty,
   IsArray,
@@ -52,4 +53,77 @@ export class SaveReminderRuleDto {
   @ApiProperty()
   @IsBoolean()
   enabled: boolean;
+}
+
+export class SaveReminderEscalationDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  sourceKey: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  anchorKey: string;
+
+  @ApiProperty({ enum: [1, 2] })
+  @IsInt()
+  @Min(1)
+  @Max(2)
+  level: number;
+
+  @ApiProperty({ minimum: 1 })
+  @IsInt()
+  @Min(1)
+  overdueDays: number;
+
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsString({ each: true })
+  recipientKeys: string[];
+
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsString({ each: true })
+  statusKeys: string[];
+
+  @ApiProperty()
+  @IsBoolean()
+  enabled: boolean;
+}
+
+export class ReminderSentQueryDto {
+  @ApiPropertyOptional()
+  @IsString()
+  source?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  recipient?: string;
+
+  @ApiPropertyOptional({ enum: ['reminder', 'escalation'] })
+  @IsString()
+  kind?: 'reminder' | 'escalation';
+
+  @ApiPropertyOptional()
+  @Type(() => Number)
+  @IsInt()
+  from?: number;
+
+  @ApiPropertyOptional()
+  @Type(() => Number)
+  @IsInt()
+  to?: number;
+
+  @ApiPropertyOptional()
+  @Type(() => Number)
+  @IsInt()
+  page?: number;
+
+  @ApiPropertyOptional()
+  @Type(() => Number)
+  @IsInt()
+  perPage?: number;
 }

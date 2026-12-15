@@ -1,0 +1,153 @@
+{
+  "layout": {
+    "organizationPlaceholder": "Nom de l'organisation",
+    "generatedAt": "Généré le",
+    "generatedBy": "Généré par",
+    "page": "Page"
+  },
+  "booleans": {
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "columns": {
+    "nc": {
+      "reference": "Référence",
+      "problemStatement": "Énoncé du problème",
+      "team": "Équipe",
+      "type": "Type",
+      "category": "Catégorie",
+      "riskLevel": "Niveau de risque",
+      "status": "Statut",
+      "dateReported": "Date signalée",
+      "dueDate": "Date d'échéance",
+      "responsiblePerson": "Personne responsable",
+      "representative": "Représentant",
+      "needsInvestigation": "Enquête requise",
+      "immediateActionsOpen": "Actions immédiates ouvertes",
+      "correctiveActionsOpen": "Actions correctives ouvertes",
+      "createdAt": "Créé le"
+    },
+    "contextIssue": {
+      "kind": "Nature",
+      "title": "Titre",
+      "issueType": "Type",
+      "category": "Catégorie",
+      "effect": "Effet",
+      "climateRelevant": "Pertinent pour le climat",
+      "team": "Équipe",
+      "owner": "Responsable",
+      "reviewDate": "Date de révision",
+      "status": "Statut"
+    },
+    "interestedParty": {
+      "name": "Nom",
+      "partyType": "Type",
+      "category": "Catégorie",
+      "needsExpectations": "Besoins et attentes",
+      "legalRequirement": "Exigence légale",
+      "howAddressed": "Comment traité",
+      "team": "Équipe",
+      "owner": "Responsable",
+      "reviewDate": "Date de révision",
+      "status": "Statut"
+    },
+    "hazard": {
+      "name": "Nom",
+      "hazardType": "Type de danger",
+      "description": "Description",
+      "linkedAssessmentsCount": "Évaluations liées",
+      "createdBy": "Créé par",
+      "createdAt": "Créé le"
+    },
+    "hoursWorked": {
+      "siteName": "Site",
+      "siteCode": "Code du site",
+      "period": "Mois",
+      "employeeHours": "Heures employés",
+      "contractorHours": "Heures entrepreneurs",
+      "totalHours": "Heures totales",
+      "source": "Source",
+      "note": "Note"
+    },
+    "contractor": {
+      "name": "Nom de l'entreprise",
+      "trade": "Métier",
+      "status": "Statut",
+      "sites": "Sites",
+      "wsibClearanceNumber": "Numéro de clearance CNESST",
+      "wsibExpiry": "Expiration CNESST",
+      "wsibStatus": "Statut CNESST",
+      "insurer": "Assureur",
+      "insuranceExpiry": "Expiration assurance",
+      "insuranceStatus": "Statut assurance",
+      "corStatus": "Statut REC",
+      "corExpiry": "Expiration REC",
+      "prequalificationResult": "Résultat de préqualification",
+      "owner": "Responsable",
+      "primaryContact": "Contact principal"
+    }
+  },
+  "enums": {
+    "ncStatus": {
+      "OPEN": "Ouvert",
+      "CLOSED": "Fermé",
+      "OVERDUE": "En retard"
+    },
+    "immediateActionStatus": {
+      "open": "Ouvert",
+      "submitted": "Soumis",
+      "verified": "Vérifié",
+      "rejected": "Rejeté"
+    },
+    "correctiveActionStatus": {
+      "OPEN": "Ouvert",
+      "APPLIED": "Appliqué",
+      "VERIFIED": "Vérifié",
+      "CLOSED": "Fermé"
+    },
+    "certificateStatus": {
+      "valid": "Valide",
+      "expiring": "Expire bientôt",
+      "expired": "Expiré",
+      "missing": "Manquant"
+    },
+    "cor_status": {
+      "cor_certified": "REC certifié",
+      "iso_45001_certified": "ISO 45001 certifié",
+      "other_equivalent": "Autre équivalent",
+      "in_progress": "En cours",
+      "none": "Aucun",
+      "unknown": "Inconnu"
+    },
+    "prequalification_result": {
+      "not_assessed": "Non évalué",
+      "approved": "Approuvé",
+      "approved_with_conditions": "Approuvé avec conditions",
+      "not_approved": "Non approuvé"
+    }
+  },
+  "sheet": {
+    "nonConformities": "Non-conformités",
+    "hazards": "Dangers",
+    "contextIssues": "Enjeux du contexte",
+    "interestedParties": "Parties intéressées",
+    "hoursWorked": "Heures travaillées",
+    "contractors": "Entrepreneurs"
+  },
+  "report": {
+    "nc": {
+      "title": "Rapport de non-conformité",
+      "details": "Détails",
+      "investigation": "Résumé de l'enquête",
+      "rootCauses": "Causes profondes",
+      "immediateActions": "Actions immédiates",
+      "correctiveActions": "Actions correctives",
+      "owner": "Responsable",
+      "dueDate": "Échéance",
+      "status": "Statut",
+      "problemStatement": "Énoncé du problème",
+      "noInvestigation": "Aucune enquête enregistrée.",
+      "smokeArabicSample": "عينة باللغة العربية"
+    }
+  }
+}

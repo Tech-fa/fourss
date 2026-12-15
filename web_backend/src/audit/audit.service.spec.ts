@@ -43,6 +43,7 @@ function buildAuditService(overrides: Record<string, unknown> = {}) {
     {} as any,
     {} as any,
     {} as any,
+    {} as any,
     auditFindingGradeService as any,
     auditChecklistClausesService as any,
     {} as any,

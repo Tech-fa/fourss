@@ -213,6 +213,20 @@
                             />
                         </div>
                     </section>
+
+                    <ClauseLinksPanel
+                        v-if="assessment?.id"
+                        record-type="risk_assessment"
+                        :record-id="String(assessment.id)"
+                        :can-edit="
+                            canUpdateAssessment &&
+                            authStore.hasPermissions({
+                                subject: 'evidence_links',
+                                actions: ['create', 'delete'],
+                            })
+                        "
+                        test-id="assessment-clause-links"
+                    />
                 </div>
 
                 <ProcessLinksPanel
@@ -288,6 +302,7 @@ import Can from '../Can.vue'
 import Spinner from '../Spinner.vue'
 import Tabs from '../Tabs.vue'
 import ProcessLinksPanel from '../processes/process-links-panel.vue'
+import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
 import ProcessLinkModal, { type ProcessLinkOption } from '../processes/process-link-modal.vue'
 import { useRouter } from 'vue-router'
 import type { Risk, RiskAssessment, RiskRangeSetting, RiskStatus } from '@/util/interfaces'

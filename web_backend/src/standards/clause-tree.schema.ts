@@ -30,6 +30,7 @@ export type ImportClause = {
   kind: ClauseKind;
   sort_order?: number;
   guidance?: string | null;
+  licensed_text?: string | null;
   documented_information?: ImportDocumentedInformation[];
   scoring?: ImportClauseScoring;
 };
@@ -115,6 +116,10 @@ export function parseStandardImportFile(raw: unknown): StandardImportFile {
         row.guidance === undefined || row.guidance === null
           ? null
           : String(row.guidance),
+      licensed_text:
+        row.licensed_text === undefined || row.licensed_text === null
+          ? undefined
+          : String(row.licensed_text),
       documented_information: documented,
       scoring,
     });

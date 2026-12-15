@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { reminderHttpError } from "../reminders/reminder.errors";
 import { userHttpError } from "./user.errors";
 import { InjectRepository } from "@nestjs/typeorm";
 import { DataSource, In, Repository } from "typeorm";
@@ -26,10 +27,10 @@ import {
   fetchUserLinkedRecords,
   type FetchUserLinkedRecordsOptions,
 } from "./user-linked-records";
+import { ActionParentRegistry } from "../common/actions/action-parent.registry";
 import { SitesService } from "../sites/sites.service";
 import { JobRolesService } from "../job-roles/job-roles.service";
 import { UpdateUserOrganizationDto } from "./user.dto";
-
 @Injectable()
 export class UsersService {
   constructor(
@@ -47,6 +48,7 @@ export class UsersService {
     private readonly roleRepository: Repository<Role>,
     private readonly cacheService: CacheService,
     private readonly dataSource: DataSource,
+    private readonly actionParentRegistry: ActionParentRegistry,
     private readonly sitesService: SitesService,
     private readonly jobRolesService: JobRolesService,
   ) {}
@@ -158,7 +160,12 @@ export class UsersService {
     return user;
   }
   async getMyTasks(userId: string, options?: FetchUserLinkedRecordsOptions) {
-    return fetchUserLinkedRecords(this.dataSource, userId, options);
+    return fetchUserLinkedRecords(
+      this.dataSource,
+      userId,
+      options,
+      this.actionParentRegistry,
+    );
   }
   async findAllBy(cond, relations = []): Promise<User[]> {
     return await this.userRepository.find({
@@ -723,6 +730,26 @@ export class UsersService {
       isTopManagement: dto.isTopManagement ?? false,
     } as User;
     return newUser;
+  }
+
+  async updateReminderDelivery(
+    userId: string,
+    reminderDelivery: string,
+  ): Promise<User> {
+    if (reminderDelivery !== "immediate" && reminderDelivery !== "daily_digest") {
+      throw new BadRequestException(reminderHttpError("REMINDER_009"));
+    }
+    await this.userRepository.update(userId, {
+      reminderDelivery: reminderDelivery as "immediate" | "daily_digest",
+    });
+    return this.findBy({ id: userId }, [], {
+      id: true,
+      fname: true,
+      lname: true,
+      email: true,
+      phone: true,
+      reminderDelivery: true,
+    });
   }
 
   async updateLocale(userId: string, locale: string): Promise<void> {

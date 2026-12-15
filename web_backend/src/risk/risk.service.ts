@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleInit,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, Repository } from 'typeorm';
@@ -77,9 +78,14 @@ import {
   NotificationRecipient,
 } from '../notification/notification-handler/dto';
 import { SitesService } from '../sites/sites.service';
+import { ContextService } from '../organization/context.service';
+
+import { ActionParentRegistry } from '../common/actions/action-parent.registry';
+import { EvidenceLinkService } from '../evidence/evidence-link.service';
+import { EVIDENCE_RECORD_RISK_ASSESSMENT } from '../evidence/evidence-record-types';
 
 @Injectable()
-export class RiskService implements NotificationInfo {
+export class RiskService implements NotificationInfo, OnModuleInit {
   private readonly logger = new Logger(RiskService.name);
   private readonly riskActionConfig: ParentEntityConfig;
   private readonly riskActionPermissionChecker: PermissionChecker;
@@ -114,9 +120,13 @@ export class RiskService implements NotificationInfo {
     private readonly immediateActionCommonService: ImmediateActionCommonService,
     private readonly hazardRiskAssessmentLinkService: HazardRiskAssessmentLinkService,
     private readonly permissionService: PermissionService,
+    private readonly actionParentRegistry: ActionParentRegistry,
     private readonly sitesService: SitesService,
+    private readonly evidenceLinkService: EvidenceLinkService,
+    private readonly contextService: ContextService,
   ) {
     this.riskActionConfig = {
+      parentType: 'risk',
       repository: this.riskRepository,
       relationField: 'risk',
       entityName: 'Risk',
@@ -139,6 +149,58 @@ export class RiskService implements NotificationInfo {
         return allowed.some((u) => u.id === user.id);
       },
     };
+  }
+
+  async onModuleInit(): Promise<void> {
+    this.actionParentRegistry.register({
+      type: 'risk',
+      permissionSubject: riskPermission.subject,
+      teamOf: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId, deleted: false },
+          relations: ['riskAssessment'],
+        });
+        return risk?.riskAssessment?.teamId ?? null;
+      },
+      title: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId },
+        });
+        return risk?.name ?? null;
+      },
+      link: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId },
+        });
+        if (!risk?.riskAssessmentId) {
+          return `/plan/risk-management`;
+        }
+        return `/plan/risk-management/assessments/${risk.riskAssessmentId}/risks/${parentId}`;
+      },
+      isHighRisk: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId, deleted: false },
+          relations: [
+            'initialRpn',
+            'riskAssessment',
+            'riskAssessment.riskSetting',
+          ],
+        });
+        if (!risk?.initialRpn) return false;
+        const threshold = Number(
+          risk.riskAssessment?.riskSetting?.operationThreshold ?? 0,
+        );
+        return Number(risk.initialRpn.score) >= threshold;
+      },
+      assertMutable: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId },
+        });
+        if (risk?.status === RiskStatus.MONITORED) {
+          throw new BadRequestException(riskHttpError('RISK_036'));
+        }
+      },
+    });
   }
 
   private newId = () => uuidv4();
@@ -660,6 +722,25 @@ export class RiskService implements NotificationInfo {
     return { id: activity.id };
   }
 
+  private async resolveContextLinks(
+    dto: RiskAssessmentDto,
+    user: UserRequest,
+  ): Promise<{ issueId: string | null; interestedPartyId: string | null }> {
+    let issueId: string | null = dto.issueId ?? null;
+    let interestedPartyId: string | null = dto.interestedPartyId ?? null;
+    if (issueId) {
+      await this.contextService.assertIssueReadable(issueId, user, dto.teamId);
+    }
+    if (interestedPartyId) {
+      await this.contextService.assertPartyReadable(
+        interestedPartyId,
+        user,
+        dto.teamId,
+      );
+    }
+    return { issueId, interestedPartyId };
+  }
+
   private presentAssessment(row: RiskAssessment): RiskAssessment {
     const site = this.sitesService.formatSiteRef(row.site);
     const siteArea = row.siteArea
@@ -669,7 +750,15 @@ export class RiskService implements NotificationInfo {
           code: null as string | null,
         }
       : null;
-    return Object.assign(row, { site, siteArea });
+    const issue =
+      row.issue && !row.issue.deleted
+        ? { id: row.issue.id, name: row.issue.title }
+        : null;
+    const interestedParty =
+      row.interestedParty && !row.interestedParty.deleted
+        ? { id: row.interestedParty.id, name: row.interestedParty.name }
+        : null;
+    return Object.assign(row, { site, siteArea, issue, interestedParty });
   }
 
   async findAllRiskAssessments(
@@ -736,6 +825,8 @@ export class RiskService implements NotificationInfo {
         'hazardLinks.hazard',
         'site',
         'siteArea',
+        'issue',
+        'interestedParty',
       ],
     });
     if (!row || !this.accessibleTeamIds(user).includes(row.teamId)) {
@@ -772,6 +863,7 @@ export class RiskService implements NotificationInfo {
       dto.siteId ?? null,
       dto.siteAreaId ?? null,
     );
+    const contextLinks = await this.resolveContextLinks(dto, user);
     const now = this.now();
     const assessment = this.riskAssessmentRepository.create({
       id: this.newId(),
@@ -784,6 +876,8 @@ export class RiskService implements NotificationInfo {
       riskTypeId: riskType?.id ?? null,
       siteId: dto.siteId ?? null,
       siteAreaId: dto.siteAreaId ?? null,
+      issueId: contextLinks.issueId,
+      interestedPartyId: contextLinks.interestedPartyId,
       createdById: user.id,
       createdAt: now,
       updatedAt: now,
@@ -796,6 +890,11 @@ export class RiskService implements NotificationInfo {
         dto.hazardIds,
       );
     }
+    await this.evidenceLinkService.applyRules(
+      EVIDENCE_RECORD_RISK_ASSESSMENT,
+      saved.id,
+      user.id,
+    );
     return this.findRiskAssessment(saved.id, user);
   }
 
@@ -830,6 +929,7 @@ export class RiskService implements NotificationInfo {
       dto.siteId ?? null,
       dto.siteAreaId ?? null,
     );
+    const contextLinks = await this.resolveContextLinks(dto, user);
     existing.name = dto.name.trim();
     existing.activityId = String(dto.activity.id);
     existing.riskSettingId = String(dto.riskSetting.id);
@@ -842,6 +942,8 @@ export class RiskService implements NotificationInfo {
     existing.riskTypeId = riskType?.id ?? null;
     existing.siteId = dto.siteId ?? null;
     existing.siteAreaId = dto.siteAreaId ?? null;
+    existing.issueId = contextLinks.issueId;
+    existing.interestedPartyId = contextLinks.interestedPartyId;
     existing.updatedAt = this.now();
     await this.riskAssessmentRepository.save(existing);
     if (dto.hazardIds !== undefined) {
@@ -1114,7 +1216,11 @@ export class RiskService implements NotificationInfo {
         parentEntityId: riskId,
         description: dto.description,
         assigneeUserId: dto.assigned_to_id,
+        verifierUserId: dto.verifier_id,
         dueDate: dto.due_date,
+        priority: dto.priority,
+        hierarchyLevel: dto.hierarchy_level,
+        hierarchyJustification: dto.hierarchy_justification,
       },
       user,
       this.riskActionConfig,

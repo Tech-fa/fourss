@@ -1,8 +1,12 @@
 import { AUDIT_PROGRAM_GUIDE } from './audit-program'
 import { INTEGRATIONS_GUIDE } from './integrations'
 import { NON_CONFORMITY_GUIDE } from './non-conformity'
+import { ACTIONS_GUIDE } from './actions'
 import { ORGANIZATION_SETUP_GUIDE } from './organization'
 import { STANDARDS_LIBRARY_GUIDE } from './standards-library'
+import { IMPORT_GUIDE } from './imports'
+import { EVIDENCE_LINKS_GUIDE } from './evidence-links'
+import { CONTEXT_REGISTER_GUIDE } from './context-register'
 
 /**
  * Procedures the agent loads only after the user's request matches.
@@ -49,6 +53,15 @@ const procedures: Procedure[] = [
             /\bcapa\b/.test(intent)
     },
     {
+        guide: ACTIONS_GUIDE,
+        matches: (intent) =>
+            /add an action to this incident/.test(intent) ||
+            (/immediate actions?/.test(intent) &&
+                /(raise|add|create)/.test(intent)) ||
+            /hand over for verification/.test(intent) ||
+            /verify an action/.test(intent)
+    },
+    {
         guide: INTEGRATIONS_GUIDE,
         matches: (intent) =>
             /integrations?/.test(intent) ||
@@ -66,6 +79,14 @@ const procedures: Procedure[] = [
             /organizational?\s+(?:profile|structure)/.test(intent)
     },
     {
+        guide: IMPORT_GUIDE,
+        matches: (intent) =>
+            /\/admin\/imports/.test(intent) ||
+            /import people from csv/.test(intent) ||
+            /import(?:\s+\S+){0,6}\s+(?:people|sites|job\s*roles|site\s*areas)/.test(intent) ||
+            /bulk import(?:\s+\S+){0,4}\s+(?:people|sites)/.test(intent)
+    },
+    {
         guide: STANDARDS_LIBRARY_GUIDE,
         matches: (intent) =>
             /standards?\s+library/.test(intent) ||
@@ -74,6 +95,25 @@ const procedures: Procedure[] = [
             /not\s+applicable/.test(intent) ||
             /licensed\s+text/.test(intent) ||
             /standard_library/.test(intent)
+    },
+    {
+        guide: EVIDENCE_LINKS_GUIDE,
+        matches: (intent) =>
+            /evidence\s+links?/.test(intent) ||
+            /clause\s+links?/.test(intent) ||
+            /file(?:\s+\S+){0,4}\s+against\s+clauses?/.test(intent) ||
+            /evidence\s+rules?/.test(intent) ||
+            /mapping\s+rules?/.test(intent)
+    },
+    {
+        guide: CONTEXT_REGISTER_GUIDE,
+        matches: (intent) =>
+            /context(?:\s+of\s+the)?\s+organization/.test(intent) ||
+            /context\s+register/.test(intent) ||
+            /interested\s+part(?:y|ies)/.test(intent) ||
+            /climate\s+change\s+determination/.test(intent) ||
+            /oh&s\s+scope/.test(intent) ||
+            /organization\s+profile/.test(intent)
     }
 ]
 

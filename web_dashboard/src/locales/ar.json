@@ -20,7 +20,17 @@
         "riskManagement": "إدارة المخاطر",
         "hazards": "الأخطار",
         "sites": "المواقع",
-        "jobRoles": "الأدوار الوظيفية"
+        "jobRoles": "الأدوار الوظيفية",
+        "evidenceRules": "قواعد الأدلة",
+        "contextOfOrganization": "سياق المنظمة",
+        "contextProfile": "ملف المنظمة",
+        "contextScope": "نطاق نظام الصحة والسلامة",
+        "contextIssues": "قضايا السياق",
+        "contextInterestedParties": "الأطراف المعنية",
+        "organization": "المنظمة",
+        "hoursWorked": "ساعات العمل",
+        "operations": "العمليات",
+        "contractors": "المقاولون"
     },
     "reminders": {
         "title": "التذكيرات",
@@ -66,7 +76,8 @@
             "non_conformity": "عدم مطابقة",
             "corrective_action": "إجراء تصحيحي",
             "immediate_action": "إجراء فوري",
-            "document": "مستند"
+            "document": "مستند",
+            "contractor_certificate": "شهادة المقاول"
         },
         "anchors": {
             "start_date": "تاريخ البدء",
@@ -105,6 +116,43 @@
             "published": "منشور",
             "in_review": "قيد المراجعة",
             "obsolete": "ملغى الصلاحية"
+        },
+        "tabs": {
+            "rules": "القواعد",
+            "escalations": "التصعيد",
+            "sent": "سجل الإرسال"
+        },
+        "escalations": {
+            "add": "إضافة تصعيد",
+            "edit": "تعديل التصعيد",
+            "level": "المستوى",
+            "overdue_days": "أيام التأخير",
+            "recipients": "إشعار",
+            "recipient_manager": "المدير",
+            "recipient_site_owner": "مالك الموقع",
+            "recipient_top_management": "الإدارة العليا",
+            "save": "حفظ التصعيد",
+            "delete_confirm": "حذف هذا التصعيد؟",
+            "toast_saved": "تم حفظ التصعيد."
+        },
+        "sent": {
+            "source_filter": "المصدر",
+            "recipient_filter": "المستلم",
+            "kind_filter": "النوع",
+            "kind_all": "كل الأنواع",
+            "kind_reminder": "تذكير",
+            "kind_escalation": "تصعيد",
+            "apply_filters": "تطبيق المرشحات",
+            "search": "البحث في سجل الإرسال…",
+            "col_source": "المصدر",
+            "col_record": "السجل",
+            "col_recipient": "المستلم",
+            "col_channel": "القناة",
+            "col_kind": "النوع",
+            "col_sent_at": "وقت الإرسال (تورونتو)",
+            "channel_email": "بريد",
+            "channel_in_app": "داخل التطبيق",
+            "channel_digest": "ملخص"
         }
     },
     "comments": {
@@ -180,6 +228,13 @@
         "no": "لا",
         "save": "حفظ",
         "yes": "نعم"
+    },
+    "export": {
+        "buttonLabel": "تصدير",
+        "menuLabel": "صيغ التصدير",
+        "toExcel": "تصدير إلى Excel",
+        "toPdf": "تصدير إلى PDF",
+        "failed": "فشل التصدير. أعد المحاولة أو ضيّق عوامل التصفية."
     },
     "statuses": {
         "active": "نشط",
@@ -609,7 +664,10 @@
             "toast_file_uploaded": "تم رفع الملف",
             "toast_new_version_ok": "تم إنشاء إصدار جديد",
             "toast_no_published_view": "لا يتوفر إصدار منشور للعرض بعد.",
-            "document_comment_notice": "اضغط على المنطقة المميزة لعرض التعليقات. اختر نصًا أو فقرة لإضافة تعليقات."
+            "document_comment_notice": "اضغط على المنطقة المميزة لعرض التعليقات. اختر نصًا أو فقرة لإضافة تعليقات.",
+            "compare_with_previous": "مقارنة مع السابق",
+            "compare_with_previous_aria": "مقارنة الإصدار {n} بالإصدار السابق",
+            "compare_with_previous_title": "فتح مقارنة بين الإصدار {n} والإصدار السابق"
         },
         "upload_version": {
             "title": "رفع ملف للإصدار {n}",
@@ -625,7 +683,8 @@
             "label_changes": "ملخص التغييرات",
             "no_changes": "لم يُحفظ ملخص تغييرات لهذا الإصدار.",
             "close": "إغلاق",
-            "close_aria": "إغلاق"
+            "close_aria": "إغلاق",
+            "no_reason": "لم يُسجَّل سبب لهذا الإصدار."
         },
         "version_acknowledgements": {
             "title": "الإقرارات — الإصدار {n}",
@@ -665,7 +724,11 @@
             "toast_compare_failed": "تعذّرت مقارنة هذين الإصدارين",
             "toast_document_not_found": "تعذّر تحميل المستند",
             "breadcrumb": "مقارنة الإصدارات",
-            "current_badge": "الحالي"
+            "current_badge": "الحالي",
+            "author_label": "المؤلف",
+            "version_a_meta": "الإصدار {n}",
+            "version_b_meta": "الإصدار {n}",
+            "redline_unavailable_note": "المقارنة الكاملة في SuperDoc متاحة فقط عندما يكون كل إصدار مخزَّنًا كـ DOCX. تُعرض تغييرات الفقرات أدناه."
         },
         "create_version": {
             "title": "إصدار جديد",
@@ -1104,6 +1167,22 @@
                     "toast_load_failed": "فشل تحميل القالب"
                 }
             }
+        },
+        "version_change": {
+            "reason_label": "سبب التغيير",
+            "reason_placeholder": "لماذا يتم إنشاء هذا الإصدار أو تحديثه؟",
+            "summary_label": "ملخص التغيير",
+            "summary_placeholder": "ما الذي تغيّر في هذا الإصدار؟",
+            "revision_kind_label": "نوع المراجعة",
+            "revision_major": "رئيسي",
+            "revision_minor": "ثانوي",
+            "initial_issue": "الإصدار الأول",
+            "validation_reason_required": "سبب التغيير مطلوب (من 3 إلى 2000 حرفًا).",
+            "validation_reason_min": "يجب أن يكون سبب التغيير 3 أحرف على الأقل.",
+            "validation_reason_max": "يجب ألا يتجاوز سبب التغيير 2000 حرف.",
+            "validation_summary_required": "ملخص التغيير مطلوب (من 3 إلى 4000 حرف).",
+            "validation_summary_min": "يجب أن يكون الملخص 3 أحرف على الأقل.",
+            "validation_summary_max": "يجب ألا يتجاوز الملخص 4000 حرف."
         }
     },
     "auth": {
@@ -1211,7 +1290,12 @@
         "loadErrorMsg": "فشل تحميل بيانات الملف الشخصي",
         "updateSuccess": "تم تحديث الملف الشخصي بنجاح",
         "updateError": "خطأ في تحديث الملف الشخصي",
-        "updateErrorMsg": "فشل تحديث الملف الشخصي"
+        "updateErrorMsg": "فشل تحديث الملف الشخصي",
+        "reminderDeliveryTitle": "رسائل التذكير",
+        "reminderDeliveryImmediate": "رسالة لكل تذكير",
+        "reminderDeliveryDigest": "ملخص يومي",
+        "reminderDeliverySaved": "تم حفظ تفضيل التذكير",
+        "reminderDeliveryError": "تعذر حفظ تفضيل التذكير"
     },
     "audit": {
         "settings": {
@@ -2939,7 +3023,23 @@
             "search_label": "البحث في البنود",
             "search_placeholder": "رقم البند أو العنوان",
             "expand": "توسيع البند {number}",
-            "not_applicable_chip": "غير قابل للتطبيق"
+            "not_applicable_chip": "غير قابل للتطبيق",
+            "split_cell_badge": "خلية مقسمة",
+            "legislated_badge": "LQ"
+        },
+        "corImport": {
+            "open_button": "استيراد أسئلة COR",
+            "title": "استيراد أسئلة COR 2020",
+            "help": "نزّل القالب، انسخ أسئلة تدقيق IHSA المرخصة، ثم ارفع CSV أو XLSX. يتحقق الاستيراد من 554 نقطة قبل الحفظ.",
+            "template_button": "تنزيل قالب الأسئلة",
+            "file_label": "ملف أسئلة COR (CSV أو XLSX)",
+            "import_button": "استيراد الأسئلة",
+            "success": "تم استيراد أسئلة COR",
+            "grand_total": "إجمالي النقاط: {loaded} من {expected}",
+            "summary": "أُضيف {added}، حُدّث {updated}، دون تغيير {unchanged}",
+            "table_element": "العنصر",
+            "table_expected": "المتوقع",
+            "table_loaded": "المحمّل"
         },
         "import": {
             "title": "استيراد معيار",
@@ -3055,6 +3155,37 @@
         }
     },
     "immediateActions": {
+        "loading": "جاري تحميل الإجراءات…",
+        "listTitle": "الإجراءات",
+        "descriptionLabel": "ما الذي يجب فعله",
+        "assigneeLabel": "المسؤول",
+        "verifierLabel": "المحقق",
+        "dueDateLabel": "تاريخ الاستحقاق",
+        "priorityLabel": "الأولوية",
+        "hierarchyLabel": "تسلسل ضوابط المخاطر",
+        "justificationLabel": "لماذا تكفي الضوابط الإدارية أو معدات الحماية فقط",
+        "addButton": "إضافة إجراء",
+        "loadError": "تعذر تحميل الإجراءات",
+        "saveError": "تعذر حفظ الإجراء",
+        "tableDescription": "الوصف",
+        "tableAssignee": "المسؤول",
+        "tablePriority": "الأولوية",
+        "tableDueDate": "تاريخ الاستحقاق",
+        "tableStatus": "الحالة",
+        "verifyDialogTitle": "التحقق من الإجراء",
+        "evidenceSeenLabel": "الأدلة التي شوهدت",
+        "priority": {
+            "low": "منخفضة",
+            "medium": "متوسطة",
+            "high": "عالية"
+        },
+        "hierarchy": {
+            "elimination": "الإزالة",
+            "substitution": "الاستبدال",
+            "engineering": "ضوابط هندسية",
+            "administrative": "ضوابط إدارية",
+            "ppe": "معدات الحماية الشخصية"
+        },
         "notApplicable": "غير محدد",
         "warnApply": "تعليم هذا الإجراء كجاهز للتحقق؟",
         "readyForVerification": "جاهز للتحقق",
@@ -3078,9 +3209,124 @@
             "ready_for_verification": "جاهز للتحقق",
             "verified": "تم التحقق",
             "rejected": "مرفوض"
+        },
+        "requestChange": "طلب تغيير"
+    },
+    "actionChangeRequest": {
+        "requestButton": "طلب تغيير",
+        "typeLabel": "نوع التغيير",
+        "typeDueDate": "موعد استحقاق جديد",
+        "typeOwner": "مالك جديد",
+        "newDueDateLabel": "موعد الاستحقاق المقترح",
+        "newOwnerLabel": "المالك المقترح",
+        "reasonLabel": "السبب",
+        "decisionNoteLabel": "ملاحظة القرار",
+        "submit": "إرسال الطلب",
+        "saveError": "تعذر حفظ طلب التغيير",
+        "cancel": "إلغاء الطلب",
+        "cancelError": "تعذر إلغاء الطلب",
+        "pendingOwner": "طلب التغيير ({type}) قيد الموافقة.",
+        "bannerTitle": "طلب تغيير قيد الانتظار",
+        "proposedDueDate": "موعد الاستحقاق المطلوب: {date}",
+        "proposedOwner": "المالك الجديد المطلوب: {name}",
+        "approve": "موافقة",
+        "reject": "رفض",
+        "decidedSuccess": "تم تسجيل القرار",
+        "decideError": "تعذر تسجيل القرار",
+        "historyTitle": "طلبات التغيير",
+        "type": {
+            "due_date": "موعد الاستحقاق",
+            "owner": "المالك"
+        },
+        "status": {
+            "pending": "قيد الانتظار",
+            "approved": "موافق عليه",
+            "rejected": "مرفوض",
+            "cancelled": "ملغى"
+        }
+    },
+    "signatures": {
+        "pad": {
+            "heading": "لوحة التوقيع",
+            "tabsLabel": "طريقة التوقيع",
+            "tabDraw": "رسم",
+            "tabType": "كتابة",
+            "drawLabel": "ارسم توقيعك",
+            "typeLabel": "اكتب اسمك الكامل",
+            "clear": "مسح",
+            "confirm": "تأكيد التوقيع"
+        },
+        "list": {
+            "heading": "التوقيعات",
+            "loading": "جارٍ تحميل التوقيعات…",
+            "empty": "لا توجد توقيعات بعد.",
+            "loadError": "تعذّر تحميل التوقيعات.",
+            "version": "الإصدار {version}",
+            "drawnAlt": "توقيع مرسوم من {name}"
+        },
+        "meanings": {
+            "approved": "موافق عليه",
+            "reviewed": "مُراجَع",
+            "acknowledged": "مُقرّ به",
+            "attended": "حاضر",
+            "completed": "مكتمل",
+            "verified": "مُتحقَّق",
+            "witnessed": "مُشهَد",
+            "reported": "مُبلَّغ"
+        },
+        "methods": {
+            "click": "موافقة بنقرة",
+            "typed": "مكتوب",
+            "drawn": "مرسوم"
         }
     },
     "errors": {
+        "action_change_request": {
+            "ACTION_CR_001": "يمكن لمالك الإجراء فقط طلب تغيير",
+            "ACTION_CR_002": "يلزم سبب لا يقل عن 10 أحرف",
+            "ACTION_CR_003": "يجب أن يكون موعد الاستحقاق المقترح اليوم أو لاحقًا",
+            "ACTION_CR_004": "موعد الاستحقاق المقترح بعد آخر موعد مسموح",
+            "ACTION_CR_005": "لا يمكن أن يكون المالك المقترح هو المالك الحالي أو المُحقق",
+            "ACTION_CR_006": "يوجد بالفعل طلب معلق من هذا النوع لهذا الإجراء",
+            "ACTION_CR_007": "لا يمكن تقديم طلبات تغيير للإجراءات المُحققة",
+            "ACTION_CR_008": "يمكن للمُحقق أو المنشئ فقط اتخاذ القرار",
+            "ACTION_CR_009": "لا يمكن للمقدم اتخاذ قرار بشأن طلبه",
+            "ACTION_CR_010": "يجب أن يكون المالك المقترح مستخدمًا نشطًا لديه صلاحية الوصول",
+            "ACTION_CR_011": "لم يُعثر على طلب التغيير",
+            "ACTION_CR_012": "يمكن فقط اتخاذ قرار أو إلغاء الطلبات المعلقة",
+            "ACTION_CR_013": "يمكن للمقدم فقط إلغاء طلب معلق",
+            "ACTION_CR_014": "نوع طلب غير صالح أو قيمة مقترحة مفقودة",
+            "ACTION_CR_015": "لم يُعثر على الإجراء"
+        },
+        "export": {
+            "EXPORT_001": "عدد الصفوف كبير جداً للتصدير. ضيّق عوامل التصفية وحاول مرة أخرى.",
+            "EXPORT_002": "فشل إنشاء ملف التصدير.",
+            "EXPORT_003": "صيغة التصدير هذه غير متاحة هنا."
+        },
+        "evidence": {
+            "EVIDENCE_001": "نوع سجل الدليل غير معروف",
+            "EVIDENCE_002": "السجل غير موجود",
+            "EVIDENCE_003": "البند غير موجود",
+            "EVIDENCE_004": "هذا البند مرتبط بالفعل بالسجل",
+            "EVIDENCE_005": "رابط الدليل غير موجود",
+            "EVIDENCE_006": "يجب ألا تتجاوز الملاحظة 2000 حرف",
+            "EVIDENCE_007": "قاعدة الربط غير موجودة",
+            "EVIDENCE_008": "توجد قاعدة لهذا النوع والبند بالفعل",
+            "EVIDENCE_009": "تثبيت الإصدار غير مدعوم لهذا النوع",
+            "EVIDENCE_010": "إصدار السجل غير موجود"
+        },
+        "signatures": {
+            "SIGNATURE_001": "لا يمكن تغيير التوقيعات أو حذفها",
+            "SIGNATURE_002": "التوقيع غير موجود",
+            "SIGNATURE_003": "يجب أن تكون التوقيعات المرسومة عنوان URL لصورة PNG",
+            "SIGNATURE_004": "صورة التوقيع كبيرة جداً",
+            "SIGNATURE_005": "التوقيع المكتوب يتطلب اسماً",
+            "SIGNATURE_006": "نوع سجل التوقيع غير معروف",
+            "SIGNATURE_007": "المعنى غير مسموح لهذا النوع",
+            "SIGNATURE_008": "التوقيع المباشر غير مسموح لهذا النوع",
+            "SIGNATURE_009": "الموقّع غير موجود",
+            "SIGNATURE_010": "السجل غير موجود"
+        },
         "playground": {
             "PG_001": "ليست لديك صلاحية الوصول إلى هذا الفريق",
             "PG_002": "لم يُعثر على ساحة التجربة",
@@ -3109,12 +3355,28 @@
             "PG_029": "هذا المسار غير صالح"
         },
         "document": {
-            "DOC_119": "لا يمكن حذف استراتيجية الاعتماد الافتراضية"
+            "DOC_119": "لا يمكن حذف استراتيجية الاعتماد الافتراضية",
+            "DOC_150": "Reason for change is required (3 to 2000 characters)",
+            "DOC_151": "Change summary is required (3 to 4000 characters)",
+            "DOC_152": "Reason for change or change summary is too long",
+            "DOC_153": "Reason for change must be at least 3 characters after trimming",
+            "DOC_154": "Change summary must be at least 3 characters after trimming"
         },
         "user": {
             "USER_022": "لا يمكنك حذف المستخدم الخاص بك",
             "USER_030": "لا يمكن للشخص أن يكون مديراً لنفسه",
             "USER_031": "لا يمكن أن تتشكل حلقة في سلسلة الإدارة"
+        },
+        "hours_worked": {
+            "HOURS_001": "إدخال ساعات العمل غير موجود",
+            "HOURS_002": "يجب أن يكون الشهر بصيغة YYYY-MM",
+            "HOURS_003": "لا يمكن أن يكون الشهر بعد الشهر التقويمي الحالي",
+            "HOURS_004": "الموقع غير نشط خلال هذا الشهر",
+            "HOURS_005": "يجب أن تكون الساعات صفراً أو أكثر",
+            "HOURS_006": "يسمح بمنزلتين عشريتين كحد أقصى للساعات",
+            "HOURS_007": "لا يمكن أن تتجاوز الساعات 10,000,000",
+            "HOURS_008": "يوجد إدخال بالفعل لهذا الموقع وهذا الشهر",
+            "HOURS_009": "يجب أن يكون شهر البداية في أو قبل شهر النهاية"
         },
         "sites": {
             "SITE_001": "الموقع غير موجود",
@@ -3136,6 +3398,53 @@
             "JOB_ROLE_001": "الدور الوظيفي غير موجود",
             "JOB_ROLE_002": "يوجد دور بهذا الاسم مسبقاً",
             "JOB_ROLE_003": "لا يمكن حذف الدور ما دام معيناً لشخص"
+        },
+        "imports": {
+            "IMPORT_001": "نوع استيراد غير معروف",
+            "IMPORT_002": "الملف يتجاوز حد 5 ميغابايت",
+            "IMPORT_003": "الملف يتجاوز حد 2000 صف",
+            "IMPORT_004": "عمود مطلوب مفقود من الملف",
+            "IMPORT_005": "عمود غير معروف في الملف",
+            "IMPORT_006": "الملف لا يحتوي على صفوف بيانات",
+            "IMPORT_007": "دفعة الاستيراد غير موجودة",
+            "IMPORT_008": "الدفعة ليست في وضع المعاينة",
+            "IMPORT_009": "انتهت صلاحية دفعة الاستيراد",
+            "IMPORT_010": "الدفعة تحتوي على أخطاء ولا يمكن اعتمادها",
+            "IMPORT_011": "فقط من أنشأ الاستيراد يمكنه الاعتماد أو الإلغاء",
+            "IMPORT_012": "نوع الملف غير مسموح",
+            "IMPORT_013": "قيمة مكررة في الملف",
+            "IMPORT_014": "عنوان بريد إلكتروني غير صالح",
+            "IMPORT_015": "فريق غير معروف",
+            "IMPORT_016": "دور غير معروف",
+            "IMPORT_017": "لا يمكنك تعيين هذا الدور",
+            "IMPORT_018": "دور وظيفي غير معروف",
+            "IMPORT_019": "موقع غير معروف",
+            "IMPORT_020": "المدير غير موجود في الملف أو النظام",
+            "IMPORT_021": "سلسلة المدير لا يمكن أن تتشكل حلقة",
+            "IMPORT_022": "حقل مطلوب فارغ",
+            "IMPORT_023": "قيمة منطقية غير صالحة",
+            "IMPORT_024": "تاريخ غير صالح",
+            "IMPORT_025": "منطقة زمنية غير صالحة",
+            "IMPORT_026": "يجب أن يكون active_to في أو بعد active_from",
+            "IMPORT_027": "يُسمح بمكتب رئيسي واحد فقط",
+            "IMPORT_028": "نوع موقع غير معروف",
+            "IMPORT_029": "منطقة الموقع موجودة مسبقاً تحت هذا الموقع",
+            "IMPORT_030": "رمز موقع مكرر في الملف",
+            "IMPORT_031": "اسم موقع مكرر في الملف",
+            "IMPORT_032": "اسم دور وظيفي مكرر في الملف",
+            "IMPORT_033": "فئة دور وظيفي غير صالحة",
+            "IMPORT_034": "بريد المالك غير معروف"
+        },
+        "reminders": {
+            "REMINDER_001": "مستلم تصعيد غير معروف",
+            "REMINDER_002": "تاريخ تذكير غير معروف لنوع السجل هذا",
+            "REMINDER_003": "يجب أن تكون أيام التأخير 1 على الأقل",
+            "REMINDER_004": "يجب أن تكون أيام التأخير للمستوى 2 أكبر من المستوى 1 لنفس النوع والتاريخ",
+            "REMINDER_005": "تصعيد التذكير غير موجود",
+            "REMINDER_006": "يوجد تصعيد بالفعل لهذا المستوى",
+            "REMINDER_007": "حالة تذكير غير معروفة لنوع السجل هذا",
+            "REMINDER_008": "لا يمكن أن تكون مفاتيح مستلمي التصعيد فارغة",
+            "REMINDER_009": "تفضيل تسليم التذكير غير صالح"
         },
         "permission": {
             "PERMISSION_017": "يمكن للمستخدم امتلاك مجموعة صلاحيات واحدة فقط لكل فريق"
@@ -3375,6 +3684,46 @@
             "HAZARD_015": "تعذّر تحديث الخطر",
             "HAZARD_016": "تعذّر حذف الخطر",
             "HAZARD_017": "تقييم المخاطر غير موجود"
+        },
+        "upload": {
+            "UPLOAD_001": "نوع الملف هذا غير مسموح.",
+            "UPLOAD_002": "حجم الملف كبير جداً (الحد الأقصى {maxMb} ميجابايت).",
+            "UPLOAD_003": "لا يمكن رفع ملفات فارغة.",
+            "UPLOAD_004": "محتوى الملف لا يطابق الامتداد.",
+            "UPLOAD_005": "الملفات التنفيذية غير مسموحة.",
+            "UPLOAD_006": "مستندات Office التي تحتوي على ماكرو غير مسموحة."
+        },
+        "organization": {
+            "ORG_001": "ملف المنظمة غير موجود",
+            "ORG_002": "رقم شركة WSIB غير صالح",
+            "ORG_003": "رقم مجموعة التعريفة غير صالح",
+            "ORG_004": "عدد العاملين غير صالح",
+            "ORG_005": "تعريف الوردية غير صالح",
+            "ORG_006": "تعقيد المخاطر غير صالح",
+            "ORG_007": "نطاق الصحة والسلامة غير موجود",
+            "ORG_008": "استبعاد النطاق يتطلب مبرراً لا يقل عن 10 أحرف",
+            "ORG_009": "المستند غير موجود",
+            "ORG_010": "موقع واحد أو أكثر غير صالح أو غير نشط"
+        },
+        "issues": {
+            "CONTEXT_001": "قضية السياق غير موجودة",
+            "CONTEXT_003": "توجد بالفعل تحديد لتغير المناخ",
+            "CONTEXT_004": "حقول قضية السياق غير صالحة لهذا النوع",
+            "CONTEXT_005": "سجل السياق المرتبط غير متاح"
+        },
+        "interested_parties": {
+            "CONTEXT_002": "الطرف المعني غير موجود",
+            "CONTEXT_005": "سجل السياق المرتبط غير متاح"
+        },
+        "contractors": {
+            "CONTRACTOR_001": "المقاول غير موجود",
+            "CONTRACTOR_002": "يوجد مقاول بهذا الاسم مسبقاً",
+            "CONTRACTOR_003": "يجب أن يكون تاريخ انتهاء WSIB في أو بعد تاريخ السريان",
+            "CONTRACTOR_004": "جهة الاتصال غير موجودة",
+            "CONTRACTOR_005": "يُسمح بجهة اتصال رئيسية واحدة فقط لكل مقاول",
+            "CONTRACTOR_006": "موقع واحد أو أكثر غير صالح أو غير نشط",
+            "CONTRACTOR_007": "نوع شهادة غير صالح",
+            "CONTRACTOR_008": "فشل رفع ملف الشهادة"
         }
     },
     "legal": {
@@ -4057,6 +4406,531 @@
         },
         "view": {
             "title": "تفاصيل الخطر"
+        }
+    },
+    "evidence": {
+        "panel": {
+            "title": "البنود",
+            "tab_clauses": "البنود",
+            "add": "ربط بنود",
+            "remove": "إزالة الرابط",
+            "remove_confirm": "إزالة رابط هذا البند؟",
+            "empty": "لا توجد روابط للبنود بعد.",
+            "loading": "جاري تحميل روابط البنود…",
+            "load_error": "تعذر تحميل روابط البنود.",
+            "added": "تمت إضافة روابط البنود.",
+            "add_failed": "تعذر إضافة روابط البنود.",
+            "removed": "تمت إزالة رابط البند.",
+            "remove_failed": "تعذر إزالة رابط البند.",
+            "pin_version": "تثبيت على هذا الإصدار",
+            "unpin_version": "متابعة الإصدار الحالي",
+            "pin_failed": "تعذر تحديث تثبيت الإصدار.",
+            "version_pinned": "مثبت: {label}",
+            "version_current": "الحالي: {label}",
+            "not_applicable": "غير قابل للتطبيق",
+            "source_manual": "يدوي",
+            "source_rule": "قاعدة",
+            "source_ai": "ذكاء اصطناعي"
+        },
+        "picker": {
+            "version_label": "إصدار المعيار",
+            "version_placeholder": "اختر إصداراً",
+            "loading_clauses": "جاري تحميل البنود…",
+            "no_clauses": "لا توجد بنود في هذا الإصدار.",
+            "selected_count": "{count} بند/بنود محددة",
+            "note_label": "ملاحظة (اختياري)",
+            "note_placeholder": "ما الذي تثبته هذه الأدلة",
+            "add_links": "إضافة الروابط",
+            "load_versions_failed": "تعذر تحميل إصدارات المعايير.",
+            "load_clauses_failed": "تعذر تحميل البنود."
+        },
+        "drawer": {
+            "linked_records": "السجلات المرتبطة",
+            "loading": "جاري تحميل السجلات…",
+            "empty": "لا سجلات مرتبطة بهذا البند.",
+            "untitled_record": "سجل بدون عنوان",
+            "load_error": "تعذر تحميل السجلات المرتبطة."
+        },
+        "rules": {
+            "nav": "قواعد الأدلة",
+            "title": "قواعد الأدلة",
+            "subtitle": "تربط القواعد الافتراضية السجلات الجديدة بالبنود تلقائياً. عطّل أو احذف أو طبّق قاعدة على السجلات الحالية.",
+            "record_type_label": "نوع السجل",
+            "record_type_placeholder": "اختر نوعاً",
+            "add_rule": "إضافة قاعدة",
+            "col_record_type": "النوع",
+            "col_clause": "البند",
+            "col_standard": "المعيار",
+            "col_enabled": "مفعّلة",
+            "col_actions": "إجراءات",
+            "enabled": "نعم",
+            "disabled": "لا",
+            "toggle_enabled": "تفعيل القاعدة للبند {clause}",
+            "seeded_badge": "افتراضية",
+            "apply": "تطبيق على الحالية",
+            "delete": "حذف",
+            "delete_confirm": "حذف قاعدة الربط هذه؟",
+            "empty": "لا توجد قواعد بعد.",
+            "load_failed": "تعذر تحميل قواعد الأدلة.",
+            "added": "تمت إضافة القاعدة.",
+            "add_failed": "تعذر إضافة القاعدة.",
+            "update_failed": "تعذر تحديث القاعدة.",
+            "apply_result": "تم إنشاء {count} رابط/روابط جديدة.",
+            "apply_failed": "تعذر تطبيق القاعدة.",
+            "deleted": "تم حذف القاعدة.",
+            "delete_failed": "تعذر حذف القاعدة."
+        },
+        "recordTypes": {
+            "document": "مستند",
+            "document_version": "إصدار المستند",
+            "file": "ملف",
+            "audit_instance": "تدقيق",
+            "audit_finding": "نتيجة تدقيق",
+            "risk_assessment": "تقييم مخاطر",
+            "non_conformity": "عدم مطابقة"
+        }
+    },
+    "purge": {
+        "title": "التطهير",
+        "subtitle": "إزالة السجلات المحذوفة نهائياً. يجب ألا يقوم الوكلاء بالتطهير.",
+        "tab_records": "Records",
+        "tab_log": "Log",
+        "type_label": "Record type",
+        "reason_label": "Reason",
+        "reason_placeholder": "Why these records should be permanently removed",
+        "search": "Search deleted records…",
+        "select_all": "Select all on this page",
+        "purge_button": "تطهير المحدد",
+        "confirm_title": "Confirm purge",
+        "confirm_message": "You are about to permanently purge {count} record(s). This cannot be undone.",
+        "confirm_button": "تطهير نهائي",
+        "cancel_button": "إلغاء",
+        "col_title": "Title",
+        "col_updated": "Updated",
+        "col_result": "Result",
+        "col_purged_at": "Purged at",
+        "col_purged_by": "Purged by",
+        "col_files_removed": "Files removed",
+        "result_purged": "Purged",
+        "result_blocked": "Blocked",
+        "result_not_deleted": "Not deleted",
+        "result_not_found": "Not found",
+        "toast_purged": "Purge finished.",
+        "toast_failed": "Purge failed. Try again.",
+        "toast_load_failed": "Could not load purge data.",
+        "types": {
+            "hazards": "المخاطر",
+            "risk_assessments": "تقييمات المخاطر",
+            "reminder_rules": "قواعد التذكير"
+        }
+    },
+    "imports": {
+        "title": "الاستيراد",
+        "subtitle": "ارفع ملف CSV لمعاينة كل صف، إصلاح الأخطاء، ثم اعتماد كل الصفوف أو لا شيء.",
+        "kind_label": "نوع الاستيراد",
+        "columns_help": "أعمدة القالب (الحقول الإلزامية بعلامة *):",
+        "template_button": "تنزيل قالب CSV",
+        "file_label": "ملف CSV",
+        "commit_button": "اعتماد الاستيراد",
+        "discard_button": "إلغاء المعاينة",
+        "kinds": {
+            "sites": "المواقع",
+            "site_areas": "مناطق الموقع",
+            "job_roles": "الأدوار الوظيفية",
+            "people": "الأشخاص",
+            "hours_worked": "ساعات العمل"
+        },
+        "preview": {
+            "summary": "{file}: {rows} صفوف، {errors} أخطاء",
+            "col_row": "صف",
+            "col_column": "عمود",
+            "col_message": "رسالة",
+            "row_ok": "لا مشاكل"
+        },
+        "commit": {
+            "summary": "النتيجة: {created} أُنشئ، {updated} حُدّث، {unchanged} دون تغيير",
+            "success": "تم اعتماد الاستيراد."
+        },
+        "discard": {
+            "success": "تم إلغاء المعاينة."
+        }
+    },
+    "context": {
+        "profile": {
+            "title": "ملف المنظمة",
+            "subtitle": "حقول الشهادة والتدقيق. تُدار المواقع بشكل منفصل.",
+            "breadcrumb": "الملف",
+            "legal_name": "الاسم القانوني",
+            "legal_name_required": "الاسم القانوني مطلوب",
+            "operating_name": "الاسم التشغيلي",
+            "wsib_firm_number": "رقم شركة WSIB",
+            "wsib_firm_invalid": "يجب أن يحتوي الرقم على أرقام فقط",
+            "wsib_rate_groups": "مجموعات التعريفة",
+            "add_rate_group": "إضافة مجموعة",
+            "remove_rate_group": "إزالة المجموعة",
+            "rate_group_number": "رقم المجموعة",
+            "rate_group_description": "الوصف",
+            "wsib_rate_group_invalid": "كل مجموعة تحتاج رقماً من 1–6 أرقام ووصفاً",
+            "effective_headcount": "عدد العاملين",
+            "sector": "القطاع",
+            "naics_code": "رمز NAICS",
+            "risk_complexity": "تعقيد مخاطر الصحة والسلامة",
+            "risk_complexity_placeholder": "اختر التعقيد",
+            "main_contact": "جهة الاتصال الرئيسية",
+            "main_contact_placeholder": "اختر مستخدماً",
+            "active_sites_title": "المواقع النشطة",
+            "active_sites_hint": "تُدار من الإدارة → المواقع",
+            "no_active_sites": "لا توجد مواقع نشطة",
+            "validation_failed": "صحّح الحقول قبل الحفظ",
+            "toast_saved": "تم حفظ الملف",
+            "toast_save_failed": "تعذر حفظ الملف",
+            "toast_load_failed": "تعذر تحميل الملف"
+        },
+        "scope": {
+            "title": "نطاق نظام الصحة والسلامة",
+            "subtitle": "بيان النطاق والأنشطة والمواقع والاستثناءات المرتبطة بالبند 4.3",
+            "breadcrumb": "النطاق",
+            "statement": "بيان النطاق",
+            "statement_required": "بيان النطاق مطلوب",
+            "activities": "الأنشطة",
+            "activities_required": "الأنشطة مطلوبة",
+            "boundaries": "الحدود",
+            "controlled_document": "المستند المعتمد للنطاق",
+            "document_placeholder": "البحث في المستندات",
+            "covered_sites": "المواقع المشمولة",
+            "sites_placeholder": "اختر المواقع",
+            "sites_required": "اختر موقعاً واحداً على الأقل",
+            "exclusions": "الاستثناءات",
+            "add_exclusion": "إضافة استثناء",
+            "remove_exclusion": "إزالة الاستثناء",
+            "exclusion_description": "وصف الاستثناء",
+            "exclusion_justification": "المبرر (10 أحرف على الأقل)",
+            "exclusion_fields_required": "كل استثناء يحتاج وصفاً ومبرراً",
+            "exclusion_justification_min": "يجب ألا يقل المبرر عن 10 أحرف",
+            "no_published_version_warning": "المستند المرتبط ليس له إصدار منشور بعد.",
+            "published_version": "الإصدار المنشور {version}",
+            "toast_saved": "تم حفظ النطاق",
+            "toast_save_failed": "تعذر حفظ النطاق",
+            "toast_load_failed": "تعذر تحميل النطاق"
+        },
+        "issues": {
+            "breadcrumb": "قضايا السياق",
+            "add_button": "إضافة قضية",
+            "entity_name": "قضية السياق",
+            "search_placeholder": "البحث في القضايا…",
+            "team_filter_placeholder": "كل الفرق",
+            "kind_filter_placeholder": "كل الأنواع",
+            "all_teams": "كل الفرق",
+            "all_kinds": "كل الأنواع",
+            "col_kind": "النوع",
+            "col_owner": "المسؤول",
+            "col_review_date": "تاريخ المراجعة",
+            "col_status": "الحالة",
+            "climate_warning_label": "تحديد المناخ مفقود.",
+            "climate_warning": "يتطلب تعديل ISO 45001 1 توثيقاً لمدى صلة تغير المناخ.",
+            "climate_create_button": "إنشاء التحديد",
+            "delete_confirm": "حذف هذه القضية؟",
+            "toast_deleted": "تم حذف القضية",
+            "toast_delete_failed": "تعذر حذف القضية",
+            "toast_fetch_failed": "تعذر تحميل القضايا",
+            "kinds": {
+                "issue": "قضية",
+                "climate_change_determination": "تحديد تغير المناخ"
+            },
+            "statuses": {
+                "active": "نشط",
+                "archived": "مؤرشف"
+            }
+        },
+        "issue_form": {
+            "title_add": "إضافة قضية سياق",
+            "title_edit": "تعديل القضية",
+            "breadcrumb_add": "إضافة",
+            "breadcrumb_edit": "تعديل",
+            "kind": "النوع",
+            "kind_placeholder": "اختر النوع",
+            "team": "الفريق",
+            "team_placeholder": "اختر فريقاً",
+            "team_required": "الفريق مطلوب",
+            "title": "العنوان",
+            "title_required": "العنوان مطلوب",
+            "description_required": "الوصف مطلوب",
+            "issue_type": "نوع القضية",
+            "issue_type_placeholder": "داخلي أو خارجي",
+            "issue_type_required": "نوع القضية مطلوب للقضايا",
+            "climate_relevant": "ذو صلة بالمناخ",
+            "climate_relevant_placeholder": "هل المناخ ذو صلة؟",
+            "climate_relevant_required": "صلة المناخ مطلوبة لتحديد المناخ",
+            "climate_relevant_not_allowed": "صلة المناخ تخص تحديد المناخ فقط",
+            "category": "الفئة",
+            "category_placeholder": "فئة اختيارية",
+            "effect": "الأثر",
+            "effect_placeholder": "خطر أو فرصة أو محايد",
+            "owner": "المسؤول",
+            "owner_placeholder": "اختر المسؤول",
+            "owner_required": "المسؤول مطلوب",
+            "review_date": "تاريخ المراجعة",
+            "review_date_required": "تاريخ المراجعة مطلوب",
+            "status": "الحالة",
+            "toast_saved": "تم حفظ القضية",
+            "toast_save_failed": "تعذر حفظ القضية",
+            "toast_load_failed": "تعذر تحميل القضية",
+            "issue_types": {
+                "internal": "داخلي",
+                "external": "خارجي"
+            },
+            "categories": {
+                "political": "سياسي",
+                "economic": "اقتصادي",
+                "social": "اجتماعي",
+                "technological": "تقني",
+                "legal": "قانوني",
+                "environmental": "بيئي",
+                "organizational": "تنظيمي",
+                "workforce": "القوى العاملة",
+                "other": "أخرى"
+            },
+            "effects": {
+                "risk": "خطر",
+                "opportunity": "فرصة",
+                "both": "خطر وفرصة",
+                "neutral": "محايد"
+            }
+        },
+        "view_issue": {
+            "title": "قضية",
+            "toast_load_failed": "تعذر تحميل القضية"
+        },
+        "parties": {
+            "breadcrumb": "الأطراف المعنية",
+            "add_button": "إضافة طرف",
+            "entity_name": "طرف معني",
+            "search_placeholder": "البحث…",
+            "team_filter_placeholder": "كل الفرق",
+            "all_teams": "كل الفرق",
+            "col_type": "النوع",
+            "col_category": "الفئة",
+            "col_owner": "المسؤول",
+            "col_review_date": "تاريخ المراجعة",
+            "col_status": "الحالة",
+            "delete_confirm": "حذف هذا الطرف؟",
+            "toast_deleted": "تم حذف الطرف",
+            "toast_delete_failed": "تعذر حذف الطرف",
+            "toast_fetch_failed": "تعذر تحميل الأطراف",
+            "party_types": {
+                "internal": "داخلي",
+                "external": "خارجي"
+            },
+            "categories": {
+                "workers": "العمال",
+                "worker_representatives": "ممثلو العمال",
+                "jhsc": "لجنة الصحة والسلامة",
+                "management": "الإدارة",
+                "contractors": "المقاولون",
+                "suppliers": "الموردون",
+                "customers": "العملاء",
+                "regulators": "الجهات التنظيمية",
+                "insurers": "شركات التأمين",
+                "unions": "النقابات",
+                "community": "المجتمع",
+                "emergency_services": "خدمات الطوارئ",
+                "other": "أخرى"
+            }
+        },
+        "party_form": {
+            "title_add": "إضافة طرف معني",
+            "title_edit": "تعديل الطرف",
+            "breadcrumb_add": "إضافة",
+            "breadcrumb_edit": "تعديل",
+            "team": "الفريق",
+            "team_placeholder": "اختر فريقاً",
+            "team_required": "الفريق مطلوب",
+            "name": "الاسم",
+            "name_required": "الاسم مطلوب",
+            "party_type": "نوع الطرف",
+            "party_type_placeholder": "داخلي أو خارجي",
+            "party_type_required": "نوع الطرف مطلوب",
+            "category": "الفئة",
+            "category_placeholder": "اختر فئة",
+            "category_required": "الفئة مطلوبة",
+            "needs_expectations": "الاحتياجات والتوقعات",
+            "needs_expectations_required": "الاحتياجات والتوقعات مطلوبة",
+            "legal_requirement": "متطلب قانوني",
+            "legal_requirement_placeholder": "نعم أو لا أو قد يصبح",
+            "legal_requirement_required": "المتطلب القانوني مطلوب",
+            "how_addressed": "كيفية المعالجة",
+            "owner": "المسؤول",
+            "owner_placeholder": "اختر المسؤول",
+            "owner_required": "المسؤول مطلوب",
+            "review_date": "تاريخ المراجعة",
+            "review_date_required": "تاريخ المراجعة مطلوب",
+            "status": "الحالة",
+            "toast_saved": "تم حفظ الطرف",
+            "toast_save_failed": "تعذر حفظ الطرف",
+            "toast_load_failed": "تعذر تحميل الطرف",
+            "legal_requirements": {
+                "yes": "نعم",
+                "no": "لا",
+                "could_become": "قد يصبح"
+            }
+        },
+        "view_party": {
+            "title": "طرف معني",
+            "toast_load_failed": "تعذر تحميل الطرف"
+        }
+    },
+    "hours_worked": {
+        "main": {
+            "title": "ساعات العمل",
+            "year_label": "السنة",
+            "col_site": "الموقع",
+            "col_row_total": "مجموع الصف",
+            "col_column_total": "مجموع الشهر",
+            "import_button": "استيراد CSV",
+            "saved": "تم حفظ الساعات",
+            "cell_aria": "تعديل الساعات لـ {site}، {period}"
+        },
+        "dialog": {
+            "title_add": "إضافة ساعات",
+            "title_edit": "تعديل الساعات",
+            "site_label": "الموقع",
+            "period_label": "الشهر",
+            "employee_hours_label": "ساعات الموظفين",
+            "contractor_hours_label": "ساعات المتعاقدين",
+            "note_label": "ملاحظة",
+            "note_placeholder": "ملاحظة اختيارية",
+            "hours_placeholder": "0.00",
+            "hours_required": "أدخل ساعات بحد أقصى منزلتين عشريتين",
+            "hours_decimals": "استخدم منزلتين عشريتين كحد أقصى"
+        }
+    },
+    "contractors": {
+        "certificate_status": {
+            "valid": "ساري",
+            "expiring": "ينتهي قريباً",
+            "expired": "منتهٍ",
+            "missing": "غير متوفر"
+        },
+        "status": {
+            "active": "Active",
+            "inactive": "Inactive"
+        },
+        "cor_status": {
+            "cor_certified": "COR certified",
+            "iso_45001_certified": "ISO 45001 certified",
+            "other_equivalent": "Other equivalent",
+            "in_progress": "In progress",
+            "none": "None",
+            "unknown": "Unknown"
+        },
+        "prequalification_result": {
+            "not_assessed": "Not assessed",
+            "approved": "Approved",
+            "approved_with_conditions": "Approved with conditions",
+            "not_approved": "Not approved"
+        },
+        "main": {
+            "breadcrumb": "المقاولون",
+            "entity_name": "مقاول",
+            "add_button": "إضافة مقاول",
+            "search_placeholder": "Search contractors…",
+            "col_trade": "Trade",
+            "col_prequalification": "Prequalification",
+            "col_status": "Status",
+            "col_certificates": "Certificates",
+            "insurance_short": "Insurance",
+            "na": "—",
+            "site_filter_placeholder": "Filter by site",
+            "prequal_filter_placeholder": "Prequalification result",
+            "cert_status_filter_placeholder": "Certificate status",
+            "status_filter_placeholder": "Status",
+            "all_sites": "All sites",
+            "all_prequal": "All results",
+            "all_cert_status": "Any certificate status",
+            "all_status": "All statuses",
+            "delete_confirm": "Delete this contractor from the register?",
+            "toast_fetch_failed": "Could not load contractors.",
+            "toast_deleted": "Contractor deleted.",
+            "toast_delete_failed": "Could not delete contractor."
+        },
+        "form": {
+            "title_add": "Add contractor",
+            "title_edit": "Edit contractor",
+            "name": "Company name",
+            "name_required": "Company name is required.",
+            "legal_name": "Legal name",
+            "trade": "Trade",
+            "owner": "Internal owner",
+            "owner_required": "Owner is required.",
+            "owner_placeholder": "Choose owner",
+            "status": "Status",
+            "wsib_section": "WSIB clearance",
+            "wsib_account": "WSIB account number",
+            "wsib_clearance_number": "WSIB clearance number",
+            "wsib_valid_from": "WSIB valid from",
+            "wsib_expires": "WSIB expires on",
+            "insurance_section": "Insurance",
+            "insurer": "Insurer",
+            "insurance_policy": "Policy number",
+            "insurance_liability": "Liability amount (CAD)",
+            "insurance_expires": "Insurance expires on",
+            "cor_section": "COR or equivalent",
+            "cor_status": "COR status",
+            "cor_certificate_number": "Certificate number",
+            "cor_expires": "COR expires on",
+            "prequal_section": "Prequalification",
+            "prequalification_result": "Prequalification result",
+            "prequalified_on": "Prequalified on",
+            "prequalification_notes": "Prequalification notes",
+            "toast_saved": "Contractor saved.",
+            "toast_save_failed": "Could not save contractor.",
+            "toast_load_failed": "Could not load contractor."
+        },
+        "view": {
+            "title": "Contractor",
+            "tab_details": "Details",
+            "tab_contacts": "Contacts",
+            "tab_certificates": "Certificates",
+            "tab_sites": "Sites",
+            "tab_clauses": "Clauses",
+            "toast_load_failed": "Could not load contractor."
+        },
+        "contacts": {
+            "entity_name": "Contact",
+            "add_button": "Add contact",
+            "search_placeholder": "Search contacts…",
+            "name_label": "Name",
+            "role_label": "Role",
+            "email_label": "Email",
+            "phone_label": "Phone",
+            "primary_label": "Primary contact",
+            "add_title": "Add contact",
+            "edit_title": "Edit contact",
+            "name_required": "Contact name is required.",
+            "delete_confirm": "Remove this contact?",
+            "toast_saved": "Contact saved.",
+            "toast_save_failed": "Could not save contact.",
+            "toast_deleted": "Contact removed.",
+            "toast_delete_failed": "Could not remove contact."
+        },
+        "certificates": {
+            "wsib_title": "WSIB clearance",
+            "insurance_title": "Insurance",
+            "cor_title": "COR or equivalent",
+            "file_label": "Certificate file",
+            "file_on_record": "A file is already stored for this certificate.",
+            "upload_button": "Upload certificate file",
+            "uploaded": "Certificate file uploaded.",
+            "upload_failed": "Could not upload certificate file.",
+            "file_required": "Choose a file to upload."
+        },
+        "sites": {
+            "label": "Sites this contractor works at",
+            "placeholder": "Choose sites",
+            "save_button": "Save sites",
+            "empty": "No sites linked yet.",
+            "toast_saved": "Sites updated.",
+            "toast_save_failed": "Could not update sites."
         }
     }
 }

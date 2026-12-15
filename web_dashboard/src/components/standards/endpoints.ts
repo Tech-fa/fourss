@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut } from '@/util/api'
+import { apiGet, apiPost, apiPostFormData, apiPut } from '@/util/api'
 
 interface AuthStore {
     logout: Function
@@ -59,6 +59,15 @@ export type ImportStandardResult = {
     missingInFile: string[]
 }
 
+export type CorQuestionImportResult = {
+    added: number
+    updated: number
+    unchanged: number
+    missingInFile: string[]
+    elementTotals: { number: string; expected: number; loaded: number }[]
+    grandTotal: { expected: number; loaded: number }
+}
+
 export function fetchStandardsLibrary(auth: AuthStore) {
     return apiGet<LibraryStandard[]>('/standards/library', auth)
 }
@@ -98,4 +107,18 @@ export function setClauseLicensedText(
 
 export function setVersionCurrent(versionId: string, auth: AuthStore) {
     return apiPut(`/standards/versions/${versionId}/current`, {}, auth)
+}
+
+export function downloadCorQuestionTemplate(auth: AuthStore) {
+    return apiGet<Blob>('/standards/cor-2020/questions/template', auth, {}, 'blob')
+}
+
+export function importCorQuestions(file: File, auth: AuthStore) {
+    const formData = new FormData()
+    formData.append('file', file)
+    return apiPostFormData<CorQuestionImportResult>(
+        '/standards/cor-2020/questions/import',
+        formData,
+        auth
+    )
 }

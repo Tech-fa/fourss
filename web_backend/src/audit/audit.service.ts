@@ -18,6 +18,11 @@ import {
   QueryDeepPartialEntity,
 } from 'typeorm';
 
+import { EvidenceLinkService } from '../evidence/evidence-link.service';
+import {
+  EVIDENCE_RECORD_AUDIT_FINDING,
+  EVIDENCE_RECORD_AUDIT_INSTANCE,
+} from '../evidence/evidence-record-types';
 import { storedEvidenceUrl } from './evidence-file';
 import { AuditPersonnel } from './entities/audit-personnel.entity';
 import { AuditRole } from './entities/audit-role.entity';
@@ -192,6 +197,7 @@ export class AuditService implements NotificationInfo, OnModuleInit {
     private readonly queuePublisher: QueuePublisher,
     private readonly usersService: UsersService,
     private readonly standardsCatalogService: StandardsCatalogService,
+    private readonly evidenceLinkService: EvidenceLinkService,
     private readonly auditFindingGradeService: AuditFindingGradeService,
     private readonly auditChecklistClausesService: AuditChecklistClausesService,
     private readonly checklistReferenceConverter: ChecklistReferenceConverter,
@@ -3221,6 +3227,11 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       );
 
       await queryRunner.commitTransaction();
+      await this.evidenceLinkService.applyRules(
+        EVIDENCE_RECORD_AUDIT_FINDING,
+        auditFinding.id,
+        user.id,
+      );
       return { id: auditFinding.id };
     } catch (error) {
       await queryRunner.rollbackTransaction();
@@ -4161,6 +4172,11 @@ export class AuditService implements NotificationInfo, OnModuleInit {
       savedAuditInstance,
       auditProgram,
       auditInstanceDto.teamMembers?.map((tm) => tm.auditPersonnel.id) || [],
+    );
+    await this.evidenceLinkService.applyRules(
+      EVIDENCE_RECORD_AUDIT_INSTANCE,
+      savedAuditInstance.id,
+      user.id,
     );
     return { id: savedAuditInstance.id };
   }

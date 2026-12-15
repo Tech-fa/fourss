@@ -20,7 +20,17 @@
         "riskManagement": "Gestion des risques",
         "hazards": "Dangers",
         "sites": "Sites",
-        "jobRoles": "Rôles"
+        "jobRoles": "Rôles",
+        "evidenceRules": "Règles de preuve",
+        "contextOfOrganization": "Contexte de l'organisation",
+        "contextProfile": "Profil de l'organisation",
+        "contextScope": "Périmètre SST",
+        "contextIssues": "Enjeux du contexte",
+        "contextInterestedParties": "Parties intéressées",
+        "organization": "Organisation",
+        "hoursWorked": "Heures travaillées",
+        "operations": "Opérations",
+        "contractors": "Entrepreneurs"
     },
     "reminders": {
         "title": "Rappels",
@@ -66,7 +76,8 @@
             "non_conformity": "non-conformité",
             "corrective_action": "action corrective",
             "immediate_action": "action immédiate",
-            "document": "document"
+            "document": "document",
+            "contractor_certificate": "certificat d'entrepreneur"
         },
         "anchors": {
             "start_date": "date de début",
@@ -105,6 +116,43 @@
             "published": "Publié",
             "in_review": "En revue",
             "obsolete": "Obsolète"
+        },
+        "tabs": {
+            "rules": "Règles",
+            "escalations": "Escalades",
+            "sent": "Journal des envois"
+        },
+        "escalations": {
+            "add": "Ajouter une escalade",
+            "edit": "Modifier l'escalade",
+            "level": "Niveau",
+            "overdue_days": "Jours de retard",
+            "recipients": "Notifier",
+            "recipient_manager": "Gestionnaire",
+            "recipient_site_owner": "Responsable du site",
+            "recipient_top_management": "Direction",
+            "save": "Enregistrer l'escalade",
+            "delete_confirm": "Supprimer cette escalade?",
+            "toast_saved": "Escalade enregistrée."
+        },
+        "sent": {
+            "source_filter": "Source",
+            "recipient_filter": "Destinataire",
+            "kind_filter": "Type",
+            "kind_all": "Tous les types",
+            "kind_reminder": "Rappel",
+            "kind_escalation": "Escalade",
+            "apply_filters": "Appliquer les filtres",
+            "search": "Rechercher dans le journal…",
+            "col_source": "Source",
+            "col_record": "Enregistrement",
+            "col_recipient": "Destinataire",
+            "col_channel": "Canal",
+            "col_kind": "Type",
+            "col_sent_at": "Envoyé (Toronto)",
+            "channel_email": "Courriel",
+            "channel_in_app": "Dans l'appli",
+            "channel_digest": "Résumé"
         }
     },
     "comments": {
@@ -180,6 +228,13 @@
         "no": "Non",
         "save": "Enregistrer",
         "yes": "Oui"
+    },
+    "export": {
+        "buttonLabel": "Exporter",
+        "menuLabel": "Formats d'export",
+        "toExcel": "Exporter vers Excel",
+        "toPdf": "Exporter en PDF",
+        "failed": "Échec de l'export. Réessayez ou affinez les filtres."
     },
     "statuses": {
         "active": "Actif",
@@ -477,7 +532,23 @@
             "search_label": "Rechercher des clauses",
             "search_placeholder": "Numéro ou titre de clause",
             "expand": "Développer la clause {number}",
-            "not_applicable_chip": "Non applicable"
+            "not_applicable_chip": "Non applicable",
+            "split_cell_badge": "Cellule partagée",
+            "legislated_badge": "LQ"
+        },
+        "corImport": {
+            "open_button": "Importer les questions COR",
+            "title": "Importer les questions COR 2020",
+            "help": "Téléchargez le modèle, y copiez vos questions d'audit IHSA sous licence, puis téléversez le CSV ou XLSX. L'import vérifie 554 points avant l'enregistrement.",
+            "template_button": "Télécharger le modèle de questions",
+            "file_label": "Fichier de questions COR (CSV ou XLSX)",
+            "import_button": "Importer les questions",
+            "success": "Questions COR importées",
+            "grand_total": "Total de points : {loaded} sur {expected}",
+            "summary": "Ajoutées {added}, mises à jour {updated}, inchangées {unchanged}",
+            "table_element": "Élément",
+            "table_expected": "Attendu",
+            "table_loaded": "Chargé"
         },
         "import": {
             "title": "Importer un référentiel",
@@ -778,7 +849,10 @@
             "toast_file_uploaded": "Fichier téléchargé",
             "toast_new_version_ok": "Nouvelle version créée",
             "toast_no_published_view": "Aucune version publiée n'est encore disponible.",
-            "document_comment_notice": "Cliquez sur la zone surlignée pour voir les commentaires. Sélectionnez un texte ou un paragraphe pour ajouter des commentaires."
+            "document_comment_notice": "Cliquez sur la zone surlignée pour voir les commentaires. Sélectionnez un texte ou un paragraphe pour ajouter des commentaires.",
+            "compare_with_previous": "Comparer avec la version précédente",
+            "compare_with_previous_aria": "Comparer la version {n} à la version précédente",
+            "compare_with_previous_title": "Ouvrir la comparaison entre la version {n} et la version précédente"
         },
         "upload_version": {
             "title": "Téléchargez le fichier pour la version {n}",
@@ -794,7 +868,8 @@
             "label_changes": "Résumé des modifications",
             "no_changes": "Aucun résumé des modifications n'a été enregistré pour cette version.",
             "close": "Fermer",
-            "close_aria": "Fermer"
+            "close_aria": "Fermer",
+            "no_reason": "Aucun motif n'a été enregistré pour cette version."
         },
         "version_acknowledgements": {
             "title": "Accusés de réception — version {n}",
@@ -834,7 +909,11 @@
             "toast_compare_failed": "Impossible de comparer ces versions",
             "toast_document_not_found": "Le document n'a pas pu être chargé",
             "breadcrumb": "Comparer les versions",
-            "current_badge": "Actuel"
+            "current_badge": "Actuel",
+            "author_label": "Auteur",
+            "version_a_meta": "Version {n}",
+            "version_b_meta": "Version {n}",
+            "redline_unavailable_note": "Le contrôle des modifications SuperDoc complet n'est disponible que lorsque les deux versions sont en DOCX. Les changements de paragraphes sont affichés ci-dessous."
         },
         "create_version": {
             "title": "Créer une nouvelle version",
@@ -1273,6 +1352,22 @@
                     "toast_load_failed": "Échec du chargement du modèle"
                 }
             }
+        },
+        "version_change": {
+            "reason_label": "Motif du changement",
+            "reason_placeholder": "Pourquoi cette version est-elle créée ou mise à jour ?",
+            "summary_label": "Résumé des changements",
+            "summary_placeholder": "Qu'est-ce qui a changé dans cette version ?",
+            "revision_kind_label": "Type de révision",
+            "revision_major": "Majeure",
+            "revision_minor": "Mineure",
+            "initial_issue": "Émission initiale",
+            "validation_reason_required": "Le motif du changement est obligatoire (3 à 2000 caractères).",
+            "validation_reason_min": "Le motif doit comporter au moins 3 caractères.",
+            "validation_reason_max": "Le motif ne doit pas dépasser 2000 caractères.",
+            "validation_summary_required": "Le résumé des changements est obligatoire (3 à 4000 caractères).",
+            "validation_summary_min": "Le résumé doit comporter au moins 3 caractères.",
+            "validation_summary_max": "Le résumé ne doit pas dépasser 4000 caractères."
         }
     },
     "auth": {
@@ -1380,7 +1475,12 @@
         "loadErrorMsg": "Échec du chargement des données de profil",
         "updateSuccess": "Profil mis à jour avec succès",
         "updateError": "Erreur lors de la mise à jour du profil",
-        "updateErrorMsg": "Échec de la mise à jour du profil"
+        "updateErrorMsg": "Échec de la mise à jour du profil",
+        "reminderDeliveryTitle": "Courriels de rappel",
+        "reminderDeliveryImmediate": "Un par rappel",
+        "reminderDeliveryDigest": "Résumé quotidien",
+        "reminderDeliverySaved": "Préférence de rappel enregistrée",
+        "reminderDeliveryError": "Impossible d'enregistrer la préférence de rappel"
     },
     "audit": {
         "settings": {
@@ -3047,6 +3147,37 @@
         }
     },
     "immediateActions": {
+        "loading": "Chargement des actions…",
+        "listTitle": "Actions",
+        "descriptionLabel": "Mesure à prendre",
+        "assigneeLabel": "Responsable",
+        "verifierLabel": "Vérificateur",
+        "dueDateLabel": "Échéance",
+        "priorityLabel": "Priorité",
+        "hierarchyLabel": "Hiérarchie des mesures de prévention",
+        "justificationLabel": "Pourquoi administratif ou EPI seulement",
+        "addButton": "Ajouter l'action",
+        "loadError": "Impossible de charger les actions",
+        "saveError": "Impossible d'enregistrer l'action",
+        "tableDescription": "Description",
+        "tableAssignee": "Responsable",
+        "tablePriority": "Priorité",
+        "tableDueDate": "Échéance",
+        "tableStatus": "Statut",
+        "verifyDialogTitle": "Vérifier l'action",
+        "evidenceSeenLabel": "Preuves observées",
+        "priority": {
+            "low": "Faible",
+            "medium": "Moyenne",
+            "high": "Élevée"
+        },
+        "hierarchy": {
+            "elimination": "Élimination",
+            "substitution": "Substitution",
+            "engineering": "Mesures d'ingénierie",
+            "administrative": "Mesures administratives",
+            "ppe": "EPI"
+        },
         "notApplicable": "Non défini",
         "warnApply": "Marquer cette action comme prête à vérifier ?",
         "readyForVerification": "Prête à vérifier",
@@ -3070,9 +3201,124 @@
             "ready_for_verification": "Prête à vérifier",
             "verified": "Vérifiée",
             "rejected": "Rejetée"
+        },
+        "requestChange": "Demander un changement"
+    },
+    "actionChangeRequest": {
+        "requestButton": "Demander un changement",
+        "typeLabel": "Type de changement",
+        "typeDueDate": "Nouvelle échéance",
+        "typeOwner": "Nouveau responsable",
+        "newDueDateLabel": "Échéance proposée",
+        "newOwnerLabel": "Responsable proposé",
+        "reasonLabel": "Motif",
+        "decisionNoteLabel": "Note de décision",
+        "submit": "Envoyer la demande",
+        "saveError": "Impossible d'enregistrer la demande",
+        "cancel": "Annuler la demande",
+        "cancelError": "Impossible d'annuler la demande",
+        "pendingOwner": "Votre demande de changement ({type}) est en attente.",
+        "bannerTitle": "Demande de changement en attente",
+        "proposedDueDate": "Échéance demandée : {date}",
+        "proposedOwner": "Nouveau responsable demandé : {name}",
+        "approve": "Approuver",
+        "reject": "Rejeter",
+        "decidedSuccess": "Décision enregistrée",
+        "decideError": "Impossible d'enregistrer la décision",
+        "historyTitle": "Demandes de changement",
+        "type": {
+            "due_date": "Échéance",
+            "owner": "Responsable"
+        },
+        "status": {
+            "pending": "En attente",
+            "approved": "Approuvée",
+            "rejected": "Rejetée",
+            "cancelled": "Annulée"
+        }
+    },
+    "signatures": {
+        "pad": {
+            "heading": "Panneau de signature",
+            "tabsLabel": "Mode de signature",
+            "tabDraw": "Dessiner",
+            "tabType": "Saisir",
+            "drawLabel": "Dessinez votre signature",
+            "typeLabel": "Saisissez votre nom complet",
+            "clear": "Effacer",
+            "confirm": "Confirmer la signature"
+        },
+        "list": {
+            "heading": "Signatures",
+            "loading": "Chargement des signatures…",
+            "empty": "Aucune signature pour le moment.",
+            "loadError": "Impossible de charger les signatures.",
+            "version": "Version {version}",
+            "drawnAlt": "Signature dessinée par {name}"
+        },
+        "meanings": {
+            "approved": "Approuvé",
+            "reviewed": "Révisé",
+            "acknowledged": "Accusé de réception",
+            "attended": "Présent",
+            "completed": "Terminé",
+            "verified": "Vérifié",
+            "witnessed": "Attesté",
+            "reported": "Signalé"
+        },
+        "methods": {
+            "click": "Approbation par clic",
+            "typed": "Saisie",
+            "drawn": "Dessin"
         }
     },
     "errors": {
+        "action_change_request": {
+            "ACTION_CR_001": "Seul le responsable de l'action peut demander un changement",
+            "ACTION_CR_002": "Un motif d'au moins 10 caractères est requis",
+            "ACTION_CR_003": "L'échéance proposée doit être aujourd'hui ou plus tard",
+            "ACTION_CR_004": "L'échéance proposée dépasse la date maximale autorisée",
+            "ACTION_CR_005": "Le responsable proposé ne peut pas être le responsable actuel ou le vérificateur",
+            "ACTION_CR_006": "Une demande en attente de ce type existe déjà pour cette action",
+            "ACTION_CR_007": "Les actions vérifiées ne peuvent pas avoir de demande de changement",
+            "ACTION_CR_008": "Seul le vérificateur ou le créateur peut décider",
+            "ACTION_CR_009": "Le demandeur ne peut pas décider sa propre demande",
+            "ACTION_CR_010": "Le responsable proposé doit être un utilisateur actif avec accès à cette action",
+            "ACTION_CR_011": "Demande de changement introuvable",
+            "ACTION_CR_012": "Seules les demandes en attente peuvent être décidées ou annulées",
+            "ACTION_CR_013": "Seul le demandeur peut annuler une demande en attente",
+            "ACTION_CR_014": "Type de demande invalide ou valeur proposée manquante",
+            "ACTION_CR_015": "Action introuvable"
+        },
+        "export": {
+            "EXPORT_001": "Trop de lignes à exporter. Affinez les filtres et réessayez.",
+            "EXPORT_002": "Échec du rendu de l'export.",
+            "EXPORT_003": "Ce format d'export n'est pas disponible ici."
+        },
+        "evidence": {
+            "EVIDENCE_001": "Type d'enregistrement de preuve inconnu",
+            "EVIDENCE_002": "Enregistrement introuvable",
+            "EVIDENCE_003": "Clause introuvable",
+            "EVIDENCE_004": "Cette clause est déjà liée à l'enregistrement",
+            "EVIDENCE_005": "Lien de preuve introuvable",
+            "EVIDENCE_006": "La note doit comporter au plus 2000 caractères",
+            "EVIDENCE_007": "Règle de correspondance introuvable",
+            "EVIDENCE_008": "Une règle existe déjà pour ce type et cette clause",
+            "EVIDENCE_009": "L'épinglage de version n'est pas pris en charge pour ce type",
+            "EVIDENCE_010": "Version d'enregistrement introuvable"
+        },
+        "signatures": {
+            "SIGNATURE_001": "Les signatures ne peuvent pas être modifiées ni supprimées",
+            "SIGNATURE_002": "Signature introuvable",
+            "SIGNATURE_003": "Les signatures dessinées doivent être une URL de données PNG",
+            "SIGNATURE_004": "L'image de signature est trop volumineuse",
+            "SIGNATURE_005": "Les signatures saisies exigent un nom",
+            "SIGNATURE_006": "Type d'enregistrement de signature inconnu",
+            "SIGNATURE_007": "Signification non autorisée pour ce type",
+            "SIGNATURE_008": "La signature directe n'est pas autorisée pour ce type",
+            "SIGNATURE_009": "Signataire introuvable",
+            "SIGNATURE_010": "Enregistrement introuvable"
+        },
         "playground": {
             "PG_001": "Vous n'avez pas accès à cette équipe",
             "PG_002": "Terrain de jeu introuvable",
@@ -3101,12 +3347,28 @@
             "PG_029": "Cette route n'est pas valide"
         },
         "document": {
-            "DOC_119": "La stratégie d'approbation par défaut ne peut pas être supprimée"
+            "DOC_119": "La stratégie d'approbation par défaut ne peut pas être supprimée",
+            "DOC_150": "Reason for change is required (3 to 2000 characters)",
+            "DOC_151": "Change summary is required (3 to 4000 characters)",
+            "DOC_152": "Reason for change or change summary is too long",
+            "DOC_153": "Reason for change must be at least 3 characters after trimming",
+            "DOC_154": "Change summary must be at least 3 characters after trimming"
         },
         "user": {
             "USER_022": "Vous ne pouvez pas supprimer votre propre utilisateur",
             "USER_030": "Une personne ne peut pas être son propre gestionnaire",
             "USER_031": "La chaîne de gestion ne peut pas boucler"
+        },
+        "hours_worked": {
+            "HOURS_001": "Entrée d’heures introuvable",
+            "HOURS_002": "Le mois doit être AAAA-MM",
+            "HOURS_003": "Le mois ne peut pas être postérieur au mois calendaire en cours",
+            "HOURS_004": "Le site n’est pas actif pendant ce mois",
+            "HOURS_005": "Les heures doivent être nulles ou positives",
+            "HOURS_006": "Deux décimales au plus pour les heures",
+            "HOURS_007": "Les heures ne peuvent pas dépasser 10 000 000",
+            "HOURS_008": "Une entrée existe déjà pour ce site et ce mois",
+            "HOURS_009": "Le mois de début doit être antérieur ou égal au mois de fin"
         },
         "sites": {
             "SITE_001": "Site introuvable",
@@ -3128,6 +3390,53 @@
             "JOB_ROLE_001": "Rôle introuvable",
             "JOB_ROLE_002": "Un rôle porte déjà ce nom",
             "JOB_ROLE_003": "Ce rôle ne peut pas être supprimé tant qu'une personne y est assignée"
+        },
+        "imports": {
+            "IMPORT_001": "Type d'import inconnu",
+            "IMPORT_002": "Le fichier dépasse la limite de 5 Mo",
+            "IMPORT_003": "Le fichier dépasse la limite de 2 000 lignes",
+            "IMPORT_004": "Une colonne obligatoire est absente du fichier",
+            "IMPORT_005": "Colonne inconnue dans le fichier",
+            "IMPORT_006": "Le fichier ne contient aucune ligne de données",
+            "IMPORT_007": "Lot d'import introuvable",
+            "IMPORT_008": "Le lot n'est pas en état d'aperçu",
+            "IMPORT_009": "Le lot d'import a expiré",
+            "IMPORT_010": "Le lot contient des erreurs et ne peut pas être validé",
+            "IMPORT_011": "Seul l'auteur de l'import peut le valider ou l'annuler",
+            "IMPORT_012": "Type de fichier non autorisé",
+            "IMPORT_013": "Valeur en double dans le fichier",
+            "IMPORT_014": "Adresse courriel invalide",
+            "IMPORT_015": "Équipe inconnue",
+            "IMPORT_016": "Rôle inconnu",
+            "IMPORT_017": "Vous ne pouvez pas attribuer ce rôle",
+            "IMPORT_018": "Rôle métier inconnu",
+            "IMPORT_019": "Site inconnu",
+            "IMPORT_020": "Le gestionnaire est introuvable dans le fichier ou le système",
+            "IMPORT_021": "La chaîne de gestion ne peut pas boucler",
+            "IMPORT_022": "Champ obligatoire vide",
+            "IMPORT_023": "Valeur booléenne invalide",
+            "IMPORT_024": "Date invalide",
+            "IMPORT_025": "Fuseau horaire invalide",
+            "IMPORT_026": "active_to doit être postérieur ou égal à active_from",
+            "IMPORT_027": "Un seul siège principal est autorisé",
+            "IMPORT_028": "Type de site inconnu",
+            "IMPORT_029": "Une zone existe déjà sous ce site",
+            "IMPORT_030": "Code de site en double dans le fichier",
+            "IMPORT_031": "Nom de site en double dans le fichier",
+            "IMPORT_032": "Nom de rôle métier en double dans le fichier",
+            "IMPORT_033": "Catégorie de rôle métier invalide",
+            "IMPORT_034": "Courriel du responsable inconnu"
+        },
+        "reminders": {
+            "REMINDER_001": "Destinataire d'escalade inconnu",
+            "REMINDER_002": "Date de rappel inconnue pour ce type d'enregistrement",
+            "REMINDER_003": "Les jours de retard doivent être au moins 1",
+            "REMINDER_004": "Les jours de retard du niveau 2 doivent être supérieurs au niveau 1 pour le même type et la même date",
+            "REMINDER_005": "Escalade de rappel introuvable",
+            "REMINDER_006": "Une escalade existe déjà pour ce niveau",
+            "REMINDER_007": "Statut de rappel inconnu pour ce type d'enregistrement",
+            "REMINDER_008": "Les destinataires d'escalade ne peuvent pas être vides",
+            "REMINDER_009": "Préférence de livraison de rappel invalide"
         },
         "permission": {
             "PERMISSION_017": "Un utilisateur ne peut avoir qu'un seul groupe d'autorisations par équipe"
@@ -3367,6 +3676,46 @@
             "HAZARD_015": "Échec de la mise à jour du danger",
             "HAZARD_016": "Échec de la suppression du danger",
             "HAZARD_017": "Évaluation des risques introuvable"
+        },
+        "upload": {
+            "UPLOAD_001": "Ce type de fichier n’est pas autorisé.",
+            "UPLOAD_002": "Ce fichier est trop volumineux (maximum {maxMb} Mo).",
+            "UPLOAD_003": "Les fichiers vides ne peuvent pas être téléversés.",
+            "UPLOAD_004": "Le contenu du fichier ne correspond pas à son extension.",
+            "UPLOAD_005": "Les fichiers exécutables ne sont pas autorisés.",
+            "UPLOAD_006": "Les documents Office avec macros ne sont pas autorisés."
+        },
+        "organization": {
+            "ORG_001": "Profil de l'organisation introuvable",
+            "ORG_002": "Numéro d'entreprise CNESST invalide",
+            "ORG_003": "Numéro de groupe tarifaire invalide",
+            "ORG_004": "Effectif invalide",
+            "ORG_005": "Quart de travail invalide",
+            "ORG_006": "Complexité des risques invalide",
+            "ORG_007": "Périmètre SST introuvable",
+            "ORG_008": "L'exclusion du périmètre exige une justification d'au moins 10 caractères",
+            "ORG_009": "Document introuvable",
+            "ORG_010": "Un ou plusieurs sites sont invalides ou inactifs"
+        },
+        "issues": {
+            "CONTEXT_001": "Enjeu du contexte introuvable",
+            "CONTEXT_003": "Une détermination sur les changements climatiques existe déjà",
+            "CONTEXT_004": "Champs d'enjeu invalides pour ce type",
+            "CONTEXT_005": "Enregistrement du contexte lié inaccessible"
+        },
+        "interested_parties": {
+            "CONTEXT_002": "Partie intéressée introuvable",
+            "CONTEXT_005": "Enregistrement du contexte lié inaccessible"
+        },
+        "contractors": {
+            "CONTRACTOR_001": "Entrepreneur introuvable",
+            "CONTRACTOR_002": "Un entrepreneur avec ce nom existe déjà",
+            "CONTRACTOR_003": "La date d'expiration WSIB doit être à la date de début ou après",
+            "CONTRACTOR_004": "Contact introuvable",
+            "CONTRACTOR_005": "Un seul contact principal est autorisé par entrepreneur",
+            "CONTRACTOR_006": "Un ou plusieurs sites sont invalides ou inactifs",
+            "CONTRACTOR_007": "Type de certificat invalide",
+            "CONTRACTOR_008": "Échec du téléversement du certificat"
         }
     },
     "externalProvider": {
@@ -4057,6 +4406,531 @@
         },
         "view": {
             "title": "Détails du danger"
+        }
+    },
+    "evidence": {
+        "panel": {
+            "title": "Clauses",
+            "tab_clauses": "Clauses",
+            "add": "Lier des clauses",
+            "remove": "Retirer le lien",
+            "remove_confirm": "Retirer ce lien de clause ?",
+            "empty": "Aucun lien de clause.",
+            "loading": "Chargement des liens…",
+            "load_error": "Impossible de charger les liens de clauses.",
+            "added": "Liens de clauses ajoutés.",
+            "add_failed": "Impossible d'ajouter les liens.",
+            "removed": "Lien retiré.",
+            "remove_failed": "Impossible de retirer le lien.",
+            "pin_version": "Épingler à cette version",
+            "unpin_version": "Suivre la version actuelle",
+            "pin_failed": "Impossible de mettre à jour l'épinglage.",
+            "version_pinned": "Épinglé : {label}",
+            "version_current": "Actuelle : {label}",
+            "not_applicable": "Non applicable",
+            "source_manual": "Manuel",
+            "source_rule": "Règle",
+            "source_ai": "IA"
+        },
+        "picker": {
+            "version_label": "Version de norme",
+            "version_placeholder": "Choisir une version",
+            "loading_clauses": "Chargement des clauses…",
+            "no_clauses": "Aucune clause dans cette version.",
+            "selected_count": "{count} clause(s) sélectionnée(s)",
+            "note_label": "Note (facultatif)",
+            "note_placeholder": "Ce que prouve cette preuve",
+            "add_links": "Ajouter les liens",
+            "load_versions_failed": "Impossible de charger les versions.",
+            "load_clauses_failed": "Impossible de charger les clauses."
+        },
+        "drawer": {
+            "linked_records": "Enregistrements liés",
+            "loading": "Chargement des enregistrements…",
+            "empty": "Aucun enregistrement lié à cette clause.",
+            "untitled_record": "Enregistrement sans titre",
+            "load_error": "Impossible de charger les enregistrements."
+        },
+        "rules": {
+            "nav": "Règles de preuve",
+            "title": "Règles de preuve",
+            "subtitle": "Les règles par défaut lient automatiquement les nouveaux enregistrements aux clauses. Désactivez, supprimez ou appliquez une règle aux enregistrements existants.",
+            "record_type_label": "Type d'enregistrement",
+            "record_type_placeholder": "Choisir un type",
+            "add_rule": "Ajouter une règle",
+            "col_record_type": "Type",
+            "col_clause": "Clause",
+            "col_standard": "Norme",
+            "col_enabled": "Activée",
+            "col_actions": "Actions",
+            "enabled": "Oui",
+            "disabled": "Non",
+            "toggle_enabled": "Activer la règle pour la clause {clause}",
+            "seeded_badge": "Par défaut",
+            "apply": "Appliquer aux existants",
+            "delete": "Supprimer",
+            "delete_confirm": "Supprimer cette règle ?",
+            "empty": "Aucune règle.",
+            "load_failed": "Impossible de charger les règles.",
+            "added": "Règle ajoutée.",
+            "add_failed": "Impossible d'ajouter la règle.",
+            "update_failed": "Impossible de mettre à jour la règle.",
+            "apply_result": "{count} nouveau(x) lien(s).",
+            "apply_failed": "Impossible d'appliquer la règle.",
+            "deleted": "Règle supprimée.",
+            "delete_failed": "Impossible de supprimer la règle."
+        },
+        "recordTypes": {
+            "document": "Document",
+            "document_version": "Version de document",
+            "file": "Fichier",
+            "audit_instance": "Audit",
+            "audit_finding": "Constat d'audit",
+            "risk_assessment": "Évaluation des risques",
+            "non_conformity": "Non-conformité"
+        }
+    },
+    "purge": {
+        "title": "Purge",
+        "subtitle": "Supprimer définitivement les enregistrements supprimés. Les agents ne doivent pas purger.",
+        "tab_records": "Records",
+        "tab_log": "Log",
+        "type_label": "Record type",
+        "reason_label": "Reason",
+        "reason_placeholder": "Why these records should be permanently removed",
+        "search": "Search deleted records…",
+        "select_all": "Select all on this page",
+        "purge_button": "Purger la sélection",
+        "confirm_title": "Confirm purge",
+        "confirm_message": "You are about to permanently purge {count} record(s). This cannot be undone.",
+        "confirm_button": "Purger définitivement",
+        "cancel_button": "Annuler",
+        "col_title": "Title",
+        "col_updated": "Updated",
+        "col_result": "Result",
+        "col_purged_at": "Purged at",
+        "col_purged_by": "Purged by",
+        "col_files_removed": "Files removed",
+        "result_purged": "Purged",
+        "result_blocked": "Blocked",
+        "result_not_deleted": "Not deleted",
+        "result_not_found": "Not found",
+        "toast_purged": "Purge finished.",
+        "toast_failed": "Purge failed. Try again.",
+        "toast_load_failed": "Could not load purge data.",
+        "types": {
+            "hazards": "Dangers",
+            "risk_assessments": "Évaluations des risques",
+            "reminder_rules": "Règles de rappel"
+        }
+    },
+    "imports": {
+        "title": "Importations",
+        "subtitle": "Téléversez un CSV, prévisualisez chaque ligne, corrigez les erreurs, puis validez toutes les lignes ou aucune.",
+        "kind_label": "Type d'import",
+        "columns_help": "Colonnes du modèle (obligatoires marquées *) :",
+        "template_button": "Télécharger le modèle CSV",
+        "file_label": "Fichier CSV",
+        "commit_button": "Valider l'import",
+        "discard_button": "Annuler l'aperçu",
+        "kinds": {
+            "sites": "Sites",
+            "site_areas": "Zones de site",
+            "job_roles": "Rôles métier",
+            "people": "Personnes",
+            "hours_worked": "Heures travaillées"
+        },
+        "preview": {
+            "summary": "{file} : {rows} lignes, {errors} erreurs",
+            "col_row": "Ligne",
+            "col_column": "Colonne",
+            "col_message": "Message",
+            "row_ok": "Aucun problème"
+        },
+        "commit": {
+            "summary": "Résultat : {created} créées, {updated} mises à jour, {unchanged} inchangées",
+            "success": "Import validé."
+        },
+        "discard": {
+            "success": "Aperçu annulé."
+        }
+    },
+    "context": {
+        "profile": {
+            "title": "Profil de l'organisation",
+            "subtitle": "Champs pour la certification et le COR. Les sites se gèrent séparément.",
+            "breadcrumb": "Profil",
+            "legal_name": "Nom légal",
+            "legal_name_required": "Le nom légal est obligatoire",
+            "operating_name": "Nom d'exploitation",
+            "wsib_firm_number": "Numéro d'entreprise CNESST",
+            "wsib_firm_invalid": "Le numéro doit contenir uniquement des chiffres",
+            "wsib_rate_groups": "Groupes tarifaires",
+            "add_rate_group": "Ajouter un groupe",
+            "remove_rate_group": "Retirer le groupe",
+            "rate_group_number": "Numéro du groupe",
+            "rate_group_description": "Description",
+            "wsib_rate_group_invalid": "Chaque groupe exige un numéro de 1 à 6 chiffres et une description",
+            "effective_headcount": "Effectif",
+            "sector": "Secteur",
+            "naics_code": "Code SCIAN",
+            "risk_complexity": "Complexité des risques SST",
+            "risk_complexity_placeholder": "Choisir la complexité",
+            "main_contact": "Contact SST principal",
+            "main_contact_placeholder": "Choisir un utilisateur",
+            "active_sites_title": "Sites actifs",
+            "active_sites_hint": "Gérés dans Admin → Sites",
+            "no_active_sites": "Aucun site actif",
+            "validation_failed": "Corrigez les champs avant d'enregistrer",
+            "toast_saved": "Profil enregistré",
+            "toast_save_failed": "Impossible d'enregistrer le profil",
+            "toast_load_failed": "Impossible de charger le profil"
+        },
+        "scope": {
+            "title": "Périmètre du système SST",
+            "subtitle": "Énoncé, activités, sites et exclusions liés à la clause 4.3",
+            "breadcrumb": "Périmètre",
+            "statement": "Énoncé du périmètre",
+            "statement_required": "L'énoncé est obligatoire",
+            "activities": "Activités",
+            "activities_required": "Les activités sont obligatoires",
+            "boundaries": "Limites",
+            "controlled_document": "Document maître du périmètre",
+            "document_placeholder": "Rechercher un document",
+            "covered_sites": "Sites couverts",
+            "sites_placeholder": "Choisir des sites",
+            "sites_required": "Choisissez au moins un site",
+            "exclusions": "Exclusions",
+            "add_exclusion": "Ajouter une exclusion",
+            "remove_exclusion": "Retirer l'exclusion",
+            "exclusion_description": "Description de l'exclusion",
+            "exclusion_justification": "Justification (min. 10 caractères)",
+            "exclusion_fields_required": "Chaque exclusion exige une description et une justification",
+            "exclusion_justification_min": "La justification doit comporter au moins 10 caractères",
+            "no_published_version_warning": "Le document lié n'a pas encore de version publiée.",
+            "published_version": "Version publiée {version}",
+            "toast_saved": "Périmètre enregistré",
+            "toast_save_failed": "Impossible d'enregistrer le périmètre",
+            "toast_load_failed": "Impossible de charger le périmètre"
+        },
+        "issues": {
+            "breadcrumb": "Enjeux du contexte",
+            "add_button": "Ajouter un enjeu",
+            "entity_name": "Enjeu du contexte",
+            "search_placeholder": "Rechercher des enjeux…",
+            "team_filter_placeholder": "Toutes les équipes",
+            "kind_filter_placeholder": "Tous les types",
+            "all_teams": "Toutes les équipes",
+            "all_kinds": "Tous les types",
+            "col_kind": "Type",
+            "col_owner": "Responsable",
+            "col_review_date": "Date de révision",
+            "col_status": "Statut",
+            "climate_warning_label": "Détermination climatique manquante.",
+            "climate_warning": "L'amendement 1 de l'ISO 45001 exige une détermination documentée sur les changements climatiques.",
+            "climate_create_button": "Créer la détermination",
+            "delete_confirm": "Supprimer cet enjeu ?",
+            "toast_deleted": "Enjeu supprimé",
+            "toast_delete_failed": "Impossible de supprimer l'enjeu",
+            "toast_fetch_failed": "Impossible de charger les enjeux",
+            "kinds": {
+                "issue": "Enjeu",
+                "climate_change_determination": "Détermination climatique"
+            },
+            "statuses": {
+                "active": "Actif",
+                "archived": "Archivé"
+            }
+        },
+        "issue_form": {
+            "title_add": "Ajouter un enjeu",
+            "title_edit": "Modifier l'enjeu",
+            "breadcrumb_add": "Ajouter",
+            "breadcrumb_edit": "Modifier",
+            "kind": "Type",
+            "kind_placeholder": "Choisir le type",
+            "team": "Équipe",
+            "team_placeholder": "Choisir une équipe",
+            "team_required": "L'équipe est obligatoire",
+            "title": "Titre",
+            "title_required": "Le titre est obligatoire",
+            "description_required": "La description est obligatoire",
+            "issue_type": "Type d'enjeu",
+            "issue_type_placeholder": "Interne ou externe",
+            "issue_type_required": "Le type d'enjeu est obligatoire",
+            "climate_relevant": "Pertinent pour le climat",
+            "climate_relevant_placeholder": "Le climat est-il pertinent ?",
+            "climate_relevant_required": "La pertinence climatique est obligatoire pour la détermination",
+            "climate_relevant_not_allowed": "La pertinence climatique ne s'applique qu'à la détermination climatique",
+            "category": "Catégorie",
+            "category_placeholder": "Catégorie optionnelle",
+            "effect": "Effet",
+            "effect_placeholder": "Risque, opportunité ou neutre",
+            "owner": "Responsable",
+            "owner_placeholder": "Choisir le responsable",
+            "owner_required": "Le responsable est obligatoire",
+            "review_date": "Date de révision",
+            "review_date_required": "La date de révision est obligatoire",
+            "status": "Statut",
+            "toast_saved": "Enjeu enregistré",
+            "toast_save_failed": "Impossible d'enregistrer l'enjeu",
+            "toast_load_failed": "Impossible de charger l'enjeu",
+            "issue_types": {
+                "internal": "Interne",
+                "external": "Externe"
+            },
+            "categories": {
+                "political": "Politique",
+                "economic": "Économique",
+                "social": "Social",
+                "technological": "Technologique",
+                "legal": "Juridique",
+                "environmental": "Environnemental",
+                "organizational": "Organisationnel",
+                "workforce": "Main-d'œuvre",
+                "other": "Autre"
+            },
+            "effects": {
+                "risk": "Risque",
+                "opportunity": "Opportunité",
+                "both": "Risque et opportunité",
+                "neutral": "Neutre"
+            }
+        },
+        "view_issue": {
+            "title": "Enjeu",
+            "toast_load_failed": "Impossible de charger l'enjeu"
+        },
+        "parties": {
+            "breadcrumb": "Parties intéressées",
+            "add_button": "Ajouter une partie",
+            "entity_name": "Partie intéressée",
+            "search_placeholder": "Rechercher…",
+            "team_filter_placeholder": "Toutes les équipes",
+            "all_teams": "Toutes les équipes",
+            "col_type": "Type",
+            "col_category": "Catégorie",
+            "col_owner": "Responsable",
+            "col_review_date": "Date de révision",
+            "col_status": "Statut",
+            "delete_confirm": "Supprimer cette partie ?",
+            "toast_deleted": "Partie supprimée",
+            "toast_delete_failed": "Impossible de supprimer la partie",
+            "toast_fetch_failed": "Impossible de charger les parties",
+            "party_types": {
+                "internal": "Interne",
+                "external": "Externe"
+            },
+            "categories": {
+                "workers": "Travailleurs",
+                "worker_representatives": "Représentants des travailleurs",
+                "jhsc": "CPPP",
+                "management": "Direction",
+                "contractors": "Entrepreneurs",
+                "suppliers": "Fournisseurs",
+                "customers": "Clients",
+                "regulators": "Régulateurs",
+                "insurers": "Assureurs",
+                "unions": "Syndicats",
+                "community": "Communauté",
+                "emergency_services": "Services d'urgence",
+                "other": "Autre"
+            }
+        },
+        "party_form": {
+            "title_add": "Ajouter une partie intéressée",
+            "title_edit": "Modifier la partie",
+            "breadcrumb_add": "Ajouter",
+            "breadcrumb_edit": "Modifier",
+            "team": "Équipe",
+            "team_placeholder": "Choisir une équipe",
+            "team_required": "L'équipe est obligatoire",
+            "name": "Nom",
+            "name_required": "Le nom est obligatoire",
+            "party_type": "Type de partie",
+            "party_type_placeholder": "Interne ou externe",
+            "party_type_required": "Le type est obligatoire",
+            "category": "Catégorie",
+            "category_placeholder": "Choisir une catégorie",
+            "category_required": "La catégorie est obligatoire",
+            "needs_expectations": "Besoins et attentes",
+            "needs_expectations_required": "Les besoins et attentes sont obligatoires",
+            "legal_requirement": "Exigence légale",
+            "legal_requirement_placeholder": "Oui, non ou pourrait le devenir",
+            "legal_requirement_required": "L'exigence légale est obligatoire",
+            "how_addressed": "Comment traité",
+            "owner": "Responsable",
+            "owner_placeholder": "Choisir le responsable",
+            "owner_required": "Le responsable est obligatoire",
+            "review_date": "Date de révision",
+            "review_date_required": "La date de révision est obligatoire",
+            "status": "Statut",
+            "toast_saved": "Partie enregistrée",
+            "toast_save_failed": "Impossible d'enregistrer la partie",
+            "toast_load_failed": "Impossible de charger la partie",
+            "legal_requirements": {
+                "yes": "Oui",
+                "no": "Non",
+                "could_become": "Pourrait le devenir"
+            }
+        },
+        "view_party": {
+            "title": "Partie intéressée",
+            "toast_load_failed": "Impossible de charger la partie"
+        }
+    },
+    "hours_worked": {
+        "main": {
+            "title": "Heures travaillées",
+            "year_label": "Année",
+            "col_site": "Site",
+            "col_row_total": "Total ligne",
+            "col_column_total": "Total mois",
+            "import_button": "Importer CSV",
+            "saved": "Heures enregistrées",
+            "cell_aria": "Modifier les heures pour {site}, {period}"
+        },
+        "dialog": {
+            "title_add": "Ajouter des heures",
+            "title_edit": "Modifier les heures",
+            "site_label": "Site",
+            "period_label": "Mois",
+            "employee_hours_label": "Heures employés",
+            "contractor_hours_label": "Heures entrepreneurs",
+            "note_label": "Note",
+            "note_placeholder": "Note facultative",
+            "hours_placeholder": "0,00",
+            "hours_required": "Saisissez des heures avec au plus deux décimales",
+            "hours_decimals": "Utilisez au plus deux décimales"
+        }
+    },
+    "contractors": {
+        "certificate_status": {
+            "valid": "Valide",
+            "expiring": "Expire bientôt",
+            "expired": "Expiré",
+            "missing": "Manquant"
+        },
+        "status": {
+            "active": "Actif",
+            "inactive": "Inactif"
+        },
+        "cor_status": {
+            "cor_certified": "COR certified",
+            "iso_45001_certified": "ISO 45001 certified",
+            "other_equivalent": "Other equivalent",
+            "in_progress": "In progress",
+            "none": "None",
+            "unknown": "Unknown"
+        },
+        "prequalification_result": {
+            "not_assessed": "Not assessed",
+            "approved": "Approved",
+            "approved_with_conditions": "Approved with conditions",
+            "not_approved": "Not approved"
+        },
+        "main": {
+            "breadcrumb": "Entrepreneurs",
+            "entity_name": "Entrepreneur",
+            "add_button": "Ajouter un entrepreneur",
+            "search_placeholder": "Search contractors…",
+            "col_trade": "Trade",
+            "col_prequalification": "Prequalification",
+            "col_status": "Status",
+            "col_certificates": "Certificates",
+            "insurance_short": "Insurance",
+            "na": "—",
+            "site_filter_placeholder": "Filter by site",
+            "prequal_filter_placeholder": "Prequalification result",
+            "cert_status_filter_placeholder": "Certificate status",
+            "status_filter_placeholder": "Status",
+            "all_sites": "All sites",
+            "all_prequal": "All results",
+            "all_cert_status": "Any certificate status",
+            "all_status": "All statuses",
+            "delete_confirm": "Delete this contractor from the register?",
+            "toast_fetch_failed": "Could not load contractors.",
+            "toast_deleted": "Contractor deleted.",
+            "toast_delete_failed": "Could not delete contractor."
+        },
+        "form": {
+            "title_add": "Add contractor",
+            "title_edit": "Edit contractor",
+            "name": "Company name",
+            "name_required": "Company name is required.",
+            "legal_name": "Legal name",
+            "trade": "Trade",
+            "owner": "Internal owner",
+            "owner_required": "Owner is required.",
+            "owner_placeholder": "Choose owner",
+            "status": "Status",
+            "wsib_section": "WSIB clearance",
+            "wsib_account": "WSIB account number",
+            "wsib_clearance_number": "WSIB clearance number",
+            "wsib_valid_from": "WSIB valid from",
+            "wsib_expires": "WSIB expires on",
+            "insurance_section": "Insurance",
+            "insurer": "Insurer",
+            "insurance_policy": "Policy number",
+            "insurance_liability": "Liability amount (CAD)",
+            "insurance_expires": "Insurance expires on",
+            "cor_section": "COR or equivalent",
+            "cor_status": "COR status",
+            "cor_certificate_number": "Certificate number",
+            "cor_expires": "COR expires on",
+            "prequal_section": "Prequalification",
+            "prequalification_result": "Prequalification result",
+            "prequalified_on": "Prequalified on",
+            "prequalification_notes": "Prequalification notes",
+            "toast_saved": "Contractor saved.",
+            "toast_save_failed": "Could not save contractor.",
+            "toast_load_failed": "Could not load contractor."
+        },
+        "view": {
+            "title": "Contractor",
+            "tab_details": "Details",
+            "tab_contacts": "Contacts",
+            "tab_certificates": "Certificates",
+            "tab_sites": "Sites",
+            "tab_clauses": "Clauses",
+            "toast_load_failed": "Could not load contractor."
+        },
+        "contacts": {
+            "entity_name": "Contact",
+            "add_button": "Add contact",
+            "search_placeholder": "Search contacts…",
+            "name_label": "Name",
+            "role_label": "Role",
+            "email_label": "Email",
+            "phone_label": "Phone",
+            "primary_label": "Primary contact",
+            "add_title": "Add contact",
+            "edit_title": "Edit contact",
+            "name_required": "Contact name is required.",
+            "delete_confirm": "Remove this contact?",
+            "toast_saved": "Contact saved.",
+            "toast_save_failed": "Could not save contact.",
+            "toast_deleted": "Contact removed.",
+            "toast_delete_failed": "Could not remove contact."
+        },
+        "certificates": {
+            "wsib_title": "WSIB clearance",
+            "insurance_title": "Insurance",
+            "cor_title": "COR or equivalent",
+            "file_label": "Certificate file",
+            "file_on_record": "A file is already stored for this certificate.",
+            "upload_button": "Upload certificate file",
+            "uploaded": "Certificate file uploaded.",
+            "upload_failed": "Could not upload certificate file.",
+            "file_required": "Choose a file to upload."
+        },
+        "sites": {
+            "label": "Sites this contractor works at",
+            "placeholder": "Choose sites",
+            "save_button": "Save sites",
+            "empty": "No sites linked yet.",
+            "toast_saved": "Sites updated.",
+            "toast_save_failed": "Could not update sites."
         }
     }
 }

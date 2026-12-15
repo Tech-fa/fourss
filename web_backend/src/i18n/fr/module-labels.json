@@ -60,8 +60,13 @@
   "surveys": "Sondage",
   "issue_types": "Type de problème",
   "issues": "Problèmes",
+  "organization_profile": "Profil de l'organisation",
+  "ohs_scope": "Portée SST",
+  "interested_parties": "Parties intéressées",
   "scopes": "Portées",
   "sites": "Sites",
+  "hours_worked": "Heures travaillées",
+  "contractors": "Entrepreneurs",
   "job_roles": "Rôles d'emploi",
   "processes": "Processus",
   "objectives": "Objectifs",
@@ -79,6 +84,7 @@
   "non_conformity_representatives": "Représentant de non-conformité",
   "non_conformity_corrective_actions": "Action corrective de non-conformité",
   "ca_change_requests": "Demande de changement d'action corrective",
+  "action_change_requests": "Demande de changement d'action",
   "immediate_actions": "Action immédiate",
   "ca_effectiveness_evidences": "Preuve d'efficacité de l'action corrective",
   "root_cause_analyses": "Analyse des causes profondes",
@@ -105,5 +111,10 @@
   "provider_evaluations": "Évaluation de prestataire",
   "control_profiles": "Profils de maîtrise",
   "standards": "Norme",
-  "standard_library": "Bibliothèque des normes"
+  "standard_library": "Bibliothèque des normes",
+  "signatures": "Signature",
+  "evidence_links": "Lien de preuve",
+  "evidence_rules": "Règles de preuve",
+  "purge": "Purge",
+  "imports": "Importations"
 }

@@ -13,6 +13,8 @@ Read GET /standards/library to list standards and versions. Read GET /standards/
 
 Import POST /standards/import with the JSON body described in the API (standard, version, clauses). Import needs standard_library:create. Re-importing the same file updates changed rows and reports missingInFile for clauses that exist in the database but not in the file; nothing is deleted.
 
+COR 2020 questions are not shipped in the product. The customer downloads GET /standards/cor-2020/questions/template (standards:read) for an XLSX with the question columns and element point totals, fills it from their licensed IHSA audit tool, and uploads POST /standards/cor-2020/questions/import (standard_library:create) as CSV or XLSX. The API validates every row and that element totals reach 554 points before writing. Question wording is stored in licensed_text on each clause. Never upload a COR question file for the user; explain the steps and let them choose the file in the dashboard dialog on the COR 2020 version page.
+
 Applicability PUT /standards/clauses/:id/applicability with { applicable, justification? }. When applicable is false, justification must be at least 10 characters. Needs standard_library:update.
 
 Licensed text PUT /standards/clauses/:id/licensed-text with { licensedText }. Needs standard_library:update. Never copy licensed text into shares, packs, or checklist questions.

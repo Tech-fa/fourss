@@ -240,7 +240,7 @@ export class ClauseTreeImporter {
       sortOrder,
       depth,
       guidance: incoming.guidance ?? null,
-      licensedText: null,
+      licensedText: incoming.licensed_text ?? null,
       createdAt: now,
       updatedAt: now,
       deleted: false,
@@ -269,6 +269,13 @@ export class ClauseTreeImporter {
     }
     if ((existing.guidance ?? null) !== (incoming.guidance ?? null)) {
       patch.guidance = incoming.guidance ?? null;
+      changed = true;
+    }
+    if (
+      incoming.licensed_text !== undefined &&
+      (existing.licensedText ?? null) !== (incoming.licensed_text ?? null)
+    ) {
+      patch.licensedText = incoming.licensed_text ?? null;
       changed = true;
     }
     if (existing.kind !== incoming.kind) {

@@ -352,6 +352,45 @@ export class ImportStandardResultDto {
   missingInFile: string[];
 }
 
+export class CorElementTotalDto {
+  @ApiProperty({ example: "6" })
+  number: string;
+
+  @ApiProperty({ example: 32 })
+  expected: number;
+
+  @ApiProperty({ example: 32 })
+  loaded: number;
+}
+
+export class CorGrandTotalDto {
+  @ApiProperty({ example: 554 })
+  expected: number;
+
+  @ApiProperty({ example: 554 })
+  loaded: number;
+}
+
+export class CorQuestionImportResultDto {
+  @ApiProperty()
+  added: number;
+
+  @ApiProperty()
+  updated: number;
+
+  @ApiProperty()
+  unchanged: number;
+
+  @ApiProperty({ type: [String] })
+  missingInFile: string[];
+
+  @ApiProperty({ type: [CorElementTotalDto] })
+  elementTotals: CorElementTotalDto[];
+
+  @ApiProperty({ type: CorGrandTotalDto })
+  grandTotal: CorGrandTotalDto;
+}
+
 export class LibraryStandardResponseDto {
   @ApiProperty({ format: "uuid" })
   id: string;

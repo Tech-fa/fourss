@@ -60,8 +60,13 @@
   "surveys": "Survey",
   "issue_types": "Issue Type",
   "issues": "Issues",
+  "organization_profile": "Organization Profile",
+  "ohs_scope": "OH&S Scope",
+  "interested_parties": "Interested Parties",
   "scopes": "Scopes",
   "sites": "Sites",
+  "hours_worked": "Hours Worked",
+  "contractors": "Contractors",
   "job_roles": "Job Roles",
   "processes": "Processes",
   "objectives": "Objectives",
@@ -79,6 +84,7 @@
   "non_conformity_representatives": "Non-Conformity Representative",
   "non_conformity_corrective_actions": "Non-conformity Corrective Action",
   "ca_change_requests": "CA Change Request",
+  "action_change_requests": "Action Change Request",
   "immediate_actions": "Immediate Action",
   "ca_effectiveness_evidences": "CA Effectiveness Evidence",
   "root_cause_analyses": "Root Cause Analysis",
@@ -105,5 +111,10 @@
   "provider_evaluations": "Provider Evaluation",
   "control_profiles": "Control Profile",
   "standards": "Standard",
-  "standard_library": "Standards Library"
+  "standard_library": "Standards Library",
+  "signatures": "Signature",
+  "evidence_links": "Evidence Link",
+  "evidence_rules": "Evidence Rules",
+  "purge": "Purge",
+  "imports": "Imports"
 }

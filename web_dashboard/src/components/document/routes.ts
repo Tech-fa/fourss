@@ -71,7 +71,8 @@ export const documentRoutes = [
         meta: {
             subject: 'documents',
             actions: ['read'],
-            purpose: 'Compare two versions of a document.'
+            purpose:
+                'Compare two versions of a document. Optional query parameters a and b preselect version numbers.'
         }
     },
     {

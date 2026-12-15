@@ -33,6 +33,19 @@ export const STANDARDS_LIBRARY_ERROR_MAP = {
   },
   STANDARDS_010: { message: "Only one version can be current for a standard" },
   STANDARDS_011: { message: "The standard file exceeds the 5 MB limit" },
+  STANDARDS_012: { message: "The COR question file exceeds the 2 MB limit" },
+  STANDARDS_013: {
+    message: "Upload a COR question file as CSV or XLSX with the template columns",
+  },
+  STANDARDS_014: {
+    message: "Row {{row}}, column {{column}}: {{reason}}",
+  },
+  STANDARDS_015: {
+    message: "Element {{element}} expected {{expected}} points, loaded {{loaded}}",
+  },
+  STANDARDS_016: {
+    message: "The COR question file has more than 1,000 rows",
+  },
 } as const;
 
 export type StandardErrorCode = keyof typeof STANDARD_ERROR_MAP;

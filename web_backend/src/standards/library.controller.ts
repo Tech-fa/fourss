@@ -9,11 +9,15 @@ import {
   Put,
   Req,
   Res,
+  UploadedFile,
+  UseInterceptors,
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiBody,
+  ApiConsumes,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -38,7 +42,13 @@ import { ClauseTreeImporter } from "./clause-tree-importer";
 import { MAX_IMPORT_BYTES } from "./clause-tree.schema";
 import { ClauseService } from "./clause.service";
 import {
+  buildCorQuestionTemplateBuffer,
+  importCorQuestions,
+} from "./cor-question-import";
+import { COR_QUESTION_MAX_BYTES } from "./cor-element-points";
+import {
   ClauseIdParamDto,
+  CorQuestionImportResultDto,
   ImportStandardDto,
   ImportStandardResultDto,
   LibraryStandardResponseDto,
@@ -234,6 +244,79 @@ export class LibraryController {
       importer.importFromObject(body),
       res,
       "Standard import completed successfully",
+    );
+  }
+
+  @Get("cor-2020/questions/template")
+  @ApiOperation({
+    summary:
+      "Download the COR 2020 question import template (XLSX with column headers and element totals).",
+  })
+  @ApiOkResponse({
+    description: "COR question import XLSX template",
+    content: {
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {},
+    },
+  })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @hasPermission({
+    subject: standardsPermission.subject,
+    actions: [PermissionEnum.READ],
+  })
+  async downloadCorQuestionTemplate(@Res() res: Response) {
+    const buffer = buildCorQuestionTemplateBuffer();
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="cor-2020-questions-template.xlsx"',
+    );
+    res.send(buffer);
+  }
+
+  @Post("cor-2020/questions/import")
+  @ApiOperation({
+    summary:
+      "Import COR 2020 audit questions from the customer’s licensed XLSX or CSV file.",
+  })
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      properties: {
+        file: { type: "string", format: "binary" },
+      },
+      required: ["file"],
+    },
+  })
+  @ApiOkResponse({ type: CorQuestionImportResultDto })
+  @ApiBadRequestResponse({ type: CatalogErrorResponseDto })
+  @ApiUnauthorizedResponse({ type: UnauthorizedResponseDto })
+  @UseInterceptors(
+    FileInterceptor("file", { limits: { fileSize: COR_QUESTION_MAX_BYTES } }),
+  )
+  @hasPermission({
+    subject: standardLibraryPermission.subject,
+    actions: [PermissionEnum.CREATE],
+  })
+  async importCorQuestions(
+    @UploadedFile() file: { buffer?: Buffer; originalname?: string } | undefined,
+    @Res() res: Response,
+  ) {
+    if (!file?.buffer?.length) {
+      throw new BadRequestException(standardsLibraryHttpError("STANDARDS_001"));
+    }
+    return formatResponse(
+      this.logger,
+      importCorQuestions(
+        this.entityManager,
+        file.buffer,
+        file.originalname ?? "upload.xlsx",
+      ),
+      res,
+      "COR questions imported successfully",
     );
   }
 }
