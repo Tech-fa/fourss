@@ -12,7 +12,8 @@ export const hazardsRoutes = [
         component: HazardSettings,
         meta: {
             subjects: ['hazard_types'],
-            actions: ['read']
+            actions: ['read'],
+            purpose: 'Manage ISO hazard categories and custom subcategories.'
         }
     },
     {
@@ -21,7 +22,8 @@ export const hazardsRoutes = [
         component: AddHazard,
         meta: {
             subject: 'hazards',
-            actions: ['create']
+            actions: ['create'],
+            purpose: 'Register a hazard with category and team.'
         }
     },
     {
@@ -30,7 +32,8 @@ export const hazardsRoutes = [
         component: AddHazard,
         meta: {
             subject: 'hazards',
-            actions: ['update']
+            actions: ['update'],
+            purpose: 'Update hazard details and risk assessment links.'
         }
     },
     {
@@ -39,7 +42,8 @@ export const hazardsRoutes = [
         component: ViewHazard,
         meta: {
             subject: 'hazards',
-            actions: ['read']
+            actions: ['read'],
+            purpose: 'View hazard details and linked assessments.'
         }
     },
     {
@@ -48,7 +52,8 @@ export const hazardsRoutes = [
         component: HazardsMain,
         meta: {
             subject: 'hazards',
-            actions: ['read']
+            actions: ['read'],
+            purpose: 'List and search the hazard register.'
         }
     }
 ]

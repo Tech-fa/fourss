@@ -22,6 +22,19 @@
             </div>
 
             <div class="p-6 space-y-4">
+                <div v-if="!isEditMode" class="space-y-2">
+                    <label class="block text-sm font-medium text-neutral-700">
+                        {{ t('hazards.hazard_types.parent_label') }}
+                        <span class="text-red-700">*</span>
+                    </label>
+                    <Select2
+                        v-model="selectedParent"
+                        :values="parentOptions || []"
+                        :display="parentDisplay"
+                        :placeholder="t('hazards.hazard_types.parent_placeholder')"
+                        test-id="hazard-type-parent-select"
+                    />
+                </div>
                 <AppInputForm
                     :ignoreBlur="true"
                     name="name"
@@ -30,7 +43,7 @@
                     :placeholder="t('hazards.hazard_types.name_placeholder')"
                     :rules="(v: any) => (!v ? t('hazards.hazard_types.name_required') : true)"
                     :required="true"
-                    :disabled="!!initialData?.isDefault"
+                    :disabled="!!initialData?.isSystem"
                     test-id="hazard-type-name-input"
                 />
             </div>
@@ -57,7 +70,9 @@ import { useI18n } from 'vue-i18n'
 import { Form } from 'vee-validate'
 import AppInputForm from '@/components/AppInputForm.vue'
 import AppButton from '../AppButton.vue'
+import Select2 from '../Select2.vue'
 import type { HazardType } from './endpoints'
+import { displayHazardTypeName } from './hazard-type-utils'
 
 const { t } = useI18n()
 
@@ -65,9 +80,15 @@ const props = defineProps<{
     isEditMode?: boolean
     loading?: boolean
     initialData?: HazardType
-    onSubmit: (values: { id?: string; name: string }) => Promise<void>
+    parentOptions?: HazardType[]
+    onSubmit: (values: { id?: string; name: string; parentId?: string }) => Promise<void>
     onClose: () => void
 }>()
+
+const selectedParent = ref<HazardType | null>(null)
+
+const parentDisplay = (row?: HazardType | null) =>
+    row ? displayHazardTypeName(row, t) : ''
 
 const formData = ref({ name: props.initialData?.name })
 
@@ -80,9 +101,11 @@ watch(
 )
 
 const handleSubmit = async (values: any) => {
+    if (!props.isEditMode && !selectedParent.value?.id) return
     await props.onSubmit({
         id: props.initialData?.id,
-        name: values.name
+        name: values.name,
+        parentId: props.isEditMode ? undefined : selectedParent.value?.id
     })
 }
 </script>

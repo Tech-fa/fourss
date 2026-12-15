@@ -5,6 +5,10 @@ export type VersionContentResponse = {
     content: string | null
     contentUrl?: string
     contentBase64?: string
+    reasonForChange?: string | null
+    changes?: string | null
+    revisionKind?: 'major' | 'minor'
+    createdBy?: { id: string; fname: string; lname: string }
 }
 
 export function docxBlobFromBase64(base64: string): Blob {

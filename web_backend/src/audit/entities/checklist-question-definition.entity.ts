@@ -5,10 +5,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   ManyToOne,
+  OneToMany,
   JoinColumn,
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { ChecklistQuestionClause } from './checklist-question-clause.entity';
 
 @Entity('checklist_question_definitions')
 export class ChecklistQuestionDefinition {
@@ -46,4 +48,7 @@ export class ChecklistQuestionDefinition {
 
   @Column({ name: 'updated_at', type: 'bigint' })
   updatedAt: number;
+
+  @OneToMany(() => ChecklistQuestionClause, (link) => link.questionDefinition)
+  clauseLinks?: ChecklistQuestionClause[];
 } 

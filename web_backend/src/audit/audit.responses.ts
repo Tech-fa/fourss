@@ -308,6 +308,16 @@ export class AuditFindingQueryDto {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsString()
+  gradeId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsString()
+  clauseId?: string;
 }
 
 export class GroupedChecklistProgramDto {

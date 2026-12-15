@@ -1,6 +1,11 @@
 import { apiDelete, apiGet, apiPost, apiPut } from '@/util/api'
 import type { useAuthStore } from '@/stores/auth'
-import type { PaginatedResponse, Risk, RiskAssessment } from '@/util/interfaces'
+import type {
+    PaginatedResponse,
+    Risk,
+    RiskAssessment,
+    RiskControl
+} from '@/util/interfaces'
 import { getOrgUnits } from '@/components/common/endpoints'
 
 export const RISKS_ERROR_I18N_PREFIX = 'errors.risk'
@@ -99,11 +104,67 @@ export const getAssessmentRisks = (
 export const getRisk = (assessmentId: string, riskId: string, authStore: AuthStore) =>
     apiGet<Risk>(`/risks/assessments/${assessmentId}/risks/${riskId}`, authStore)
 
+export type RpnAssignStage = 'inherent' | 'current' | 'residual' | 'initial'
+
 export const assignRiskRpn = (
     assessmentId: string,
     riskId: string,
-    body: { type: 'initial' | 'residual'; scaleIds: string[] },
+    body: { type: RpnAssignStage; scaleIds: string[]; score?: number },
     authStore: AuthStore
 ) => apiPut(`/risks/assessments/${assessmentId}/risks/${riskId}/rpn`, body, authStore)
+
+export const listRiskControls = (
+    assessmentId: string,
+    riskId: string,
+    authStore: AuthStore
+) =>
+    apiGet<RiskControl[]>(
+        `/risks/assessments/${assessmentId}/risks/${riskId}/controls`,
+        authStore
+    )
+
+export const createRiskControl = (
+    assessmentId: string,
+    riskId: string,
+    body: {
+        description: string
+        hierarchyLevel: string
+        legalRequirementIds?: string[]
+    },
+    authStore: AuthStore
+) =>
+    apiPost<RiskControl>(
+        `/risks/assessments/${assessmentId}/risks/${riskId}/controls`,
+        body,
+        authStore
+    )
+
+export const updateRiskControl = (
+    assessmentId: string,
+    riskId: string,
+    controlId: string,
+    body: {
+        description?: string
+        hierarchyLevel?: string
+        legalRequirementIds?: string[]
+    },
+    authStore: AuthStore
+) =>
+    apiPut<RiskControl>(
+        `/risks/assessments/${assessmentId}/risks/${riskId}/controls/${controlId}`,
+        body,
+        authStore
+    )
+
+export const deleteRiskControl = (
+    assessmentId: string,
+    riskId: string,
+    controlId: string,
+    authStore: AuthStore
+) =>
+    apiDelete(
+        `/risks/assessments/${assessmentId}/risks/${riskId}/controls/${controlId}`,
+        authStore
+    )
 
 export const getRiskTeams = (authStore: AuthStore) => getOrgUnits('risk_assessments', authStore)

@@ -11,6 +11,7 @@ import { ChangeRequest } from "./change-request.entity";
 import { DocumentStatus } from "./document.enums";
 import { User } from "../user/user.entity";
 import { DocumentChecklist } from "./document-checklist.entity";
+import { RevisionKind } from "./document-version.enums";
 
 @Entity("document_versions")
 export class DocumentVersion {
@@ -61,6 +62,14 @@ export class DocumentVersion {
 
   @Column({ name: "reason_for_change", type: "text", nullable: true })
   reasonForChange: string;
+
+  @Column({
+    name: "revision_kind",
+    type: "enum",
+    enum: RevisionKind,
+    default: RevisionKind.MAJOR,
+  })
+  revisionKind: RevisionKind;
 
   @OneToOne(() => ChangeRequest)
   @JoinColumn({ name: "change_request_id" })

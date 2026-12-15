@@ -82,6 +82,9 @@ export class DocumentAiSource {
   @Column({ name: 'full_text', type: 'mediumtext', nullable: true })
   fullText: string | null;
 
+  @Column({ name: 'page_offsets', type: 'json', nullable: true })
+  pageOffsets: number[] | null;
+
   @Column({ name: 'error', type: 'text', nullable: true })
   error: string | null;
 

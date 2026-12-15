@@ -70,4 +70,19 @@ export class AuditReport {
   @Column({ name: 'updated_at', type: 'bigint' })
   @ExcludeField()
   updatedAt: number;
+
+  @Column({ name: 'issue_number', type: 'int', nullable: true })
+  issueNumber?: number | null;
+
+  @Column({ name: 'issued_at', type: 'bigint', nullable: true })
+  issuedAt?: number | null;
+
+  @ManyToOne(() => User, { nullable: true })
+  @JoinColumn({ name: 'issued_by' })
+  @ExcludeField()
+  issuedByUser?: User | null;
+
+  @Column({ name: 'issued_by', type: 'varchar', length: 255, nullable: true })
+  @ExcludeField()
+  issuedBy?: string | null;
 } 

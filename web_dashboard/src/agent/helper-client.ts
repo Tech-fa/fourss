@@ -1,6 +1,12 @@
 import { installHelperPageControl, removeHelperPageControl } from './page-control'
 import { SUBMIT_FORM_REFUSAL } from './confirmation'
 import { getRuntimeConfig } from '@/util/runtime-config'
+import {
+    fetchAiStatusIfPossible,
+    isAgentHelperFeatureOn,
+} from '@/components/ai/store/useAiStatus'
+
+export { isAgentHelperFeatureOn }
 
 const MCP_TOKEN_KEY = 'fourss.agentHelper.mcp'
 const HELPER_UNAVAILABLE = 'Could not reach the agent helper.'
@@ -58,15 +64,24 @@ export function bootAgentHelper(router: AgentRouter) {
         })
         window.addEventListener('pageshow', (event) => {
             if (!(event instanceof PageTransitionEvent) || !event.persisted) return
-            void start()
+            void startIfFeatureEnabled()
         })
+    }
+    void startIfFeatureEnabled()
+}
+
+async function startIfFeatureEnabled() {
+    await fetchAiStatusIfPossible()
+    if (!isAgentHelperFeatureOn()) {
+        if (state.status === 'connected' || state.status === 'connecting') disconnect()
+        return
     }
     void start()
 }
 
 export function setAgentHelperEnabled(enabled: boolean): Promise<void> {
     if (!enabled) return Promise.resolve()
-    return start()
+    return startIfFeatureEnabled()
 }
 
 export function endAgentHelperSession() {
@@ -89,11 +104,17 @@ export function agentHelperAuthChanged() {
         failedToken = ''
         clearRetry()
         if (state.status === 'connected' || state.status === 'connecting') disconnect()
+        void fetchAiStatusIfPossible()
         return
     }
-    if (state.status === 'connected' || state.status === 'connecting') return
+    if (state.status === 'connected' || state.status === 'connecting') {
+        void fetchAiStatusIfPossible().then(() => {
+            if (!isAgentHelperFeatureOn()) disconnect()
+        })
+        return
+    }
     if (token === failedToken) return
-    void start()
+    void startIfFeatureEnabled()
 }
 
 export async function executeAgentCall(call: AgentCall, router: AgentRouter | null) {
@@ -158,12 +179,12 @@ function clearRetry() {
 }
 
 function scheduleReconnect() {
-    if (!authToken()) return
+    if (!authToken() || !isAgentHelperFeatureOn()) return
     clearRetry()
     retryTimer = window.setTimeout(() => {
         retryTimer = 0
         if (state.status === 'connected' || state.status === 'connecting') return
-        void start()
+        void startIfFeatureEnabled()
     }, 2000)
 }
 

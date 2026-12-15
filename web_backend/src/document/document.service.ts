@@ -99,6 +99,26 @@ import { TeamMember } from "../teams/team-member.entity";
 import { DocumentChecklist } from "./document-checklist.entity";
 import { DocumentAiIndexService } from "./document-ai-index.service";
 import { redactMaskedDocx, restoreMaskedDocx } from "./redact-masked-docx";
+import { RevisionKind } from "./document-version.enums";
+import {
+  assertNewVersionChangeMetadata,
+  assertPendingVersionUploadMetadata,
+  mapVersionCreatedBy,
+  resolveFirstVersionChangeMetadata,
+} from "./document-version-change";
+import {
+  RECORD_TYPE_DOCUMENT_VERSION,
+  SignatureService,
+} from "../signatures/signature.service";
+import {
+  SignatureMeaning,
+  SignatureMethod,
+} from "../signatures/signature.entity";
+import { DataSource, EntityManager } from "typeorm";
+import {
+  LEGAL_LINK_DOCUMENT,
+  LegalLinkRegistry,
+} from "../legal/legal-link.registry";
 
 const DEFAULT_DOCUMENT_CATEGORIES = [
   { name: "Policy", categoryCode: "POL", description: "Policy documents" },
@@ -143,12 +163,34 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     private queuePublisher: QueuePublisher,
     private readonly i18n: I18nService,
     private readonly documentAiIndexService: DocumentAiIndexService,
+    private readonly signatureService: SignatureService,
+    private readonly dataSource: DataSource,
+    private readonly legalLinkRegistry: LegalLinkRegistry,
   ) {}
   private logger = new Logger(DocumentService.name);
   private defaultCategoriesReady = false;
 
   async onModuleInit() {
     await this.ensureDefaultDocumentCategories();
+    this.legalLinkRegistry.register({
+      type: LEGAL_LINK_DOCUMENT,
+      permissionSubject: DocumentPermission.subject,
+      teamOf: async (recordId) => {
+        const doc = await this.documentRepository.findOne({
+          where: { id: recordId, deleted: false },
+          relations: ["team"],
+        });
+        if (!doc?.team) return null;
+        return [doc.team.id];
+      },
+      title: async (recordId) => {
+        const doc = await this.documentRepository.findOne({
+          where: { id: recordId, deleted: false },
+        });
+        return doc?.title ?? null;
+      },
+      link: (recordId) => `/plan/documents/${recordId}`,
+    });
   }
 
   async createNewVersionOfDocuments(): Promise<number> {
@@ -406,14 +448,22 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
 
       await queryRunner.manager.getRepository(Document).save(document);
 
+      const versionNumber = dtoBody.versionNumber || 1;
+      const versionChange = resolveFirstVersionChangeMetadata({
+        reasonForChange: (dtoBody as { reasonForChange?: string }).reasonForChange,
+        changes: (dtoBody as { changes?: string }).changes,
+        revisionKind: (dtoBody as { revisionKind?: RevisionKind }).revisionKind,
+      });
       const docVersion = this.versionRepo.create({
         ...dtoBody,
-        versionNumber: dtoBody.versionNumber || 1,
+        versionNumber,
         document,
         content: dtoBody.description,
         createdAt: new Date().valueOf(),
         file: "",
-        changes: dtoBody.changes || undefined,
+        reasonForChange: versionChange.reasonForChange,
+        changes: versionChange.changes,
+        revisionKind: versionChange.revisionKind,
         createdBy: { id: user.id },
         createdById: user.id,
         diagrams: sanitizeDiagramMap(rawDiagrams),
@@ -726,12 +776,14 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       isAiAccessible: !!document.isAiAccessible,
       currentVersion: document.currentVersion,
     });
+    const pages = pagesFromOffsets(stored.text, stored.pageOffsets);
     return {
       id: document.id,
       title: document.title,
       documentCode: document.documentCode,
       versionId: stored.versionId,
       text: stored.text,
+      ...(pages?.length ? { pages } : {}),
     };
   }
 
@@ -1264,6 +1316,8 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       versions: document.versions.map((version) => ({
         ...version,
         file: version.file,
+        revisionKind: version.revisionKind ?? RevisionKind.MAJOR,
+        createdBy: mapVersionCreatedBy(version.createdBy),
       })),
       contributors: document.contributors.map((contributor) => ({
         ...contributor,
@@ -1322,10 +1376,17 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         id: versionId,
         documentId,
       },
+      relations: ["createdBy"],
     });
     if (!version?.content) {
       throw new NotFoundException(documentHttpError("DOC_010"));
     }
+    const versionMeta = {
+      reasonForChange: version.reasonForChange,
+      changes: version.changes,
+      revisionKind: version.revisionKind ?? RevisionKind.MAJOR,
+      createdBy: mapVersionCreatedBy(version.createdBy),
+    };
     const isDocx = version.content.toLowerCase().endsWith(".docx");
     const preserveMaskedText =
       options?.preserveMaskedText === true &&
@@ -1335,7 +1396,7 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         const contentUrl = await this.s3Service.getSignedUrlForDownload(
           version.content,
         );
-        return { content: null, contentUrl };
+        return { content: null, contentUrl, ...versionMeta };
       }
       if (isDocx) {
         const buffer = await this.s3Service.getFileBuffer(version.content);
@@ -1343,10 +1404,14 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
           throw new NotFoundException(documentHttpError("DOC_011"));
         }
         const redacted = await redactMaskedDocx(buffer);
-        return { content: null, contentBase64: redacted.toString("base64") };
+        return {
+          content: null,
+          contentBase64: redacted.toString("base64"),
+          ...versionMeta,
+        };
       }
       const content = await this.s3Service.getFile(version.content);
-      return { content };
+      return { content, ...versionMeta };
     } catch (err) {
       if (err instanceof HttpException) {
         throw err;
@@ -1386,10 +1451,15 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         "document.createdBy",
         "document.documentType",
         "document.team",
+        "createdBy",
       ],
     });
     return {
-      data: versions,
+      data: versions.map((version) => ({
+        ...version,
+        revisionKind: version.revisionKind ?? RevisionKind.MAJOR,
+        createdBy: mapVersionCreatedBy(version.createdBy),
+      })),
       currentPage: page,
       totalCount: total,
       perPage,
@@ -2759,6 +2829,45 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     }
   }
 
+  private documentActionSignatureMeaning(
+    actionType: DocumentActionType,
+  ): SignatureMeaning | null {
+    switch (actionType) {
+      case DocumentActionType.APPROVED:
+      case DocumentActionType.OVERRIDE_APPROVED:
+        return SignatureMeaning.APPROVED;
+      case DocumentActionType.REVIEWED:
+        return SignatureMeaning.REVIEWED;
+      case DocumentActionType.ACKNOWLEDGED:
+        return SignatureMeaning.ACKNOWLEDGED;
+      default:
+        return null;
+    }
+  }
+
+  private async writeDocumentVersionSignature(
+    actionType: DocumentActionType,
+    docVersion: DocumentVersion,
+    signerId: string,
+    manager?: EntityManager,
+  ): Promise<void> {
+    const meaning = this.documentActionSignatureMeaning(actionType);
+    if (!meaning) {
+      return;
+    }
+    await this.signatureService.sign(
+      {
+        recordType: RECORD_TYPE_DOCUMENT_VERSION,
+        recordId: String(docVersion.id),
+        recordVersion: String(docVersion.versionNumber),
+        meaning,
+        signerId,
+        method: SignatureMethod.CLICK,
+      },
+      manager,
+    );
+  }
+
   async createDocumentAction(
     actionDto: CreateDocumentActionDto,
     documentId: string,
@@ -2937,9 +3046,16 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
           },
         });
         if (oppositeAction) {
-          // Update document status
-          oppositeAction.type = actionDto.type;
-          await this.documentActionRepository.save(oppositeAction);
+          await this.dataSource.transaction(async (manager) => {
+            oppositeAction.type = actionDto.type;
+            await manager.save(oppositeAction);
+            await this.writeDocumentVersionSignature(
+              actionDto.type,
+              docVersion,
+              user.id,
+              manager,
+            );
+          });
           if (actionDto.type === DocumentActionType.APPROVED) {
             this.enqueueDocumentAiIndex(document.id, docVersion.id);
           }
@@ -2956,6 +3072,11 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
             },
           });
           if (existingAction) {
+            await this.writeDocumentVersionSignature(
+              actionDto.type,
+              docVersion,
+              user.id,
+            );
             return {
               id: existingAction.id,
             };
@@ -2973,6 +3094,11 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
           },
         });
         if (existingAction) {
+          await this.writeDocumentVersionSignature(
+            actionDto.type,
+            docVersion,
+            user.id,
+          );
           return {
             id: existingAction.id,
           };
@@ -2993,7 +3119,16 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         } as Comment;
       }
 
-      const savedAction = await this.documentActionRepository.save(action);
+      const savedAction = await this.dataSource.transaction(async (manager) => {
+        const saved = await manager.save(action);
+        await this.writeDocumentVersionSignature(
+          actionDto.type,
+          docVersion,
+          user.id,
+          manager,
+        );
+        return saved;
+      });
 
       if (actionDto.type === DocumentActionType.APPROVED) {
         this.enqueueDocumentAiIndex(document.id, docVersion.id);
@@ -3448,7 +3583,15 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         createdDate: Date.now(),
       });
 
-      await this.documentActionRepository.save(action);
+      await this.dataSource.transaction(async (manager) => {
+        await manager.save(action);
+        await this.writeDocumentVersionSignature(
+          DocumentActionType.OVERRIDE_APPROVED,
+          latestVersion,
+          user.id,
+          manager,
+        );
+      });
     }
 
     await this.updateCurrentVersionStatus(
@@ -4468,6 +4611,7 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
             file: "",
             changes: "",
             reasonForChange: changeRequest.reason,
+            revisionKind: RevisionKind.MAJOR,
             changeRequest: changeRequest,
             changeRequestId: changeRequest.id,
             status: DocumentStatus.PENDING,
@@ -4708,7 +4852,14 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     user: UserRequest,
     file?: any,
   ) {
-    const { documentDraftId, checklist: checklistInput, ...dtoBody } = dto;
+    const {
+      documentDraftId,
+      checklist: checklistInput,
+      reasonForChange: inputReasonForChange,
+      changes: inputChanges,
+      revisionKind: inputRevisionKind,
+      ...dtoBody
+    } = dto;
 
     if (documentDraftId) {
       const draft = await this.documentDraftRepository.findOne({
@@ -4776,14 +4927,22 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         throw new BadRequestException(documentHttpError("DOC_059"));
       }
       const approvalStrategy = document.approvalStrategy;
+      const newVersionNumber = document.currentVersion + 1;
+      const changeMeta = assertNewVersionChangeMetadata(newVersionNumber, {
+        reasonForChange: inputReasonForChange,
+        changes: inputChanges,
+        revisionKind: inputRevisionKind,
+      });
 
       const version = this.versionRepo.create({
         document,
-        versionNumber: document.currentVersion + 1,
+        versionNumber: newVersionNumber,
         content: document.description,
         createdAt: new Date().valueOf(),
         file: "",
-        changes: dtoBody.changes || null,
+        reasonForChange: changeMeta.reasonForChange,
+        changes: changeMeta.changes,
+        revisionKind: changeMeta.revisionKind,
         createdBy: { id: user.id },
         diagrams: sanitizeDiagramMap(dto.diagrams),
         status: await this.resolveInitialWorkflowStatus(
@@ -4980,7 +5139,7 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
     versionId: number,
     user: UserRequest,
     file?: any,
-    changes?: string,
+    dto?: CreateDocumentVersionDto,
   ) {
     try {
       if (!file) {
@@ -5026,12 +5185,20 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
 
       const wasEmptyBefore = !version.file;
 
+      const changeMeta = assertPendingVersionUploadMetadata(
+        version,
+        dto ?? {},
+        wasEmptyBefore,
+      );
+      version.reasonForChange = changeMeta.reasonForChange ?? version.reasonForChange;
+      version.changes = changeMeta.changes;
+      version.revisionKind = changeMeta.revisionKind;
+
       // Upload the file
       const fileUrl = await this.s3Service.uploadFile(file);
 
       // Update the version with the file URL
       version.file = fileUrl;
-      version.changes = changes ?? null;
       await this.applyWorkflowStatusAfterFirstVersionFill(
         document,
         version,
@@ -5183,14 +5350,20 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
         : `${title}.docx`;
       const wasEmptyBefore = !version.content;
 
+      const changeMeta = assertPendingVersionUploadMetadata(
+        version,
+        dto,
+        wasEmptyBefore,
+      );
+      version.reasonForChange = changeMeta.reasonForChange ?? version.reasonForChange;
+      version.changes = changeMeta.changes;
+      version.revisionKind = changeMeta.revisionKind;
+
       const fileUrl = await this.s3Service.uploadFile({
         ...file,
         originalname,
       });
       version.content = fileUrl;
-      if (dto.changes !== undefined) {
-        version.changes = dto.changes || null;
-      }
       if (dto.diagrams !== undefined) {
         version.diagrams = sanitizeDiagramMap(dto.diagrams);
       }
@@ -5268,6 +5441,15 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
 
       const wasEmptyBefore = !version.checklist;
 
+      const changeMeta = assertPendingVersionUploadMetadata(
+        version,
+        dto,
+        wasEmptyBefore,
+      );
+      version.reasonForChange = changeMeta.reasonForChange ?? version.reasonForChange;
+      version.changes = changeMeta.changes;
+      version.revisionKind = changeMeta.revisionKind;
+
       if (version.checklist) {
         await this.versionRepo.manager
           .getRepository(DocumentChecklist)
@@ -5276,9 +5458,6 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       }
 
       version.checklist = this.createChecklist(checklistDto!);
-      if (dto.changes !== undefined) {
-        version.changes = dto.changes || null;
-      }
       await this.applyWorkflowStatusAfterFirstVersionFill(
         document,
         version,
@@ -5858,4 +6037,18 @@ export class DocumentService implements NotificationInfo, OnModuleInit {
       );
     }
   }
+}
+
+function pagesFromOffsets(
+  fullText: string,
+  offsets: number[] | null | undefined,
+): { number: number; text: string }[] | undefined {
+  if (!offsets?.length) return undefined;
+  const pages: { number: number; text: string }[] = [];
+  for (let i = 0; i < offsets.length; i += 1) {
+    const start = offsets[i];
+    const end = i + 1 < offsets.length ? offsets[i + 1] : fullText.length;
+    pages.push({ number: i + 1, text: fullText.slice(start, end) });
+  }
+  return pages;
 }

@@ -50,7 +50,30 @@
                         <p class="text-neutral-900">{{ formatRiskAssessments(hazard) }}</p>
                     </div>
                 </div>
+
+                <SurveySignalsPanel
+                    v-if="hazard.hazardType?.id"
+                    :hazard-type-id="hazard.hazardType.id"
+                    :team-id="hazard.teamId"
+                />
+                <LegalRequirementsPanel
+                    v-if="hazard.id"
+                    record-type="hazard"
+                    :record-id="hazard.id"
+                    :can-edit="
+                        authStore.hasPermissions({
+                            subject: 'legal_requirements',
+                            actions: ['update'],
+                        })
+                    "
+                    test-id="hazard-legal-requirements"
+                />
             </div>
+            <ConsultationPanel
+                v-if="hazard"
+                record-type="hazard"
+                :record-id="String(hazard.id)"
+            />
         </main>
     </div>
 </template>
@@ -62,11 +85,14 @@ import { useRoute } from 'vue-router'
 import BreadCrums from '../breadCrums.vue'
 import Can from '../Can.vue'
 import IconTooltipButton from '../IconTooltipButton.vue'
+import ConsultationPanel from '../consultation/ConsultationPanel.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
 import { formatApiErrorMessage } from '@/util/util'
 import type { OrganizationUnit } from '@/util/interfaces'
+import LegalRequirementsPanel from '../legal-register/LegalRequirementsPanel.vue'
 import { getHazard, HAZARDS_ERROR_I18N_PREFIX, type Hazard } from './endpoints'
+import SurveySignalsPanel from '@/components/psychosocial-surveys/survey-signals-panel.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()

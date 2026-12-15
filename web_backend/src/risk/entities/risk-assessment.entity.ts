@@ -15,6 +15,11 @@ import { RiskActivity } from './risk-activity.entity';
 import { RiskSetting } from './risk-setting.entity';
 import { RiskType } from './risk-type.entity';
 import { Risk } from './risk.entity';
+import { RiskAssessmentParticipant } from './risk-assessment-participant.entity';
+import { Site } from '../../sites/entities/site.entity';
+import { SiteArea } from '../../sites/entities/site-area.entity';
+import { ContextIssue } from '../../organization/entities/context-issue.entity';
+import { InterestedParty } from '../../organization/entities/interested-party.entity';
 
 @Entity('risk_assessments')
 @TrackChanges()
@@ -46,6 +51,34 @@ export class RiskAssessment {
   @Column({ name: 'team_id', type: 'int' })
   teamId: number;
 
+  @ManyToOne(() => Site, { nullable: true })
+  @JoinColumn({ name: 'site_id' })
+  site: Site | null;
+
+  @Column({ name: 'site_id', type: 'varchar', length: 36, nullable: true })
+  siteId: string | null;
+
+  @ManyToOne(() => SiteArea, { nullable: true })
+  @JoinColumn({ name: 'site_area_id' })
+  siteArea: SiteArea | null;
+
+  @Column({ name: 'site_area_id', type: 'varchar', length: 36, nullable: true })
+  siteAreaId: string | null;
+
+  @ManyToOne(() => ContextIssue, { nullable: true })
+  @JoinColumn({ name: 'issue_id' })
+  issue: ContextIssue | null;
+
+  @Column({ name: 'issue_id', type: 'varchar', length: 36, nullable: true })
+  issueId: string | null;
+
+  @ManyToOne(() => InterestedParty, { nullable: true })
+  @JoinColumn({ name: 'interested_party_id' })
+  interestedParty: InterestedParty | null;
+
+  @Column({ name: 'interested_party_id', type: 'varchar', length: 36, nullable: true })
+  interestedPartyId: string | null;
+
   @Column({ name: 'assessment_date', type: 'bigint' })
   assessmentDate: number;
 
@@ -73,6 +106,13 @@ export class RiskAssessment {
   @OneToMany(() => HazardRiskAssessmentLink, (link) => link.riskAssessment)
   @ExcludeField()
   hazardLinks: HazardRiskAssessmentLink[];
+
+  @OneToMany(
+    () => RiskAssessmentParticipant,
+    (participant) => participant.riskAssessment,
+  )
+  @ExcludeField()
+  participants: RiskAssessmentParticipant[];
 
   @Column({ name: 'created_at', type: 'bigint' })
   createdAt: number;

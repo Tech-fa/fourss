@@ -610,6 +610,8 @@ const fetchChecklistDefinition = async (id: string) => {
                               ) || null,
                           reference: question.reference || '',
                           guidanceNotes: question.guidanceNotes || '',
+                          clauseIds: question.clauses?.map((c: any) => c.id) || question.clauseIds || [],
+                          clauses: question.clauses || [],
                           orderIndex: question.orderIndex || questionIdCounter++
                       }))
                     : [],
@@ -628,6 +630,8 @@ const fetchChecklistDefinition = async (id: string) => {
                                   ) || null,
                               reference: question.reference || '',
                               guidanceNotes: question.guidanceNotes || '',
+                              clauseIds: question.clauses?.map((c: any) => c.id) || question.clauseIds || [],
+                              clauses: question.clauses || [],
                               orderIndex: question.orderIndex || questionIdCounter++
                           }))
                         : []
@@ -1183,6 +1187,7 @@ const autosaveDraft = async () => {
                 questionType: question.questionType?.name,
                 reference: question.reference,
                 guidanceNotes: question.guidanceNotes,
+                clauseIds: question.clauseIds || question.clauses?.map((c: any) => c.id) || [],
                 orderIndex: question.orderIndex
             })),
             subsections: (section.subsections || []).map((sub: any) => ({
@@ -1193,6 +1198,7 @@ const autosaveDraft = async () => {
                     questionType: question.questionType?.name,
                     reference: question.reference,
                     guidanceNotes: question.guidanceNotes,
+                    clauseIds: question.clauseIds || question.clauses?.map((c: any) => c.id) || [],
                     orderIndex: question.orderIndex
                 }))
             }))

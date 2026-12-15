@@ -180,8 +180,8 @@ export const auditRoutes = [
         path:'/check/audits/:id/instances/:instanceId/report',
         meta: {
             subject: 'audit_instances',
-            actions: ['generate_report'],
-            purpose: 'Read a generated audit report.'
+            actions: ['generate_report', 'preview_report', 'issue_report'],
+            purpose: 'Edit conclusions and distribution, preview the server PDF, and issue the audit report.'
         },
         component: AuditReportGenerated
     },

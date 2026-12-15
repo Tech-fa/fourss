@@ -1,7 +1,7 @@
 <template>
     <div class="bg-white rounded-lg max-w-2xl mx-auto flex flex-col max-h-[90vh]" test-id="rpn-modal">
         <div class="flex items-center justify-between p-6 pb-4 shrink-0">
-            <h2 class="text-xl" test-id="rpn-modal-title">{{ t('risks.add_rpn.modal_title') }}</h2>
+            <h2 class="text-xl" test-id="rpn-modal-title">{{ modalTitle }}</h2>
             <button
                 class="text-neutral-500 outline-none"
                 @click="props.cancel"
@@ -74,19 +74,30 @@ import { useToast } from '@/stores/notification'
 const props = defineProps<{
     factors: { [key: string]: RiskFactorScale[] }
     threshold?: number
-    confirm: (values: any) => void
+    stage?: 'inherent' | 'current' | 'residual' | 'initial'
+    confirm: (values: { rpn: number; scaleIds: string[] }) => void | Promise<void>
     cancel: () => void
     initialData?: {
         rpn?: number
         factorsIds?: number[]
-        scaleIds?: number[]
+        scaleIds?: string[] | number[]
     }
 }>()
 
 const loading = ref(false)
 const selectedValues = ref<Record<string, RiskFactorScale>>({})
 const toast = useToast()
-const { t } = useI18n()
+const { t, te } = useI18n()
+
+const stageKey = computed(() => {
+    const raw = props.stage === 'initial' ? 'current' : props.stage
+    return raw ? `risks.add_rpn.modal_title_${raw}` : 'risks.add_rpn.modal_title'
+})
+
+const modalTitle = computed(() => {
+    const key = stageKey.value
+    return te(key) ? t(key) : t('risks.add_rpn.modal_title')
+})
 
 const calculatedRPN = computed(() => {
     const values = Object.values(selectedValues.value)
@@ -124,7 +135,10 @@ const handleConfirm = async () => {
     try {
         await props.confirm({
             rpn: calculatedRPN.value,
-            factors: Object.values(selectedValues.value).map((scale) => scale.id)
+            scaleIds: Object.values(selectedValues.value)
+                .map((scale) => scale.id)
+                .filter((id) => id != null)
+                .map((id) => String(id))
         })
     } finally {
         loading.value = false

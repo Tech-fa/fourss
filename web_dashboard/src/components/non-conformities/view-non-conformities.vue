@@ -32,6 +32,14 @@
                             >
                         </div>
                         <div class="flex gap-3">
+                            <Can subject="non_conformities" :actions="['read']">
+                                <ExportButton
+                                    :endpoint="`non-conformities/${route.params.id}/export`"
+                                    :formats="['pdf']"
+                                    :filename-base="`non-conformity-${route.params.id}`"
+                                    test-id="nc-export-pdf-button"
+                                />
+                            </Can>
                             <Can subject="non_conformities" :actions="['amend_due_date']">
                                 <AppButton
                                     v-if="isOverdue"
@@ -99,7 +107,11 @@
                 <div class="mt-6">
                     <!-- Details Tab -->
                     <div v-if="currentTab === 0" class="space-y-6">
-                        <NonConformitiesDetails :nonConformity="nonConformity" />
+                        <NonConformitiesDetails
+                            :nonConformity="nonConformity"
+                            :can-edit="canMutate"
+                            @refresh="fetchNonConformity"
+                        />
                     </div>
 
                     <!-- Immediate Actions Tab -->
@@ -116,6 +128,22 @@
                     <!-- Timeline Tab -->
                     <div v-if="currentTab === 2" class="space-y-6">
                         <InvestigationTimeline ref="timelineRef" :nonConformity="nonConformity" />
+                    </div>
+
+                    <!-- Clauses Tab -->
+                    <div v-if="currentTab === 4" class="space-y-6">
+                        <ClauseLinksPanel
+                            record-type="non_conformity"
+                            :record-id="nonConformity.id"
+                            :can-edit="
+                                canMutate &&
+                                authStore.hasPermissions({
+                                    subject: 'evidence_links',
+                                    actions: ['create', 'delete'],
+                                })
+                            "
+                            test-id="nc-clause-links"
+                        />
                     </div>
 
                     <!-- Investigation & Root Cause Analysis Tab -->
@@ -168,6 +196,7 @@ import NonConformitiesDetails from './non-conformities-details.vue'
 import Tabs from '@/components/Tabs.vue'
 import AppButton from '../AppButton.vue'
 import Can from '../Can.vue'
+import ExportButton from '../common/ExportButton.vue'
 import InvestigationEvidence from './investigation-evidence.vue'
 import { ref, onMounted, onBeforeUnmount, computed, watch, nextTick, defineComponent, h } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -185,6 +214,7 @@ import {
 import AppTextareaForm from '@/components/AppTextareaForm.vue'
 import AppInputForm from '@/components/AppInputForm.vue'
 import NcImmediateActions from './nc-immediate-actions.vue'
+import ClauseLinksPanel from '../evidence/ClauseLinksPanel.vue'
 
 const CommonModal = defineComponent({
     name: 'CommonModal',
@@ -218,13 +248,15 @@ const tabs = computed(() => [
     t('nc.detail.tabDetails'),
     t('nc.detail.tabImmediateActions'),
     t('nc.detail.tabTimeline'),
-    t('nc.detail.tabInvestigation')
+    t('nc.detail.tabInvestigation'),
+    t('evidence.panel.tab_clauses'),
 ])
 const tabTestIds = [
     'nc-details-tab',
     'nc-immediate-actions-tab',
     'nc-timeline-tab',
-    'nc-investigation-rca-tab'
+    'nc-investigation-rca-tab',
+    'nc-clauses-tab',
 ]
 
 // Non-conformity data
@@ -284,7 +316,7 @@ const fetchNonConformity = async () => {
 const tabParam = route.query.tab
 if (tabParam && !isNaN(Number(tabParam))) {
     const tabIndex = Number(tabParam)
-    if (tabIndex >= 0 && tabIndex < 4) {
+    if (tabIndex >= 0 && tabIndex < 5) {
         currentTab.value = tabIndex
     }
 }

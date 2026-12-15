@@ -74,7 +74,19 @@
                 </div>
             </section>
 
-            <section id="audit-program-schedule" class="mb-8 border rounded-lg p-6 bg-white" v-if="auditProgram">
+            <Tabs
+                v-if="auditProgram"
+                :tabs="detailTabs"
+                v-model="currentTab"
+                :testIds="detailTabTestIds"
+                class="mb-6"
+            />
+
+            <section
+                id="audit-program-schedule"
+                class="mb-8 border rounded-lg p-6 bg-white"
+                v-if="auditProgram && currentTab === 0"
+            >
                 <h2 class="text-xl mb-4">{{ t('audit.program_details.schedule_title') }}</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                     <div
@@ -115,8 +127,26 @@
                 </div>
             </section>
 
+            <section
+                v-if="auditProgram && currentTab === 1"
+                id="audit-program-coverage"
+                class="mb-8 border rounded-lg p-6 bg-white"
+            >
+                <h2 class="text-xl mb-4">{{ t('audit.program_details.tab_coverage') }}</h2>
+                <ProgramCoverage :program-id="String(route.params.id)" />
+            </section>
+
+            <section
+                v-if="auditProgram && currentTab === 2"
+                id="audit-program-planning"
+                class="mb-8 border rounded-lg p-6 bg-white"
+            >
+                <h2 class="text-xl mb-4">{{ t('audit.program_details.tab_planning') }}</h2>
+                <ProgramPlanning :program-id="String(route.params.id)" />
+            </section>
+
             <!-- Audit Instances Section -->
-            <section id="audit-instances" class="border rounded-lg p-6 bg-white">
+            <section id="audit-instances" class="border rounded-lg p-6 bg-white" v-if="auditProgram && currentTab === 0">
                 <h2 class="text-xl mb-6" test-id="audit-instances-title">{{ t('audit.program_details.instances_title') }}</h2>
                 <div id="search-filter" class="mb-6">
                     <div class="flex gap-4">
@@ -190,6 +220,11 @@
                     subject="audit_instances"
                 />
             </section>
+            <ConsultationPanel
+                v-if="auditProgram"
+                record-type="audit_programme"
+                :record-id="String(auditProgram.id)"
+            />
         </main>
     </div>
 </template>
@@ -202,6 +237,7 @@ import BreadCrums from '../breadCrums.vue'
 import AppInput from '../AppInput.vue'
 import AppButton from '../AppButton.vue'
 import Table from '../Table.vue'
+import ConsultationPanel from '../consultation/ConsultationPanel.vue'
 import { apiGet, apiDelete } from '@/util/api'
 import { useAuthStore } from '@/stores/auth'
 import { useToast } from '@/stores/notification'
@@ -213,6 +249,11 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { useDialog } from '@/stores/dialog'
 import Select2 from '../Select2.vue'
 import Spinner from '../Spinner.vue'
+import Tabs from '@/components/Tabs.vue'
+import ProgramCoverage from './program-coverage.vue'
+import ProgramPlanning from './program-planning.vue'
+
+const PROGRAM_DETAIL_TAB_SLUGS = ['schedule', 'coverage', 'planning'] as const
 
 const route = useRoute()
 const router = useRouter()
@@ -270,6 +311,41 @@ const searchTerm = ref('')
 const selectedStatus = ref<any>(null)
 const statuses = ref<any[]>(AUDIT_INSTANCE_STATUS_OPTIONS)
 const searchTimeout = ref()
+
+const detailTabs = computed(() => {
+    void locale.value
+    return [
+        t('audit.program_details.tab_schedule'),
+        t('audit.program_details.tab_coverage'),
+        t('audit.program_details.tab_planning')
+    ]
+})
+
+const detailTabTestIds = ['program-tab-schedule', 'program-tab-coverage', 'program-tab-planning']
+
+const tabIndexFromQuery = () => {
+    const tabParam = String(route.query.tab ?? 'schedule')
+    const idx = PROGRAM_DETAIL_TAB_SLUGS.indexOf(tabParam as (typeof PROGRAM_DETAIL_TAB_SLUGS)[number])
+    return idx >= 0 ? idx : 0
+}
+
+const currentTab = ref(tabIndexFromQuery())
+
+watch(
+    () => route.query.tab,
+    () => {
+        currentTab.value = tabIndexFromQuery()
+    }
+)
+
+watch(currentTab, (newTab) => {
+    router.replace({
+        query: {
+            ...route.query,
+            tab: PROGRAM_DETAIL_TAB_SLUGS[newTab]
+        }
+    })
+})
 
 // Table configuration
 const instanceCols = ['AuditId', 'StartDate', 'EndDate', 'Status', 'Location', 'ScheduledBy']

@@ -7,6 +7,7 @@ import * as fs from "fs/promises";
 import * as path from "path";
 import { File } from "./file.entity";
 import { FileService } from "./file-service.interface";
+import { UploadPolicy } from "./upload-policy";
 
 @Injectable()
 export class LocalFileService implements FileService {
@@ -58,6 +59,11 @@ export class LocalFileService implements FileService {
   }
 
   async saveBytes(name: string, bytes: Buffer, contentType: string) {
+    const checked = await UploadPolicy.check({
+      originalName: name,
+      declaredMime: contentType,
+      bytes,
+    });
     const cleanFileName = cleanName(name);
     const fileName = `${uuidv4()}_${cleanFileName}`;
     const destination = this.resolvePath(fileName);
@@ -66,7 +72,7 @@ export class LocalFileService implements FileService {
     const saved = await this.fileRepository.save({
       fileUrl: fileName,
       fileName: name.trim().slice(0, 255) || cleanFileName,
-      contentType: contentType.slice(0, 255),
+      contentType: checked.contentType.slice(0, 255),
     });
     return {
       fileId: saved.id,
@@ -86,12 +92,18 @@ export class LocalFileService implements FileService {
   }
 
   async uploadFile(file: any, skipFileEntity: boolean = false) {
+    const buffer: Buffer = file?.buffer ?? Buffer.alloc(0);
+    const checked = await UploadPolicy.check({
+      originalName: file?.originalname || "file",
+      declaredMime: file?.mimetype,
+      bytes: buffer,
+    });
     const rand = uuidv4();
     const cleanFileName = cleanName(file.originalname || "file");
     const fileName = `${rand}_${cleanFileName}`;
     const destination = this.resolvePath(fileName);
     await fs.mkdir(path.dirname(destination), { recursive: true });
-    await fs.writeFile(destination, file.buffer);
+    await fs.writeFile(destination, buffer);
     if (skipFileEntity) {
       return fileName;
     }
@@ -99,6 +111,7 @@ export class LocalFileService implements FileService {
       await this.fileRepository.save({
         fileUrl: fileName,
         fileName: file.originalname,
+        contentType: checked.contentType,
       });
     } catch (error) {
       this.logger.error("Failed to create File entity after upload", error);

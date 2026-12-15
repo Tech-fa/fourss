@@ -33,6 +33,8 @@ export const USER_ERROR_MAP = {
   USER_027: { message: 'One or more certifications have expired and must be re-submitted' },
   USER_028: { message: 'Certification issue dates must be valid and not in the future' },
   USER_029: { message: 'A file is required for each certification' },
+  USER_030: { message: 'A person cannot be their own manager' },
+  USER_031: { message: 'The manager chain cannot loop' },
 } as const;
 
 export type UserErrorCode = keyof typeof USER_ERROR_MAP;

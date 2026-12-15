@@ -192,6 +192,51 @@ export const NON_CONFORMITY_ERROR_MAP = {
   NON_CONFORMITY_085: {
     message: 'This finding is not on that audit',
   },
+  NON_CONFORMITY_086: {
+    message: 'Non-conformity source is required',
+  },
+  NON_CONFORMITY_087: {
+    message: 'Invalid non-conformity source',
+  },
+  NON_CONFORMITY_088: {
+    message: 'One or more clauses were not found',
+  },
+  NON_CONFORMITY_089: {
+    message: 'Assess the extent of the problem before closing',
+  },
+  NON_CONFORMITY_090: {
+    message:
+      'Record at least one risk assessment review when similar nonconformities exist or could occur elsewhere',
+  },
+  NON_CONFORMITY_091: {
+    message:
+      'Record worker participation in the investigation or a reason workers did not take part',
+  },
+  NON_CONFORMITY_092: {
+    message: 'Code at least one root cause with a cause category before closing',
+  },
+  NON_CONFORMITY_093: {
+    message: 'Extent description is required for the selected extent status',
+  },
+  NON_CONFORMITY_094: {
+    message:
+      'Each participant must have exactly one of userId or externalName',
+  },
+  NON_CONFORMITY_095: {
+    message: 'Cause category with this name already exists',
+  },
+  NON_CONFORMITY_096: {
+    message: 'Cannot delete a cause category that is in use',
+  },
+  NON_CONFORMITY_097: {
+    message: 'Risk assessment not found',
+  },
+  NON_CONFORMITY_098: {
+    message: 'Invalid extent status',
+  },
+  NON_CONFORMITY_099: {
+    message: 'Cause category not found',
+  },
   NON_CONFORMITY_079: {
     message:
       'This non-conformity is overdue and cannot be changed. Amend the due date first',

@@ -21,14 +21,21 @@ export async function extractPdfText(buffer: Buffer): Promise<string> {
   return (await extractPdfDetails(buffer)).text;
 }
 
-export async function extractPdfDetails(buffer: Buffer): Promise<{ text: string; pages: number }> {
+export async function extractPdfDetails(
+  buffer: Buffer,
+): Promise<{ text: string; pages: number; pageTexts: string[] }> {
   // pdf-parse v2: new PDFParse({ data: buffer }).getText() returns text and total pages.
   // Source: https://github.com/mehmet-kozan/pdf-parse#getting-started-with-v2-coming-from-v1
   const { PDFParse } = await import('pdf-parse');
   const parser = new PDFParse({ data: buffer });
   try {
     const result = await parser.getText();
-    return { text: (result.text || '').trim(), pages: result.total };
+    const pageTexts = (result.pages ?? []).map((page) => (page.text || '').trim());
+    return {
+      text: (result.text || '').trim(),
+      pages: result.total,
+      pageTexts,
+    };
   } finally {
     await parser.destroy();
   }
