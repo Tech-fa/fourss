@@ -13,15 +13,52 @@ export type HoursWorkedExportRow = {
 
 export const HOURS_WORKED_EXPORT_COLUMNS: ExportColumn<HoursWorkedExportRow>[] =
   [
-    { key: 'siteName', headerKey: 'columns.hoursWorked.siteName' },
-    { key: 'siteCode', headerKey: 'columns.hoursWorked.siteCode' },
-    { key: 'period', headerKey: 'columns.hoursWorked.period' },
-    { key: 'employeeHours', headerKey: 'columns.hoursWorked.employeeHours' },
+    {
+      key: 'siteName',
+      header: 'columns.hoursWorked.siteName',
+      type: 'string',
+      width: 20,
+    },
+    {
+      key: 'siteCode',
+      header: 'columns.hoursWorked.siteCode',
+      type: 'string',
+      width: 12,
+    },
+    {
+      key: 'period',
+      header: 'columns.hoursWorked.period',
+      type: 'string',
+      width: 14,
+    },
+    {
+      key: 'employeeHours',
+      header: 'columns.hoursWorked.employeeHours',
+      type: 'number',
+      width: 12,
+    },
     {
       key: 'contractorHours',
-      headerKey: 'columns.hoursWorked.contractorHours',
+      header: 'columns.hoursWorked.contractorHours',
+      type: 'number',
+      width: 12,
     },
-    { key: 'totalHours', headerKey: 'columns.hoursWorked.totalHours' },
-    { key: 'source', headerKey: 'columns.hoursWorked.source' },
-    { key: 'note', headerKey: 'columns.hoursWorked.note' },
+    {
+      key: 'totalHours',
+      header: 'columns.hoursWorked.totalHours',
+      type: 'number',
+      width: 12,
+    },
+    {
+      key: 'source',
+      header: 'columns.hoursWorked.source',
+      type: 'string',
+      width: 14,
+    },
+    {
+      key: 'note',
+      header: 'columns.hoursWorked.note',
+      type: 'string',
+      width: 30,
+    },
   ];

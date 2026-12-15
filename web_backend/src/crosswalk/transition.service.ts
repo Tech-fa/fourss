@@ -284,7 +284,7 @@ export class TransitionService implements OnModuleInit {
     const transition = await this.transitionRepository.findOne({
       where: { id: transitionId },
     });
-    if (clause.standardVersionId !== transition!.toVersionId) {
+    if (!clause || clause.standardVersionId !== transition!.toVersionId) {
       crosswalkException('CROSSWALK_009');
     }
     await this.referenceRegistry.remapAll(

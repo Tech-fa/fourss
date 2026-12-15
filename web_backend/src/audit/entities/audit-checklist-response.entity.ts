@@ -28,9 +28,15 @@ export class AuditChecklistResponse {
   @JoinColumn({ name: 'audit_instance_id' })
   auditInstance: AuditInstance;
 
+  @Column({ name: 'audit_instance_id', type: 'varchar', length: 36 })
+  auditInstanceId: string;
+
   @ManyToOne(() => ChecklistQuestionDefinition, { nullable: false })
   @JoinColumn({ name: 'question_definition_id' })
   questionDefinition: ChecklistQuestionDefinition;
+
+  @Column({ name: 'question_definition_id', type: 'varchar', length: 36 })
+  questionDefinitionId: string;
 
   @Column({ name: 'response_answer', type: 'text', nullable: true })
   responseAnswer?: string;

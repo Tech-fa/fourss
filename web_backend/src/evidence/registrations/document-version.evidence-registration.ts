@@ -1,13 +1,12 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { aiException } from '../../ai/ai.errors';
 import { recordTextFromFields } from '../../ai/record-text';
 import {
   DocumentAiIndexStatus,
   DocumentAiSource,
 } from '../../document/document-ai-source.entity';
-import { In, Repository } from 'typeorm';
 import { DocumentVersion } from '../../document/document-version.entity';
 import { DocumentPermission } from '../../permissions/permissions';
 import { EvidenceRecordRegistry } from '../evidence-record.registry';

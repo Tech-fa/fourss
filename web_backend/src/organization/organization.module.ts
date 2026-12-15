@@ -7,6 +7,7 @@ import { PermissionModule } from '../permissions/permission.module';
 import { Site } from '../sites/entities/site.entity';
 import { SitesModule } from '../sites/sites.module';
 import { StandardsModule } from '../standards/standards.module';
+import { TeamModule } from '../teams/team.module';
 import { ContextIssue } from './entities/context-issue.entity';
 import { InterestedParty } from './entities/interested-party.entity';
 import { OhsScope } from './entities/ohs-scope.entity';
@@ -39,6 +40,7 @@ import { InterestedPartyEvidenceRegistration } from './registrations/interested-
     SitesModule,
     StandardsModule,
     PermissionModule,
+    TeamModule,
   ],
   controllers: [ProfileController, ScopeController, ContextController],
   providers: [

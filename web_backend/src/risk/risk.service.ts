@@ -62,6 +62,7 @@ import {
   ImmediateActionStatus,
 } from '../common/immediate-action.entity';
 import {
+  CreateImmediateActionRequest,
   ImmediateActionCommonService,
   ImmediateActionResponse,
   ParentEntityConfig,
@@ -652,7 +653,7 @@ export class RiskService implements NotificationInfo, OnModuleInit {
   private async listRiskControlsInternal(
     riskId: string,
     user: UserRequest,
-  ): Promise<RiskDetailDto['controls']> {
+  ): Promise<NonNullable<RiskDetailDto['controls']>> {
     const rows = await this.riskControlRepository.find({
       where: { riskId, deleted: false },
       order: { createdAt: 'ASC' },
@@ -1924,8 +1925,9 @@ export class RiskService implements NotificationInfo, OnModuleInit {
         assigneeUserId: dto.assigned_to_id,
         verifierUserId: dto.verifier_id,
         dueDate: dto.due_date,
-        priority: dto.priority,
-        hierarchyLevel: dto.hierarchy_level,
+        priority: dto.priority as CreateImmediateActionRequest['priority'],
+        hierarchyLevel:
+          dto.hierarchy_level as CreateImmediateActionRequest['hierarchyLevel'],
         hierarchyJustification: dto.hierarchy_justification,
       },
       user,

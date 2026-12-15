@@ -18,11 +18,11 @@ import { EVIDENCE_RECORD_OHS_MEETING } from '../evidence/evidence-record-types';
 import { ExportService } from '../export/export.service';
 import { formatTorontoDateTime } from '../export/export-datetime';
 import {
-  NotificationInfo,
   NotificationInfoParam,
   NotificationInfoResponse,
   NotificationRecipient,
 } from '../notification/notification-handler/dto';
+import { NotificationInfo } from '../notification/notification-handler/notification.interface';
 import { Events } from '../queue/queue-constants';
 import { QueuePublisher } from '../queue/queue.publisher';
 import { UserRequest } from '../permissions/dto';
@@ -851,7 +851,7 @@ export class OhsMeetingsService implements NotificationInfo, OnModuleInit {
       ohsMeetingMinutesTemplate,
       {
         title: meeting.title,
-        meetingDateLabel: formatTorontoDateTime(meeting.meetingDate),
+        meetingDateLabel: formatTorontoDateTime(meeting.meetingDate, 'en'),
         location: meeting.location,
         attendanceRate:
           detail.attendanceRate != null
@@ -874,7 +874,11 @@ export class OhsMeetingsService implements NotificationInfo, OnModuleInit {
           actions: row.hasAction ? 'Yes' : '',
         })),
       },
-      { locale: 'en', timeZone: DEFAULT_TIME_ZONE },
+      {
+        locale: 'en',
+        timeZone: DEFAULT_TIME_ZONE,
+        generatedBy: `${approver.fname ?? ''} ${approver.lname ?? ''}`.trim() || user.id,
+      },
     );
     const savedFile = await this.localFileService.saveBytes(
       `ohs-meeting-${meeting.year}-${meeting.id}.pdf`,
@@ -964,7 +968,7 @@ export class OhsMeetingsService implements NotificationInfo, OnModuleInit {
         const users = attendees
           .map((a) => a.user)
           .filter((u): u is User => !!u);
-        const when = formatTorontoDateTime(row.meetingDate);
+        const when = formatTorontoDateTime(row.meetingDate, 'en');
         const message = `You are invited to the annual OH&S meeting on ${when} at ${row.location}`;
         return this.notificationResult(
           row.id,

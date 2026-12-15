@@ -34,7 +34,7 @@ describe('BinderQuery', () => {
         {
           clauseId: 'c1',
           userId: 'u1',
-          user: { firstName: 'Pat', lastName: 'Lee' },
+          user: { fname: 'Pat', lname: 'Lee' },
         },
       ]),
     };

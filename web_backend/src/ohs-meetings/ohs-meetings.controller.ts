@@ -24,6 +24,7 @@ import {
 import { hasPermission } from '../authentication/permission.decorator';
 import { UnauthorizedResponseDto } from '../authentication/auth.dto';
 import { PaginationDto } from '../common/pagination';
+import { UserRequest } from '../permissions/dto';
 import { ohsMeetingsPermission } from '../permissions/permissions';
 import { formatResponse } from '../util/helper-util';
 import {
@@ -269,7 +270,7 @@ export class OhsMeetingsController {
   async signIn(
     @Param('id') id: string,
     @Body() dto: OhsMeetingSignInDto,
-    @Req() req: Request,
+    @Req() req: Request & { user: UserRequest },
     @Res() res: Response,
   ) {
     return formatResponse(
@@ -355,7 +356,7 @@ export class OhsMeetingsController {
   async approve(
     @Param('id') id: string,
     @Body() dto: ApproveOhsMeetingMinutesDto,
-    @Req() req: Request,
+    @Req() req: Request & { user: UserRequest },
     @Res() res: Response,
   ) {
     return formatResponse(

@@ -132,7 +132,7 @@ export function assertPendingVersionUploadMetadata(
   const inputChanges = trimVersionText(input.changes);
 
   let reason = existingReason || inputReason;
-  let changes = inputChanges || existingChanges;
+  let changes: string | null = inputChanges || existingChanges;
   let revisionKind = resolveRevisionKind(
     input.revisionKind ?? version.revisionKind,
   );

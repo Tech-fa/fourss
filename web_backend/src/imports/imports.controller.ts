@@ -24,7 +24,7 @@ import {
   ApiNotFoundResponse,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Response } from 'express';
+import type { Response } from 'express';
 import { hasPermission } from '../authentication/permission.decorator';
 import {
   CatalogErrorResponseDto,
