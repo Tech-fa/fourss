@@ -13,6 +13,7 @@ import { integrationRoutes } from "@/components/integrations/routes";
 import { auditRoutes } from "@/components/audit/routes.js";
 import { nonConformityRoutes } from "@/components/non-conformities/routes";
 import { tasksRoutes } from "@/components/tasks/routes";
+import { inboxRoutes } from "@/components/inbox/routes";
 import { riskRoutes } from "@/components/risks/routes";
 import { hazardsRoutes } from "@/components/hazards/routes";
 
@@ -48,6 +49,7 @@ const router = createRouter({
         ...integrationRoutes,
         ...auditRoutes,
         ...nonConformityRoutes,
+        ...inboxRoutes,
         ...tasksRoutes,
         ...riskRoutes,
         ...hazardsRoutes,

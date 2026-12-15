@@ -38,6 +38,12 @@ Fourss is a NestJS 11 API (`web_backend`, TypeORM on MySQL 8.4) and Vue 3 dashbo
 
 After every ticket, run the full WI gate above (or at minimum backend `npm test` plus dashboard `npm run test:unit run` and `npm run build`). For DI or bootstrap bugs, also start `cd web_backend && npm run start:dev` and confirm Nest boots without dependency errors; start `cd web_dashboard && npm run dev` and confirm the Vite app loads.
 
+## Inbox (WI-2016)
+
+- **Backend:** `web_backend/src/inbox/` — `InboxSourceRegistry.register({ type, labelKey, kind, itemsFor })`; `InboxService.list` / `summary`; `GET /inbox` and `GET /inbox/summary`. Built-in sources register in `inbox.module.ts` `onModuleInit`. Permission subject `inbox` (`inbox:read`); migration `1795000000010-inbox-permission.ts` grants read on every existing role.
+- **Later modules:** inject `InboxSourceRegistry` or call `InboxService.registerSource` from your module's `onModuleInit` and return up to 200 `InboxItem` rows per user (sorting and urgency are centralized).
+- **Dashboard:** `/inbox` — `web_dashboard/src/components/inbox/`; nav badge via `InboxBadge.vue` (`GET /inbox/summary`); `/tasks` redirects to `/inbox`; detail routes under `/tasks/immediate-actions/:id` and `/tasks/corrective-actions/:id` unchanged. `GET /users/myTasks` unchanged.
+
 ## Risk and hazards (WI-2001)
 
 - **Backend:** `web_backend/src/risk/`, `web_backend/src/hazard/`. API base paths `/risks` and `/hazards`.
@@ -66,6 +72,7 @@ After every ticket, run the full WI gate above (or at minimum backend `npm test`
 
 ## Changelog
 
+- WI-2016: Unified inbox API (`InboxSource` registry, six built-in sources, `inbox:read` migration), dashboard `/inbox` with overdue nav badge, and `/tasks` redirect.
 - WI-2001: Ported 4es risk assessment and hazard modules to fourss teams, API-computed scores, immediate actions on risks, migrations, dashboard routes, and tests.
 - FS-2: Agent helper MCP always on in browser and Buho; removed nav toggle; dialog adds MCP URL copy; updated handoff messages.
 - FS-3: Registered `ImmediateActionCommonService` in `RiskModule`; skill documents post-ticket backend/dashboard verification.

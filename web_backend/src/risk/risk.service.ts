@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleInit,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Not, Repository } from 'typeorm';
@@ -76,9 +77,10 @@ import {
   NotificationInfoResponse,
   NotificationRecipient,
 } from '../notification/notification-handler/dto';
+import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 
 @Injectable()
-export class RiskService implements NotificationInfo {
+export class RiskService implements NotificationInfo, OnModuleInit {
   private readonly logger = new Logger(RiskService.name);
   private readonly riskActionConfig: ParentEntityConfig;
   private readonly riskActionPermissionChecker: PermissionChecker;
@@ -113,6 +115,7 @@ export class RiskService implements NotificationInfo {
     private readonly immediateActionCommonService: ImmediateActionCommonService,
     private readonly hazardRiskAssessmentLinkService: HazardRiskAssessmentLinkService,
     private readonly permissionService: PermissionService,
+    private readonly actionParentRegistry: ActionParentRegistry,
   ) {
     this.riskActionConfig = {
       repository: this.riskRepository,
@@ -137,6 +140,43 @@ export class RiskService implements NotificationInfo {
         return allowed.some((u) => u.id === user.id);
       },
     };
+  }
+
+  async onModuleInit(): Promise<void> {
+    this.actionParentRegistry.register({
+      type: 'risk',
+      permissionSubject: riskPermission.subject,
+      teamOf: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId, deleted: false },
+          relations: ['riskAssessment'],
+        });
+        return risk?.riskAssessment?.teamId ?? null;
+      },
+      title: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId, deleted: false },
+        });
+        return risk?.name ?? null;
+      },
+      link: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId },
+        });
+        if (!risk?.riskAssessmentId) {
+          return `/plan/risk-management`;
+        }
+        return `/plan/risk-management/assessments/${risk.riskAssessmentId}/risks/${parentId}`;
+      },
+      assertMutable: async (parentId) => {
+        const risk = await this.riskRepository.findOne({
+          where: { id: parentId },
+        });
+        if (risk?.status === RiskStatus.MONITORED) {
+          throw new BadRequestException(riskHttpError('RISK_036'));
+        }
+      },
+    });
   }
 
   private newId = () => uuidv4();

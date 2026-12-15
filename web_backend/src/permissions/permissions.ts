@@ -41,6 +41,14 @@ export const remindersPermission = {
   base_route: "admin/reminders",
 };
 
+export const inboxPermission = {
+  subject: "inbox",
+  label: "Inbox",
+  actions: ["read"],
+  service_tag: "inbox",
+  base_route: "inbox",
+};
+
 export const approvalStrategyPermission = {
   subject: "approval_strategies",
   label: "Approval Strategy",
@@ -489,6 +497,7 @@ export const permissions: {
   permissionPermission,
   userPermission,
   remindersPermission,
+  inboxPermission,
   DocumentTypePermission,
   DocumentPermission,
   DocumentTemplatePermission,

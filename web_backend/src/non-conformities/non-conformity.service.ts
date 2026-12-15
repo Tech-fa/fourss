@@ -124,6 +124,7 @@ import {
   CreateImmediateActionRequest,
   ImmediateActionResponse,
 } from '../common/immediate-action-common.service';
+import { ActionParentRegistry } from '../common/actions/action-parent.registry';
 import { immediateActionHttpError } from '../common/immediate-action.errors';
 import { NotificationInfo } from '../notification/notification-handler/notification.interface';
 import {
@@ -199,6 +200,7 @@ export class NonConformityService implements NotificationInfo, OnModuleInit {
     private readonly fileService: LocalFileService,
     private readonly immediateActionCommonService: ImmediateActionCommonService,
     private readonly queuePublisher: QueuePublisher,
+    private readonly actionParentRegistry: ActionParentRegistry,
   ) {
     // Configure for NC immediate actions
     this.ncConfig = {
@@ -225,6 +227,35 @@ export class NonConformityService implements NotificationInfo, OnModuleInit {
 
   async onModuleInit() {
     await this.ensureDefaultRiskLevels();
+    this.actionParentRegistry.register({
+      type: 'nc',
+      permissionSubject: nonConformityPermission.subject,
+      teamOf: async (parentId) => {
+        const nc = await this.nonConformityRepository.findOne({
+          where: { id: parentId, deleted: false },
+        });
+        return nc?.teamId ?? null;
+      },
+      title: async (parentId) => {
+        const nc = await this.nonConformityRepository.findOne({
+          where: { id: parentId, deleted: false },
+        });
+        if (!nc) return null;
+        const text = (nc.problemStatement ?? '').replace(/\s+/g, ' ').trim();
+        if (!text) return null;
+        return text.length > 120 ? `${text.slice(0, 119)}…` : text;
+      },
+      link: (parentId) => `/act/non-conformities/${parentId}`,
+      maxDueDate: async (parentId) => {
+        const nc = await this.nonConformityRepository.findOne({
+          where: { id: parentId },
+        });
+        return nc?.dueDate ?? null;
+      },
+      assertMutable: async (parentId) => {
+        await this.assertNcMutableById(parentId);
+      },
+    });
   }
 
   private async ensureDefaultRiskLevels(): Promise<void> {

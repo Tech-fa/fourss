@@ -102,5 +102,12 @@
   "supporting_documents": "Supporting Document",
   "provider_evaluations": "Provider Evaluation",
   "control_profiles": "Control Profile",
-  "standards": "Standard"
+  "standards": "Standard",
+  "inbox": "Inbox",
+  "inbox.sources.action": "Immediate action",
+  "inbox.sources.action_verification": "Action verification",
+  "inbox.sources.action_change_request": "Action change request",
+  "inbox.sources.corrective_action": "Corrective action",
+  "inbox.sources.document_approval": "Document approval",
+  "inbox.sources.document_review": "Document review"
 }

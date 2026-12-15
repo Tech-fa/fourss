@@ -16,6 +16,7 @@
         "audit": "Audits",
         "nonConformities": "Non-conformités",
         "tasks": "Tâches",
+        "inbox": "Boîte de réception",
         "reminders": "Rappels",
         "riskManagement": "Gestion des risques",
         "hazards": "Dangers"
@@ -2891,6 +2892,47 @@
             "back": "Retour",
             "delete": "Supprimer",
             "deleteConfirm": "Supprimer ce terrain de jeu ?"
+        }
+    },
+    "inbox": {
+        "title": "Boîte de réception",
+        "subtitle": "Tout ce qui vous attend, les retards en premier",
+        "loadError": "Impossible de charger la boîte de réception",
+        "empty": "Rien ne vous attend.",
+        "noDueDate": "Pas d'échéance",
+        "badge": {
+            "overdue": "{count} éléments en retard"
+        },
+        "filters": {
+            "kindLabel": "Filtrer par type",
+            "dueLabel": "Filtrer par échéance",
+            "kind": {
+                "all": "Tout",
+                "actions": "Actions",
+                "approvals": "Approbations",
+                "acknowledgements": "Accusés de lecture",
+                "reviews": "Revues",
+                "training": "Formation",
+                "other": "Autre"
+            },
+            "due": {
+                "all": "Tout",
+                "overdue": "En retard",
+                "dueSoon": "Bientôt dû"
+            }
+        },
+        "urgency": {
+            "overdue": "En retard",
+            "dueSoon": "Bientôt dû",
+            "scheduled": "À l'horaire"
+        },
+        "sources": {
+            "action": "Action immédiate",
+            "action_verification": "Vérification d'action",
+            "action_change_request": "Demande de changement",
+            "corrective_action": "Action corrective",
+            "document_approval": "Approbation de document",
+            "document_review": "Revue de document"
         }
     },
     "tasks": {
