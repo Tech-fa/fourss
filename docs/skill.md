@@ -109,3 +109,34 @@ Add the registration class to `evidence.module.ts` providers. After creating a r
 - Evidence type `contractor` (`ContractorEvidenceRegistration`); `applyRules` on create.
 - Reminder source `contractor_certificate`.
 - Dashboard: `web_dashboard/src/components/contractors/` → `/operations/contractors`.
+
+---
+
+# WI-2016 — Register an inbox source
+
+In your module `onModuleInit`, inject `InboxSourceRegistry` (`web_backend/src/inbox/inbox-source.registry.ts`) or call `InboxService.registerSource`:
+
+```typescript
+this.inboxSourceRegistry.register({
+  type: 'your_kind', // snake_case, unique
+  labelKey: 'inbox.sources.your_kind',
+  kind: 'training', // action | approval | acknowledgement | review | training | other
+  async itemsFor(userId, ctx) {
+    // ctx: { now: number; daysSoon: number }
+    return [
+      {
+        type: 'your_kind',
+        id: 'record-id',
+        title: 'Short title',
+        context: 'Parent record title',
+        route: '/path/to/record',
+        dueDate: null,
+        status: null,
+        createdAt: Date.now(),
+      },
+    ]; // at most 200 items; InboxService sorts and sets urgency
+  },
+});
+```
+
+Add backend i18n under `inbox.sources.*` and dashboard keys under `inbox.*` when needed. Built-in routes and kinds: see `.cursor/skills/fourss/SKILL.md` (Inbox).
